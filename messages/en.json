@@ -3034,6 +3034,25 @@
     "saveModules": "Save modules",
     "modulesUpdated": "Modules updated",
       "clinicsTitle": "Clinics",
+      "funnel": {
+        "title": "Conversion funnel",
+        "definition": "Trial requests from the last {months} months, by month of arrival, and what became of them. Active: staff work recorded on at least {days} different days (sign-ins don't count). Paying: no longer on trial. Counts only.",
+        "steps": {
+          "requests": "Trial requests",
+          "created": "Clinics created",
+          "active": "Active clinics",
+          "paying": "Paying clinics"
+        },
+        "byMonth": "By month of request",
+        "bySource": "By source",
+        "month": "Month",
+        "source": "Source",
+        "direct": "No request (created directly)",
+        "unknown": "Not given",
+        "directNote": "Clinics created without a trial request, counted by month of creation; your own clinics are not counted.",
+        "empty": "No trial requests or new clinics in the last {months} months.",
+        "noRequests": "No trial requests in this period."
+      },
       "referral": {
         "referredBy": "Referred by {clinic}",
         "reward": "Give {days} days to {clinic}",

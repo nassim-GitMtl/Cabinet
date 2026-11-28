@@ -4,7 +4,7 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-11-28 by Claude (session 61 — "Request more time" from the trial banner).
+Last updated: 2026-11-28 by Claude (session 62 — conversion funnel in the console).
 
 ## Recently completed: offline clinic computer + cloud sync
 
@@ -740,6 +740,18 @@ Browser-checked on the local database (demo clinic put on a 3-day trial, then ba
 banner "Request sent · awaiting review", console card with the note, "Grant 14 days", banner "17 days left · Extension
 approved: +14 days", no console errors. French guide: new "Demander plus de temps" section (PDF not regenerated).
 
+Session 62 (Claude): completed next step 5, **conversion funnel in the console**. Migration 0059 adds one
+operator-only SECURITY DEFINER function, `platform_conversion_funnel(months, active_days)`, returning counts per
+(month, source) and nothing else. Cohort = month a trial request arrived (Africa/Algiers), with its source ("unknown"
+for requests sent before 0056); clinics created without a request are a "direct" cohort by creation month, excluding
+clinics where a platform operator is a member. Active = staff audit events (not `auth.*`) on at least 3 different
+Algiers days; paying = no longer on trial. `src/features/platform/funnel.ts` (pure: month list, totals, source order,
+rates) + `getConversionFunnel`; `/platform` shows a "Conversion funnel" section (four totals with step rates, table by
+month of request from the first month with a request, table by source with "direct" last). 271/271 tests (+3 unit,
++2 integration: request → clinic → 3-day activity vs 2 days + sign-ins → paid-from-start and converted-to-paid,
+direct vs operator clinic, operator-only, window check), typecheck, lint, build green. Browser-checked on the local
+database in English and Arabic (RTL tile spacing fixed during the check).
+
 Session 59 (Claude): completed next step 3, **acquisition source and referral codes**. Migration 0056: `trial_requests`
 gains `source` (fixed list in `src/lib/clinic-acquisition.ts`: colleague, facebook, instagram, supplier, event, search,
 visit, other), `source_detail` (kept for "other" only) and `referred_by_organization_id`; platform-only tables
@@ -847,8 +859,9 @@ for it is complete.
 4. [x] **"Request more time" from the trial banner.** The owner asks from the banner (also once the trial is over) with an
    optional note; the request lands in the console inbox next to trial requests and emails the operator; one click grants
    14 days or declines, atomically and audited (sessions 60–61).
-5. [ ] **Conversion funnel in the console.** Per month: trial requests → clinics created → clinics active (real staff
-   activity) → paying, with the source from item 3; counts only.
+5. [x] **Conversion funnel in the console.** Per month of request and per source: trial requests → clinics created →
+   active (staff work on 3 different days, sign-ins excluded) → paying; clinics created without a request shown as
+   "direct"; counts only (session 62).
 6. [ ] **Two-way WhatsApp confirmations.** Existing: automatic template reminders through the Meta Cloud API and
    delivery statuses (the webhook ignores patient replies today). Remaining: reminder template with quick-reply buttons
    (Confirm / Cancel / Change), the webhook matching each reply to its appointment through the reminder message id,

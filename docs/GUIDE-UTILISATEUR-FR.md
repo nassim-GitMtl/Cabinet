@@ -900,6 +900,12 @@ Pendant l’essai, et aussi une fois l’essai terminé, le propriétaire voit *
 
 La demande apparaît dans la console, section **Demandes de prolongation**, avec la fin d’essai actuelle et le message ; l’opérateur reçoit aussi un courriel si l’envoi est configuré. **Accorder 14 jours** prolonge l’essai immédiatement (un essai terminé repart d’aujourd’hui) ; **Refuser** laisse la date inchangée. Pour une autre durée, utilisez la prolongation de la carte du cabinet. La décision reste affichée deux semaines dans le bandeau du cabinet, puis le propriétaire peut faire une nouvelle demande.
 
+### Entonnoir de conversion
+
+La console affiche aussi un **Entonnoir de conversion** sur les 12 derniers mois : demandes d’essai reçues, cabinets créés à partir de ces demandes, cabinets **actifs** (le personnel a travaillé dans le logiciel au moins 3 jours différents ; les simples connexions ne comptent pas) et cabinets **payants** (qui ne sont plus en essai). Chaque demande est comptée dans le mois où elle est arrivée, avec le taux de passage d’une étape à l’autre.
+
+Le tableau **Par source** reprend la réponse « Comment nous avez-vous connu ? ». La ligne **Sans demande (créé directement)** compte les cabinets créés sans demande d’essai ; vos propres cabinets n’y figurent pas. L’entonnoir ne montre que des nombres, jamais le contenu d’un cabinet.
+
 ## Limites de la super administration
 
 L’espace montre seulement les informations commerciales nécessaires : identité du cabinet, propriétaire, statut et modules attribués. Pour dépanner une fonction, demandez au client les messages d’erreur et les journaux techniques appropriés ; ne demandez jamais son mot de passe ni une copie non sécurisée de données patient.

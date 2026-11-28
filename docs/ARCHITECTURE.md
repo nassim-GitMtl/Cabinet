@@ -181,6 +181,10 @@ tests/                    integration tests + support (global setup resets cabin
   lists and decides through `platform_*` functions, and approval extends `organizations.trial_ends_at` in the same locked
   transaction. A request is decided once (trigger). The control is shown only on the hosted service, since a clinic
   computer's copy of this table would never reach the console.
+- The console's conversion funnel (0059) reads through one operator-only function, `platform_conversion_funnel`, that
+  returns only counts per month and acquisition source (requests, clinics created, active, paying). "Active" is derived
+  from staff audit events on distinct days (sign-ins excluded), so it reflects real use without reading any tenant
+  record content.
 
 ## Financial subledger (implemented — `src/features/billing`, migrations 0005/0006)
 

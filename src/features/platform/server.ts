@@ -7,9 +7,13 @@ import { normalizeModules, type ProductModule } from "@/server/authz/modules";
 import { db, type Tx } from "@/server/db/client";
 import { organizations, staffPasswordResets } from "@/server/db/schema";
 import { isClinicSource, REFERRAL_REWARD_DAYS, type ClinicSource } from "@/lib/clinic-acquisition";
+import { todayInZone } from "@/lib/dates";
 import { extendedTrialEnd, MAX_TRIAL_DAYS } from "@/lib/trial";
 import { withDbContext } from "@/server/db/tenant";
 import { EmailTakenError, registerClinic } from "@/server/services/onboarding";
+import {
+  FUNNEL_ACTIVE_DAYS, FUNNEL_MONTHS, FUNNEL_TIME_ZONE, isFunnelSource, recentMonths, summarizeFunnel, type FunnelSource, type FunnelSummary,
+} from "./funnel";
 
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 
@@ -173,6 +177,20 @@ export async function listTrialRequests(ctx: PlatformContext): Promise<TrialRequ
       referredBy: r.referred_by_organization_id ? { organizationId: r.referred_by_organization_id, name: r.referred_by_name ?? "" } : null,
     }));
   });
+}
+
+/** Monthly conversion funnel (request → clinic → active → paying) by acquisition source. Counts only. */
+export async function getConversionFunnel(ctx: PlatformContext, now = new Date()): Promise<FunnelSummary> {
+  const rows = await withDbContext({ userId: ctx.userId, actorType: "staff" }, (tx) => tx.execute<{
+    month: string; source: string; requests: number; clinics_created: number; clinics_active: number; clinics_paying: number;
+  }>(sql`select * from app_private.platform_conversion_funnel(${FUNNEL_MONTHS}::int, ${FUNNEL_ACTIVE_DAYS}::int)`));
+  return summarizeFunnel(
+    rows.filter((r) => isFunnelSource(r.source)).map((r) => ({
+      month: r.month, source: r.source as FunnelSource, requests: Number(r.requests),
+      created: Number(r.clinics_created), active: Number(r.clinics_active), paying: Number(r.clinics_paying),
+    })),
+    recentMonths(todayInZone(FUNNEL_TIME_ZONE, now), FUNNEL_MONTHS),
+  );
 }
 
 /** Commercial inbox only: clinic identity, owner contact, request note and trial dates; never tenant records. */

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useState, useTransition, type ReactNode } from "react";
 import { BadgeCheckIcon, CalendarPlus2Icon, CheckCircle2Icon, GiftIcon, CheckIcon, CircleIcon, CopyIcon, HourglassIcon, InboxIcon, MailIcon, MessageCircleIcon, PhoneIcon, PlusIcon, Settings2Icon, XCircleIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -53,7 +53,7 @@ function referralIndex(referrals: PlatformReferral[]) {
   return index;
 }
 
-export function PlatformConsole({ clinics, requests, extensionRequests, referrals, now }: { clinics: PlatformClinic[]; requests: TrialRequest[]; extensionRequests: PlatformTrialExtensionRequest[]; referrals: PlatformReferral[]; now: string }) {
+export function PlatformConsole({ clinics, requests, extensionRequests, referrals, now, funnel }: { clinics: PlatformClinic[]; requests: TrialRequest[]; extensionRequests: PlatformTrialExtensionRequest[]; referrals: PlatformReferral[]; now: string; funnel?: ReactNode }) {
   const t = useTranslations("platform");
   const at = new Date(now);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -95,6 +95,8 @@ export function PlatformConsole({ clinics, requests, extensionRequests, referral
         {extensionRequests.map((request) => <ExtensionRequestCard key={request.id} request={request} now={at} />)}
       </div> : <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">{t("extensionRequests.empty")}</p>}
     </section>
+
+    {funnel}
 
     <section aria-labelledby="clinics">
       <h2 id="clinics" className="mb-3 text-lg font-semibold">{t("clinicsTitle")}</h2>

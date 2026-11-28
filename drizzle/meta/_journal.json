@@ -414,6 +414,13 @@
       "when": 1795891113657,
       "tag": "0058_trial_extension_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1795894920824,
+      "tag": "0059_conversion_funnel",
+      "breakpoints": true
     }
   ]
 }

@@ -3041,6 +3041,25 @@
     "saveModules": "Enregistrer les modules",
     "modulesUpdated": "Modules mis à jour",
       "clinicsTitle": "Cabinets",
+      "funnel": {
+        "title": "Entonnoir de conversion",
+        "definition": "Demandes d'essai des {months} derniers mois, rangées par mois d'arrivée, et ce qu'elles sont devenues. Actif : travail du personnel enregistré sur au moins {days} jours différents (les connexions ne comptent pas). Payant : n'est plus en essai. Chiffres uniquement.",
+        "steps": {
+          "requests": "Demandes d'essai",
+          "created": "Cabinets créés",
+          "active": "Cabinets actifs",
+          "paying": "Cabinets payants"
+        },
+        "byMonth": "Par mois de demande",
+        "bySource": "Par source",
+        "month": "Mois",
+        "source": "Source",
+        "direct": "Sans demande (créé directement)",
+        "unknown": "Non renseignée",
+        "directNote": "Cabinets créés sans demande d'essai, comptés par mois de création ; vos propres cabinets ne sont pas comptés.",
+        "empty": "Aucune demande d'essai ni aucun nouveau cabinet sur les {months} derniers mois.",
+        "noRequests": "Aucune demande d'essai sur la période."
+      },
       "referral": {
         "referredBy": "Recommandé par {clinic}",
         "reward": "Offrir {days} jours à {clinic}",
