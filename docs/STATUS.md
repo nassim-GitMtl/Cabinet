@@ -6,6 +6,23 @@ alternate on this repo; this file is the shared memory between them.
 
 Last updated: 2026-11-28 by Claude (session 62 — conversion funnel in the console).
 
+**In progress (Claude, session 63, stopped at usage limit): Next step 6, two-way WhatsApp.** Nothing applied or built yet;
+the tree is clean and checks are unchanged. Drafts in `docs/wip/step6/`: `0060_whatsapp_replies.sql.draft` (tenant table
+`whatsapp_replies`, handled-once guard trigger, `whatsapp_reply_target(outbound_id, context_id, from_e164)` under a
+system context without clinic, `no_delete_tables` full list + `whatsapp_replies`) and `messaging-schema.patch` (Drizzle
+table). To resume: apply the patch, move the draft back to `drizzle/0060_…sql` after `npm run db:generate` creates the
+snapshot/journal entry, then build: (1) env `WHATSAPP_REMINDER_BUTTONS=on` → reminders send 3 quick_reply button
+components with payloads `confirm:<outbound id>`, `cancel:<id>`, `change:<id>` (test message payload `test`, ignored);
+(2) webhook parses `messages` (type `button`: payload/text + `context.id`; type `text`: body; STOP/ARRET/توقف = stop),
+idempotent on provider message id; (3) apply inside the clinic context (actor system, audit actor patient):
+confirm pending→confirmed; cancel (booked, not arrived, future) → cancelled + declined + reason "WhatsApp"; change →
+`reschedule_requested`; stop → `communication_prefs.transactionalAllowed=false`; text → inbox; clinic-homed clinic →
+outcome `manual`, no change; applied confirmations auto-handled; (4) inbox page `/follow-ups/replies`
+(`patient.followup`), notification kind `whatsAppReplies`, link from Follow-ups when the module is on; audit
+`whatsapp.reply.{confirm,cancel,change,stop,text,handled}` with labels; FR/EN/AR; tests. Meta template to give the user:
+same 5 variables + quick replies FR "Confirmer"/"Annuler"/"Changer de date", AR "تأكيد"/"إلغاء"/"تغيير الموعد", EN
+"Confirm"/"Cancel"/"Change date". Later slice: staff reply within the 24-hour window; confirmation rates in reports.
+
 ## Recently completed: offline clinic computer + cloud sync
 
 User chose "Clinic PC + cloud sync" (like Dentus). Design: docs/ARCHITECTURE.md "Offline clinic computer and cloud sync".
