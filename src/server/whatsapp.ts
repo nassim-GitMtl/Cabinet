@@ -14,7 +14,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  * Business-initiated messages must use an approved template (docs: developers.facebook.com, "Send messages").
  */
 
-export type WhatsAppConfig = { token: string; phoneNumberId: string; version: string; template: string; languages: string[] };
+export type WhatsAppConfig = { token: string; phoneNumberId: string; version: string; template: string; languages: string[]; replyButtons?: boolean };
 
 export function whatsAppConfig(env: NodeJS.ProcessEnv = process.env): WhatsAppConfig | null {
   const token = env.WHATSAPP_ACCESS_TOKEN?.trim();
@@ -24,7 +24,7 @@ export function whatsAppConfig(env: NodeJS.ProcessEnv = process.env): WhatsAppCo
   const template = env.WHATSAPP_REMINDER_TEMPLATE?.trim() || "rappel_rendez_vous";
   const languages = (env.WHATSAPP_TEMPLATE_LANGUAGES?.trim() || "fr,ar,en").split(",").map((l) => l.trim()).filter(Boolean);
   if (!/^v\d+\.\d+$/.test(version) || !/^[a-z0-9_]{1,512}$/.test(template)) return null;
-  return { token, phoneNumberId, version, template, languages };
+  return { token, phoneNumberId, version, template, languages, replyButtons: env.WHATSAPP_REMINDER_BUTTONS === "on" };
 }
 
 /** Template language for a patient: his language when the template exists in it, otherwise French. */
@@ -42,7 +42,7 @@ export type SendResult =
  */
 export async function sendWhatsAppTemplate(
   config: WhatsAppConfig,
-  input: { toE164: string; language: string; params: string[] },
+  input: { toE164: string; language: string; params: string[]; outboundId?: string },
   fetchImpl: typeof fetch = fetch,
 ): Promise<SendResult> {
   const to = input.toE164.replace(/^\+/, "");
@@ -62,7 +62,12 @@ export async function sendWhatsAppTemplate(
         template: {
           name: config.template,
           language: { code: input.language },
-          components: [{ type: "body", parameters: input.params.map((text) => ({ type: "text", text: text.slice(0, 1000) })) }],
+          components: [
+            { type: "body", parameters: input.params.map((text) => ({ type: "text", text: text.slice(0, 1000) })) },
+            ...(config.replyButtons && input.outboundId ? (["confirm", "cancel", "change"].map((kind, index) => ({
+              type: "button", sub_type: "quick_reply", index: String(index), parameters: [{ type: "payload", payload: `${kind}:${input.outboundId}` }],
+            }))) : []),
+          ],
         },
       }),
       signal: AbortSignal.timeout(15_000),
@@ -90,6 +95,44 @@ export function validWebhookSignature(rawBody: string, header: string | null, ap
 }
 
 export type WhatsAppStatusEvent = { providerMessageId: string; status: string; at: Date; errorCode: string | null; errorTitle: string | null };
+export type WhatsAppReplyEvent = {
+  providerMessageId: string; fromE164: string; kind: "confirm" | "cancel" | "change" | "text" | "stop";
+  outboundId: string | null; contextId: string | null; body: string | null; receivedAt: Date;
+};
+
+/** Patient replies in Meta webhook payloads. Unknown/test button payloads and malformed senders are ignored. */
+export function replyEvents(payload: unknown): WhatsAppReplyEvent[] {
+  const result: WhatsAppReplyEvent[] = [];
+  const entries = (payload as { entry?: unknown[] })?.entry;
+  if (!Array.isArray(entries)) return result;
+  for (const entry of entries) for (const change of ((entry as { changes?: unknown[] }).changes ?? [])) {
+    const messages = (change as { value?: { messages?: unknown[] } }).value?.messages;
+    if (!Array.isArray(messages)) continue;
+    for (const raw of messages) {
+      const m = raw as { id?: unknown; from?: unknown; timestamp?: unknown; type?: unknown; context?: { id?: unknown }; button?: { payload?: unknown; text?: unknown }; interactive?: { button_reply?: { id?: unknown; title?: unknown } }; text?: { body?: unknown } };
+      if (typeof m.id !== "string" || typeof m.from !== "string" || !/^\d{8,15}$/.test(m.from)) continue;
+      const payloadText = m.type === "button" ? m.button?.payload : m.type === "interactive" ? m.interactive?.button_reply?.id : null;
+      const match = typeof payloadText === "string"
+        ? /^(confirm|cancel|change):([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i.exec(payloadText)
+        : null;
+      let kind: WhatsAppReplyEvent["kind"];
+      let body: string | null = null;
+      let outboundId: string | null = null;
+      if (match) { kind = match[1]!.toLowerCase() as "confirm" | "cancel" | "change"; outboundId = match[2]!; }
+      else if (m.type === "text" && typeof m.text?.body === "string") {
+        const text = m.text.body.trim().slice(0, 2000);
+        if (!text) continue;
+        kind = /^(stop|arret|arrêt|توقف)$/iu.test(text) ? "stop" : "text";
+        body = kind === "text" ? text : null;
+      } else continue;
+      const seconds = Number(m.timestamp);
+      result.push({ providerMessageId: m.id, fromE164: `+${m.from}`, kind, outboundId,
+        contextId: typeof m.context?.id === "string" ? m.context.id : null, body,
+        receivedAt: Number.isFinite(seconds) && seconds > 0 ? new Date(seconds * 1000) : new Date() });
+    }
+  }
+  return result;
+}
 
 /** Message status events (sent / delivered / read / failed) out of a webhook payload; anything else is ignored. */
 export function statusEvents(payload: unknown): WhatsAppStatusEvent[] {

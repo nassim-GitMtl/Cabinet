@@ -4,24 +4,15 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-11-28 by Claude (session 62 — conversion funnel in the console).
+Last updated: 2026-11-28 by Codex (session 63 — two-way WhatsApp inbound workflow).
 
-**In progress (Claude, session 63, stopped at usage limit): Next step 6, two-way WhatsApp.** Nothing applied or built yet;
-the tree is clean and checks are unchanged. Drafts in `docs/wip/step6/`: `0060_whatsapp_replies.sql.draft` (tenant table
-`whatsapp_replies`, handled-once guard trigger, `whatsapp_reply_target(outbound_id, context_id, from_e164)` under a
-system context without clinic, `no_delete_tables` full list + `whatsapp_replies`) and `messaging-schema.patch` (Drizzle
-table). To resume: apply the patch, move the draft back to `drizzle/0060_…sql` after `npm run db:generate` creates the
-snapshot/journal entry, then build: (1) env `WHATSAPP_REMINDER_BUTTONS=on` → reminders send 3 quick_reply button
-components with payloads `confirm:<outbound id>`, `cancel:<id>`, `change:<id>` (test message payload `test`, ignored);
-(2) webhook parses `messages` (type `button`: payload/text + `context.id`; type `text`: body; STOP/ARRET/توقف = stop),
-idempotent on provider message id; (3) apply inside the clinic context (actor system, audit actor patient):
-confirm pending→confirmed; cancel (booked, not arrived, future) → cancelled + declined + reason "WhatsApp"; change →
-`reschedule_requested`; stop → `communication_prefs.transactionalAllowed=false`; text → inbox; clinic-homed clinic →
-outcome `manual`, no change; applied confirmations auto-handled; (4) inbox page `/follow-ups/replies`
-(`patient.followup`), notification kind `whatsAppReplies`, link from Follow-ups when the module is on; audit
-`whatsapp.reply.{confirm,cancel,change,stop,text,handled}` with labels; FR/EN/AR; tests. Meta template to give the user:
-same 5 variables + quick replies FR "Confirmer"/"Annuler"/"Changer de date", AR "تأكيد"/"إلغاء"/"تغيير الموعد", EN
-"Confirm"/"Cancel"/"Change date". Later slice: staff reply within the 24-hour window; confirmation rates in reports.
+**In progress: Next step 6, two-way WhatsApp.** The safe inbound slice is complete: approved-template buttons, signed
+webhook parsing, sender/message matching, idempotent confirm/cancel/change/STOP/free-text handling, immutable reply
+ledger, reception inbox + global counter, offline-authority behavior, FR/EN/AR and deployment/user documentation.
+Remaining before checking the whole item: let staff answer a patient inside Meta's 24-hour conversation window, add
+confirmation/cancellation rates to reports, then browser-check against a real Meta template once the user has the three
+buttons approved. No application check is failing; the standard Turbopack build still reaches the known runner-only CSS
+worker-port `EPERM` normally and outside the sandbox, while the supported Webpack production build is green.
 
 ## Recently completed: offline clinic computer + cloud sync
 
@@ -769,6 +760,19 @@ month of request from the first month with a request, table by source with "dire
 direct vs operator clinic, operator-only, window check), typecheck, lint, build green. Browser-checked on the local
 database in English and Arabic (RTL tile spacing fixed during the check).
 
+Session 63 (Codex): completed the inbound safe slice of next step 6, **two-way WhatsApp confirmations**. Migration 0060
+adds tenant-RLS/no-delete `whatsapp_replies`, a handled-once guard and a system-only SECURITY DEFINER resolver that
+matches the immutable reminder id or Meta context id plus the original recipient phone. With
+`WHATSAPP_REMINDER_BUTTONS=on`, reminder templates carry Confirm/Cancel/Change quick replies. The signed webhook parses
+buttons, free text and STOP/ARRET/ARRÊT/توقف, deduplicates Meta retries, applies only future booked/not-arrived
+appointments, records an audited patient action, and honours opt-out. Change/free-text and every reply for a
+clinic-computer-authoritative cabinet land in `/follow-ups/replies`; the global notification/menu counter remains until
+reception marks it handled once. The cloud never mutates a clinic-homed cabinet. The architecture, Vercel Meta setup,
+French guide and its visually verified 39-page PDF are updated. Verification: 276/276 tests (103 unit, 173 integration),
+typecheck and full lint green; supported Webpack production build green and includes `/follow-ups/replies`. The standard
+Turbopack build was retried in and outside the sandbox and hit the unchanged CSS helper-port `EPERM`. Remaining for the
+whole item: staff replies in Meta's 24-hour window and report rates, then real-Meta browser validation.
+
 Session 59 (Claude): completed next step 3, **acquisition source and referral codes**. Migration 0056: `trial_requests`
 gains `source` (fixed list in `src/lib/clinic-acquisition.ts`: colleague, facebook, instagram, supplier, event, search,
 visit, other), `source_detail` (kept for "other" only) and `referred_by_organization_id`; platform-only tables
@@ -834,7 +838,7 @@ Legend: ✅ implemented and verified · 🟡 implemented, awaiting validation ·
 | Budget and partner finance | ✅ | `/finance`: immutable monthly budget revisions compared with real billed/collected/expense/honorarium ledgers; versioned 100% partner shares; externally approved distributable amount; frozen allocations; partial traceable payments and exact reversals. Explicitly a management tool, not a tax/legal profit calculation. |
 | Cash close, expenses (§17) | ✅ | `/cash`: one session per day, opening float, expected cash derived from ledger (cash receipts − cash refunds − cash expenses − cash practitioner payouts ± transfers; card/transfer excluded), count + mandatory discrepancy reason, approval (`cash.close.approve`), print. Cash entries dated on a closed day are blocked (payments, refunds, expenses, movements). `/expenses`: categories, suppliers (auto-created), unpaid/paid/void with DB guards. Per-site drawers ✅ (multi-site). supplier balances, recurring expenses, attachments ⏳ |
 | Dashboards & reports, daily/monthly grouped by invoice, print (§18, §19) | 🟡 | Acquisition report ✅ (sources, treated share, production, booking funnel, referrers). `/reports`: daily + monthly with §18 metric bases (production, invoiced sales, gross/net collections, unbilled), procedures grouped by invoice, invoice list, credit notes, payments by method, by service/provider, per-day breakdown; A4 print. CSV/Excel export, receivables aging, saved views, branch/provider filters ⏳ |
-| Messaging/reminders (§20) | 🟡 | Automatic WhatsApp appointment reminders ✅ (module, Meta Cloud API, daily cron, delivery receipts; live once the platform's Meta keys are set). Relances ✅: reminders, after-visit care + review requests, referral thanks, recalls, unfinished treatments, pending estimates, no-shows with ready messages (FR/EN/AR) sent by staff via WhatsApp/SMS links, contact log, opt-out, editable templates. Automatic SMS sending ⏳ 🔌 |
+| Messaging/reminders (§20) | 🟡 | Automatic WhatsApp appointment reminders ✅ (module, Meta Cloud API, daily cron, delivery receipts). Two-way inbound ✅: quick replies, confirm/cancel/change, STOP, immutable reception inbox and notifications; staff free-text reply within Meta's 24-hour window and confirmation rates ⏳. Relances ✅: reminders, after-visit care + review requests, referral thanks, recalls, unfinished treatments, pending estimates and no-shows with ready FR/EN/AR messages, contact log, opt-out and editable templates. Automatic SMS sending ⏳ 🔌 |
 | Patient portal (§21) | 🟡 | Visual treatment journey ✅ (clinician-chosen steps/photos/before-after, patient switch on/off, plan progress). Invite-only activation, separate patient accounts/sessions with lockout, consent inbox/history/revocation, linked-clinic appointments, accepted estimates, invoice/payment history, assisted single-use account recovery, and exact-clinic medical questionnaire completion ✅. Wider health-record views and online payment provider integration ⏳ |
 | Lab, inventory, sterilization (§22, §23) | 🟡 | Inventory ✅: items, per-branch lots, immutable movement ledger, low/expiry alerts, FEFO usage, supplier purchase orders/receiving, barcode/QR camera and GS1 scan actions. Consumable recipes per procedure (confirm or auto), patient-to-lot recall with export, and explainable reorder suggestions ✅. Sterilization ✅: equipment/sets, immutable cycles and indicators, authorized release/fail/recall, Code 128 pouch labels, patient/procedure linkage and full trace. Lab ⏳ |
 | Imports/FHIR/integrations (§26) | 🟡 | Patient list import (CSV/XLSX, mapping, preview, duplicates, history) ✅. Clinical/financial history import, FHIR and other integrations ⏳ 🔌 |
@@ -879,12 +883,12 @@ for it is complete.
 5. [x] **Conversion funnel in the console.** Per month of request and per source: trial requests → clinics created →
    active (staff work on 3 different days, sign-ins excluded) → paying; clinics created without a request shown as
    "direct"; counts only (session 62).
-6. [ ] **Two-way WhatsApp confirmations.** Existing: automatic template reminders through the Meta Cloud API and
-   delivery statuses (the webhook ignores patient replies today). Remaining: reminder template with quick-reply buttons
-   (Confirm / Cancel / Change), the webhook matching each reply to its appointment through the reminder message id,
-   confirm or cancel applied forward-only and audited as a patient action, "Change" and free-text replies landing in a
-   reception inbox (staff answer inside WhatsApp's 24-hour window), STOP honoured as opt-out, reception notified, and
-   confirmation/cancellation rates in reports. Needs the user to get the button template approved by Meta.
+6. [ ] **Two-way WhatsApp confirmations.** Implemented: automatic reminders and delivery statuses; optional approved
+   template buttons (Confirm / Cancel / Change); signed webhook matching by immutable reminder/context id plus phone;
+   idempotent, forward-only audited confirm/cancel/change; STOP opt-out; immutable change/free-text reception inbox,
+   notification count and clinic-computer-safe manual outcome. Remaining: staff answer inside WhatsApp's 24-hour window,
+   confirmation/cancellation rates in reports and real-Meta validation. The user must first get the button template
+   approved by Meta, then the operator enables `WHATSAPP_REMINDER_BUTTONS=on`.
 7. [ ] **Cancellation waitlist.** Patients waiting for an earlier slot, with preferred provider, site, days, time
    windows, duration and priority. When a slot frees up (cancellation, no-show, move, WhatsApp "Cancel"), reception sees
    the matching patients; an offer goes by WhatsApp or SMS link with a single-use, expiring booking link, first to accept

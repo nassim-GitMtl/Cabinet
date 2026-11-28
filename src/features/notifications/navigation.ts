@@ -4,7 +4,7 @@ import type { OperationalNotification, OperationalNotificationKind } from "./typ
 const KINDS_BY_NAV: Readonly<Record<string, readonly OperationalNotificationKind[]>> = {
   agenda: ["bookingRequests"],
   reception: ["receptionWaiting"],
-  followUps: ["followUpsDue"],
+  followUps: ["followUpsDue", "whatsAppReplies"],
   invoices: ["billingReady", "invoicePaymentsDue"],
   honoraria: ["honorariaPayable"],
   inventory: ["inventoryExpired", "inventoryLow", "inventoryExpiring"],

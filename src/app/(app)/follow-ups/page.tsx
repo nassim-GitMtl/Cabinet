@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ChevronLeftIcon, ChevronRightIcon, SettingsIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, MessageCircleIcon, SettingsIcon } from "lucide-react";
 import { ButtonLink } from "@/components/button-link";
 import { ForbiddenState, PageHeader } from "@/components/app/page-header";
 import { careInstructionsFor, composeMessage, resolveTemplates } from "@/features/follow-ups/compose";
@@ -14,7 +14,7 @@ import { addDays, formatDateOnly, parseDateOnly, todayInZone } from "@/lib/dates
 import { formatMoney } from "@/lib/money";
 import { formatPhone } from "@/lib/phone";
 import { cn } from "@/lib/utils";
-import { can, requireClinicContext } from "@/server/auth/context";
+import { can, hasModule, requireClinicContext } from "@/server/auth/context";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("followUps"))("title") };
@@ -134,7 +134,7 @@ export default async function FollowUpsPage(props: PageProps<"/follow-ups">) {
       <PageHeader
         title={t("title")}
         description={t("subtitle")}
-        actions={canSettings ? <ButtonLink href="/settings/follow-ups" variant="outline"><SettingsIcon aria-hidden />{t("settings.link")}</ButtonLink> : undefined}
+        actions={<>{hasModule(ctx, "whatsapp_reminders") ? <ButtonLink href="/follow-ups/replies" variant="outline"><MessageCircleIcon aria-hidden />{t("whatsappReplies")}</ButtonLink> : null}{canSettings ? <ButtonLink href="/settings/follow-ups" variant="outline"><SettingsIcon aria-hidden />{t("settings.link")}</ButtonLink> : null}</>}
       />
 
       {!messageContext.defaultPhone ? (

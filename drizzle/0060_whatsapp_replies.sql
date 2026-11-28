@@ -23,8 +23,8 @@ ALTER TABLE "whatsapp_replies" ADD CONSTRAINT "whatsapp_replies_appointment_id_a
 ALTER TABLE "whatsapp_replies" ADD CONSTRAINT "whatsapp_replies_outbound_message_id_outbound_messages_id_fk" FOREIGN KEY ("outbound_message_id") REFERENCES "public"."outbound_messages"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "whatsapp_replies" ADD CONSTRAINT "whatsapp_replies_handled_by_user_id_users_id_fk" FOREIGN KEY ("handled_by_user_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 CREATE UNIQUE INDEX "whatsapp_replies_provider_id_uq" ON "whatsapp_replies" USING btree ("provider_message_id");--> statement-breakpoint
-CREATE INDEX "whatsapp_replies_org_open_idx" ON "whatsapp_replies" USING btree ("organization_id","handled_at","received_at");--> statement-breakpoint
--- A reply is a record of what the patient said: only its first "handled" mark may change afterwards.
+CREATE INDEX "whatsapp_replies_org_open_idx" ON "whatsapp_replies" USING btree ("organization_id","handled_at","received_at");
+--> statement-breakpoint
 CREATE OR REPLACE FUNCTION app_private.guard_whatsapp_reply() RETURNS trigger
 LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
 BEGIN
@@ -41,10 +41,6 @@ END $$;
 CREATE TRIGGER whatsapp_replies_guard BEFORE UPDATE ON public.whatsapp_replies
   FOR EACH ROW EXECUTE FUNCTION app_private.guard_whatsapp_reply();
 --> statement-breakpoint
--- The webhook knows only the sender's number and, for a button, the reminder it answers (our message id in the button
--- payload, or the provider's id of the reminder). It finds the clinic here, under a system context with no clinic set,
--- and then works inside that clinic's context. Without a reminder reference, the latest reminder sent to that number in
--- the last 30 days decides. The sender must be the number the reminder went to.
 CREATE OR REPLACE FUNCTION app_private.whatsapp_reply_target(p_outbound_id uuid, p_context_id text, p_from_e164 text)
 RETURNS TABLE (organization_id uuid, outbound_message_id uuid, patient_id uuid, appointment_id uuid, data_home text)
   LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = pg_catalog, public AS $$
@@ -55,16 +51,12 @@ BEGIN
   IF p_from_e164 IS NULL OR p_from_e164 !~ '^\+[0-9]{8,15}$' THEN RETURN; END IF;
   RETURN QUERY
     SELECT m.organization_id, m.id, m.patient_id, m.appointment_id, o.data_home
-      FROM public.outbound_messages m
-      JOIN public.organizations o ON o.id = m.organization_id
+      FROM public.outbound_messages m JOIN public.organizations o ON o.id = m.organization_id
      WHERE m.to_e164 = p_from_e164 AND m.status <> 'queued'
-       AND CASE
-             WHEN p_outbound_id IS NOT NULL THEN m.id = p_outbound_id
-             WHEN p_context_id IS NOT NULL THEN m.provider_message_id = p_context_id
-             ELSE m.sent_at > now() - interval '30 days'
-           END
-     ORDER BY m.sent_at DESC NULLS LAST
-     LIMIT 1;
+       AND CASE WHEN p_outbound_id IS NOT NULL THEN m.id = p_outbound_id
+                WHEN p_context_id IS NOT NULL THEN m.provider_message_id = p_context_id
+                ELSE m.sent_at > now() - interval '30 days' END
+     ORDER BY m.sent_at DESC NULLS LAST LIMIT 1;
 END $$;
 --> statement-breakpoint
 REVOKE ALL ON FUNCTION app_private.whatsapp_reply_target(uuid, text, text) FROM PUBLIC;

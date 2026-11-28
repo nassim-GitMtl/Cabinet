@@ -103,7 +103,7 @@ export async function sendTestReminder(ctx: ClinicContext, phoneInput: string, f
   return { ok: true as const };
 }
 
-type Sender = (config: WhatsAppConfig, input: { toE164: string; language: string; params: string[] }) => Promise<SendResult>;
+type Sender = (config: WhatsAppConfig, input: { toE164: string; language: string; params: string[]; outboundId?: string }) => Promise<SendResult>;
 
 /**
  * The daily run (cron). For each clinic with reminders on: queue tomorrow's reminders (once per appointment time),
@@ -195,7 +195,7 @@ export async function runAutoReminders(opts: { now?: Date; send?: Sender; config
           summary.skipped += 1;
           continue;
         }
-        const result = await send(config, { toE164: m.toE164, language: m.locale, params: reminderParamList(m.params) });
+        const result = await send(config, { toE164: m.toE164, language: m.locale, params: reminderParamList(m.params), outboundId: m.id });
         const attempts = m.attempts + 1;
         if (result.ok) {
           await tx.update(outboundMessages).set({ status: "sent", providerMessageId: result.providerMessageId, attempts, sentAt: now, updatedAt: now, errorCode: null, errorTitle: null }).where(eq(outboundMessages.id, m.id));

@@ -421,6 +421,13 @@
       "when": 1795894920824,
       "tag": "0059_conversion_funnel",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1795908366616,
+      "tag": "0060_whatsapp_replies",
+      "breakpoints": true
     }
   ]
 }

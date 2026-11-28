@@ -583,7 +583,7 @@ context and revocable access").
   journey switched on, image files only; `private, no-store`, `nosniff`, `CSP: sandbox`; each view audited
   (`patient_journey.file_viewed`).
 
-## Automatic WhatsApp reminders (`src/features/reminders`, `src/server/whatsapp.ts`, migration 0051)
+## Automatic and two-way WhatsApp reminders (`src/features/reminders`, `src/features/whatsapp-replies`, migrations 0051/0060)
 
 User decision 2026-11-28: WhatsApp only, through the platform's own Meta WhatsApp Cloud API account, sold per clinic as
 module `whatsapp_reminders` (self-registered clinics do not get it: messages cost the platform money).
@@ -605,6 +605,18 @@ module `whatsapp_reminders` (self-registered clinics do not get it: messages cos
   handshake with `WHATSAPP_WEBHOOK_VERIFY_TOKEN`) and are applied by the SECURITY DEFINER
   `app_private.whatsapp_status_update` (the receipt carries only the provider id). The follow-up reminder cards show the
   automatic status so reception does not send twice. A message is shown as sent only after WhatsApp accepted it.
+- **Patient replies.** When `WHATSAPP_REMINDER_BUTTONS=on`, the approved template has three quick replies whose opaque
+  payload contains the immutable `outbound_messages.id`: Confirm, Cancel and Change date. The signed webhook accepts
+  those buttons, free text and the exact STOP/ARRET/ARRÊT/توقف commands. A SECURITY DEFINER resolver may run only as a
+  system actor without a clinic context; it returns one target only when the sender phone also matches the original
+  reminder. `provider_message_id` is unique, so Meta retries are idempotent. Confirm/change/cancel mutate only a future,
+  booked, not-arrived appointment; cancellation is forward-only. STOP disables transactional messages. Every result is
+  recorded in no-delete `whatsapp_replies` and audited as a patient action.
+- **Reception inbox and offline authority.** Confirm, cancel and STOP are automatically handled; change-date and free
+  text remain in `/follow-ups/replies` and produce a global notification until reception marks them handled once.
+  Staff need `patient.followup` and the sold `whatsapp_reminders` module. If the clinic computer is authoritative
+  (`data_home=clinic`), the cloud webhook records the reply with outcome `manual` but never edits the read-only cloud
+  copy; reception applies it at the clinic. Reply content is immutable and tenant RLS blocks cross-clinic access.
 
 ## Multi-site (`src/server/sites.ts`, `src/features/sites`, migration 0052)
 

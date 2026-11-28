@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import { check, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { createdAt, id, organizationId, updatedAt } from "./_shared";
 import { patients } from "./patients";
-import { organizations } from "./platform";
+import { organizations, users } from "./platform";
 import { appointments } from "./scheduling";
 
 /**
@@ -51,5 +51,37 @@ export const outboundMessages = pgTable(
     check("outbound_messages_kind_valid", sql`${t.kind} in ('appointment_reminder')`),
     check("outbound_messages_channel_valid", sql`${t.channel} in ('whatsapp')`),
     check("outbound_messages_attempts_valid", sql`${t.attempts} between 0 and 10`),
+  ],
+);
+
+export const WHATSAPP_REPLY_KINDS = ["confirm", "cancel", "change", "text", "stop"] as const;
+export type WhatsAppReplyKind = (typeof WHATSAPP_REPLY_KINDS)[number];
+export const WHATSAPP_REPLY_OUTCOMES = ["applied", "already", "not_applicable", "manual", "none"] as const;
+export type WhatsAppReplyOutcome = (typeof WHATSAPP_REPLY_OUTCOMES)[number];
+
+/** Immutable patient reply; only the handled marker may be written once by reception. */
+export const whatsappReplies = pgTable(
+  "whatsapp_replies",
+  {
+    id: id(),
+    organizationId: organizationId().references(() => organizations.id),
+    patientId: uuid("patient_id").notNull().references(() => patients.id),
+    appointmentId: uuid("appointment_id").references(() => appointments.id),
+    outboundMessageId: uuid("outbound_message_id").references(() => outboundMessages.id),
+    providerMessageId: text("provider_message_id").notNull(),
+    kind: text("kind").$type<WhatsAppReplyKind>().notNull(),
+    outcome: text("outcome").$type<WhatsAppReplyOutcome>().notNull(),
+    body: text("body"),
+    receivedAt: timestamp("received_at", { withTimezone: true }).notNull(),
+    handledAt: timestamp("handled_at", { withTimezone: true }),
+    handledByUserId: uuid("handled_by_user_id").references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("whatsapp_replies_provider_id_uq").on(t.providerMessageId),
+    index("whatsapp_replies_org_open_idx").on(t.organizationId, t.handledAt, t.receivedAt),
+    check("whatsapp_replies_kind_valid", sql`${t.kind} in ('confirm', 'cancel', 'change', 'text', 'stop')`),
+    check("whatsapp_replies_outcome_valid", sql`${t.outcome} in ('applied', 'already', 'not_applicable', 'manual', 'none')`),
+    check("whatsapp_replies_body_valid", sql`(${t.kind} = 'text') = (${t.body} is not null) and (${t.body} is null or length(${t.body}) <= 2000)`),
   ],
 );

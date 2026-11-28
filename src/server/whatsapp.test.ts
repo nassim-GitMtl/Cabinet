@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { sendWhatsAppTemplate, statusEvents, templateLanguage, validWebhookSignature, whatsAppConfig } from "./whatsapp";
+import { replyEvents, sendWhatsAppTemplate, statusEvents, templateLanguage, validWebhookSignature, whatsAppConfig } from "./whatsapp";
 
 const env = { WHATSAPP_ACCESS_TOKEN: "token-abc", WHATSAPP_PHONE_NUMBER_ID: "1234567890" } as unknown as NodeJS.ProcessEnv;
 
@@ -24,6 +24,23 @@ describe("WhatsApp Cloud API client", () => {
     const body = JSON.parse(String(init.body));
     expect(body).toMatchObject({ messaging_product: "whatsapp", to: "213661000001", type: "template", template: { name: "rappel_rendez_vous", language: { code: "fr" } } });
     expect(body.template.components[0].parameters.map((p: { text: string }) => p.text)).toEqual(["Karim", "Cabinet", "mardi 25/11/2026", "10:00", "0661 00 00 00"]);
+  });
+
+  it("adds reply buttons only when the template and outbound message enable them", async () => {
+    const fetchImpl = vi.fn(async () => Response.json({ messages: [{ id: "wamid.buttons" }] }));
+    const outboundId = "123e4567-e89b-42d3-a456-426614174000";
+    await sendWhatsAppTemplate(
+      { ...whatsAppConfig(env)!, replyButtons: true },
+      { toE164: "+213661000001", language: "fr", params: ["Karim"], outboundId },
+      fetchImpl as unknown as typeof fetch,
+    );
+    const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    const body = JSON.parse(String(init.body));
+    expect(body.template.components.slice(1)).toEqual([
+      { type: "button", sub_type: "quick_reply", index: "0", parameters: [{ type: "payload", payload: `confirm:${outboundId}` }] },
+      { type: "button", sub_type: "quick_reply", index: "1", parameters: [{ type: "payload", payload: `cancel:${outboundId}` }] },
+      { type: "button", sub_type: "quick_reply", index: "2", parameters: [{ type: "payload", payload: `change:${outboundId}` }] },
+    ]);
   });
 
   it("tells retryable failures from final ones and never calls out for bad input", async () => {
@@ -58,5 +75,22 @@ describe("WhatsApp Cloud API client", () => {
       { providerMessageId: "wamid.2", status: "failed", at: new Date(1795400100 * 1000), errorCode: "131026", errorTitle: "Message undeliverable" },
     ]);
     expect(statusEvents({ nonsense: true })).toEqual([]);
+  });
+
+  it("reads button, free-text and STOP replies while ignoring test or malformed payloads", () => {
+    const outboundId = "123e4567-e89b-42d3-a456-426614174000";
+    const payload = { entry: [{ changes: [{ value: { messages: [
+      { id: "wamid.confirm", from: "213661000001", timestamp: "1795400000", type: "button", context: { id: "wamid.out" }, button: { payload: `confirm:${outboundId}` } },
+      { id: "wamid.stop", from: "213661000001", timestamp: "1795400001", type: "text", text: { body: " ARRÊT " } },
+      { id: "wamid.text", from: "213661000001", timestamp: "1795400002", type: "text", text: { body: "Je préfère 15 h" } },
+      { id: "wamid.test", from: "213661000001", type: "button", button: { payload: "test" } },
+      { id: "wamid.bad-uuid", from: "213661000001", type: "button", button: { payload: "confirm:------------------------------------" } },
+      { id: "wamid.bad-phone", from: "+213", type: "text", text: { body: "STOP" } },
+    ] } }] }] };
+    expect(replyEvents(payload)).toEqual([
+      { providerMessageId: "wamid.confirm", fromE164: "+213661000001", kind: "confirm", outboundId, contextId: "wamid.out", body: null, receivedAt: new Date(1795400000 * 1000) },
+      { providerMessageId: "wamid.stop", fromE164: "+213661000001", kind: "stop", outboundId: null, contextId: null, body: null, receivedAt: new Date(1795400001 * 1000) },
+      { providerMessageId: "wamid.text", fromE164: "+213661000001", kind: "text", outboundId: null, contextId: null, body: "Je préfère 15 h", receivedAt: new Date(1795400002 * 1000) },
+    ]);
   });
 });

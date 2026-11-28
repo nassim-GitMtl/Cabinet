@@ -500,10 +500,12 @@
         "platform_referral_rewarded": "Referral rewarded",
         "trial_extension_requested": "Trial extension requested",
         "platform_trial_extension_approved": "Trial extension approved",
-        "platform_trial_extension_declined": "Trial extension declined"
+        "platform_trial_extension_declined": "Trial extension declined",
+        "whatsapp_reply_confirm": "Appointment confirmed through WhatsApp", "whatsapp_reply_cancel": "Appointment cancelled through WhatsApp", "whatsapp_reply_change": "Appointment change requested through WhatsApp", "whatsapp_reply_stop": "Transactional messages declined through WhatsApp", "whatsapp_reply_text": "WhatsApp message received", "whatsapp_reply_handled": "WhatsApp reply handled"
     },
     "tables": {
       "outbound_messages": "WhatsApp messages",
+      "whatsapp_replies": "WhatsApp replies",
       "patient_journey_items": "Patient journey",
       "patient_journey_access": "Journey access",
       "appointment_types": "Appointment types",
@@ -2471,6 +2473,7 @@
     }
   },
   "followUps": {
+    "whatsappReplies": "WhatsApp replies",
     "autoWhatsApp": {"queued": "Automatic WhatsApp: waiting", "sent": "Automatic WhatsApp: sent", "delivered": "Automatic WhatsApp: received", "read": "Automatic WhatsApp: read", "failed": "Automatic WhatsApp: failed"},
     "title": "Patient follow-ups",
     "subtitle": "Appointment reminders, check-ups and follow-ups: the message is ready in the patient's language, you just send it from WhatsApp or by SMS.",
@@ -2990,6 +2993,11 @@
     "copied": "Copied",
     "cancel": "Cancel"
   },
+  "whatsappReplies": {
+    "title": "WhatsApp replies", "subtitle": "Change requests and free-text messages received after automatic reminders.", "back": "Back to follow-ups", "empty": "No reply needs reception's attention.", "handled": "Mark handled",
+    "kinds": { "confirm": "Confirmation", "cancel": "Cancellation", "change": "Change date", "text": "Free-text message", "stop": "Opt-out" },
+    "outcomes": { "applied": "The request was applied automatically.", "already": "The appointment was already in this state.", "not_applicable": "The request was too late or could no longer be applied.", "manual": "Apply this on the clinic computer.", "none": "Reception must handle this reply." }
+  },
   "notifications": {
     "title": "Notifications",
     "hint": "Tasks requiring attention in this clinic. The list updates automatically.",
@@ -3001,6 +3009,7 @@
     "bookingRequests": "{count, plural, =1 {# appointment request to review} other {# appointment requests to review}}",
     "receptionWaiting": "{count, plural, =1 {# patient arrived or waiting} other {# patients arrived or waiting}}",
     "followUpsDue": "{count, plural, =1 {# appointment to confirm within 7 days} other {# appointments to confirm within 7 days}}",
+    "whatsAppReplies": "{count, plural, =1 {# WhatsApp reply to handle} other {# WhatsApp replies to handle}}",
     "billingReady": "{count, plural, =1 {# completed procedure ready to invoice} other {# completed procedures ready to invoice}}",
     "invoicePaymentsDue": "{count, plural, =1 {# overdue invoice to collect} other {# overdue invoices to collect}}",
     "honorariaPayable": "{count, plural, =1 {# practitioner with fees ready to pay} other {# practitioners with fees ready to pay}}",

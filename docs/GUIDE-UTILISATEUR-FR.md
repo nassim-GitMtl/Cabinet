@@ -686,6 +686,14 @@ Le logiciel prépare le message mais ne peut pas confirmer que WhatsApp ou le t�
 
 Avec le module « Rappels WhatsApp », le cabinet n’a plus à envoyer les rappels lui-même : chaque jour vers 16 h, chaque patient ayant un rendez-vous le lendemain reçoit un message WhatsApp avec la date, l’heure et le téléphone du site. Le propriétaire l’active dans **Paramètres > Rappels WhatsApp** (le téléphone du cabinet doit être renseigné) et peut s’envoyer un message de test. Les patients qui ont refusé les messages ne reçoivent rien ; un rendez-vous déplacé reçoit un nouveau rappel. L’écran montre les derniers rappels (envoyé, reçu, lu, échec) et la carte de rappel du jour dans **Relances** indique quand le message est déjà parti.
 
+Quand les réponses rapides sont activées par l’opérateur de la plateforme, le patient peut choisir **Confirmer**,
+**Annuler** ou **Changer de date** dans WhatsApp. Une confirmation ou une annulation valable met le rendez-vous à jour
+automatiquement et laisse une trace d’audit. Une demande de changement ou un message libre apparaît dans
+**Relances > Réponses WhatsApp** et dans le compteur de notifications ; la réception le traite puis choisit
+**Marquer comme traité**. Le mot STOP (ainsi que ARRÊT, ARRET ou توقف) désactive les prochains messages automatiques.
+Si le cabinet fonctionne sur un ordinateur hors ligne, la réponse est signalée pour traitement manuel : la copie cloud
+ne modifie jamais les données dont l’ordinateur du cabinet est responsable.
+
 ## Personnaliser les modèles
 
 Dans **Paramètres > Relances**, modifiez les modèles français, anglais et arabe, les conseils après soin et l’adresse de demande d’avis. Vérifiez les variables affichées avant d’enregistrer.

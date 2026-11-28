@@ -21,6 +21,9 @@ const TEMPLATES: Record<string, string[]> = {
   "treatment_plan.${input.decision}": ["treatment_plan.accepted", "treatment_plan.declined"],
   "shared_profile.consent_${decision}": ["shared_profile.consent_approved", "shared_profile.consent_declined"],
   "appointment.${kind}": ["appointment.cancelled", "appointment.no_show"],
+  "whatsapp.reply.${event.kind}": [
+    "whatsapp.reply.confirm", "whatsapp.reply.cancel", "whatsapp.reply.change", "whatsapp.reply.text", "whatsapp.reply.stop",
+  ],
 };
 
 describe("activity log labels", () => {

@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { applyWhatsAppStatuses } from "@/features/reminders/server";
-import { statusEvents, validWebhookSignature } from "@/server/whatsapp";
+import { applyWhatsAppReplies } from "@/features/whatsapp-replies/server";
+import { replyEvents, statusEvents, validWebhookSignature } from "@/server/whatsapp";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -34,6 +35,6 @@ export async function POST(request: Request) {
   } catch {
     return new Response("Bad request", { status: 400 });
   }
-  await applyWhatsAppStatuses(statusEvents(payload));
+  await Promise.all([applyWhatsAppStatuses(statusEvents(payload)), applyWhatsAppReplies(replyEvents(payload))]);
   return new Response("OK");
 }

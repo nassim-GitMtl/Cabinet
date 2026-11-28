@@ -169,6 +169,9 @@ l’écran du cabinet affiche « non configuré » et rien ne part.
    - Français : `Bonjour {{1}}, nous vous rappelons votre rendez-vous chez {{2}} le {{3}} à {{4}}. En cas d'empêchement, merci de nous prévenir au {{5}}.`
    - Arabe : `مرحبًا {{1}}، نذكّركم بموعدكم في {{2}} يوم {{3}} على الساعة {{4}}. في حال تعذّر الحضور، يرجى إعلامنا على الرقم {{5}}.`
    - Anglais : `Hello {{1}}, this is a reminder of your appointment at {{2}} on {{3}} at {{4}}. If you cannot come, please let us know at {{5}}.`
+   Ajoutez trois boutons de réponse rapide, dans cet ordre : **Confirmer / Annuler / Changer de date** (FR),
+   **Confirm / Cancel / Change date** (EN) et **تأكيد / إلغاء / تغيير الموعد** (AR). Le logiciel ajoute le rendez-vous
+   au payload de chaque bouton ; n'ajoutez pas une URL.
    Attendez l’approbation de Meta. Une langue non approuvée bascule automatiquement sur le français.
 4. **Accusés de réception (webhook)** : dans l’application Meta → WhatsApp → Configuration, URL de rappel
    `https://<votre-domaine>/api/whatsapp/webhook`, jeton de vérification = une longue chaîne aléatoire que vous
@@ -177,7 +180,8 @@ l’écran du cabinet affiche « non configuré » et rien ne part.
    `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET`, `WHATSAPP_WEBHOOK_VERIFY_TOKEN`,
    `CRON_SECRET` (chaîne aléatoire d’au moins 16 caractères ; Vercel l’envoie à la tâche planifiée).
    Facultatif : `WHATSAPP_API_VERSION` (défaut `v26.0`), `WHATSAPP_REMINDER_TEMPLATE` (défaut `rappel_rendez_vous`),
-   `WHATSAPP_TEMPLATE_LANGUAGES` (défaut `fr,ar,en`). Redéployez.
+   `WHATSAPP_TEMPLATE_LANGUAGES` (défaut `fr,ar,en`). Une fois les trois boutons approuvés par Meta, ajoutez
+   `WHATSAPP_REMINDER_BUTTONS=on`. Ne l'activez pas avec une ancienne version du modèle sans boutons. Redéployez.
 6. **Planification** : `vercel.json` lance `/api/cron/reminders` chaque jour à 15 h UTC (16 h à Alger). Sur le plan
    Hobby, Vercel exécute une tâche par jour, à une heure près.
 7. **Par cabinet** : dans `/platform`, cochez le module « Rappels WhatsApp » pour le cabinet ; son propriétaire

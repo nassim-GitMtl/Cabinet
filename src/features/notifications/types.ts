@@ -2,6 +2,7 @@ export type OperationalNotificationKind =
   | "bookingRequests"
   | "receptionWaiting"
   | "followUpsDue"
+  | "whatsAppReplies"
   | "billingReady"
   | "invoicePaymentsDue"
   | "honorariaPayable"

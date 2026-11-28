@@ -1,10 +1,10 @@
 import "server-only";
 
-import { and, count, eq, gte, inArray, lt, sql } from "drizzle-orm";
+import { and, count, eq, gte, inArray, isNull, lt, sql } from "drizzle-orm";
 import { addDays, todayInZone, zonedToUtc } from "@/lib/dates";
 import { can, requirePermission, tenantTx, type ClinicContext } from "@/server/auth/context";
 import type { Permission } from "@/server/authz/permissions";
-import { appointments, bookingRequests, sterilizationCycles } from "@/server/db/schema";
+import { appointments, bookingRequests, sterilizationCycles, whatsappReplies } from "@/server/db/schema";
 import type { OperationalNotification, OperationalNotificationKind } from "./types";
 
 const notificationPermissions = [
@@ -65,6 +65,10 @@ export async function getOperationalNotifications(ctx: ClinicContext): Promise<O
             gte(appointments.startsAt, new Date()),
             lt(appointments.startsAt, followUpEnd),
           ))
+      : Promise.resolve([]);
+
+    const replyPromise = can(ctx, "patient.followup")
+      ? tx.select({ count: count() }).from(whatsappReplies).where(isNull(whatsappReplies.handledAt))
       : Promise.resolve([]);
 
     const billingReadyPromise = can(ctx, "invoice.create")
@@ -152,6 +156,7 @@ export async function getOperationalNotifications(ctx: ClinicContext): Promise<O
       bookingRows,
       receptionRows,
       followUpRows,
+      replyRows,
       billingReadyRows,
       invoicePaymentsRows,
       honorariaRows,
@@ -161,6 +166,7 @@ export async function getOperationalNotifications(ctx: ClinicContext): Promise<O
       bookingPromise,
       receptionPromise,
       followUpPromise,
+      replyPromise,
       billingReadyPromise,
       invoicePaymentsPromise,
       honorariaPromise,
@@ -176,6 +182,7 @@ export async function getOperationalNotifications(ctx: ClinicContext): Promise<O
     add("bookingRequests", Number(bookingRows[0]?.count ?? 0), "/agenda/requests");
     add("receptionWaiting", Number(receptionRows[0]?.count ?? 0), "/reception");
     add("followUpsDue", Number(followUpRows[0]?.count ?? 0), "/follow-ups?tab=reminders");
+    add("whatsAppReplies", Number(replyRows[0]?.count ?? 0), "/follow-ups/replies", "urgent");
     add("billingReady", Number(billingReadyRows[0]?.count ?? 0), "/invoices");
     add("invoicePaymentsDue", Number(invoicePaymentsRows[0]?.count ?? 0), "/invoices?state=open", "urgent");
     add("honorariaPayable", Number(honorariaRows[0]?.count ?? 0), "/honoraires");
