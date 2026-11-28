@@ -165,6 +165,11 @@ tests/                    integration tests + support (global setup resets cabin
   has passed, `sessionPermissions()` keeps view/report/export keys only (`trialExpiredPermissions`), public booking and
   automatic reminders stop; nothing is deleted. Trial requests from the public `/essai` page are platform data
   (`trial_requests`, no `organization_id`, no direct app access) read and handled only through `app_private.platform_*`.
+- Trial activation (0055) is derived live, never stored as a mutable score: no active demonstration prices, at least one
+  staff invitation (or second active member), first appointment, first issued invoice and a successful patient import.
+  The clinic checklist reads these facts under its tenant context. The operator uses the versioned
+  `platform_list_organizations_v2()` boundary, which returns only five booleans alongside existing usage counts; it never
+  returns patient, appointment, invoice or import content. The v1 function remains during rolling deployments.
 
 ## Financial subledger (implemented — `src/features/billing`, migrations 0005/0006)
 

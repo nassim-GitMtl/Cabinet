@@ -29,6 +29,14 @@ export type PlatformClinic = {
   trialEndsAt: Date | null;
   /** Counts only: how much the clinic really uses the software (no patient or clinical content). */
   usage: { patients: number; appointments30d: number; invoices30d: number; lastActivityAt: Date | null };
+  /** Aggregate onboarding facts only; no patient, appointment or invoice content crosses the platform boundary. */
+  activation: {
+    pricesReviewed: boolean;
+    staffInvited: boolean;
+    firstAppointment: boolean;
+    firstInvoice: boolean;
+    patientsImported: boolean;
+  };
 };
 
 export const TRIAL_REQUEST_STATUSES = ["new", "contacted", "converted", "declined"] as const;
@@ -54,7 +62,9 @@ export async function listPlatformClinics(ctx: PlatformContext): Promise<Platfor
     const rows = await tx.execute<{
       id: string; name: string; kind: string; status: string; owner_name: string; owner_email: string; enabled_modules: string[]; created_at: Date;
       trial_ends_at: Date | null; patients: number; appointments_30d: number; invoices_30d: number; last_activity_at: Date | null;
-    }>(sql`select * from app_private.platform_list_organizations()`);
+      activation_prices_reviewed: boolean; activation_staff_invited: boolean; activation_first_appointment: boolean;
+      activation_first_invoice: boolean; activation_patients_imported: boolean;
+    }>(sql`select * from app_private.platform_list_organizations_v2()`);
     return rows.map((row) => ({
       id: row.id, name: row.name, kind: row.kind, status: row.status, ownerName: row.owner_name, ownerEmail: row.owner_email,
       enabledModules: normalizeModules(row.enabled_modules), createdAt: new Date(row.created_at),
@@ -62,6 +72,13 @@ export async function listPlatformClinics(ctx: PlatformContext): Promise<Platfor
       usage: {
         patients: Number(row.patients), appointments30d: Number(row.appointments_30d), invoices30d: Number(row.invoices_30d),
         lastActivityAt: row.last_activity_at ? new Date(row.last_activity_at) : null,
+      },
+      activation: {
+        pricesReviewed: row.activation_prices_reviewed,
+        staffInvited: row.activation_staff_invited,
+        firstAppointment: row.activation_first_appointment,
+        firstInvoice: row.activation_first_invoice,
+        patientsImported: row.activation_patients_imported,
       },
     }));
   });

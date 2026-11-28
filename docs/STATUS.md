@@ -4,7 +4,7 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-11-28 by Codex (session 57 — waiting-room queue enhancement).
+Last updated: 2026-11-28 by Codex (session 58 — trial activation checklist).
 
 ## Recently completed: offline clinic computer + cloud sync
 
@@ -713,6 +713,16 @@ typecheck and full lint green; the Webpack production build is green and include
 Turbopack build again reached the known runner-only CSS helper-port `EPERM`; the outside-sandbox retry could not start
 because the Codex host's elevated-execution allowance was exhausted, not because of an application error.
 
+Session 58 (Codex): completed the trial getting-started checklist. Trial-clinic administrators now see a separate
+five-step activation card on the dashboard: all demonstration prices reviewed, a teammate invited, first appointment,
+first issued invoice and a successful patient import. Every step is derived live from tenant data; completion is never a
+manually editable flag. Migration 0055 adds a rolling-deploy-safe `platform_list_organizations_v2()` function while
+retaining v1; the platform console receives only the five booleans and shows a 0–5 progress bar plus the exact missing
+steps, without patient, appointment, invoice or import content. Focused integration coverage proves the empty and fully
+completed states through real clinic workflows and the existing non-operator database denial. Verification: 257/257
+tests, typecheck, full lint and the Webpack production build are green. The standard Turbopack build was retried both
+normally and outside the sandbox; both reached the unchanged runner-only CSS helper-port `EPERM`.
+
 ## Requirement coverage map
 
 Legend: ✅ implemented and verified · 🟡 implemented, awaiting validation · 🔌 integration-dependent · ⏳ planned · ⛔ out of scope (reason)
@@ -749,7 +759,7 @@ Legend: ✅ implemented and verified · 🟡 implemented, awaiting validation ·
 | Lab, inventory, sterilization (§22, §23) | 🟡 | Inventory ✅: items, per-branch lots, immutable movement ledger, low/expiry alerts, FEFO usage, supplier purchase orders/receiving, barcode/QR camera and GS1 scan actions. Consumable recipes per procedure (confirm or auto), patient-to-lot recall with export, and explainable reorder suggestions ✅. Sterilization ✅: equipment/sets, immutable cycles and indicators, authorized release/fail/recall, Code 128 pouch labels, patient/procedure linkage and full trace. Lab ⏳ |
 | Imports/FHIR/integrations (§26) | 🟡 | Patient list import (CSV/XLSX, mapping, preview, duplicates, history) ✅. Clinical/financial history import, FHIR and other integrations ⏳ 🔌 |
 | Backups/restore exercise (§27, scenario 32) | 🟡 | Daily dump + clinical-files archive with sha256, `restore.sh` restores both. Timed restore exercise on a real clinic server ⏳ |
-| Platform operations console (§25) | ✅ | Metadata-only `/platform`: operator-gated clinic list, one-time owner activation provisioning and enforced per-clinic modules. Platform role grants no tenant membership or patient/clinical access; SECURITY DEFINER functions expose only exact commercial metadata. Subscription billing/provider webhooks and plan/pricing UI ⏳ 🔌 |
+| Platform operations console (§25) | ✅ | Metadata-only `/platform`: operator-gated clinic list, one-time owner activation provisioning, enforced per-clinic modules and aggregate 0–5 trial activation progress. Platform role grants no tenant membership or patient/clinical access; SECURITY DEFINER functions expose only exact commercial metadata. Subscription billing/provider webhooks and plan/pricing UI ⏳ 🔌 |
 
 ## Product direction (user, 2026-11-19)
 
@@ -776,10 +786,9 @@ for it is complete.
 1. [x] **Waiting-room queue enhancement.** Forward-only visit states, daily anonymous ticket, live elapsed wait,
    mandatory-reason priority, operational chair assignment, call/recall, safe provider/site transfer and a privacy-safe
    waiting-room display are implemented and integration-tested.
-2. [ ] **Trial getting-started checklist.** (Added by the user's request, 2026-11-28; items 2–6 win and convert trial
-   clinics.) In each trial clinic, a checklist computed from real data only: prices reviewed, staff invited, first
-   appointment, first issued invoice, patients imported. The owner sees progress; `/platform` shows an activation score
-   per clinic (counts only, no patient content) so the operator knows whom to call and where they are stuck.
+2. [x] **Trial getting-started checklist.** Each trial clinic now has a real-data checklist for prices reviewed, staff
+   invited, first appointment, first issued invoice and patients imported. `/platform` shows the 0–5 activation score and
+   missing steps through aggregate booleans only, without patient content.
 3. [ ] **Acquisition source and referral codes.** "How did you hear about us?" on `/essai` (fixed choices + other),
    one referral link per clinic (`/essai?ref=…`), who-brought-whom in the console, and a reward applied through the
    existing trial extension (e.g. one free month), audited.

@@ -2779,6 +2779,7 @@
     },
     "setup": {
       "title": "Clinic setup",
+      "activationTitle": "Make your trial successful",
       "progress": "{done}/{total} done",
       "items": {
         "identity": "Contact details and tax identifiers",
@@ -2786,7 +2787,12 @@
         "logo": "Logo",
         "team": "Invite your team",
         "booking": "Online booking link",
-        "publicPage": "Clinic public page"
+        "publicPage": "Clinic public page",
+        "pricesReviewed": "Review your prices",
+        "staffInvited": "Invite a team member",
+        "firstAppointment": "Create your first appointment",
+        "firstInvoice": "Issue your first invoice",
+        "patientsImported": "Import your patient list"
       },
       "hints": {
         "identity": "Address and NIF printed on invoices.",
@@ -2794,7 +2800,12 @@
         "logo": "On invoices, estimates and the public page.",
         "team": "Assistant, receptionist, other practitioners.",
         "booking": "So patients can request appointments.",
-        "publicPage": "A page to share, with a QR poster."
+        "publicPage": "A page to share, with a QR poster.",
+        "pricesReviewed": "Replace every demonstration price before billing.",
+        "staffInvited": "Try team working with a real invitation.",
+        "firstAppointment": "Add a real appointment or one clearly identified as a test.",
+        "firstInvoice": "Validate the full journey through invoice issuance.",
+        "patientsImported": "Bring in your existing Excel or CSV file."
       }
     }
   },
@@ -3020,6 +3031,18 @@
         "line": "{patients} patients · {appointments} appointments created and {invoices} invoices issued in 30 days",
         "lastActivity": "Last team action {when}",
         "noActivity": "No team action yet"
+      },
+      "activation": {
+        "title": "Clinic activation",
+        "complete": "Activation journey complete",
+        "progress": "{done}/{total}",
+        "items": {
+          "pricesReviewed": "Prices reviewed",
+          "staffInvited": "Team invited",
+          "firstAppointment": "First appointment",
+          "firstInvoice": "First invoice issued",
+          "patientsImported": "Patients imported"
+        }
       },
     "statuses": { "onboarding": "Onboarding", "active": "Active", "suspended": "Suspended", "closed": "Closed" },
     "kinds": { "solo": "Solo clinic", "group": "Group clinic", "specialist": "Specialist", "pediatric": "Pediatric", "multi_branch": "Multi-site" },

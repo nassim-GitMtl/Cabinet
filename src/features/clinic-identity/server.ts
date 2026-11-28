@@ -7,8 +7,8 @@ import { audit } from "@/server/audit";
 import { requirePermission, tenantTx, type ClinicContext } from "@/server/auth/context";
 import { db } from "@/server/db/client";
 import {
-  bookingLinks, branches, clinicLogos, clinicPublicProfiles, legalEntities, MAX_LOGO_BYTES, memberships, organizations,
-  type IssuerSnapshot,
+  appointments, bookingLinks, branches, clinicLogos, clinicPublicProfiles, invoices, legalEntities, MAX_LOGO_BYTES,
+  memberships, organizations, patientImports, services, staffInvitations, type IssuerSnapshot,
 } from "@/server/db/schema";
 import { withDbContext } from "@/server/db/tenant";
 
@@ -133,7 +133,12 @@ export async function loadPublicClinicLogo(slug: string) {
   return row ? loadClinicLogo(row.organization_id) : null;
 }
 
-export type SetupItem = { key: "identity" | "phone" | "logo" | "team" | "booking" | "publicPage"; done: boolean; href: string };
+export type SetupItem = {
+  key: "identity" | "phone" | "logo" | "team" | "booking" | "publicPage"
+    | "pricesReviewed" | "staffInvited" | "firstAppointment" | "firstInvoice" | "patientsImported";
+  done: boolean;
+  href: string;
+};
 
 /** First-setup checklist from real data (shown to clinic administrators until complete). */
 export async function getSetupChecklist(ctx: ClinicContext): Promise<SetupItem[]> {
@@ -146,13 +151,33 @@ export async function getSetupChecklist(ctx: ClinicContext): Promise<SetupItem[]
       tx.select({ n: count() }).from(bookingLinks).where(eq(bookingLinks.isActive, true)),
       tx.select({ n: count() }).from(clinicPublicProfiles).where(eq(clinicPublicProfiles.isPublished, true)),
     ]);
-    return [
+    const general: SetupItem[] = [
       { key: "identity", done: Boolean(entity?.address && entity.identifiers?.NIF), href: "/settings/clinic" },
       { key: "phone", done: Boolean(branch?.phone), href: "/settings/clinic" },
       { key: "logo", done: Number(logo?.n) > 0, href: "/settings/clinic" },
       { key: "team", done: Number(team?.n) > 1, href: "/settings/team" },
       { key: "booking", done: Number(link?.n) > 0, href: "/agenda/requests" },
       { key: "publicPage", done: Number(page?.n) > 0, href: "/settings/public-page" },
+    ];
+    if (!ctx.trial.onTrial) return general;
+
+    const [[catalog], [invitations], [appointment], [invoice], [patientImport]] = await Promise.all([
+      tx.select({
+        active: sql<number>`count(*) filter (where ${services.isActive})::int`,
+        demo: sql<number>`count(*) filter (where ${services.isActive} and ${services.isDemoPrice})::int`,
+      }).from(services),
+      tx.select({ n: count() }).from(staffInvitations),
+      tx.select({ n: count() }).from(appointments),
+      tx.select({ n: count() }).from(invoices).where(eq(invoices.status, "issued")),
+      tx.select({ n: count() }).from(patientImports).where(sql`${patientImports.importedCount} > 0`),
+    ]);
+    return [
+      ...general,
+      { key: "pricesReviewed", done: Number(catalog?.active) > 0 && Number(catalog?.demo) === 0, href: "/catalog" },
+      { key: "staffInvited", done: Number(invitations?.n) > 0 || Number(team?.n) > 1, href: "/settings/team" },
+      { key: "firstAppointment", done: Number(appointment?.n) > 0, href: "/agenda" },
+      { key: "firstInvoice", done: Number(invoice?.n) > 0, href: "/invoices" },
+      { key: "patientsImported", done: Number(patientImport?.n) > 0, href: "/patients/import" },
     ];
   });
 }

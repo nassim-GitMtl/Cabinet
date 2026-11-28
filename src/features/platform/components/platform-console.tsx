@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { BadgeCheckIcon, CheckIcon, CopyIcon, HourglassIcon, InboxIcon, MailIcon, MessageCircleIcon, PhoneIcon, PlusIcon, Settings2Icon } from "lucide-react";
+import { BadgeCheckIcon, CheckCircle2Icon, CheckIcon, CircleIcon, CopyIcon, HourglassIcon, InboxIcon, MailIcon, MessageCircleIcon, PhoneIcon, PlusIcon, Settings2Icon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { FormError, SelectField, SubmitButton, TextField } from "@/components/form";
@@ -18,6 +18,7 @@ const EXTEND_CHOICES = [7, 14, 30, 60] as const;
 /** A trial shows the whole product, except per-message WhatsApp (a cost to the platform) and the unbuilt laboratory. */
 const TRIAL_DEFAULT_MODULES = BILLABLE_MODULES.filter((m) => m !== "whatsapp_reminders" && m !== "laboratory");
 const waLink = (phone: string, text?: string) => `https://wa.me/${phone.replace(/\D/g, "")}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+const ACTIVATION_KEYS = ["pricesReviewed", "staffInvited", "firstAppointment", "firstInvoice", "patientsImported"] as const;
 
 /** Prefill of the "create a clinic" form (from a trial request). */
 type Draft = { requestId?: string; clinicName?: string; ownerFullName?: string; email?: string; locale?: string; phone?: string };
@@ -164,6 +165,29 @@ function PlanBadge({ state }: { state: ReturnType<typeof trialState> }) {
   return <Badge variant={trialUrgent(state) ? "destructive" : "outline"}><HourglassIcon aria-hidden />{t("daysLeft", { days: state.daysLeft ?? 0 })}</Badge>;
 }
 
+function ActivationProgress({ clinic }: { clinic: PlatformClinic }) {
+  const t = useTranslations("platform.activation");
+  const done = ACTIVATION_KEYS.filter((key) => clinic.activation[key]).length;
+  const total = ACTIVATION_KEYS.length;
+  return <section className="mt-4 rounded-xl border bg-muted/25 p-3" aria-label={t("title")}>
+    <div className="flex items-center justify-between gap-3 text-sm">
+      <p className="font-medium">{done === total ? t("complete") : t("title")}</p>
+      <p className="shrink-0 tabular-nums text-muted-foreground">{t("progress", { done, total })}</p>
+    </div>
+    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
+      <div className="h-full rounded-full bg-primary" style={{ width: `${done / total * 100}%` }} />
+    </div>
+    <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
+      {ACTIVATION_KEYS.map((key) => <li key={key} className={`flex items-center gap-2 text-xs ${clinic.activation[key] ? "text-muted-foreground" : ""}`}>
+        {clinic.activation[key]
+          ? <CheckCircle2Icon className="size-3.5 shrink-0 text-success" aria-hidden />
+          : <CircleIcon className="size-3.5 shrink-0" aria-hidden />}
+        <span className={clinic.activation[key] ? "line-through" : ""}>{t(`items.${key}`)}</span>
+      </li>)}
+    </ul>
+  </section>;
+}
+
 function ClinicCard({ clinic, state, now }: { clinic: PlatformClinic; state: ReturnType<typeof trialState>; now: Date }) {
   const t = useTranslations("platform");
   const format = useFormatter();
@@ -183,6 +207,7 @@ function ClinicCard({ clinic, state, now }: { clinic: PlatformClinic; state: Ret
     {state.onTrial && state.endsAt ? <p className="mt-2 text-xs text-muted-foreground">{t("trial.endsOn", { date: format.dateTime(state.endsAt, { dateStyle: "medium" }) })}</p> : null}
     <p className="mt-3 text-sm">{t("usage.line", { patients: u.patients, appointments: u.appointments30d, invoices: u.invoices30d })}</p>
     <p className="text-xs text-muted-foreground">{u.lastActivityAt ? t("usage.lastActivity", { when: format.relativeTime(u.lastActivityAt, now) }) : t("usage.noActivity")}</p>
+    {state.onTrial ? <ActivationProgress clinic={clinic} /> : null}
     <div className="mt-3 flex flex-wrap gap-1.5">{clinic.enabledModules.filter((m) => m !== "core").map((module) => <Badge key={module} variant="secondary">{t(`modules.${module}.name`)}</Badge>)}</div>
     <div className="mt-4 flex flex-wrap gap-2">
       <Button variant="outline" size="sm" onClick={() => setDialog("modules")}><Settings2Icon />{t("manageModules")}</Button>

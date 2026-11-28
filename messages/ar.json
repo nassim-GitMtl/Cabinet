@@ -2779,6 +2779,7 @@
     },
     "setup": {
       "title": "تهيئة العيادة",
+      "activationTitle": "إنجاح تجربتكم",
       "progress": "{done}/{total} منجز",
       "items": {
         "identity": "معلومات الاتصال والمعرّفات الجبائية",
@@ -2786,7 +2787,12 @@
         "logo": "الشعار",
         "team": "دعوة الفريق",
         "booking": "رابط الحجز عبر الإنترنت",
-        "publicPage": "الصفحة العامة للعيادة"
+        "publicPage": "الصفحة العامة للعيادة",
+        "pricesReviewed": "مراجعة الأسعار",
+        "staffInvited": "دعوة عضو من الفريق",
+        "firstAppointment": "إنشاء أول موعد",
+        "firstInvoice": "إصدار أول فاتورة",
+        "patientsImported": "استيراد قائمة المرضى"
       },
       "hints": {
         "identity": "العنوان وNIF المطبوعان على الفواتير.",
@@ -2794,7 +2800,12 @@
         "logo": "على الفواتير وعروض الأسعار والصفحة العامة.",
         "team": "مساعد(ة)، سكرتير(ة)، أطباء آخرون.",
         "booking": "ليتمكن المرضى من طلب موعد.",
-        "publicPage": "صفحة للمشاركة مع ملصق QR."
+        "publicPage": "صفحة للمشاركة مع ملصق QR.",
+        "pricesReviewed": "استبدلوا كل الأسعار التجريبية قبل الفوترة.",
+        "staffInvited": "جرّبوا العمل الجماعي بإرسال دعوة حقيقية.",
+        "firstAppointment": "أضيفوا موعدًا حقيقيًا أو موعد اختبار مميزًا بوضوح.",
+        "firstInvoice": "تحققوا من المسار الكامل حتى إصدار الفاتورة.",
+        "patientsImported": "استوردوا ملف Excel أو CSV الموجود لديكم."
       }
     }
   },
@@ -3020,6 +3031,18 @@
         "line": "{patients} مريض · {appointments} موعد أُنشئ و{invoices} فاتورة صدرت خلال 30 يومًا",
         "lastActivity": "آخر إجراء للفريق {when}",
         "noActivity": "لا يوجد أي إجراء للفريق بعد"
+      },
+      "activation": {
+        "title": "تفعيل العيادة",
+        "complete": "اكتمل مسار التفعيل",
+        "progress": "{done}/{total}",
+        "items": {
+          "pricesReviewed": "تمت مراجعة الأسعار",
+          "staffInvited": "تمت دعوة الفريق",
+          "firstAppointment": "أول موعد",
+          "firstInvoice": "تم إصدار أول فاتورة",
+          "patientsImported": "تم استيراد المرضى"
+        }
       },
     "statuses": { "onboarding": "إعداد", "active": "نشطة", "suspended": "موقوفة", "closed": "مغلقة" },
     "kinds": { "solo": "عيادة فردية", "group": "عيادة جماعية", "specialist": "اختصاصي", "pediatric": "طب أطفال", "multi_branch": "متعددة الفروع" },

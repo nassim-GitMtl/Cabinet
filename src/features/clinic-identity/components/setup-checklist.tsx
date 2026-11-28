@@ -1,18 +1,26 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { CheckCircle2Icon, CircleIcon, RocketIcon } from "lucide-react";
+import { CheckCircle2Icon, CircleIcon, RocketIcon, SparklesIcon } from "lucide-react";
 import type { SetupItem } from "../server";
 
-/** "Mise en route" card: real setup status, shown to administrators until everything is done. */
-export async function SetupChecklist({ items }: { items: SetupItem[] }) {
-  const t = await getTranslations("clinicIdentity.setup");
+const ACTIVATION_KEYS = new Set<SetupItem["key"]>([
+  "pricesReviewed", "staffInvited", "firstAppointment", "firstInvoice", "patientsImported",
+]);
+
+function ChecklistCard({ items, title, headingId, activation = false, t }: {
+  items: SetupItem[];
+  title: string;
+  headingId: string;
+  activation?: boolean;
+  t: Awaited<ReturnType<typeof getTranslations>>;
+}) {
   const done = items.filter((i) => i.done).length;
   if (done === items.length) return null;
   return (
-    <section className="mb-6 rounded-2xl border bg-card p-4 shadow-sm sm:p-5" aria-labelledby="setup-heading">
+    <section className={`mb-6 rounded-2xl border bg-card p-4 shadow-sm sm:p-5 ${activation ? "border-primary/30 bg-primary/[0.025]" : ""}`} aria-labelledby={headingId}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="setup-heading" className="flex items-center gap-2 font-heading text-lg font-semibold">
-          <RocketIcon className="size-5 text-primary" aria-hidden />{t("title")}
+        <h2 id={headingId} className="flex items-center gap-2 font-heading text-lg font-semibold">
+          {activation ? <SparklesIcon className="size-5 text-primary" aria-hidden /> : <RocketIcon className="size-5 text-primary" aria-hidden />}{title}
         </h2>
         <span className="text-sm text-muted-foreground tabular-nums">{t("progress", { done, total: items.length })}</span>
       </div>
@@ -32,4 +40,15 @@ export async function SetupChecklist({ items }: { items: SetupItem[] }) {
       </ul>
     </section>
   );
+}
+
+/** Real-data setup and trial-activation status, shown to clinic administrators until each group is complete. */
+export async function SetupChecklist({ items }: { items: SetupItem[] }) {
+  const t = await getTranslations("clinicIdentity.setup");
+  const activation = items.filter((item) => ACTIVATION_KEYS.has(item.key));
+  const general = items.filter((item) => !ACTIVATION_KEYS.has(item.key));
+  return <>
+    <ChecklistCard items={general} title={t("title")} headingId="setup-heading" t={t} />
+    {activation.length > 0 ? <ChecklistCard items={activation} title={t("activationTitle")} headingId="trial-activation-heading" activation t={t} /> : null}
+  </>;
 }

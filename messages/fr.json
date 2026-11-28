@@ -2786,6 +2786,7 @@
     },
     "setup": {
       "title": "Mise en route du cabinet",
+      "activationTitle": "Réussir votre essai",
       "progress": "{done}/{total} terminé",
       "items": {
         "identity": "Coordonnées et identifiants fiscaux",
@@ -2793,7 +2794,12 @@
         "logo": "Logo",
         "team": "Inviter l'équipe",
         "booking": "Lien de réservation en ligne",
-        "publicPage": "Page publique du cabinet"
+        "publicPage": "Page publique du cabinet",
+        "pricesReviewed": "Vérifier vos tarifs",
+        "staffInvited": "Inviter un membre de l’équipe",
+        "firstAppointment": "Créer votre premier rendez-vous",
+        "firstInvoice": "Émettre votre première facture",
+        "patientsImported": "Importer votre liste de patients"
       },
       "hints": {
         "identity": "Adresse et NIF imprimés sur les factures.",
@@ -2801,7 +2807,12 @@
         "logo": "Sur les factures, les devis et la page publique.",
         "team": "Assistant(e), secrétaire, autres praticiens.",
         "booking": "Pour que les patients demandent un rendez-vous.",
-        "publicPage": "Une page à partager, avec affiche QR code."
+        "publicPage": "Une page à partager, avec affiche QR code.",
+        "pricesReviewed": "Remplacez tous les tarifs de démonstration avant de facturer.",
+        "staffInvited": "Testez le travail en équipe avec une invitation réelle.",
+        "firstAppointment": "Ajoutez un rendez-vous réel ou de test identifié comme tel.",
+        "firstInvoice": "Validez le parcours complet jusqu’à l’émission d’une facture.",
+        "patientsImported": "Reprenez votre fichier Excel ou CSV existant."
       }
     }
   },
@@ -3027,6 +3038,18 @@
         "line": "{patients} patients · {appointments} RDV créés et {invoices} factures émises en 30 jours",
         "lastActivity": "Dernière action de l'équipe {when}",
         "noActivity": "Aucune action de l'équipe pour l'instant"
+      },
+      "activation": {
+        "title": "Activation du cabinet",
+        "complete": "Parcours d’activation terminé",
+        "progress": "{done}/{total}",
+        "items": {
+          "pricesReviewed": "Tarifs vérifiés",
+          "staffInvited": "Équipe invitée",
+          "firstAppointment": "Premier rendez-vous",
+          "firstInvoice": "Première facture émise",
+          "patientsImported": "Patients importés"
+        }
       },
     "statuses": { "onboarding": "Configuration", "active": "Actif", "suspended": "Suspendu", "closed": "Fermé" },
     "kinds": { "solo": "Cabinet individuel", "group": "Cabinet de groupe", "specialist": "Spécialiste", "pediatric": "Pédiatrique", "multi_branch": "Multi-sites" },
