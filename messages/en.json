@@ -3098,6 +3098,7 @@
         "empty": "No trial extension requests yet.",
         "statuses": { "pending": "To review", "approved": "Approved", "declined": "Declined" },
         "currentEnd": "Current trial end: {date}",
+        "nowPaid": "This clinic is now on a paid plan.",
         "noNote": "No message added.",
         "approve": "Grant {days} days",
         "decline": "Decline",

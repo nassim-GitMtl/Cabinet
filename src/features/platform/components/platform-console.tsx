@@ -129,7 +129,7 @@ function ExtensionRequestCard({ request, now }: { request: PlatformTrialExtensio
       <div className="min-w-0"><h3 className="font-semibold" dir="auto">{request.clinicName}</h3><p className="text-sm text-muted-foreground"><bdi>{request.ownerName}</bdi> · <bdi>{request.ownerEmail}</bdi></p></div>
       <div className="text-end"><Badge variant={request.status === "pending" ? "default" : request.status === "approved" ? "secondary" : "outline"}>{t(`statuses.${request.status}`)}</Badge><p className="mt-1 text-xs text-muted-foreground">{format.relativeTime(request.requestedAt, now)}</p></div>
     </div>
-    <p className="mt-2 text-xs text-muted-foreground">{t("currentEnd", { date: format.dateTime(request.trialEndsAt, { dateStyle: "medium" }) })}</p>
+    <p className="mt-2 text-xs text-muted-foreground">{request.trialEndsAt ? t("currentEnd", { date: format.dateTime(request.trialEndsAt, { dateStyle: "medium" }) }) : t("nowPaid")}</p>
     {request.note ? <p className="mt-3 whitespace-pre-line rounded-lg bg-muted/50 p-2 text-sm" dir="auto">{request.note}</p> : <p className="mt-3 text-sm text-muted-foreground">{t("noNote")}</p>}
     {request.status === "pending" ? <div className="mt-3 flex flex-wrap gap-2">
       <Button size="sm" disabled={pending} onClick={() => decide("approved")}><CheckCircle2Icon aria-hidden />{t("approve", { days: 14 })}</Button>

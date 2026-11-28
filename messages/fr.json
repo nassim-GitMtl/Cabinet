@@ -3105,6 +3105,7 @@
         "empty": "Aucune demande de prolongation pour l'instant.",
         "statuses": { "pending": "À traiter", "approved": "Accordée", "declined": "Refusée" },
         "currentEnd": "Fin d'essai actuelle : {date}",
+        "nowPaid": "Ce cabinet est désormais en formule payante.",
         "noNote": "Aucun message ajouté.",
         "approve": "Accorder {days} jours",
         "decline": "Refuser",

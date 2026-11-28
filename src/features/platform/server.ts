@@ -74,7 +74,7 @@ export type PlatformTrialExtensionRequest = {
   requestedAt: Date;
   decidedAt: Date | null;
   extensionDays: number | null;
-  trialEndsAt: Date;
+  trialEndsAt: Date | null;
 };
 
 async function assertPlatformOperator(ctx: PlatformContext) {
@@ -201,12 +201,12 @@ export async function listTrialExtensionRequests(ctx: PlatformContext): Promise<
       status: "pending" | "approved" | "declined"; requested_at: Date; decided_at: Date | null;
       extension_days: number | null; trial_ends_at: Date | null;
     }>(sql`select * from app_private.platform_list_trial_extension_requests()`);
-    return rows.filter((row) => row.trial_ends_at !== null).map((row) => ({
+    return rows.map((row) => ({
       id: row.id, clinicId: row.clinic_id, clinicName: row.clinic_name, ownerName: row.owner_name ?? "",
       ownerEmail: row.owner_email ?? "", note: row.note, status: row.status, requestedAt: new Date(row.requested_at),
       decidedAt: row.decided_at ? new Date(row.decided_at) : null,
       extensionDays: row.extension_days === null ? null : Number(row.extension_days),
-      trialEndsAt: new Date(row.trial_ends_at!),
+      trialEndsAt: row.trial_ends_at ? new Date(row.trial_ends_at) : null,
     }));
   });
 }
@@ -224,16 +224,16 @@ export async function decideTrialExtensionRequest(
   if (!request || request.status !== "pending") throw new PlatformError("extensionUnavailable");
   try {
     return await asOperatorOn(ctx, request.clinicId, async (tx) => {
-      const [row] = await tx.execute<{ clinic_id: string; trial_ends_at: Date }>(sql`
+      const [row] = await tx.execute<{ clinic_id: string; trial_ends_at: Date | null }>(sql`
         select * from app_private.platform_decide_trial_extension_request(${requestId}::uuid, ${decision}, ${days}::int)`);
       if (!row?.clinic_id) throw new PlatformError("extensionUnavailable");
       await audit(tx, {
         organizationId: row.clinic_id, actorType: "platform", actorUserId: ctx.userId,
         action: decision === "approved" ? "platform.trial.extension.approved" : "platform.trial.extension.declined",
         entityType: "trial_extension_request", entityId: requestId,
-        metadata: decision === "approved" ? { days, trialEndsAt: new Date(row.trial_ends_at).toISOString() } : {},
+        metadata: decision === "approved" ? { days, trialEndsAt: new Date(row.trial_ends_at!).toISOString() } : {},
       });
-      return { organizationId: row.clinic_id, trialEndsAt: new Date(row.trial_ends_at) };
+      return { organizationId: row.clinic_id, trialEndsAt: row.trial_ends_at ? new Date(row.trial_ends_at) : null };
     });
   } catch (error) {
     if (error instanceof PlatformError) throw error;

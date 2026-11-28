@@ -64,7 +64,7 @@ describe("trial extension requests", () => {
 
     const approved = await decideTrialExtensionRequest(op, first.id, "approved");
     expect(approved.organizationId).toBe(owner.organizationId);
-    expect(approved.trialEndsAt.getTime()).toBe(initialEnd.getTime() + 14 * DAY);
+    expect(approved.trialEndsAt!.getTime()).toBe(initialEnd.getTime() + 14 * DAY);
     expect(await getClinicTrialExtensionRequest({ ...owner, trial: trialState(approved.trialEndsAt) })).toMatchObject({ status: "approved", extensionDays: 14 });
     await expect(decideTrialExtensionRequest(op, first.id, "declined")).rejects.toMatchObject({ code: "extensionUnavailable" });
 
@@ -73,7 +73,7 @@ describe("trial extension requests", () => {
     await decideTrialExtensionRequest(op, second.id, "declined");
     const [stored] = await withDbContext({ organizationId: owner.organizationId, actorType: "system" }, (tx) =>
       tx.select({ trialEndsAt: organizations.trialEndsAt }).from(organizations).where(eq(organizations.id, owner.organizationId)));
-    expect(stored!.trialEndsAt!.getTime()).toBe(approved.trialEndsAt.getTime());
+    expect(stored!.trialEndsAt!.getTime()).toBe(approved.trialEndsAt!.getTime());
     expect(await getClinicTrialExtensionRequest({ ...owner, trial: trialState(approved.trialEndsAt) })).toMatchObject({ status: "declined", extensionDays: null });
     // The banner shows a decision for two weeks, then offers "Request more time" again.
     const later = { ...owner, trial: trialState(approved.trialEndsAt) };
