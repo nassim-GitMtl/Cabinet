@@ -4,7 +4,23 @@ Ce guide explique les fonctions actuellement disponibles dans Cabinet Dentaire P
 
 Le logiciel fonctionne en français, en anglais et en arabe avec une mise en page de droite à gauche. Les montants sont enregistrés dans la devise du cabinet et les dates suivent son fuseau horaire.
 
-Fonctions vérifiées dans la version du 20 novembre 2026.
+Fonctions vérifiées dans la version du 28 novembre 2026. Les fonctions marquées **Selon module** ne sont visibles que si elles sont incluses dans l’abonnement du cabinet et autorisées pour votre rôle.
+
+## Utiliser ce guide efficacement
+
+Vous n’avez pas besoin de lire tout le document avant de commencer. Choisissez d’abord votre parcours :
+
+| Votre besoin | Commencez ici |
+| --- | --- |
+| Préparer le cabinet | [Premiers pas](#premiers-pas), [Paramètres du cabinet](#paramètres-du-cabinet), [Sécurité du compte](#sécurité-du-compte) |
+| Accueillir et encaisser un patient | [Agenda](#agenda), [Réception](#réception), [Facturation et paiements](#facturation-et-paiements) |
+| Réaliser une consultation | [Dossier clinique](#dossier-clinique), [Plans de traitement et devis](#plans-de-traitement-et-devis), [Documents cliniques](#documents-cliniques) |
+| Gérer le cabinet | [Caisse et dépenses](#caisse-et-dépenses), [Inventaire et consommables](#inventaire-et-consommables), [Rapports et exports](#rapports-et-exports) |
+| Installer sans Internet | [Utilisation sur téléphone et hors connexion](#utilisation-sur-téléphone-et-hors-connexion) |
+| Administrer plusieurs clients | [Super administration de la plateforme](#super-administration-de-la-plateforme) |
+| Résoudre un problème | [Résolution des problèmes courants](#résolution-des-problèmes-courants) |
+
+Les mots **Disponible** et **Selon module** décrivent l’état réel du logiciel. La section [Fonctions prévues mais non disponibles](#fonctions-prévues-mais-non-disponibles) évite de confondre une idée future avec une fonction utilisable.
 
 ## Sommaire
 
@@ -28,11 +44,12 @@ Fonctions vérifiées dans la version du 20 novembre 2026.
 18. [Page publique et réservation en ligne](#page-publique-et-réservation-en-ligne)
 19. [Portail patient](#portail-patient)
 20. [Paramètres du cabinet](#paramètres-du-cabinet)
-21. [Sécurité du compte](#sécurité-du-compte)
-22. [Utilisation sur téléphone et hors connexion](#utilisation-sur-téléphone-et-hors-connexion)
-23. [Parcours quotidiens recommandés](#parcours-quotidiens-recommandés)
-24. [Fonctions prévues mais non disponibles](#fonctions-prévues-mais-non-disponibles)
-25. [Résolution des problèmes courants](#résolution-des-problèmes-courants)
+21. [Super administration de la plateforme](#super-administration-de-la-plateforme)
+22. [Sécurité du compte](#sécurité-du-compte)
+23. [Utilisation sur téléphone et hors connexion](#utilisation-sur-téléphone-et-hors-connexion)
+24. [Parcours quotidiens recommandés](#parcours-quotidiens-recommandés)
+25. [Fonctions prévues mais non disponibles](#fonctions-prévues-mais-non-disponibles)
+26. [Résolution des problèmes courants](#résolution-des-problèmes-courants)
 
 # Premiers pas
 
@@ -73,6 +90,26 @@ Les modules visibles peuvent inclure :
 
 Une fonction absente du menu signifie généralement que votre rôle ne possède pas l’autorisation nécessaire.
 
+## Comprendre les notifications et les compteurs
+
+La cloche de notification reste visible dans l’en-tête sur téléphone et près du nom du cabinet sur ordinateur. Elle regroupe uniquement des tâches opérationnelles, sans afficher de donnée clinique ou financière sensible dans le menu.
+
+Un compteur apparaît aussi directement à côté du module concerné :
+
+| Compteur | Ce qu’il faut traiter |
+| --- | --- |
+| Agenda | Demandes de rendez-vous en ligne en attente |
+| Réception | Patients arrivés ou en salle d’attente aujourd’hui |
+| Relances | Rendez-vous des sept prochains jours encore à confirmer |
+| Factures | Actes terminés à facturer et factures échues restant à payer |
+| Honoraires | Praticiens ayant un solde payable |
+| Inventaire | Stock bas, lots proches de l’expiration ou expirés |
+| Stérilisation | Cycles en attente de libération |
+
+Cliquez sur une notification ou sur le module portant le compteur pour ouvrir la liste correspondante. Le rouge indique une tâche urgente, notamment une facture échue ou un lot expiré. Les compteurs respectent vos autorisations, se mettent à jour environ chaque minute lorsque l’application est visible et sont aussi actualisés au retour dans l’application.
+
+Un nombre est un indicateur de travail, pas une confirmation que la tâche a été accomplie. Par exemple, un patient dans la file d’attente ne signifie ni que le soin est enregistré, ni que la facture est payée.
+
 ## Changer de langue ou de cabinet
 
 Utilisez le sélecteur de langue dans le menu latéral ou l’en-tête mobile. Le choix français, anglais ou arabe s’applique à l’interface. Si votre compte appartient à plusieurs cabinets, utilisez **Changer de cabinet** avant de consulter ou de saisir des données.
@@ -102,6 +139,25 @@ Les rôles sont des modèles de départ. Le propriétaire peut créer des rôles
 | Administrateur technique | Comptes, paramètres et sécurité sans accès automatique aux données patients ou cliniques |
 
 Les noms de rôles ne donnent pas les droits à eux seuls. Les autorisations réelles du rôle déterminent chaque action.
+
+## Modules inclus dans l’offre du cabinet
+
+Deux contrôles s’appliquent toujours : le cabinet doit avoir le module commercial et la personne doit avoir l’autorisation correspondante. Le propriétaire peut gérer les rôles, mais seul l’opérateur de la plateforme attribue les modules achetés.
+
+| Module | Fonctions principales | État |
+| --- | --- | --- |
+| Base | Patients, agenda interne, réception, catalogue, équipe et sécurité | Disponible pour tous les cabinets |
+| Réservation en ligne | Liens publics, créneaux et validation des demandes | Selon module |
+| Clinique avancée | Questionnaire, odontogramme, notes, documents, plans et parcours de soins | Selon module |
+| Facturation | Factures, paiements, caisse, dépenses et honoraires | Selon module |
+| Rapports | Activité, finances, créances, acquisition et exports | Selon module |
+| Inventaire | Articles, lots, commandes, consommables et rappels de lot | Selon module |
+| Stérilisation | Cycles, libération, sachets et traçabilité patient | Selon module |
+| Relation patient | Relances, portail, parcours et partage consenti | Selon module |
+| Rappels WhatsApp | Envoi automatique la veille et suivi de livraison | Selon module et configuration Meta |
+| Multi-sites | Sites distincts avec agenda, fauteuils, horaires et caisse | Selon module |
+
+Le module commercial **Laboratoire** est réservé dans la plateforme, mais le suivi complet des travaux de laboratoire n’est pas encore disponible dans l’application. Il ne doit pas être vendu comme fonction opérationnelle.
 
 # Tableau de bord
 
@@ -156,11 +212,12 @@ Ouvrez **Agenda > Demandes** pour voir les demandes reçues depuis un lien de r�
 Pour une demande :
 
 1. Vérifiez l’identité et les coordonnées.
-2. Sélectionnez un patient existant ou créez une nouvelle fiche après contrôle des doublons.
-3. Vérifiez que le créneau est toujours libre.
-4. Approuvez pour créer le rendez-vous, ou refusez avec un motif compréhensible par le patient.
+2. Si le motif, le praticien ou le créneau doit changer, cliquez sur **Modifier la demande**, corrigez-la puis enregistrez. Le patient voit le créneau mis à jour sur son lien de suivi.
+3. Sélectionnez un patient existant ou créez une nouvelle fiche après contrôle des doublons.
+4. Vérifiez que le créneau est toujours libre.
+5. Approuvez pour créer le rendez-vous, ou refusez avec un motif compréhensible par le patient.
 
-Une demande en ligne n’est jamais un rendez-vous confirmé avant l’approbation du cabinet.
+Une modification reste une proposition : la demande en ligne n’est jamais un rendez-vous confirmé avant l’approbation du cabinet. La disponibilité est vérifiée une dernière fois au moment de l’approbation.
 
 ## Créer un lien de réservation
 
@@ -237,6 +294,20 @@ L’archivage retire le patient des parcours courants sans supprimer son histori
 Dans le panneau des alertes, ajoutez une information clinique avec son niveau : information, avertissement ou critique. Une réponse au questionnaire médical ne devient une alerte que lorsqu’un clinicien la promeut explicitement.
 
 # Dossier clinique
+
+## Utiliser la séance clinique guidée
+
+Depuis le dossier patient, cliquez sur **Ouvrir la séance** pour regrouper les vérifications du jour dans un seul écran :
+
+1. alertes et dernier questionnaire médical ;
+2. soins acceptés restant à réaliser ;
+3. actes réellement réalisés aujourd’hui ;
+4. odontogramme et documents récents ;
+5. note clinique à terminer et signer ;
+6. consommables et traçabilité de stérilisation ;
+7. consignes après-soins dans la langue du patient.
+
+Les repères de la séance indiquent ce qui mérite une vérification, mais ne signent rien et ne remplacent pas le jugement clinique. Chaque action reste enregistrée dans son module d’origine. Une fiche archivée ou inactive est consultable seulement selon les droits affichés.
 
 ## Questionnaire médical
 
@@ -344,6 +415,12 @@ Ouvrez un fichier pour le consulter. Chaque consultation est contrôlée et jour
 Les fichiers restent privés sur le serveur du cabinet et sont inclus dans les sauvegardes. Il n’existe actuellement ni annotation ni mesure intégrée, et le logiciel n’offre pas encore de visualiseur DICOM spécialisé.
 
 # Facturation et paiements
+
+## Facturer rapidement les actes terminés
+
+Ouvrez **Factures** : la zone **Actes prêts à facturer** regroupe les patients ayant au moins un acte terminé qui n’apparaît encore sur aucune facture. Chaque ligne indique le nombre d’actes et la période concernée. Cliquez sur **Facturer maintenant** pour ouvrir directement la préparation de facture du bon patient.
+
+Le compteur du menu **Factures** inclut aussi ces actes. Il n’est donc pas nécessaire d’ouvrir chaque dossier patient pour retrouver ce qui reste à facturer. Vérifiez néanmoins les actes, dates, quantités, praticiens et tarifs avant d’émettre le document.
 
 ## Créer et émettre une facture
 
@@ -741,6 +818,46 @@ Avec le module « Multi-sites », **Paramètres > Sites** permet d’ajouter les
 
 **Paramètres > Journal d’activité** montre qui a fait quoi et quand : création de patient, facture émise, paiement, prix modifié, etc., avec le nom de la personne. Filtrez par dates, personne ou domaine ; le bouton **Historique** du dossier patient ouvre le journal de ce seul patient. L’onglet « Toutes les modifications » liste chaque changement enregistré dans la base (personne et champs modifiés, jamais leur contenu). Rien dans ce journal ne peut être modifié ni supprimé. Réservé au propriétaire et à l’administrateur technique ; les honoraires n’y apparaissent que pour le propriétaire.
 
+# Super administration de la plateforme
+
+Cette partie concerne uniquement le propriétaire de la plateforme qui vend et administre les instances. Le rôle d’opérateur est séparé des rôles du cabinet : il permet de gérer l’offre commerciale, mais ne donne jamais accès aux patients, dossiers cliniques, factures ou paiements d’un cabinet.
+
+## Créer un cabinet client
+
+1. Ouvrez **Super administration** depuis le menu du compte opérateur.
+2. Cliquez sur **Créer un cabinet**.
+3. Saisissez le nom du cabinet, le type, la langue initiale, le nom et l’adresse courriel du propriétaire.
+4. Indiquez si le propriétaire est praticien.
+5. Choisissez une période d’essai ou le statut payant selon l’accord commercial.
+6. Cochez uniquement les modules achetés ou inclus dans l’essai.
+7. Créez le cabinet, puis copiez le lien d’activation unique.
+8. Envoyez le lien au propriétaire par un canal sûr. Il expire après sept jours et lui permet de choisir lui-même son mot de passe.
+
+L’opérateur ne choisit pas et ne connaît jamais le mot de passe du client. Si l’adresse courriel appartient déjà à un compte, utilisez le parcours prévu pour ce compte au lieu de créer un doublon.
+
+## Modifier les fonctions vendues
+
+Sur la carte du cabinet, cliquez sur **Gérer les modules**, modifiez la sélection puis enregistrez. Les menus correspondants et les actions serveur sont activés ou retirés ensemble ; masquer seulement un bouton ne suffit pas à contrôler l’accès.
+
+Avant de retirer un module, convenez avec le client du traitement des tâches en cours et des exports nécessaires. Les données historiques ne doivent pas être supprimées pour transformer une offre commerciale.
+
+## Gérer les demandes et périodes d’essai
+
+La page publique **Demander un essai** recueille le cabinet, le contact, le téléphone, l’adresse courriel et les renseignements commerciaux utiles. Dans **Super administration > Demandes d’essai** :
+
+1. ouvrez la demande et contactez la personne par téléphone, WhatsApp ou courriel ;
+2. marquez-la contactée ou refusée, ou choisissez de créer le cabinet d’essai ;
+3. vérifiez les données préremplies, la durée et les modules inclus ;
+4. créez le cabinet puis transmettez le lien d’activation au propriétaire.
+
+La carte d’un cabinet indique son offre, la fin de l’essai et des compteurs d’utilisation sans contenu patient. L’opérateur peut prolonger ou démarrer un essai et convertir le cabinet en offre payante.
+
+À l’expiration, le personnel conserve la consultation, les rapports et les exports, mais les modifications sont bloquées. La réservation publique et les rappels WhatsApp automatiques s’arrêtent également. Les données ne sont jamais supprimées à la fin de l’essai ; une prolongation ou le passage en offre payante rétablit les actions autorisées.
+
+## Limites de la super administration
+
+L’espace montre seulement les informations commerciales nécessaires : identité du cabinet, propriétaire, statut et modules attribués. Pour dépanner une fonction, demandez au client les messages d’erreur et les journaux techniques appropriés ; ne demandez jamais son mot de passe ni une copie non sécurisée de données patient.
+
 # Sécurité du compte
 
 ## Activer la vérification en deux étapes
@@ -776,13 +893,57 @@ Les liens sont temporaires et à usage unique. Pour un téléphone perdu, l’ad
 
 L’interface s’adapte aux téléphones, tablettes et ordinateurs. La caméra peut être utilisée pour les documents cliniques et, selon le navigateur, les codes de stock.
 
-Le serveur du cabinet peut fonctionner sans Internet sur le réseau local. En revanche :
+## Ce que signifie « sans Internet »
 
-- le téléphone ou l’ordinateur doit toujours joindre le serveur ;
-- aucune donnée patient n’est enregistrée hors connexion sur l’appareil ;
-- aucune saisie hors connexion n’est mise en attente ;
-- si la bannière de déconnexion apparaît, arrêtez la saisie et réessayez après le retour du serveur ;
-- les liens WhatsApp et les fonctions publiques extérieures peuvent nécessiter Internet.
+Dans une installation locale, un ordinateur du cabinet exécute le serveur et conserve la base de données ainsi que les documents. Les autres appareils l’ouvrent par le réseau Wi-Fi ou filaire du cabinet. Une coupure d’Internet n’arrête donc pas le travail interne tant que le serveur et le réseau local fonctionnent.
+
+| Situation | Résultat |
+| --- | --- |
+| Internet est coupé, mais le serveur et le Wi-Fi fonctionnent | Agenda, réception, patients, clinique, factures, caisse, stock, rapports et impressions continuent localement |
+| Le Wi-Fi est coupé ou le serveur est éteint | L’application devient inaccessible ; aucune saisie n’est enregistrée ni mise en attente |
+| Internet revient avec une copie cloud jumelée | Les changements en attente se synchronisent automatiquement |
+| Un patient essaie le portail depuis chez lui sans copie cloud accessible | Le portail, la réservation et la page publique ne sont pas accessibles |
+
+L’application installée sur l’écran d’accueil reste une interface vers le serveur. Aucune donnée patient, clinique ou financière n’est stockée hors connexion sur le téléphone ou l’ordinateur, et aucune file d’écriture locale n’existe. Cette règle évite les copies divergentes et les numéros de facture concurrents.
+
+## Installer l’accès sur un téléphone ou une tablette
+
+1. Connectez l’appareil au Wi-Fi du cabinet.
+2. Ouvrez l’adresse HTTPS du serveur, par exemple `https://192.168.1.8`.
+3. Si l’installation locale utilise son propre certificat, installez d’abord le certificat du cabinet depuis `http://192.168.1.8/ca.crt`, puis accordez-lui la confiance selon le système.
+4. Dans Safari ou Chrome, choisissez **Ajouter à l’écran d’accueil**.
+5. Ouvrez l’icône créée et connectez-vous avec votre propre compte.
+
+N’écrivez pas l’adresse Internet dans le Terminal et ne copiez pas la syntaxe Markdown d’un lien. L’adresse se saisit directement dans la barre d’adresse du navigateur. Utilisez l’adresse IP réelle du serveur ; elle doit être réservée dans le routeur pour ne pas changer.
+
+## Installer le serveur sur Windows ou macOS
+
+Le paquet hors connexion dépend du processeur :
+
+- Windows Intel/AMD : `cabinet-offline-windows-amd64.zip` ;
+- Mac Intel : `cabinet-offline-amd64.tar.gz` ;
+- Mac Apple Silicon M1, M2, M3 ou M4 : `cabinet-offline-arm64.tar.gz`.
+
+Conservez aussi le fichier `.sha256` portant le même nom pour vérifier que le paquet n’a pas été altéré. Docker Desktop doit être installé et démarré.
+
+Après extraction :
+
+- sur Windows, ouvrez PowerShell dans le dossier `cabinet-offline`, puis exécutez `powershell -ExecutionPolicy Bypass -File .\install.ps1` ;
+- sur macOS, ouvrez le Terminal dans le dossier `cabinet-offline`, puis exécutez `./install.sh`.
+
+Le script demande l’adresse IP du serveur, charge les images incluses et démarre la base, l’application, le proxy HTTPS et les sauvegardes. Si le port 80 est déjà utilisé, arrêtez l’autre serveur Web ou configurez un port libre avant de relancer ; ne supprimez pas un conteneur ou un service inconnu sans l’identifier.
+
+La procédure complète, y compris le certificat, le jumelage cloud, les sauvegardes, les mises à jour et la restauration, se trouve dans le [guide d’installation du cabinet](./INSTALLATION-CABINET.md).
+
+## Où sont conservées les données
+
+- La base PostgreSQL du serveur contient les données structurées.
+- Le stockage privé du serveur contient les images et documents cliniques.
+- Les sauvegardes quotidiennes contiennent les deux ensembles et leur empreinte de contrôle.
+- Les téléphones et postes clients ne conservent pas de copie de travail hors connexion.
+- Avec le mode cloud jumelé, une copie synchronisée est conservée dans l’infrastructure cloud selon la configuration du déploiement.
+
+Copiez régulièrement les sauvegardes sur un support externe chiffré et testez une restauration. Une sauvegarde laissée uniquement sur le même disque que le serveur ne protège ni contre la panne du disque, ni contre le vol.
 
 # Parcours quotidiens recommandés
 
@@ -830,27 +991,38 @@ Le serveur du cabinet peut fonctionner sans Internet sur le réseau local. En re
 
 # Fonctions prévues mais non disponibles
 
-Les fonctions suivantes ne doivent pas être promises comme disponibles :
+Les fonctions suivantes appartiennent à la feuille de route et ne doivent pas être promises comme disponibles :
 
-- accès complet au serveur du cabinet depuis Internet sans configuration réseau supplémentaire ;
-- paiement en ligne dans le portail ;
-- envoi automatique par SMS (les rappels WhatsApp automatiques existent avec leur module) ;
-- signature électronique du consentement de traitement ;
-- dossier parodontal graphique et odontogramme des dents temporaires ;
-- annotations, mesures et visualiseur DICOM spécialisé ;
-- accès familial ou tuteur dans le portail ;
-- campagnes marketing avec consentement ;
-- gestion des travaux de laboratoire ;
-- pièces jointes et récurrence pour les dépenses ;
-- facturation à un tiers et facturation familiale ;
-- gestion complète de plusieurs établissements ou entités juridiques dans l’interface ;
-- intégrations FHIR ou synchronisation avec des services externes.
+| Domaine | Non disponible actuellement |
+| --- | --- |
+| Accès et portail | Accès Internet au serveur local sans configuration sécurisée, paiement en ligne, accès familial ou tuteur |
+| Communication | Envoi automatique par SMS et campagnes marketing avec gestion du consentement ; les rappels WhatsApp automatiques existent déjà selon module |
+| Clinique | Signature électronique du consentement, dossier parodontal graphique, dents temporaires, annotations et mesures d’images, visualiseur DICOM spécialisé |
+| Financement | Demande de financement à un organisme externe et paiement en ligne ; les devis, échéanciers et acomptes internes existent déjà |
+| Formulaires | Créateur général de formulaires patient ; le questionnaire médical versionné existe déjà |
+| Opérations | Suivi complet des travaux de laboratoire, maintenance des équipements, pièces jointes et récurrence des dépenses |
+| Finance avancée | Facturation familiale, facturation à un tiers et analyse détaillée de rentabilité par fauteuil, traitement ou site |
+| Entreprise | Entités juridiques multiples, consolidation financière inter-cabinets, API publique et intégrations FHIR ; le mode multi-sites opérationnel existe déjà selon module |
+| Plateforme SaaS | Plans tarifaires, limites d’usage, facturation récurrente, paiement du client et webhooks ; les demandes d’essai, périodes d’essai, modules et créations de cabinets existent déjà |
+
+La file de salle d’attente, les compteurs de tâches, les permissions personnalisées et le choix commercial des modules sont déjà disponibles ; ils ne font plus partie de cette liste.
 
 # Résolution des problèmes courants
 
+## Diagnostic rapide
+
+| Symptôme | Première vérification |
+| --- | --- |
+| Un compteur ne disparaît pas | Ouvrez sa liste et terminez réellement la tâche ; le compteur se rafraîchit ensuite au plus tard au prochain retour dans l’application |
+| `ERR_SSL_PROTOCOL_ERROR` sur une adresse IP | Vérifiez que le proxy du cabinet est démarré et que vous utilisez l’adresse et le protocole indiqués par l’installateur |
+| Le navigateur avertit que le certificat n’est pas fiable | Installez `http://<IP-du-serveur>/ca.crt`, accordez-lui la confiance, puis rouvrez l’adresse HTTPS |
+| Docker indique que le port 80 est déjà utilisé | Identifiez le service qui occupe le port 80 et arrêtez-le ou changez sa configuration avant de relancer le cabinet |
+| Le serveur fonctionne sur lui-même, mais pas sur les autres appareils | Vérifiez qu’ils utilisent le même réseau, la bonne IP fixe et qu’un pare-feu ne bloque pas l’accès |
+| Un menu acheté reste absent | Vérifiez d’abord le module du cabinet, puis les autorisations du rôle et reconnectez le compte |
+
 ## Une fonction ou un bouton est absent
 
-Vérifiez le rôle du compte dans **Paramètres > Équipe** et les autorisations dans **Paramètres > Rôles**. Une fonction peut aussi être cachée parce que le patient est archivé, qu’un document est déjà émis ou qu’une étape précédente n’est pas terminée.
+Vérifiez le module commercial du cabinet, le rôle du compte dans **Paramètres > Équipe** et les autorisations dans **Paramètres > Rôles**. Une fonction peut aussi être cachée parce que le patient est archivé, qu’un document est déjà émis ou qu’une étape précédente n’est pas terminée.
 
 ## Une action est refusée
 

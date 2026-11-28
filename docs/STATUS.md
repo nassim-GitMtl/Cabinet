@@ -4,7 +4,7 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-11-28 by Claude (session 55 — free trials and trial requests).
+Last updated: 2026-11-28 by Codex (session 56 — commercial completion backlog and optimized user guide).
 
 ## Recently completed: offline clinic computer + cloud sync
 
@@ -690,6 +690,17 @@ none self-hosted; production has `REGISTRATION_MODE=first-only`, so new clinics 
 **Not browser-checked yet** (another agent was editing the folder; committed only these files). Next session: open
 `/essai`, submit, create the clinic from the console, check the banner and the read-only mode after setting a past end.
 
+Session 56 (Codex): reconciled the user's ten commercial priorities with the implemented product and replaced the
+obsolete short list with an ordered, honest completion backlog. Each item now separates existing behavior from its
+remaining sellable scope, so future `continue` turns do not rebuild finished modules or mark partial suites complete.
+The French user guide was expanded and reorganized for daily use (quick navigation, notification counters, direct
+invoicing, editable booking requests, visit cockpit, platform module/trial administration, and detailed Windows/macOS
+offline installation and data-storage guidance), then regenerated as a polished 37-page A4 PDF with a clickable table
+of contents. PDF validation: all 37 pages rendered and visually reviewed, 73 link annotations, no blank pages, and the
+new trial text is extractable. Verification: 253/253 tests, typecheck, full lint and the Webpack production build are
+green. The required standard Turbopack build was retried normally and outside the sandbox; both reached the unchanged
+runner-only CSS helper-port `EPERM` already documented in prior sessions.
+
 ## Requirement coverage map
 
 Legend: ✅ implemented and verified · 🟡 implemented, awaiting validation · 🔌 integration-dependent · ⏳ planned · ⛔ out of scope (reason)
@@ -746,18 +757,47 @@ Distinctive product pillars to preserve in future work:
 
 ## Next steps (in order)
 
-Launch essentials first (user decision 2026-11-20), then the patient features.
+Commercial completion order confirmed by the user on 2026-11-28. Each `continue` takes the first unchecked item and
+finishes one safe, testable vertical slice end to end; an item stays unchecked until every remaining deliverable listed
+for it is complete.
 
-1. ✅ Internet access for patients: Neon + VPS and native Vercel + Neon + private Blob deployments provide a public domain,
-   HTTPS and `PUBLIC_APP_URL`; configuration and operation are documented in `docs/DEPLOYMENT-NEON.md` and
-   `docs/DEPLOYMENT-VERCEL.md`. A tunnel for the offline clinic-server variant remains an optional later deployment path.
-2. ✅ Visual treatment journey (§12A, §21): clinician-selected images and milestones in the patient portal, with explicit
-   consent, plain-language context and revocable access (session 46). Later: aftercare instructions as journey items,
-   push the journey link in the after-visit follow-up message.
-3. ✅ Chairside visit cockpit (§7, §12, §14): one guided screen for alerts, planned work, odontogram, note, consumable trace
-   and the aftercare draft, without replacing clinician decisions (session 49).
-4. Marketing consent & campaigns (§8, §20): opt-in with evidence, campaign lists only for opted-in patients.
-5. Guardian/family portal (§6, §21): exact delegated permissions without leaking one member's record to another.
+1. [ ] **Waiting-room queue enhancement.** Existing: forward-only arrived → waiting → in-treatment → completed states,
+   global task counter and today’s reception screen. Remaining: live elapsed-wait indicators, manual priority with a
+   required reason, call/recall and room/chair assignment, safe transfer between practitioners/sites, and a privacy-safe
+   waiting-room display that never exposes clinical information.
+2. [ ] **Patient forms and digital consent.** Existing: versioned medical questionnaire through staff, tablet and portal;
+   exact patient-controlled inter-clinic sharing consent. Remaining: multilingual form builder, reusable intake/clinical
+   templates, assignment and completion tracking, immutable consent documents, patient/staff/witness signatures,
+   withdrawal/correction workflow, signed PDF and evidence/audit export.
+3. [ ] **Treatment financing.** Existing: accepted estimates, internal installment schedules, deposits and installment
+   receipts/reminders. Remaining: compare financing options, configurable deposits/fees within validated local rules,
+   financing agreement and consent, plan status and delinquency workflow, patient portal view/payment-provider boundary,
+   and an adapter for external lenders without inventing an approval or exposing clinical data.
+4. [ ] **Profitability analytics.** Build permission-gated contribution-margin reporting from real invoice, collection,
+   honorarium, laboratory and consumed-stock costs; show the exact basis and period for each metric; compare service,
+   practitioner, chair and site without mixing currencies or presenting estimates as accounting profit.
+5. [ ] **Clinical Pro completion.** Existing: permanent-FDI findings/history, signed clinical notes, private images/files,
+   before/after pairs and DICOM upload. Remaining: primary visual odontogram, periodontal chart, prescriptions with
+   immutable issuance/corrections, image annotations and measurements, and a secure DICOM viewer.
+6. [ ] **Operations completion.** Existing: inventory, FEFO lots, purchase orders/receiving, suppliers, reorder suggestions,
+   sterilization cycles and traceability. Remaining: reorder suggestion → order workflow, returns and supplier balances,
+   laboratory cases with due dates/status/cost/attachments, and equipment maintenance schedules, incidents and service log.
+7. [ ] **Patient Experience completion.** Existing: portal, medical questionnaire, automatic WhatsApp reminders, manual
+   follow-ups and visual treatment journey. Remaining: guardian/family access with exact per-patient scopes, consolidated
+   family appointments/balances without record leakage, aftercare journey items and journey links in follow-ups, and
+   patient notification preferences/history plus evidence-backed marketing consent and opted-in campaign lists.
+8. [ ] **Enterprise completion.** Existing: multiple operational sites, custom permissions, immutable activity/change logs
+   and clinic switching. Remaining: multiple legal entities/branches, scoped enterprise roles, audit export, documented
+   versioned API with service credentials/webhooks, and consolidated analytics that preserve tenant, site, entity and
+   currency boundaries.
+9. [ ] **SaaS subscription control.** Existing: operator-only clinic provisioning, enforced module entitlements, trial
+   requests, trial periods/extension/paid conversion, expiry read-only mode and metadata-only usage counts. Remaining:
+   plan/pricing catalogue, subscription lifecycle, explicit usage limits, provider checkout/customer portal, idempotent
+   signed billing webhooks, invoice/payment/dunning state, suspension/reactivation and commercial reporting.
+10. [ ] **Core commercial hardening.** Patients, agenda, reception, invoices, payments and reports are implemented.
+    Complete production onboarding, empty/demo-state separation, accessibility and cross-device E2E coverage, performance
+    budgets, observability/alerts, backup/restore drills, migration/rollback rehearsal, data export/retention controls and
+    locally reviewed invoice/legal configuration before general sale.
 
 Not doable in code (user/accountant): validate the mandatory invoice mentions and retention rules with an Algerian
 accountant; run a timed restore exercise on the real clinic server.
