@@ -48,6 +48,9 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
     endTime: timeInZone(item.endsAt, ctx.organization.timezone),
     date: todayInZone(ctx.organization.timezone, item.startsAt),
     durationMin: Math.round((item.endsAt.getTime() - item.startsAt.getTime()) / 60_000),
+    waitingSince: (item.waitingAt ?? item.arrivedAt)?.toISOString() ?? null,
+    lastCalledAt: item.lastCalledAt?.toISOString() ?? null,
+    callCount: Number(item.callCount),
   }));
   const setupView = {
     providers: setup.providers.map((provider) => ({ value: provider.id, label: [provider.title, provider.displayName].filter(Boolean).join(" ") })),

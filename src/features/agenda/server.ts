@@ -1,10 +1,11 @@
 import "server-only";
-import { and, asc, desc, eq, gt, gte, isNull, lt, ne, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, isNull, lt, ne, or, sql } from "drizzle-orm";
 import { audit } from "@/server/audit";
 import { requirePermission, tenantTx, type ClinicContext } from "@/server/auth/context";
 import type { Tx } from "@/server/db/client";
-import { appointments, appointmentTypes, branches, chairs, memberships, patients, timeOff, workingHours } from "@/server/db/schema";
+import { appointmentQueueEvents, appointments, appointmentTypes, branches, chairs, memberships, patients, timeOff, workingHours } from "@/server/db/schema";
 import { currentSiteId } from "@/server/sites";
+import { nextCounter } from "@/server/db/tenant";
 import { isoWeekday, timeInZone, todayInZone, zonedToUtc } from "@/lib/dates";
 
 export class AgendaError extends Error {
@@ -204,13 +205,19 @@ export async function setVisitStatus(ctx: ClinicContext, id: string, next: Visit
     if (a.schedulingStatus !== "booked") throw new AgendaError("invalidState");
     if (VISIT_FLOW.indexOf(next) <= VISIT_FLOW.indexOf(a.visitStatus)) throw new AgendaError("invalidState");
     const now = new Date();
+    const ticketDate = a.queueTicketDate ?? todayInZone(ctx.organization.timezone, now);
+    const ticketNumber = a.queueTicketNumber ?? await nextCounter(tx, ctx.organizationId, `waiting-room:${ticketDate}`);
     await tx
       .update(appointments)
       .set({
         visitStatus: next,
         arrivedAt: a.arrivedAt ?? (next !== "not_arrived" ? now : null),
+        waitingAt: a.waitingAt ?? (VISIT_FLOW.indexOf(next) >= VISIT_FLOW.indexOf("waiting") ? now : null),
         treatmentStartedAt: next === "in_treatment" || next === "completed" ? (a.treatmentStartedAt ?? now) : a.treatmentStartedAt,
         completedAt: next === "completed" ? now : a.completedAt,
+        queueChairId: a.queueChairId ?? a.chairId,
+        queueTicketDate: ticketDate,
+        queueTicketNumber: ticketNumber,
         updatedAt: now,
         version: sql`${appointments.version} + 1`,
       })
@@ -229,14 +236,29 @@ const listSelect = {
   notes: appointments.notes,
   version: appointments.version,
   arrivedAt: appointments.arrivedAt,
+  waitingAt: appointments.waitingAt,
   treatmentStartedAt: appointments.treatmentStartedAt,
   completedAt: appointments.completedAt,
+  queuePriority: appointments.queuePriority,
+  queuePriorityReason: appointments.queuePriorityReason,
+  queueChairId: appointments.queueChairId,
+  queueChairName: sql<string | null>`(select qc.name from chairs qc where qc.id = appointments.queue_chair_id)`,
+  queueTicketNumber: appointments.queueTicketNumber,
+  lastCalledAt: sql<Date | null>`(
+    select max(qe.created_at) from appointment_queue_events qe
+     where qe.appointment_id = appointments.id and qe.kind in ('called', 'recalled')
+  )`,
+  callCount: sql<number>`(
+    select count(*)::int from appointment_queue_events qe
+     where qe.appointment_id = appointments.id and qe.kind in ('called', 'recalled')
+  )`,
   patientId: patients.id,
   patientNumber: patients.patientNumber,
   firstName: patients.firstName,
   lastName: patients.lastName,
   phone: patients.phone,
   providerId: appointments.providerId,
+  branchId: appointments.branchId,
   providerName: memberships.displayName,
   providerTitle: memberships.title,
   chairId: appointments.chairId,
@@ -272,6 +294,220 @@ export async function listAppointments(ctx: ClinicContext, from: Date, to: Date,
 }
 
 export type AgendaItem = Awaited<ReturnType<typeof listAppointments>>[number];
+
+export type QueuePriority = "standard" | "urgent";
+
+function queueReason(reason: string) {
+  const value = reason.trim();
+  if (value.length < 3) throw new AgendaError("queueReasonRequired");
+  if (value.length > 300) throw new AgendaError("queueReasonTooLong");
+  return value;
+}
+
+function activeQueue(status: VisitStatus) {
+  return status === "arrived" || status === "waiting";
+}
+
+/** Manual priority is explicit, reasoned and visible only to staff. */
+export async function setQueuePriority(ctx: ClinicContext, id: string, priority: QueuePriority, reason: string) {
+  requirePermission(ctx, "appointment.manage");
+  const cleanReason = queueReason(reason);
+  return tenantTx(ctx, async (tx) => {
+    const [a] = await tx.select().from(appointments).where(eq(appointments.id, id)).for("update");
+    if (!a) throw new AgendaError("notFound");
+    if (a.schedulingStatus !== "booked" || !activeQueue(a.visitStatus)) throw new AgendaError("queueInactive");
+    const now = new Date();
+    await tx.update(appointments).set({
+      queuePriority: priority,
+      queuePriorityReason: cleanReason,
+      queuePrioritySetAt: now,
+      queuePrioritySetByUserId: ctx.userId,
+      updatedAt: now,
+      version: sql`${appointments.version} + 1`,
+    }).where(eq(appointments.id, id));
+    await tx.insert(appointmentQueueEvents).values({
+      organizationId: ctx.organizationId,
+      appointmentId: id,
+      kind: "priority_changed",
+      priority,
+      reason: cleanReason,
+      actorUserId: ctx.userId,
+    });
+    await audit(tx, { ...staff(ctx), action: "appointment.queue_priority_changed", entityType: "appointment", entityId: id, patientId: a.patientId, metadata: { priority } });
+  });
+}
+
+/** Assigns the operational chair/room without rewriting the originally scheduled resource. */
+export async function assignQueueChair(ctx: ClinicContext, id: string, chairId: string | null) {
+  requirePermission(ctx, "appointment.manage");
+  return tenantTx(ctx, async (tx) => {
+    const [a] = await tx.select().from(appointments).where(eq(appointments.id, id)).for("update");
+    if (!a) throw new AgendaError("notFound");
+    if (a.schedulingStatus !== "booked" || !activeQueue(a.visitStatus)) throw new AgendaError("queueInactive");
+    if (chairId) {
+      const [chair] = await tx.select({ id: chairs.id }).from(chairs)
+        .where(and(eq(chairs.id, chairId), eq(chairs.branchId, a.branchId), eq(chairs.isActive, true))).limit(1);
+      if (!chair) throw new AgendaError("queueChairUnavailable");
+    }
+    const now = new Date();
+    await tx.update(appointments).set({ queueChairId: chairId, updatedAt: now, version: sql`${appointments.version} + 1` }).where(eq(appointments.id, id));
+    await tx.insert(appointmentQueueEvents).values({
+      organizationId: ctx.organizationId,
+      appointmentId: id,
+      kind: "assigned",
+      branchId: a.branchId,
+      chairId,
+      actorUserId: ctx.userId,
+    });
+    await audit(tx, { ...staff(ctx), action: "appointment.queue_chair_assigned", entityType: "appointment", entityId: id, patientId: a.patientId, metadata: { fromChairId: a.queueChairId, toChairId: chairId } });
+  });
+}
+
+/** Calls a waiting ticket; subsequent calls are recorded as recalls. */
+export async function callQueueTicket(ctx: ClinicContext, id: string) {
+  requirePermission(ctx, "appointment.manage");
+  return tenantTx(ctx, async (tx) => {
+    const [a] = await tx.select().from(appointments).where(eq(appointments.id, id)).for("update");
+    if (!a) throw new AgendaError("notFound");
+    if (a.schedulingStatus !== "booked" || a.visitStatus !== "waiting" || !a.queueTicketNumber) throw new AgendaError("queueInactive");
+    if (!a.queueChairId) throw new AgendaError("queueChairRequired");
+    const [chair] = await tx.select({ id: chairs.id, name: chairs.name }).from(chairs)
+      .where(and(eq(chairs.id, a.queueChairId), eq(chairs.branchId, a.branchId), eq(chairs.isActive, true))).limit(1);
+    if (!chair) throw new AgendaError("queueChairUnavailable");
+    const [prior] = await tx.select({ id: appointmentQueueEvents.id }).from(appointmentQueueEvents)
+      .where(and(eq(appointmentQueueEvents.appointmentId, id), inArray(appointmentQueueEvents.kind, ["called", "recalled"]))).limit(1);
+    const kind = prior ? "recalled" as const : "called" as const;
+    await tx.insert(appointmentQueueEvents).values({
+      organizationId: ctx.organizationId,
+      appointmentId: id,
+      kind,
+      branchId: a.branchId,
+      chairId: chair.id,
+      destinationLabel: chair.name,
+      actorUserId: ctx.userId,
+    });
+    await tx.update(appointments).set({ updatedAt: new Date(), version: sql`${appointments.version} + 1` }).where(eq(appointments.id, id));
+    await audit(tx, {
+      ...staff(ctx),
+      action: prior ? "appointment.queue_recalled" : "appointment.queue_called",
+      entityType: "appointment",
+      entityId: id,
+      patientId: a.patientId,
+      metadata: { chairId: chair.id },
+    });
+    return kind;
+  });
+}
+
+export type QueueTransferInput = { branchId: string; providerId: string; chairId: string | null; reason: string };
+
+/** Transfers a waiting patient only to an active, accessible site, practitioner and chair. */
+export async function transferQueueAppointment(ctx: ClinicContext, id: string, input: QueueTransferInput) {
+  requirePermission(ctx, "appointment.manage");
+  const cleanReason = queueReason(input.reason);
+  try {
+    return await tenantTx(ctx, async (tx) => {
+      const [a] = await tx.select().from(appointments).where(eq(appointments.id, id)).for("update");
+      if (!a) throw new AgendaError("notFound");
+      if (a.schedulingStatus !== "booked" || !activeQueue(a.visitStatus)) throw new AgendaError("queueInactive");
+      const accessibleSiteIds = ctx.sites.length ? ctx.sites.map((site) => site.id) : [await currentSiteId(tx, ctx)];
+      if (!accessibleSiteIds.includes(input.branchId)) throw new AgendaError("queueSiteUnavailable");
+      const [branch] = await tx.select({ id: branches.id }).from(branches)
+        .where(and(eq(branches.id, input.branchId), eq(branches.isActive, true))).limit(1);
+      if (!branch) throw new AgendaError("queueSiteUnavailable");
+      const [provider] = await tx.select({ id: memberships.id, branchIds: memberships.branchIds }).from(memberships)
+        .where(and(eq(memberships.id, input.providerId), eq(memberships.isProvider, true), eq(memberships.status, "active"))).limit(1);
+      if (!provider || (provider.branchIds && !provider.branchIds.includes(input.branchId))) throw new AgendaError("providerUnavailable");
+      if (input.chairId) {
+        const [chair] = await tx.select({ id: chairs.id }).from(chairs)
+          .where(and(eq(chairs.id, input.chairId), eq(chairs.branchId, input.branchId), eq(chairs.isActive, true))).limit(1);
+        if (!chair) throw new AgendaError("queueChairUnavailable");
+      }
+      const now = new Date();
+      await tx.update(appointments).set({
+        branchId: input.branchId,
+        providerId: input.providerId,
+        chairId: input.branchId === a.branchId ? a.chairId : null,
+        queueChairId: input.chairId,
+        updatedAt: now,
+        version: sql`${appointments.version} + 1`,
+      }).where(eq(appointments.id, id));
+      await tx.insert(appointmentQueueEvents).values({
+        organizationId: ctx.organizationId,
+        appointmentId: id,
+        kind: "transferred",
+        branchId: input.branchId,
+        providerId: input.providerId,
+        chairId: input.chairId,
+        reason: cleanReason,
+        actorUserId: ctx.userId,
+      });
+      await audit(tx, {
+        ...staff(ctx),
+        action: "appointment.queue_transferred",
+        entityType: "appointment",
+        entityId: id,
+        patientId: a.patientId,
+        metadata: { fromBranchId: a.branchId, toBranchId: input.branchId, fromProviderId: a.providerId, toProviderId: input.providerId, toChairId: input.chairId },
+      });
+    });
+  } catch (err) {
+    throw conflictFrom(err) ?? err;
+  }
+}
+
+/** Data used by queue assignment and transfer controls, limited to sites the member may access. */
+export async function getQueueSetup(ctx: ClinicContext) {
+  requirePermission(ctx, "appointment.read");
+  return tenantTx(ctx, async (tx) => {
+    const fallback = await currentSiteId(tx, ctx);
+    const allowed = ctx.sites.length ? ctx.sites.map((site) => site.id) : [fallback];
+    const [siteRows, chairRows, providerRows] = await Promise.all([
+      tx.select({ id: branches.id, name: branches.name }).from(branches).where(and(eq(branches.isActive, true), inArray(branches.id, allowed))).orderBy(asc(branches.createdAt)),
+      tx.select({ id: chairs.id, name: chairs.name, branchId: chairs.branchId }).from(chairs).where(and(eq(chairs.isActive, true), inArray(chairs.branchId, allowed))).orderBy(asc(chairs.sortOrder), asc(chairs.name)),
+      tx.select({ id: memberships.id, name: memberships.displayName, title: memberships.title, branchIds: memberships.branchIds }).from(memberships)
+        .where(and(eq(memberships.isProvider, true), eq(memberships.status, "active"))).orderBy(asc(memberships.displayName)),
+    ]);
+    return { sites: siteRows, chairs: chairRows, providers: providerRows };
+  });
+}
+
+/** Privacy-safe display: tickets and destinations only, never patient, phone, notes, priority or reasons. */
+export async function getWaitingRoomBoard(ctx: ClinicContext) {
+  requirePermission(ctx, "appointment.read");
+  return tenantTx(ctx, async (tx) => {
+    const branchId = await currentSiteId(tx, ctx);
+    const date = todayInZone(ctx.organization.timezone);
+    const [site] = await tx.select({ name: branches.name }).from(branches).where(eq(branches.id, branchId)).limit(1);
+    const waiting = await tx.select({ ticketNumber: appointments.queueTicketNumber }).from(appointments)
+      .where(and(
+        eq(appointments.branchId, branchId),
+        eq(appointments.queueTicketDate, date),
+        inArray(appointments.visitStatus, ["arrived", "waiting"]),
+        eq(appointments.schedulingStatus, "booked"),
+      )).orderBy(asc(appointments.queueTicketNumber));
+    const recent = await tx.select({
+      appointmentId: appointmentQueueEvents.appointmentId,
+      ticketNumber: appointments.queueTicketNumber,
+      destination: appointmentQueueEvents.destinationLabel,
+      calledAt: appointmentQueueEvents.createdAt,
+    }).from(appointmentQueueEvents)
+      .innerJoin(appointments, eq(appointments.id, appointmentQueueEvents.appointmentId))
+      .where(and(
+        eq(appointmentQueueEvents.branchId, branchId),
+        inArray(appointmentQueueEvents.kind, ["called", "recalled"]),
+        gt(appointmentQueueEvents.createdAt, new Date(Date.now() - 10 * 60_000)),
+      )).orderBy(desc(appointmentQueueEvents.createdAt)).limit(20);
+    const seen = new Set<string>();
+    const calls = recent.filter((row) => row.ticketNumber && row.destination && !seen.has(row.appointmentId) && seen.add(row.appointmentId)).slice(0, 6);
+    return {
+      clinicName: ctx.organization.name,
+      siteName: site?.name ?? ctx.organization.name,
+      waitingTickets: waiting.flatMap((row) => row.ticketNumber ? [row.ticketNumber] : []),
+      calls: calls.map(({ ticketNumber, destination, calledAt }) => ({ ticketNumber: ticketNumber!, destination: destination!, calledAt })),
+    };
+  });
+}
 
 export async function getAppointment(ctx: ClinicContext, id: string) {
   requirePermission(ctx, "appointment.read");

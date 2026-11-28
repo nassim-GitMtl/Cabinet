@@ -7,6 +7,7 @@ import {
   jsonb,
   pgEnum,
   pgTable,
+  date,
   smallint,
   text,
   time,
@@ -93,6 +94,8 @@ export const timeOff = pgTable(
 export const schedulingStatus = pgEnum("scheduling_status", ["requested", "booked", "cancelled", "no_show"]);
 export const confirmationStatus = pgEnum("confirmation_status", ["pending", "confirmed", "declined", "reschedule_requested"]);
 export const visitStatus = pgEnum("visit_status", ["not_arrived", "arrived", "waiting", "in_treatment", "completed"]);
+export const queuePriority = pgEnum("queue_priority", ["standard", "urgent"]);
+export const queueEventKind = pgEnum("queue_event_kind", ["priority_changed", "assigned", "called", "recalled", "transferred"]);
 
 export const appointments = pgTable(
   "appointments",
@@ -120,8 +123,16 @@ export const appointments = pgTable(
     cancellationReason: text("cancellation_reason"),
     cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
     arrivedAt: timestamp("arrived_at", { withTimezone: true }),
+    waitingAt: timestamp("waiting_at", { withTimezone: true }),
     treatmentStartedAt: timestamp("treatment_started_at", { withTimezone: true }),
     completedAt: timestamp("completed_at", { withTimezone: true }),
+    queuePriority: queuePriority("queue_priority").notNull().default("standard"),
+    queuePriorityReason: text("queue_priority_reason"),
+    queuePrioritySetAt: timestamp("queue_priority_set_at", { withTimezone: true }),
+    queuePrioritySetByUserId: uuid("queue_priority_set_by_user_id").references(() => users.id),
+    queueChairId: uuid("queue_chair_id").references(() => chairs.id),
+    queueTicketDate: date("queue_ticket_date"),
+    queueTicketNumber: integer("queue_ticket_number"),
     outsideHoursOverride: boolean("outside_hours_override").notNull().default(false),
     createdByUserId: uuid("created_by_user_id")
       .notNull()
@@ -133,6 +144,49 @@ export const appointments = pgTable(
   (t) => [
     index("appointments_org_start_idx").on(t.organizationId, t.startsAt),
     index("appointments_patient_idx").on(t.organizationId, t.patientId, t.startsAt),
+    uniqueIndex("appointments_queue_ticket_uq")
+      .on(t.organizationId, t.branchId, t.queueTicketDate, t.queueTicketNumber)
+      .where(sql`${t.queueTicketNumber} is not null`),
     check("appointments_order", sql`${t.endsAt} > ${t.startsAt}`),
+    check(
+      "appointments_queue_ticket_pair",
+      sql`(${t.queueTicketDate} is null and ${t.queueTicketNumber} is null) or (${t.queueTicketDate} is not null and ${t.queueTicketNumber} > 0)`,
+    ),
+    check(
+      "appointments_urgent_reason",
+      sql`${t.queuePriority} <> 'urgent' or length(trim(coalesce(${t.queuePriorityReason}, ''))) > 0`,
+    ),
+  ],
+);
+
+/** Immutable operational history for the waiting-room workflow. No clinical content belongs here. */
+export const appointmentQueueEvents = pgTable(
+  "appointment_queue_events",
+  {
+    id: id(),
+    organizationId: organizationId().references(() => organizations.id),
+    appointmentId: uuid("appointment_id").notNull().references(() => appointments.id),
+    kind: queueEventKind("kind").notNull(),
+    priority: queuePriority("priority"),
+    branchId: uuid("branch_id").references(() => branches.id),
+    providerId: uuid("provider_id").references(() => memberships.id),
+    chairId: uuid("chair_id").references(() => chairs.id),
+    /** Frozen public destination label used by the privacy-safe waiting-room display. */
+    destinationLabel: text("destination_label"),
+    /** Administrative reason; never copied into general audit metadata or the public display. */
+    reason: text("reason"),
+    actorUserId: uuid("actor_user_id").notNull().references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("appointment_queue_events_appointment_idx").on(t.organizationId, t.appointmentId, t.createdAt),
+    index("appointment_queue_events_display_idx").on(t.organizationId, t.branchId, t.createdAt),
+    check(
+      "appointment_queue_events_shape",
+      sql`(${t.kind} = 'priority_changed' and ${t.priority} is not null and length(trim(coalesce(${t.reason}, ''))) > 0)
+          or (${t.kind} = 'assigned')
+          or (${t.kind} in ('called', 'recalled') and ${t.chairId} is not null and length(trim(coalesce(${t.destinationLabel}, ''))) > 0)
+          or (${t.kind} = 'transferred' and ${t.branchId} is not null and ${t.providerId} is not null and length(trim(coalesce(${t.reason}, ''))) > 0)`,
+    ),
   ],
 );

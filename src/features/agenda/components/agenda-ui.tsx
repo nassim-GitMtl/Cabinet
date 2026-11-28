@@ -5,7 +5,7 @@ import { useActionState, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { formatPhone } from "@/lib/phone";
 import { useTranslations } from "next-intl";
-import { CalendarPlusIcon, Clock3Icon, FileTextIcon, Loader2Icon, MoveIcon, PlusIcon, SearchIcon, UserRoundIcon } from "lucide-react";
+import { ArrowRightLeftIcon, BellRingIcon, CalendarPlusIcon, Clock3Icon, FileTextIcon, Loader2Icon, MoveIcon, PlusIcon, SearchIcon, SirenIcon, UserRoundIcon } from "lucide-react";
 import { ButtonLink } from "@/components/button-link";
 import { toast } from "sonner";
 import { FormError, SelectField, SubmitButton, TextAreaField, TextField, useErrorText } from "@/components/form";
@@ -18,10 +18,14 @@ import { Label } from "@/components/ui/label";
 import { initialActionState, type ActionState } from "@/lib/action-state";
 import {
   cancelAppointmentAction,
+  callQueueAction,
   confirmationAction,
   createAppointmentAction,
   rescheduleAppointmentAction,
   searchAgendaPatientsAction,
+  queueChairAction,
+  queuePriorityAction,
+  transferQueueAction,
   visitStatusAction,
 } from "../actions";
 
@@ -29,6 +33,12 @@ export type Setup = {
   providers: Array<{ value: string; label: string }>;
   chairs: Array<{ value: string; label: string }>;
   types: Array<{ value: string; label: string; durationMin: number }>;
+};
+
+export type QueueSetup = {
+  sites: Array<{ value: string; label: string }>;
+  chairs: Array<{ value: string; label: string; branchId: string }>;
+  providers: Array<{ value: string; label: string; branchIds: string[] | null }>;
 };
 
 type PatientResult = Awaited<ReturnType<typeof searchAgendaPatientsAction>>[number];
@@ -40,6 +50,7 @@ export type AppointmentViewItem = {
   patientNumber: string;
   phone: string | null;
   providerId: string;
+  branchId: string;
   providerName: string;
   providerTitle: string | null;
   chairName: string | null;
@@ -57,6 +68,14 @@ export type AppointmentViewItem = {
   /** Clinic-local YYYY-MM-DD of the start. */
   date: string;
   durationMin: number;
+  waitingSince: string | null;
+  queuePriority: "standard" | "urgent";
+  queuePriorityReason: string | null;
+  queueChairId: string | null;
+  queueChairName: string | null;
+  queueTicketNumber: number | null;
+  lastCalledAt: string | null;
+  callCount: number;
 };
 
 /** Picking an appointment type fills in its default duration (still editable). */
@@ -205,7 +224,7 @@ const NEXT_VISIT: Record<AppointmentViewItem["visitStatus"], AppointmentViewItem
   completed: null,
 };
 
-export function AppointmentCard({ item, canManage, reception = false, setup }: { item: AppointmentViewItem; canManage: boolean; reception?: boolean; setup?: Setup }) {
+export function AppointmentCard({ item, canManage, reception = false, setup, queueSetup }: { item: AppointmentViewItem; canManage: boolean; reception?: boolean; setup?: Setup; queueSetup?: QueueSetup }) {
   const t = useTranslations("agenda");
   const tr = useTranslations();
   const [moving, setMoving] = useState(false);
@@ -235,7 +254,12 @@ export function AppointmentCard({ item, canManage, reception = false, setup }: {
           {item.typeName ? <bdi>{item.typeName}</bdi> : t("noType")}{item.chairName ? <> · <bdi>{item.chairName}</bdi></> : null}
         </span>
         {reception || item.visitStatus !== "not_arrived" ? (
-          <Badge className="mt-2" variant="secondary">{t(`visit.${item.visitStatus}`)}</Badge>
+          <span className="mt-2 flex flex-wrap items-center gap-1.5">
+            <Badge variant="secondary">{t(`visit.${item.visitStatus}`)}</Badge>
+            {item.queueTicketNumber ? <Badge variant="outline">{t("queue.ticket", { number: item.queueTicketNumber })}</Badge> : null}
+            {item.queuePriority === "urgent" ? <Badge variant="destructive"><SirenIcon aria-hidden />{t("queue.urgent")}</Badge> : null}
+            {item.waitingSince && (item.visitStatus === "arrived" || item.visitStatus === "waiting") ? <WaitingElapsed since={item.waitingSince} /> : null}
+          </span>
         ) : null}
       </button>
       {/* Reception desk: the next step in one tap (arrival, waiting room, treatment, done) without opening the card. */}
@@ -244,6 +268,9 @@ export function AppointmentCard({ item, canManage, reception = false, setup }: {
           {pending ? <Loader2Icon className="animate-spin" aria-hidden /> : null}
           {t(`visitAction.${next}`)}
         </Button>
+      ) : null}
+      {reception && canManage && queueSetup && (item.visitStatus === "arrived" || item.visitStatus === "waiting") ? (
+        <QueueControls item={item} setup={queueSetup} />
       ) : null}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto">
@@ -309,6 +336,136 @@ export function AppointmentCard({ item, canManage, reception = false, setup }: {
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+function WaitingElapsed({ since }: { since: string }) {
+  const t = useTranslations("agenda.queue");
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const minutes = Math.max(0, Math.floor((now - new Date(since).getTime()) / 60_000));
+  return <Badge variant={minutes >= 30 ? "destructive" : "outline"}><Clock3Icon aria-hidden />{t("elapsed", { minutes })}</Badge>;
+}
+
+function QueueControls({ item, setup }: { item: AppointmentViewItem; setup: QueueSetup }) {
+  const t = useTranslations("agenda.queue");
+  const errorText = useErrorText();
+  const router = useRouter();
+  const [chairId, setChairId] = useState(item.queueChairId ?? "");
+  const [pending, start] = useTransition();
+  const chairs = setup.chairs.filter((chair) => chair.branchId === item.branchId);
+  const run = (task: () => Promise<ActionState>, success?: string) => start(async () => {
+    const result = await task();
+    if (result.error) toast.error(errorText(result.error));
+    else {
+      if (success) toast.success(success);
+      router.refresh();
+    }
+  });
+  return (
+    <div className="mt-1.5 space-y-2 rounded-xl border bg-card p-2">
+      <div className="flex items-center gap-2">
+        <select
+          aria-label={t("chair")}
+          value={chairId}
+          onChange={(event) => setChairId(event.target.value)}
+          className="h-9 min-w-0 flex-1 rounded-md border bg-background px-2 text-sm"
+        >
+          <option value="">{t("unassigned")}</option>
+          {chairs.map((chair) => <option key={chair.value} value={chair.value}>{chair.label}</option>)}
+        </select>
+        <Button size="sm" variant="outline" disabled={pending || chairId === (item.queueChairId ?? "")} onClick={() => run(() => queueChairAction(item.id, chairId || null), t("assigned"))}>
+          {t("assign")}
+        </Button>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <Button
+          size="sm"
+          disabled={pending || item.visitStatus !== "waiting" || !item.queueChairId}
+          onClick={() => run(() => callQueueAction(item.id), t(item.callCount ? "recalled" : "called"))}
+        >
+          <BellRingIcon aria-hidden />
+          {t(item.callCount ? "recall" : "call")}
+        </Button>
+        <PriorityButton item={item} />
+        <TransferButton item={item} setup={setup} />
+      </div>
+      {!item.queueChairId && item.visitStatus === "waiting" ? <p className="text-xs text-muted-foreground">{t("assignBeforeCall")}</p> : null}
+      {item.queuePriorityReason ? <p className="text-xs text-muted-foreground" dir="auto">{t("priorityReason")}: {item.queuePriorityReason}</p> : null}
+    </div>
+  );
+}
+
+function PriorityButton({ item }: { item: AppointmentViewItem }) {
+  const t = useTranslations("agenda.queue");
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const nextPriority = item.queuePriority === "urgent" ? "standard" as const : "urgent" as const;
+  const [state, action] = useActionState(async (previous: ActionState, formData: FormData) => {
+    const result = await queuePriorityAction(item.id, nextPriority, previous, formData);
+    if (result.ok) { setOpen(false); router.refresh(); }
+    return result;
+  }, initialActionState);
+  return (
+    <>
+      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
+        <SirenIcon aria-hidden />{t(nextPriority === "urgent" ? "markUrgent" : "restoreStandard")}
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t(nextPriority === "urgent" ? "markUrgent" : "restoreStandard")}</DialogTitle>
+            <DialogDescription>{t("priorityHint")}</DialogDescription>
+          </DialogHeader>
+          <form action={action} className="space-y-4">
+            <FormError error={state.error} />
+            <TextAreaField label={t("reason")} name="reason" required rows={3} maxLength={300} defaultValue={state.values?.reason} error={state.fieldErrors?.reason} />
+            <SubmitButton className="w-full">{t("savePriority")}</SubmitButton>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+function TransferButton({ item, setup }: { item: AppointmentViewItem; setup: QueueSetup }) {
+  const t = useTranslations("agenda.queue");
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [siteId, setSiteId] = useState(item.branchId);
+  const [state, action] = useActionState(async (previous: ActionState, formData: FormData) => {
+    const result = await transferQueueAction(item.id, previous, formData);
+    if (result.ok) { setOpen(false); router.refresh(); }
+    return result;
+  }, initialActionState);
+  const values = state.values ?? {};
+  const providers = setup.providers.filter((provider) => !provider.branchIds || provider.branchIds.includes(siteId));
+  const chairs = setup.chairs.filter((chair) => chair.branchId === siteId);
+  return (
+    <>
+      <Button size="sm" variant="outline" className="col-span-2" onClick={() => setOpen(true)}>
+        <ArrowRightLeftIcon aria-hidden />{t("transfer")}
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("transfer")}</DialogTitle>
+            <DialogDescription>{t("transferHint")}</DialogDescription>
+          </DialogHeader>
+          <form action={action} className="space-y-4">
+            <FormError error={state.error} />
+            <SelectField label={t("site")} name="branchId" value={siteId} onChange={(event) => setSiteId(event.target.value)} options={setup.sites} error={state.fieldErrors?.branchId} />
+            <SelectField label={t("provider")} name="providerId" defaultValue={values.providerId ?? (providers.some((p) => p.value === item.providerId) ? item.providerId : providers[0]?.value)} options={providers} error={state.fieldErrors?.providerId} />
+            <SelectField label={t("chair")} name="chairId" defaultValue={values.chairId ?? (siteId === item.branchId ? item.queueChairId ?? "" : "")} options={chairs} placeholder={t("unassigned")} error={state.fieldErrors?.chairId} />
+            <TextAreaField label={t("reason")} name="reason" required rows={3} maxLength={300} defaultValue={values.reason} error={state.fieldErrors?.reason} />
+            <SubmitButton className="w-full">{t("confirmTransfer")}</SubmitButton>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 

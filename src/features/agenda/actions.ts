@@ -7,11 +7,15 @@ import { ForbiddenError, requireClinicContext } from "@/server/auth/context";
 import { searchPatients } from "@/features/patients/server";
 import {
   AgendaError,
+  assignQueueChair,
+  callQueueTicket,
   cancelAppointment,
   createAppointment,
   rescheduleAppointment,
+  setQueuePriority,
   setConfirmation,
   setVisitStatus,
+  transferQueueAppointment,
   type VisitStatus,
 } from "./server";
 
@@ -133,6 +137,81 @@ export async function visitStatusAction(appointmentId: string, status: VisitStat
     return fail(err);
   }
   refreshAgenda();
+  return { ok: true };
+}
+
+const queueReasonSchema = z.object({
+  reason: z.string().trim().min(3, "queueReasonRequired").max(300, "queueReasonTooLong"),
+});
+
+export async function queuePriorityAction(
+  appointmentId: string,
+  priority: "standard" | "urgent",
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const ctx = await requireClinicContext();
+  const values = formValues(formData);
+  const parsed = queueReasonSchema.safeParse(values);
+  if (!parsed.success) return { fieldErrors: { reason: parsed.error.issues[0]?.message ?? "queueReasonRequired" }, values };
+  try {
+    await setQueuePriority(ctx, appointmentId, priority, parsed.data.reason);
+  } catch (err) {
+    return fail(err, values);
+  }
+  refreshAgenda();
+  return { ok: true };
+}
+
+export async function queueChairAction(appointmentId: string, chairId: string | null): Promise<ActionState> {
+  const ctx = await requireClinicContext();
+  try {
+    await assignQueueChair(ctx, appointmentId, chairId);
+  } catch (err) {
+    return fail(err);
+  }
+  refreshAgenda();
+  return { ok: true };
+}
+
+export async function callQueueAction(appointmentId: string): Promise<ActionState> {
+  const ctx = await requireClinicContext();
+  try {
+    await callQueueTicket(ctx, appointmentId);
+  } catch (err) {
+    return fail(err);
+  }
+  refreshAgenda();
+  revalidatePath("/waiting-room");
+  return { ok: true };
+}
+
+const transferSchema = queueReasonSchema.extend({
+  branchId: z.uuid("queueSiteUnavailable"),
+  providerId: z.uuid("providerUnavailable"),
+  chairId: z.union([z.uuid(), z.literal("")]),
+});
+
+export async function transferQueueAction(
+  appointmentId: string,
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const ctx = await requireClinicContext();
+  const values = formValues(formData);
+  const parsed = transferSchema.safeParse(values);
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const issue of parsed.error.issues) fieldErrors[String(issue.path[0])] ??= issue.message;
+    return { fieldErrors, values };
+  }
+  try {
+    await transferQueueAppointment(ctx, appointmentId, { ...parsed.data, chairId: parsed.data.chairId || null });
+  } catch (err) {
+    return fail(err, values);
+  }
+  refreshAgenda();
+  revalidatePath("/waiting-room");
   return { ok: true };
 }
 

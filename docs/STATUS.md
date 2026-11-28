@@ -4,7 +4,7 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-11-28 by Codex (session 56 — commercial completion backlog and optimized user guide).
+Last updated: 2026-11-28 by Codex (session 57 — waiting-room queue enhancement).
 
 ## Recently completed: offline clinic computer + cloud sync
 
@@ -701,6 +701,18 @@ new trial text is extractable. Verification: 253/253 tests, typecheck, full lint
 green. The required standard Turbopack build was retried normally and outside the sandbox; both reached the unchanged
 runner-only CSS helper-port `EPERM` already documented in prior sessions.
 
+Session 57 (Codex): completed the waiting-room queue vertical slice. Arrival now allocates an immutable daily ticket and
+starts a live elapsed-wait clock; reception sorts urgent patients first and supports a mandatory staff-only priority
+reason, operational chair assignment, call/recall and guarded transfer to an accessible provider/site/chair. Every queue
+operation is permission-checked, tenant-scoped, audited without copying reasons, and also stored in an append-only event
+history. A separate authenticated `/waiting-room` display exposes only ticket numbers and frozen destinations—never a
+patient name, phone, appointment type, priority or reason. Migration 0054 adds the guarded queue fields/events, RLS and
+immutable-ticket checks. Integration coverage proves the full workflow, event immutability, privacy-safe response,
+permission enforcement, cross-tenant denial and accessible/inaccessible site transfers. Verification: 256/256 tests,
+typecheck and full lint green; the Webpack production build is green and includes `/waiting-room`. The required standard
+Turbopack build again reached the known runner-only CSS helper-port `EPERM`; the outside-sandbox retry could not start
+because the Codex host's elevated-execution allowance was exhausted, not because of an application error.
+
 ## Requirement coverage map
 
 Legend: ✅ implemented and verified · 🟡 implemented, awaiting validation · 🔌 integration-dependent · ⏳ planned · ⛔ out of scope (reason)
@@ -723,7 +735,7 @@ Legend: ✅ implemented and verified · 🟡 implemented, awaiting validation ·
 | i18n FR/EN/AR + RTL (§2, §5) | ✅ | Key parity test; invoices, receipts, estimates and statements print in Arabic RTL or bilingual FR/AR ✅ |
 | Responsive/mobile shell, PWA manifest (§5, §27) | 🟡 | Modern desktop sidebar, floating mobile bottom nav, FAB, sticky form actions, always-available FR/EN/AR FDI tooth-number guide, a permission-filtered global operational notification center, and live per-module task counters on desktop/mobile navigation. Service worker/offline policy ⏳ (no patient data offline by design) |
 | Scheduler & booking (§9, §9A) | ✅ | Clinic public page `/c/[slug]` + QR poster ✅. Agenda: clinician day view (phone list), patient search, book/move (version-checked)/cancel/no-show/confirm, working hours + time off with explicit override, PostgreSQL EXCLUDE constraints prevent overlaps per clinician/chair/patient (concurrency-tested). Online booking: `/book/[token]` public page with real free slots (hours − booked − time off, min notice, horizon), pending requests only, secret status page; staff `/agenda/requests` edit a pending type/clinician/date/time/duration (version + availability checked), approve (duplicate-checked patient creation or existing pick, locked single approval, taken slot stays pending) / decline with patient-safe reason; link create/copy/deactivate; limits 3/phone/day, 10/IP/hour, honeypot; public org resolution only via SECURITY DEFINER functions. Settings at `/settings/agenda`: chairs (add/deactivate), appointment types (FR/EN/AR names, default duration, online-bookable, active), weekly working hours per clinician (two ranges/day, overlap-validated), time off (clinician or whole clinic; leave/holiday/blocked) that blocks staff + online booking and reports overlapping appointments. Week view (Sun–Sat). Drag-and-drop, recurring, curated offers, propose-alternative acceptance, SMS/WhatsApp notifications ⏳ 🔌 |
-| Reception/queue (§10) | ✅ | Today's queue with forward-only arrival → waiting → in treatment → completed workflow |
+| Reception/queue (§10) | ✅ | Forward-only arrival → waiting → in treatment → completed workflow; immutable daily tickets, live wait, reasoned priority, operational chair, call/recall, safe provider/site transfer and privacy-safe waiting-room display |
 | Visits & fast procedure entry "Ajouter un acte" (§14) | ✅ | Guided chairside cockpit (alerts, accepted work, odontogram, procedures, notes, consumables, files, sterilization and aftercare) plus completed encounter/procedure snapshots, FDI anatomy, controlled overrides and correction history |
 | Treatment plans/estimates/consents (§12A, §13) | 🟡 | Treatment plans ✅: immutable versioned estimates with catalog/anatomy/price snapshots, exact-version proposal + acceptance/refusal, full revision history, and one-time accepted-item conversion to completed procedures. Printable estimate, portal view, payment schedules with per-installment receipts and reminders ✅. Consent capture/signatures ⏳. |
 | Odontogram, perio chart, notes, signing (§12) | 🟡 | Permanent FDI chart ✅: append-only findings/surfaces, resolution/correction history and treatment links. Structured draft notes, review, signing, amendments and hash-chain integrity ✅. Primary visual chart and periodontal chart ⏳. |
@@ -761,10 +773,9 @@ Commercial completion order confirmed by the user on 2026-11-28. Each `continue`
 finishes one safe, testable vertical slice end to end; an item stays unchecked until every remaining deliverable listed
 for it is complete.
 
-1. [ ] **Waiting-room queue enhancement.** Existing: forward-only arrived → waiting → in-treatment → completed states,
-   global task counter and today’s reception screen. Remaining: live elapsed-wait indicators, manual priority with a
-   required reason, call/recall and room/chair assignment, safe transfer between practitioners/sites, and a privacy-safe
-   waiting-room display that never exposes clinical information.
+1. [x] **Waiting-room queue enhancement.** Forward-only visit states, daily anonymous ticket, live elapsed wait,
+   mandatory-reason priority, operational chair assignment, call/recall, safe provider/site transfer and a privacy-safe
+   waiting-room display are implemented and integration-tested.
 2. [ ] **Trial getting-started checklist.** (Added by the user's request, 2026-11-28; items 2–6 win and convert trial
    clinics.) In each trial clinic, a checklist computed from real data only: prices reviewed, staff invited, first
    appointment, first issued invoice, patients imported. The owner sees progress; `/platform` shows an activation score
