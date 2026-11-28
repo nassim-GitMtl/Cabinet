@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { BadgeCheckIcon, CheckCircle2Icon, CheckIcon, CircleIcon, CopyIcon, HourglassIcon, InboxIcon, MailIcon, MessageCircleIcon, PhoneIcon, PlusIcon, Settings2Icon } from "lucide-react";
+import { BadgeCheckIcon, CheckCircle2Icon, GiftIcon, CheckIcon, CircleIcon, CopyIcon, HourglassIcon, InboxIcon, MailIcon, MessageCircleIcon, PhoneIcon, PlusIcon, Settings2Icon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { FormError, SelectField, SubmitButton, TextField } from "@/components/form";
@@ -9,10 +9,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { initialActionState, type ActionState } from "@/lib/action-state";
+import { REFERRAL_REWARD_DAYS } from "@/lib/clinic-acquisition";
 import { DEFAULT_TRIAL_DAYS, trialState, trialUrgent } from "@/lib/trial";
 import { BILLABLE_MODULES } from "@/server/authz/modules";
-import { convertToPaidAction, extendTrialAction, provisionClinicAction, setTrialRequestStatusAction, updateClinicModulesAction } from "../actions";
-import type { PlatformClinic, TrialRequest, TrialRequestStatus } from "../server";
+import { convertToPaidAction, extendTrialAction, provisionClinicAction, rewardReferrerAction, setTrialRequestStatusAction, updateClinicModulesAction } from "../actions";
+import type { PlatformClinic, PlatformReferral, TrialRequest, TrialRequestStatus } from "../server";
 
 const EXTEND_CHOICES = [7, 14, 30, 60] as const;
 /** A trial shows the whole product, except per-message WhatsApp (a cost to the platform) and the unbuilt laboratory. */
@@ -34,13 +35,32 @@ function ModuleChoices({ selected = [] }: { selected?: readonly string[] }) {
   </fieldset>;
 }
 
-export function PlatformConsole({ clinics, requests, now }: { clinics: PlatformClinic[]; requests: TrialRequest[]; now: string }) {
+/** Referral facts about one clinic: who brought it (and the reward given), and what it brought. */
+type ClinicReferral = { referredBy: PlatformReferral | null; requests: number; joined: number; creditDays: number };
+
+function referralIndex(referrals: PlatformReferral[]) {
+  const index = new Map<string, ClinicReferral>();
+  const entry = (id: string) => index.get(id) ?? index.set(id, { referredBy: null, requests: 0, joined: 0, creditDays: 0 }).get(id)!;
+  for (const r of referrals) {
+    const referrer = entry(r.referrerOrganizationId);
+    referrer.requests += 1;
+    if (r.referredOrganizationId) {
+      referrer.joined += 1;
+      entry(r.referredOrganizationId).referredBy = r;
+    }
+    if (r.reward?.appliedAs === "credit") referrer.creditDays += r.reward.days;
+  }
+  return index;
+}
+
+export function PlatformConsole({ clinics, requests, referrals, now }: { clinics: PlatformClinic[]; requests: TrialRequest[]; referrals: PlatformReferral[]; now: string }) {
   const t = useTranslations("platform");
   const at = new Date(now);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [formKey, setFormKey] = useState(0);
   const openCreate = (value: Draft) => { setFormKey((k) => k + 1); setDraft(value); };
   const states = clinics.map((c) => trialState(c.trialEndsAt, at));
+  const byClinic = referralIndex(referrals);
   const summary = {
     onTrial: states.filter((s) => s.onTrial && !s.expired).length,
     endingSoon: states.filter((s) => s.onTrial && !s.expired && trialUrgent(s)).length,
@@ -71,7 +91,7 @@ export function PlatformConsole({ clinics, requests, now }: { clinics: PlatformC
     <section aria-labelledby="clinics">
       <h2 id="clinics" className="mb-3 text-lg font-semibold">{t("clinicsTitle")}</h2>
       <div className="grid gap-4 xl:grid-cols-2">
-        {clinics.map((clinic, i) => <ClinicCard key={clinic.id} clinic={clinic} state={states[i]!} now={at} />)}
+        {clinics.map((clinic, i) => <ClinicCard key={clinic.id} clinic={clinic} state={states[i]!} now={at} referral={byClinic.get(clinic.id) ?? null} />)}
         {!clinics.length ? <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">{t("empty")}</p> : null}
       </div>
     </section>
@@ -127,6 +147,7 @@ function ActivationLink({ path, draft }: { path: string; draft: Draft }) {
 
 function RequestCard({ request, now, onCreate }: { request: TrialRequest; now: Date; onCreate: () => void }) {
   const t = useTranslations("platform.requests");
+  const tSource = useTranslations("trial");
   const format = useFormatter();
   const [pending, start] = useTransition();
   const setStatus = (status: TrialRequestStatus) => start(async () => {
@@ -147,6 +168,10 @@ function RequestCard({ request, now, onCreate }: { request: TrialRequest; now: D
       <a href={waLink(request.phone)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline"><MessageCircleIcon className="size-3.5" aria-hidden />WhatsApp</a>
       <a href={`mailto:${request.email}`} className="inline-flex items-center gap-1 text-primary hover:underline" dir="ltr"><MailIcon className="size-3.5" aria-hidden />{request.email}</a>
     </p>
+    {request.source || request.referredBy ? <p className="mt-2 flex flex-wrap gap-1.5 text-xs">
+      {request.source ? <Badge variant="outline">{t("source", { source: tSource(`sources.${request.source}`) })}{request.sourceDetail ? <> · <bdi>{request.sourceDetail}</bdi></> : null}</Badge> : null}
+      {request.referredBy ? <Badge variant="secondary"><GiftIcon aria-hidden />{t("referredBy", { clinic: request.referredBy.name })}</Badge> : null}
+    </p> : null}
     {request.message ? <p className="mt-2 whitespace-pre-line rounded-lg bg-muted/50 p-2 text-sm" dir="auto">{request.message}</p> : null}
     <div className="mt-3 flex flex-wrap gap-2">
       {open ? <Button size="sm" onClick={onCreate}><PlusIcon aria-hidden />{t("createTrial")}</Button> : null}
@@ -188,7 +213,27 @@ function ActivationProgress({ clinic }: { clinic: PlatformClinic }) {
   </section>;
 }
 
-function ClinicCard({ clinic, state, now }: { clinic: PlatformClinic; state: ReturnType<typeof trialState>; now: Date }) {
+function ReferralFacts({ clinicId, referral }: { clinicId: string; referral: ClinicReferral }) {
+  const t = useTranslations("platform.referral");
+  const [pending, start] = useTransition();
+  const by = referral.referredBy;
+  const reward = () => start(async () => {
+    const result = await rewardReferrerAction(clinicId);
+    if (result.ok) toast.success(t("rewardDone")); else toast.error(t("rewardFailed"));
+  });
+  return <div className="mt-3 space-y-1.5 text-sm">
+    {by ? <div className="flex flex-wrap items-center gap-2">
+      <span className="inline-flex items-center gap-1"><GiftIcon className="size-3.5" aria-hidden />{t("referredBy", { clinic: by.referrerName })}</span>
+      {by.reward
+        ? <Badge variant="secondary">{t(by.reward.appliedAs === "credit" ? "rewardedCredit" : "rewardedTrial", { days: by.reward.days })}</Badge>
+        : <Button size="sm" variant="outline" disabled={pending} onClick={reward}>{t("reward", { days: REFERRAL_REWARD_DAYS, clinic: by.referrerName })}</Button>}
+    </div> : null}
+    {referral.requests ? <p className="text-muted-foreground">{t("brought", { requests: referral.requests, joined: referral.joined })}</p> : null}
+    {referral.creditDays ? <p className="text-muted-foreground">{t("creditOwed", { days: referral.creditDays })}</p> : null}
+  </div>;
+}
+
+function ClinicCard({ clinic, state, now, referral }: { clinic: PlatformClinic; state: ReturnType<typeof trialState>; now: Date; referral: ClinicReferral | null }) {
   const t = useTranslations("platform");
   const format = useFormatter();
   const [dialog, setDialog] = useState<null | "modules" | "extend" | "paid">(null);
@@ -207,6 +252,7 @@ function ClinicCard({ clinic, state, now }: { clinic: PlatformClinic; state: Ret
     {state.onTrial && state.endsAt ? <p className="mt-2 text-xs text-muted-foreground">{t("trial.endsOn", { date: format.dateTime(state.endsAt, { dateStyle: "medium" }) })}</p> : null}
     <p className="mt-3 text-sm">{t("usage.line", { patients: u.patients, appointments: u.appointments30d, invoices: u.invoices30d })}</p>
     <p className="text-xs text-muted-foreground">{u.lastActivityAt ? t("usage.lastActivity", { when: format.relativeTime(u.lastActivityAt, now) }) : t("usage.noActivity")}</p>
+    {referral ? <ReferralFacts clinicId={clinic.id} referral={referral} /> : null}
     {state.onTrial ? <ActivationProgress clinic={clinic} /> : null}
     <div className="mt-3 flex flex-wrap gap-1.5">{clinic.enabledModules.filter((m) => m !== "core").map((module) => <Badge key={module} variant="secondary">{t(`modules.${module}.name`)}</Badge>)}</div>
     <div className="mt-4 flex flex-wrap gap-2">

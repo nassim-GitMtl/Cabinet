@@ -26,6 +26,7 @@ import {
   HandCoinsIcon,
   type LucideIcon,
 } from "lucide-react";
+import { ButtonLink } from "@/components/button-link";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { logoutAction } from "@/features/auth/actions";
@@ -229,7 +230,7 @@ export function AppShell({ clinicName, userName, roleName, nav, canCreatePatient
             </div>
           </div>
           <LanguageSwitcher className="block" />
-          {isPlatformOperator ? <Button render={<Link href="/platform" />} variant="outline" className="w-full justify-start gap-2"><CrownIcon aria-hidden />{t("platform")}</Button> : null}
+          {isPlatformOperator ? <ButtonLink href="/platform" variant="outline" className="w-full justify-start gap-2"><CrownIcon aria-hidden />{t("platform")}</ButtonLink> : null}
           <form action={logoutAction}>
             <Button type="submit" variant="ghost" className="w-full justify-start gap-2">
               <LogOutIcon aria-hidden />
@@ -252,7 +253,7 @@ export function AppShell({ clinicName, userName, roleName, nav, canCreatePatient
             </div>
           </div>
           <div className="flex items-center gap-1">
-            {isPlatformOperator ? <Button render={<Link href="/platform" />} variant="ghost" size="icon" aria-label={t("platform")}><CrownIcon aria-hidden /></Button> : null}
+            {isPlatformOperator ? <ButtonLink href="/platform" variant="ghost" size="icon" aria-label={t("platform")}><CrownIcon aria-hidden /></ButtonLink> : null}
             <NotificationCenter notifications={notifications} />
             <ToothNumberGuide compact />
             <LanguageSwitcher compact />

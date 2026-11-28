@@ -4,7 +4,7 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-11-28 by Codex (session 58 — trial activation checklist).
+Last updated: 2026-11-28 by Claude (session 59 — clinic acquisition source and referral codes).
 
 ## Recently completed: offline clinic computer + cloud sync
 
@@ -723,6 +723,26 @@ completed states through real clinic workflows and the existing non-operator dat
 tests, typecheck, full lint and the Webpack production build are green. The standard Turbopack build was retried both
 normally and outside the sandbox; both reached the unchanged runner-only CSS helper-port `EPERM`.
 
+Session 59 (Claude): completed next step 3, **acquisition source and referral codes**. Migration 0056: `trial_requests`
+gains `source` (fixed list in `src/lib/clinic-acquisition.ts`: colleague, facebook, instagram, supplier, event, search,
+visit, other), `source_detail` (kept for "other" only) and `referred_by_organization_id`; platform-only tables
+`referral_codes` (one 8-character code per clinic, created on first visit of the referral page) and append-only
+`referral_rewards` (at most one per referred clinic). Neither has an `organization_id` column (not synced, not in the
+clinic's records) and `cabinet_app` has no direct access. Functions (v1 kept for rolling deploys):
+`submit_trial_request_v2` (unknown codes are ignored, never an error), `clinic_referral_summary()` (current clinic only:
+code plus counts, never which clinics), `platform_list_trial_requests_v2`, `platform_list_referrals`,
+`platform_record_referral_reward` (trial clinic: days added to its trial, an expired trial reopens from today; paying
+clinic: recorded as a renewal credit until item 14 adds "paid until"). `/essai` asks "How did you hear about us?"
+(required; "A colleague" preselected on a referral link) and carries `?ref=`. Settings → "Recommander le logiciel"
+(owner, cloud only): link, copy, WhatsApp share, counts and days received. Console: source and "referred by" on requests;
+on clinics "referred by" with a one-click reward ("Offrir 30 jours"), requests/clinics brought and credit owed; audited
+`platform.referral.rewarded` in the referring clinic. Also fixed: the "Super administration" sidebar link was a Base UI
+`Button` rendering a link (console error on every page); now `ButtonLink`. 260/260 tests (+3 referral integration),
+typecheck, lint, build green. Browser-checked on the local database: referral page, `/essai?ref=` as a visitor (note +
+preselected source), request in the console with source and referrer, trial clinic created from it, reward recorded as
+a credit for the paying demo clinic, referrer card updated. The French user guide has a new "Source des demandes et
+recommandations" section; its PDF copy (`docs/pdf/…`) was not regenerated.
+
 ## Requirement coverage map
 
 Legend: ✅ implemented and verified · 🟡 implemented, awaiting validation · 🔌 integration-dependent · ⏳ planned · ⛔ out of scope (reason)
@@ -789,9 +809,9 @@ for it is complete.
 2. [x] **Trial getting-started checklist.** Each trial clinic now has a real-data checklist for prices reviewed, staff
    invited, first appointment, first issued invoice and patients imported. `/platform` shows the 0–5 activation score and
    missing steps through aggregate booleans only, without patient content.
-3. [ ] **Acquisition source and referral codes.** "How did you hear about us?" on `/essai` (fixed choices + other),
-   one referral link per clinic (`/essai?ref=…`), who-brought-whom in the console, and a reward applied through the
-   existing trial extension (e.g. one free month), audited.
+3. [x] **Acquisition source and referral codes.** "How did you hear about us?" on `/essai`, one referral link per clinic
+   (Settings → Recommander le logiciel), who-brought-whom in the console and a one-click audited reward (30 days on a
+   trial, or a renewal credit for a paying clinic) are implemented and integration-tested (session 59).
 4. [ ] **"Request more time" from the trial banner.** The owner asks for an extension with an optional note; the
    request lands in the console inbox next to trial requests; the operator extends or declines in one click.
 5. [ ] **Conversion funnel in the console.** Per month: trial requests → clinics created → clinics active (real staff

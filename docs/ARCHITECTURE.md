@@ -170,6 +170,11 @@ tests/                    integration tests + support (global setup resets cabin
   The clinic checklist reads these facts under its tenant context. The operator uses the versioned
   `platform_list_organizations_v2()` boundary, which returns only five booleans alongside existing usage counts; it never
   returns patient, appointment, invoice or import content. The v1 function remains during rolling deployments.
+- Clinic referrals (0056) are platform data: `referral_codes` and append-only `referral_rewards` have no `organization_id`
+  (never synced, never part of a clinic's records) and no direct app access. A clinic reads only its own code and counts
+  through `clinic_referral_summary()` under its tenant context; it never learns which clinics it brought. Trial requests
+  store the acquisition source and the resolved referring clinic. Rewards go through `platform_record_referral_reward`
+  (once per referred clinic): days added to a trial, or a credit for a paying clinic until subscriptions exist.
 
 ## Financial subledger (implemented — `src/features/billing`, migrations 0005/0006)
 

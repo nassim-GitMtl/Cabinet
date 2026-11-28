@@ -22,7 +22,7 @@ const DAY = 86_400_000;
 const randomIp = () => `198.51.${Math.floor(Math.random() * 250) + 1}.${Math.floor(Math.random() * 250) + 1}`;
 const request = (over: Partial<TrialRequestInput> = {}): TrialRequestInput => ({
   clinicName: "Cabinet Essai Hydra", contactName: "Dr Amel Essai", phone: "0550 12 34 56", email: `essai-${randomUUID()}@example.test`,
-  city: "Alger", practitioners: 2, message: "Démonstration le matin", locale: "fr", ...over,
+  city: "Alger", practitioners: 2, message: "Démonstration le matin", locale: "fr", source: "facebook", sourceDetail: null, referralCode: null, ...over,
 });
 const patientInput = (firstName: string, phone: string | null) => ({
   firstName, lastName: "Essai", firstNameAr: null, lastNameAr: null, sex: undefined, birthDate: null,

@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { formValues, type ActionState } from "@/lib/action-state";
+import { isClinicSource } from "@/lib/clinic-acquisition";
 import { clientIpFromHeaders } from "@/server/auth/client-ip";
 import { submitTrialRequest, TrialRequestError, type TrialRequestInput } from "./server";
 
@@ -16,6 +17,7 @@ export async function submitTrialRequestAction(_previous: ActionState, formData:
     clinicName: values.clinicName ?? "", contactName: values.contactName ?? "", phone: values.phone ?? "", email: values.email ?? "",
     city: opt(values.city), practitioners: practitioners === null ? null : Number(practitioners), message: opt(values.message),
     locale: values.locale === "ar" || values.locale === "en" ? values.locale : "fr",
+    source: isClinicSource(values.source) ? values.source : null, sourceDetail: opt(values.sourceDetail), referralCode: opt(values.ref),
   };
   try {
     await submitTrialRequest(input, clientIpFromHeaders(await headers()));

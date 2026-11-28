@@ -854,6 +854,14 @@ La carte d’un cabinet indique son offre, la fin de l’essai et des compteurs 
 
 À l’expiration, le personnel conserve la consultation, les rapports et les exports, mais les modifications sont bloquées. La réservation publique et les rappels WhatsApp automatiques s’arrêtent également. Les données ne sont jamais supprimées à la fin de l’essai ; une prolongation ou le passage en offre payante rétablit les actions autorisées.
 
+### Source des demandes et recommandations entre cabinets
+
+La page **Demander un essai** demande aussi « Comment nous avez-vous connu ? ». La réponse apparaît sur la demande dans la console, avec la mention **Recommandé par …** lorsque le visiteur est arrivé par le lien d’un cabinet client.
+
+Côté cabinet, le propriétaire trouve son lien personnel dans **Paramètres > Recommander le logiciel** : il peut le copier ou le partager sur WhatsApp et voit le nombre de demandes reçues, de cabinets créés et de jours offerts, sans le nom des cabinets recommandés.
+
+Quand un cabinet recommandé a été créé, sa carte dans la console affiche **Offrir 30 jours à …**. Un clic récompense le cabinet qui l’a recommandé, une seule fois : les jours s’ajoutent à son essai (un essai terminé repart d’aujourd’hui) ou, s’il paie déjà, sont notés comme crédit à déduire de son prochain renouvellement. Chaque récompense figure dans le journal d’activité du cabinet récompensé.
+
 ## Limites de la super administration
 
 L’espace montre seulement les informations commerciales nécessaires : identité du cabinet, propriétaire, statut et modules attribués. Pour dépanner une fonction, demandez au client les messages d’erreur et les journaux techniques appropriés ; ne demandez jamais son mot de passe ni une copie non sécurisée de données patient.

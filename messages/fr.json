@@ -444,7 +444,8 @@
       "working_hours_updated": "Horaires de travail modifiés",
         "platform_trial_started": "Essai gratuit démarré",
         "platform_trial_extended": "Essai gratuit prolongé",
-        "platform_trial_converted": "Cabinet passé en payant"
+        "platform_trial_converted": "Cabinet passé en payant",
+        "platform_referral_rewarded": "Parrainage récompensé"
     },
     "tables": {
       "outbound_messages": "Messages WhatsApp",
@@ -2985,6 +2986,16 @@
     "saveModules": "Enregistrer les modules",
     "modulesUpdated": "Modules mis à jour",
       "clinicsTitle": "Cabinets",
+      "referral": {
+        "referredBy": "Recommandé par {clinic}",
+        "reward": "Offrir {days} jours à {clinic}",
+        "rewardDone": "Parrain récompensé",
+        "rewardFailed": "Impossible d'enregistrer la récompense",
+        "rewardedTrial": "Parrain récompensé : +{days} jours d'essai",
+        "rewardedCredit": "Parrain récompensé : {days} jours à déduire au renouvellement",
+        "brought": "{requests, plural, one {# demande} other {# demandes}} par son lien · {joined, plural, one {# cabinet créé} other {# cabinets créés}}",
+        "creditOwed": "Crédit de recommandation à appliquer au renouvellement : {days} jours"
+      },
       "summary": {
         "newRequests": "Nouvelles demandes",
         "onTrial": "En essai",
@@ -3010,7 +3021,9 @@
         "statusSaved": "Demande mise à jour",
         "statusFailed": "Impossible de modifier cette demande",
         "sendWhatsApp": "Envoyer par WhatsApp",
-        "activationMessage": "Bonjour {name}, votre cabinet d'essai Cabinet Dentaire Pro est prêt. Choisissez votre mot de passe ici (lien valable 7 jours) : {link}"
+        "activationMessage": "Bonjour {name}, votre cabinet d'essai Cabinet Dentaire Pro est prêt. Choisissez votre mot de passe ici (lien valable 7 jours) : {link}",
+        "source": "Source : {source}",
+        "referredBy": "Recommandé par {clinic}"
       },
       "trial": {
         "plan": "Formule",
@@ -3067,7 +3080,7 @@
       "patient_engagement": { "name": "Relation patient", "hint": "Relances et partage inter-cabinets consenti." },
       "laboratory": { "name": "Laboratoire", "hint": "Suivi des travaux de laboratoire." }
     },
-    "errors": { "emailTaken": "Cette adresse appartient déjà à un compte. Utilisez une autre adresse pour ce nouveau propriétaire.", "clinicUnavailable": "Ce cabinet n'est plus disponible.", "invalidTrialDays": "Choisissez une durée d'essai entre 1 et 120 jours.", "requestUnavailable": "Cette demande d'essai n'existe plus." }
+    "errors": { "emailTaken": "Cette adresse appartient déjà à un compte. Utilisez une autre adresse pour ce nouveau propriétaire.", "clinicUnavailable": "Ce cabinet n'est plus disponible.", "invalidTrialDays": "Choisissez une durée d'essai entre 1 et 120 jours.", "requestUnavailable": "Cette demande d'essai n'existe plus.", "alreadyRewarded": "Le parrain a déjà été récompensé pour ce cabinet.", "referralUnavailable": "Ce cabinet n'est pas venu par un lien de recommandation." }
   },
   "visitCockpit": {
     "title": "Séance clinique",
@@ -3221,6 +3234,20 @@
     "messageHint": "Vos besoins, vos horaires pour un appel, votre logiciel actuel…",
     "privacy": "Vos coordonnées servent uniquement à vous contacter pour cet essai.",
     "submit": "Demander mon essai gratuit",
+    "source": "Comment nous avez-vous connu ?",
+    "sourcePlaceholder": "Choisir…",
+    "sources": {
+      "colleague": "Un confrère",
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "supplier": "Un fournisseur ou délégué dentaire",
+      "event": "Congrès, salon ou association",
+      "search": "Recherche sur Internet",
+      "visit": "Visite de notre équipe",
+      "other": "Autre"
+    },
+    "sourceDetail": "Précisez",
+    "referred": "Un confrère vous a recommandé le logiciel : votre demande lui sera attribuée.",
     "sentTitle": "Demande envoyée, merci !",
     "sentBody": "Nous vous contactons très vite pour créer votre cabinet et vous montrer le logiciel. Gardez votre téléphone à portée de main.",
     "haveAccount": "Déjà un compte ?",
@@ -3235,5 +3262,26 @@
       "expiredTitle": "Votre essai gratuit est terminé.",
       "expiredBody": "Vos données sont conservées et restent consultables (dossiers, rapports, exports). Pour continuer à travailler, contactez-nous pour activer votre abonnement."
     }
+  },
+  "referral": {
+    "title": "Recommander le logiciel",
+    "subtitle": "Partagez votre lien avec vos confrères. Quand un cabinet que vous avez recommandé rejoint le logiciel, nous vous offrons {days} jours.",
+    "linkTitle": "Votre lien de recommandation",
+    "copy": "Copier le lien",
+    "copied": "Lien copié",
+    "share": "Partager sur WhatsApp",
+    "shareMessage": "Bonjour, j'utilise Cabinet Dentaire Pro pour mon cabinet (agenda, dossiers patients, factures, caisse). Vous pouvez l'essayer gratuitement pendant {days} jours : {link}",
+    "code": "Code : {code}",
+    "how1": "Envoyez le lien à un confrère (WhatsApp, email…).",
+    "how2": "Il demande son essai gratuit : la demande vous est attribuée automatiquement.",
+    "how3": "Quand son cabinet rejoint le logiciel, {days} jours vous sont offerts : ajoutés à votre essai, ou déduits de votre prochain renouvellement.",
+    "resultsTitle": "Vos recommandations",
+    "stats": {
+      "requests": "Demandes d'essai reçues",
+      "joined": "Cabinets créés",
+      "rewardDays": "Jours offerts"
+    },
+    "creditNote": "{days} jours seront déduits de votre prochain renouvellement.",
+    "cloudOnly": "La recommandation se gère depuis la version en ligne du logiciel."
   }
 }

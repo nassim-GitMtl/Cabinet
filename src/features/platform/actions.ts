@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { formValues, type ActionState } from "@/lib/action-state";
 import { requirePlatformOperator } from "@/server/auth/platform";
 import { DEFAULT_TRIAL_DAYS } from "@/lib/trial";
-import { convertPlatformClinicToPaid, extendPlatformTrial, PlatformError, provisionPlatformClinic, setPlatformClinicModules, setTrialRequestStatus, TRIAL_REQUEST_STATUSES, type TrialRequestStatus } from "./server";
+import { convertPlatformClinicToPaid, extendPlatformTrial, PlatformError, provisionPlatformClinic, rewardReferrer, setPlatformClinicModules, setTrialRequestStatus, TRIAL_REQUEST_STATUSES, type TrialRequestStatus } from "./server";
 
 const fail = (error: unknown, values?: Record<string, string>): ActionState => {
   if (error instanceof PlatformError) return { error: `platform.errors.${error.code}`, values };
@@ -72,6 +72,17 @@ export async function setTrialRequestStatusAction(requestId: string, status: Tri
   if (!TRIAL_REQUEST_STATUSES.includes(status)) return { error: "platform.errors.requestUnavailable" };
   try {
     await setTrialRequestStatus(ctx, requestId, status);
+    revalidatePath("/platform");
+    return { ok: true };
+  } catch (error) {
+    return fail(error);
+  }
+}
+
+export async function rewardReferrerAction(referredOrganizationId: string): Promise<ActionState> {
+  const ctx = await requirePlatformOperator();
+  try {
+    await rewardReferrer(ctx, referredOrganizationId);
     revalidatePath("/platform");
     return { ok: true };
   } catch (error) {

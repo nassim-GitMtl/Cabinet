@@ -444,7 +444,8 @@
       "working_hours_updated": "Working hours changed",
         "platform_trial_started": "Free trial started",
         "platform_trial_extended": "Free trial extended",
-        "platform_trial_converted": "Clinic switched to paying"
+        "platform_trial_converted": "Clinic switched to paying",
+        "platform_referral_rewarded": "Referral rewarded"
     },
     "tables": {
       "outbound_messages": "WhatsApp messages",
@@ -2978,6 +2979,16 @@
     "saveModules": "Save modules",
     "modulesUpdated": "Modules updated",
       "clinicsTitle": "Clinics",
+      "referral": {
+        "referredBy": "Referred by {clinic}",
+        "reward": "Give {days} days to {clinic}",
+        "rewardDone": "Referring clinic rewarded",
+        "rewardFailed": "The reward could not be recorded",
+        "rewardedTrial": "Referrer rewarded: +{days} trial days",
+        "rewardedCredit": "Referrer rewarded: {days} days off the next renewal",
+        "brought": "{requests, plural, one {# request} other {# requests}} through its link · {joined, plural, one {# clinic created} other {# clinics created}}",
+        "creditOwed": "Referral credit to apply at renewal: {days} days"
+      },
       "summary": {
         "newRequests": "New requests",
         "onTrial": "On trial",
@@ -3003,7 +3014,9 @@
         "statusSaved": "Request updated",
         "statusFailed": "This request could not be changed",
         "sendWhatsApp": "Send by WhatsApp",
-        "activationMessage": "Hello {name}, your Cabinet Dentaire Pro trial clinic is ready. Choose your password here (link valid for 7 days): {link}"
+        "activationMessage": "Hello {name}, your Cabinet Dentaire Pro trial clinic is ready. Choose your password here (link valid for 7 days): {link}",
+        "source": "Source: {source}",
+        "referredBy": "Referred by {clinic}"
       },
       "trial": {
         "plan": "Plan",
@@ -3060,7 +3073,7 @@
       "patient_engagement": { "name": "Patient engagement", "hint": "Follow-ups and consented cross-clinic sharing." },
       "laboratory": { "name": "Laboratory", "hint": "Laboratory work tracking." }
     },
-    "errors": { "emailTaken": "This address already belongs to an account. Use another address for this new owner.", "clinicUnavailable": "This clinic is no longer available.", "invalidTrialDays": "Choose a trial length between 1 and 120 days.", "requestUnavailable": "This trial request no longer exists." }
+    "errors": { "emailTaken": "This address already belongs to an account. Use another address for this new owner.", "clinicUnavailable": "This clinic is no longer available.", "invalidTrialDays": "Choose a trial length between 1 and 120 days.", "requestUnavailable": "This trial request no longer exists.", "alreadyRewarded": "The referring clinic was already rewarded for this clinic.", "referralUnavailable": "This clinic did not come through a referral link." }
   },
   "visitCockpit": {
     "title": "Clinical visit",
@@ -3214,6 +3227,20 @@
     "messageHint": "Your needs, good times to call, your current software…",
     "privacy": "Your details are only used to contact you about this trial.",
     "submit": "Request my free trial",
+    "source": "How did you hear about us?",
+    "sourcePlaceholder": "Choose…",
+    "sources": {
+      "colleague": "A colleague",
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "supplier": "A dental supplier or sales rep",
+      "event": "Congress, fair or association",
+      "search": "Internet search",
+      "visit": "A visit from our team",
+      "other": "Other"
+    },
+    "sourceDetail": "Please specify",
+    "referred": "A colleague recommended the software to you: your request will be credited to them.",
     "sentTitle": "Request sent, thank you!",
     "sentBody": "We will contact you very soon to set up your clinic and show you the software. Keep your phone close.",
     "haveAccount": "Already have an account?",
@@ -3228,5 +3255,26 @@
       "expiredTitle": "Your free trial is over.",
       "expiredBody": "Your data is kept and can still be viewed (records, reports, exports). To keep working, contact us to activate your subscription."
     }
+  },
+  "referral": {
+    "title": "Recommend the software",
+    "subtitle": "Share your link with colleagues. When a clinic you recommended joins, we give you {days} days.",
+    "linkTitle": "Your referral link",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "share": "Share on WhatsApp",
+    "shareMessage": "Hello, I use Cabinet Dentaire Pro for my clinic (agenda, patient files, invoices, cash drawer). You can try it free for {days} days: {link}",
+    "code": "Code: {code}",
+    "how1": "Send the link to a colleague (WhatsApp, email…).",
+    "how2": "They request their free trial: the request is credited to you automatically.",
+    "how3": "When their clinic joins, you get {days} days: added to your trial, or taken off your next renewal.",
+    "resultsTitle": "Your referrals",
+    "stats": {
+      "requests": "Trial requests received",
+      "joined": "Clinics created",
+      "rewardDays": "Days given"
+    },
+    "creditNote": "{days} days will be taken off your next renewal.",
+    "cloudOnly": "Referrals are managed from the online version of the software."
   }
 }

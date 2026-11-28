@@ -394,6 +394,11 @@ export const trialRequests = pgTable(
     status: text("status").notNull().default("new"),
     /** Clinic created from this request (not "organization_id": this is platform data, not a clinic's). */
     convertedOrganizationId: uuid("converted_organization_id").references(() => organizations.id),
+    /** Answer to "how did you hear about us?" (src/lib/clinic-acquisition.ts); null on requests older than the question. */
+    source: text("source"),
+    sourceDetail: text("source_detail"),
+    /** Clinic whose referral link brought this request (resolved from the code at submission). */
+    referredByOrganizationId: uuid("referred_by_organization_id").references(() => organizations.id),
     handledByUserId: uuid("handled_by_user_id").references(() => users.id),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
@@ -409,5 +414,51 @@ export const trialRequests = pgTable(
         and (${t.message} is null or length(${t.message}) <= 1000) and (${t.city} is null or length(${t.city}) <= 120)
         and (${t.practitioners} is null or ${t.practitioners} between 1 and 100)`,
     ),
+    check(
+      "trial_requests_source_valid",
+      sql`(${t.source} is null or ${t.source} in ('colleague', 'facebook', 'instagram', 'supplier', 'event', 'search', 'visit', 'other'))
+        and (${t.sourceDetail} is null or length(${t.sourceDetail}) <= 120)`,
+    ),
+  ],
+);
+
+/**
+ * One referral code per clinic, created the first time its owner opens the referral page. Platform data (no
+ * "organization_id" column: not synced to clinic computers, not part of the clinic's own records).
+ */
+export const referralCodes = pgTable(
+  "referral_codes",
+  {
+    code: text("code").primaryKey(),
+    referrerOrganizationId: uuid("referrer_organization_id").notNull().references(() => organizations.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("referral_codes_referrer_uq").on(t.referrerOrganizationId),
+    check("referral_codes_code_valid", sql`${t.code} ~ '^[A-Z0-9]{8}$'`),
+  ],
+);
+
+/**
+ * Append-only: reward given to a referring clinic for one clinic it brought (at most one per referred clinic). A
+ * clinic on trial gets the days added to its trial; a paying clinic gets a credit to apply at its next renewal.
+ */
+export const referralRewards = pgTable(
+  "referral_rewards",
+  {
+    id: uuid("id").primaryKey().default(sql`uuidv7()`),
+    referrerOrganizationId: uuid("referrer_organization_id").notNull().references(() => organizations.id),
+    referredOrganizationId: uuid("referred_organization_id").notNull().references(() => organizations.id),
+    days: integer("days").notNull(),
+    appliedAs: text("applied_as").notNull(),
+    createdByUserId: uuid("created_by_user_id").notNull().references(() => users.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("referral_rewards_referred_uq").on(t.referredOrganizationId),
+    index("referral_rewards_referrer_idx").on(t.referrerOrganizationId),
+    check("referral_rewards_days_valid", sql`${t.days} between 1 and 120`),
+    check("referral_rewards_applied_valid", sql`${t.appliedAs} in ('trial_extension', 'credit')`),
+    check("referral_rewards_not_self", sql`${t.referrerOrganizationId} <> ${t.referredOrganizationId}`),
   ],
 );

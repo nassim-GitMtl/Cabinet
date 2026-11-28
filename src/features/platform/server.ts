@@ -6,6 +6,7 @@ import type { PlatformContext } from "@/server/auth/platform";
 import { normalizeModules, type ProductModule } from "@/server/authz/modules";
 import { db, type Tx } from "@/server/db/client";
 import { organizations, staffPasswordResets } from "@/server/db/schema";
+import { isClinicSource, REFERRAL_REWARD_DAYS, type ClinicSource } from "@/lib/clinic-acquisition";
 import { extendedTrialEnd, MAX_TRIAL_DAYS } from "@/lib/trial";
 import { withDbContext } from "@/server/db/tenant";
 import { EmailTakenError, registerClinic } from "@/server/services/onboarding";
@@ -13,7 +14,7 @@ import { EmailTakenError, registerClinic } from "@/server/services/onboarding";
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 
 export class PlatformError extends Error {
-  constructor(public readonly code: "emailTaken" | "clinicUnavailable" | "invalidTrialDays" | "requestUnavailable") { super(code); }
+  constructor(public readonly code: "emailTaken" | "clinicUnavailable" | "invalidTrialDays" | "requestUnavailable" | "referralUnavailable" | "alreadyRewarded") { super(code); }
 }
 
 export type PlatformClinic = {
@@ -45,6 +46,17 @@ export type TrialRequest = {
   id: string; clinicName: string; contactName: string; phone: string; email: string; city: string | null;
   practitioners: number | null; message: string | null; locale: "fr" | "en" | "ar"; status: TrialRequestStatus;
   convertedOrganizationId: string | null; createdAt: Date;
+  /** "How did you hear about us?" (null on requests sent before the question existed). */
+  source: ClinicSource | null; sourceDetail: string | null;
+  /** Clinic whose referral link brought the request. */
+  referredBy: { organizationId: string; name: string } | null;
+};
+
+/** One request that came through a clinic's referral link, and the reward given for the clinic it became. */
+export type PlatformReferral = {
+  requestId: string; requestStatus: TrialRequestStatus; referrerOrganizationId: string; referrerName: string;
+  referredOrganizationId: string | null;
+  reward: { days: number; appliedAs: "trial_extension" | "credit"; at: Date } | null;
 };
 
 async function assertPlatformOperator(ctx: PlatformContext) {
@@ -137,13 +149,59 @@ export async function listTrialRequests(ctx: PlatformContext): Promise<TrialRequ
     const rows = await tx.execute<{
       id: string; clinic_name: string; contact_name: string; phone: string; email: string; city: string | null; practitioners: number | null;
       message: string | null; locale: "fr" | "en" | "ar"; status: TrialRequestStatus; converted_organization_id: string | null; created_at: Date;
-    }>(sql`select * from app_private.platform_list_trial_requests()`);
+      source: string | null; source_detail: string | null; referred_by_organization_id: string | null; referred_by_name: string | null;
+    }>(sql`select * from app_private.platform_list_trial_requests_v2()`);
     return rows.map((r) => ({
       id: r.id, clinicName: r.clinic_name, contactName: r.contact_name, phone: r.phone, email: r.email, city: r.city,
       practitioners: r.practitioners, message: r.message, locale: r.locale, status: r.status,
       convertedOrganizationId: r.converted_organization_id, createdAt: new Date(r.created_at),
+      source: isClinicSource(r.source) ? r.source : null, sourceDetail: r.source_detail,
+      referredBy: r.referred_by_organization_id ? { organizationId: r.referred_by_organization_id, name: r.referred_by_name ?? "" } : null,
     }));
   });
+}
+
+export async function listReferrals(ctx: PlatformContext): Promise<PlatformReferral[]> {
+  return withDbContext({ userId: ctx.userId, actorType: "staff" }, async (tx) => {
+    const rows = await tx.execute<{
+      request_id: string; request_status: TrialRequestStatus; referrer_organization_id: string; referrer_name: string;
+      referred_organization_id: string | null; reward_days: number | null; reward_applied_as: "trial_extension" | "credit" | null; rewarded_at: Date | null;
+    }>(sql`select * from app_private.platform_list_referrals()`);
+    return rows.map((r) => ({
+      requestId: r.request_id, requestStatus: r.request_status, referrerOrganizationId: r.referrer_organization_id, referrerName: r.referrer_name,
+      referredOrganizationId: r.referred_organization_id,
+      reward: r.reward_days && r.reward_applied_as && r.rewarded_at ? { days: r.reward_days, appliedAs: r.reward_applied_as, at: new Date(r.rewarded_at) } : null,
+    }));
+  });
+}
+
+/**
+ * Thanks the clinic that referred `referredOrganizationId` (once per referred clinic): the days go to its trial, or are
+ * recorded as a credit for its next renewal when it already pays. Audited in the referring clinic's activity.
+ */
+export async function rewardReferrer(ctx: PlatformContext, referredOrganizationId: string, days: number = REFERRAL_REWARD_DAYS) {
+  validTrialDays(days);
+  const link = (await listReferrals(ctx)).find((r) => r.referredOrganizationId === referredOrganizationId);
+  if (!link) throw new PlatformError("referralUnavailable");
+  if (link.reward) throw new PlatformError("alreadyRewarded");
+  try {
+    return await asOperatorOn(ctx, link.referrerOrganizationId, async (tx) => {
+      const [row] = await tx.execute<{ applied_as: "trial_extension" | "credit"; trial_ends_at: Date | null }>(sql`
+        select * from app_private.platform_record_referral_reward(${referredOrganizationId}::uuid, ${link.referrerOrganizationId}::uuid, ${days}::int)`);
+      const result = { appliedAs: row!.applied_as, trialEndsAt: row!.trial_ends_at ? new Date(row!.trial_ends_at) : null };
+      await audit(tx, {
+        organizationId: link.referrerOrganizationId, actorType: "platform", actorUserId: ctx.userId, action: "platform.referral.rewarded",
+        entityType: "organization", entityId: link.referrerOrganizationId,
+        metadata: { days, appliedAs: result.appliedAs, referredOrganizationId, trialEndsAt: result.trialEndsAt?.toISOString() ?? null },
+      });
+      return result;
+    });
+  } catch (error) {
+    // The same reward recorded meanwhile (double click, second operator).
+    const e = error as { code?: string; cause?: { code?: string } };
+    if ((e.cause?.code ?? e.code) === "23505") throw new PlatformError("alreadyRewarded");
+    throw error;
+  }
 }
 
 export async function setTrialRequestStatus(ctx: PlatformContext, requestId: string, status: TrialRequestStatus, organizationId: string | null = null) {

@@ -1,16 +1,19 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { CheckCircle2Icon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { FormError, SubmitButton, TextAreaField, TextField } from "@/components/form";
+import { FormError, SelectField, SubmitButton, TextAreaField, TextField } from "@/components/form";
 import { submitTrialRequestAction } from "@/features/trials/actions";
 import { initialActionState } from "@/lib/action-state";
+import { CLINIC_SOURCES } from "@/lib/clinic-acquisition";
 
-export function TrialForm() {
+/** `referralCode`: from a referral link (/essai?ref=CODE), sent along unseen; an unknown code is simply ignored. */
+export function TrialForm({ referralCode }: { referralCode: string | null }) {
   const t = useTranslations("trial");
   const locale = useLocale();
   const [state, action] = useActionState(submitTrialRequestAction, initialActionState);
+  const [source, setSource] = useState(state.values?.source ?? (referralCode ? "colleague" : ""));
   if (state.ok) {
     return <div role="status" className="rounded-xl border border-success/40 bg-success/10 p-5">
       <p className="flex items-center gap-2 font-semibold"><CheckCircle2Icon className="size-5 text-success" aria-hidden />{t("sentTitle")}</p>
@@ -22,6 +25,7 @@ export function TrialForm() {
   return <form action={action} className="grid gap-4 sm:grid-cols-2" noValidate>
     <div className="sm:col-span-2"><FormError error={state.error} /></div>
     <input type="hidden" name="locale" value={locale} />
+    {referralCode ? <input type="hidden" name="ref" value={referralCode} /> : null}
     {/* Left empty by people; robots fill it in. */}
     <div hidden aria-hidden><label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" /></label></div>
     <TextField fieldClassName="sm:col-span-2" label={t("clinicName")} name="clinicName" required autoComplete="organization" maxLength={160} defaultValue={v.clinicName} error={e.clinicName} />
@@ -30,6 +34,11 @@ export function TrialForm() {
     <TextField label={t("email")} name="email" type="email" inputMode="email" required autoComplete="email" dir="ltr" maxLength={200} defaultValue={v.email} error={e.email} />
     <TextField label={t("city")} name="city" optionalLabel autoComplete="address-level2" maxLength={120} defaultValue={v.city} error={e.city} />
     <TextField label={t("practitioners")} name="practitioners" type="number" inputMode="numeric" min={1} max={100} optionalLabel defaultValue={v.practitioners} error={e.practitioners} />
+    <SelectField label={t("source")} name="source" required value={source} onChange={(e) => setSource(e.target.value)} placeholder={t("sourcePlaceholder")}
+      options={CLINIC_SOURCES.map((value) => ({ value, label: t(`sources.${value}`) }))} error={e.source} />
+    {source === "other"
+      ? <TextField label={t("sourceDetail")} name="sourceDetail" optionalLabel maxLength={120} defaultValue={v.sourceDetail} error={e.sourceDetail} />
+      : <div className="hidden sm:block" />}
     <TextAreaField fieldClassName="sm:col-span-2" label={t("message")} name="message" optionalLabel rows={3} maxLength={1000} hint={t("messageHint")} defaultValue={v.message} error={e.message} />
     <p className="text-xs text-muted-foreground sm:col-span-2">{t("privacy")}</p>
     <SubmitButton className="sm:col-span-2">{t("submit")}</SubmitButton>
