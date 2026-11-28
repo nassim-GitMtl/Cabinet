@@ -24,6 +24,7 @@ import {
   UsersIcon,
   WalletIcon,
   HandCoinsIcon,
+  LandmarkIcon,
   type LucideIcon,
 } from "lucide-react";
 import { ButtonLink } from "@/components/button-link";
@@ -38,7 +39,7 @@ import { NotificationCenter } from "./notification-center";
 import { SiteSwitcher } from "@/features/sites/components/site-switcher";
 import { ToothIcon, ToothNumberGuide } from "./tooth-number-guide";
 
-export type NavKey = "dashboard" | "agenda" | "reception" | "patients" | "followUps" | "invoices" | "honoraria" | "reports" | "cash" | "expenses" | "inventory" | "sterilization" | "catalog" | "settings";
+export type NavKey = "dashboard" | "agenda" | "reception" | "patients" | "followUps" | "invoices" | "honoraria" | "finance" | "reports" | "cash" | "expenses" | "inventory" | "sterilization" | "catalog" | "settings";
 
 /** Shown in the phone bottom bar; everything else goes in the "More" sheet. */
 const MOBILE_PRIMARY: NavKey[] = ["dashboard", "agenda", "patients", "invoices"];
@@ -51,6 +52,7 @@ const NAV: Record<NavKey, { href: string; icon: LucideIcon; label: string; short
   followUps: { href: "/follow-ups", icon: BellRingIcon, label: "followUps" },
   invoices: { href: "/invoices", icon: FileTextIcon, label: "invoices" },
   honoraria: { href: "/honoraires", icon: HandCoinsIcon, label: "honoraria" },
+  finance: { href: "/finance", icon: LandmarkIcon, label: "finance" },
   reports: { href: "/reports", icon: BarChart3Icon, label: "reports" },
   cash: { href: "/cash", icon: WalletIcon, label: "cash" },
   expenses: { href: "/expenses", icon: ReceiptIcon, label: "expenses" },

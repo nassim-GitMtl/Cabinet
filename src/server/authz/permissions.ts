@@ -71,6 +71,11 @@ export const PERMISSIONS = [
   "honorarium.manage",
   "honorarium.pay",
   "honorarium.close",
+  "finance.budget.read",
+  "finance.budget.manage",
+  "finance.distribution.read",
+  "finance.distribution.manage",
+  "finance.distribution.pay",
   // Reporting and audit
   "report.operational",
   "report.financial",
@@ -94,13 +99,19 @@ export type Permission = (typeof PERMISSIONS)[number];
  * what a practitioner earned; the owner sets fees and prices). They cannot be given to another role, and are removed
  * from any other role when permissions are loaded.
  */
-export const OWNER_ONLY_PERMISSIONS: readonly Permission[] = ["honorarium.read.all", "honorarium.manage", "honorarium.pay", "honorarium.close"];
+export const OWNER_ONLY_PERMISSIONS: readonly Permission[] = [
+  "honorarium.read.all", "honorarium.manage", "honorarium.pay", "honorarium.close",
+  "finance.distribution.read", "finance.distribution.manage", "finance.distribution.pay",
+];
 export const ASSIGNABLE_PERMISSIONS = PERMISSIONS.filter((p) => !OWNER_ONLY_PERMISSIONS.includes(p)) as [Permission, ...Permission[]];
 export function roleEffectivePermissions(roleKey: string, permissions: readonly string[]): string[] {
   return roleKey === "owner" ? [...permissions] : permissions.filter((p) => !(OWNER_ONLY_PERMISSIONS as readonly string[]).includes(p));
 }
 
-const READ_ONLY_EXTRA: readonly string[] = ["report.operational", "report.financial", "report.export", "audit.read", "honorarium.read.own", "honorarium.read.all"];
+const READ_ONLY_EXTRA: readonly string[] = [
+  "report.operational", "report.financial", "report.export", "audit.read", "honorarium.read.own", "honorarium.read.all",
+  "finance.budget.read", "finance.distribution.read",
+];
 export function readOnlyCopyPermissions(permissions: readonly string[]): string[] {
   return permissions.filter((p) => (p.endsWith(".read") && p !== "shared_profile.read") || READ_ONLY_EXTRA.includes(p));
 }
@@ -208,6 +219,8 @@ export const ROLE_TEMPLATES: Record<RoleTemplateKey, { name: string; permissions
       "cash.close.approve",
       "report.financial",
       "report.export",
+      "finance.budget.read",
+      "finance.budget.manage",
     ],
   },
   inventory_operator: {

@@ -50,6 +50,7 @@
     "skipToContent": "تخطَّ إلى المحتوى",
     "invoices": "الفواتير",
     "honoraria": "الأتعاب",
+    "finance": "الميزانية والشركاء",
     "reports": "التقارير",
     "dashboardShort": "الرئيسية",
     "cash": "الصندوق",
@@ -223,6 +224,52 @@
       "saved": "تم الحفظ"
     }
   },
+  "financePlanning": {
+    "title": "ميزانية العيادة وماليتها",
+    "subtitle": "تخطيط الإيرادات والمصاريف، ومتابعة الفروقات الفعلية، وتوثيق التوزيعات المعتمدة بين الشركاء.",
+    "common": { "apply": "عرض", "note": "ملاحظة داخلية" },
+    "budget": {
+      "title": "الميزانية الشهرية", "month": "الشهر", "edit": "إنشاء الميزانية أو مراجعتها", "dialogTitle": "ميزانية الشهر",
+      "versioned": "ينشئ كل حفظ نسخة جديدة مع الاحتفاظ بالميزانيات السابقة للتتبع.",
+      "revenueTarget": "هدف الإيرادات", "saveRevision": "حفظ المراجعة", "revision": "المراجعة {revision}",
+      "none": "لا توجد ميزانية مسجلة لهذا الشهر.", "category": "البند", "planned": "المخطط", "actual": "الفعلي", "variance": "الفرق", "revenue": "الإيرادات المفوترة"
+    },
+    "metrics": {
+      "netBilled": "صافي الفوترة", "netBilledBasis": "الفواتير الصادرة ناقص الإشعارات الدائنة حسب تاريخ المستند.",
+      "collections": "صافي التحصيل", "collectionsBasis": "المدفوعات المستلمة ناقص المبالغ المعادة حسب تاريخ الخزينة.",
+      "expenses": "المصاريف المسجلة", "expensesBasis": "المصاريف غير الملغاة، المدفوعة أو المستحقة، حسب تاريخ المصروف.",
+      "honoraria": "أتعاب الأطباء المستحقة", "honorariaBasis": "حصص الأطباء في الفواتير بعد تعديل الإشعارات الدائنة.",
+      "managementResult": "رصيد التسيير", "managementResultBasis": "صافي الفوترة − المصاريف المسجلة − الأتعاب المستحقة. ليس ربحًا محاسبيًا."
+    },
+    "holders": {
+      "title": "الشركاء والحصص", "description": "الهيكل المستخدم في قرارات التوزيع المقبلة.",
+      "configure": "إعداد الشركاء", "edit": "نسخة جديدة من الحصص", "versioned": "يجب أن يبلغ مجموع الحصص 100٪ بالضبط. ينشئ التعديل نسخة جديدة.",
+      "effectiveOn": "سارية ابتداءً من", "name": "الشريك", "namePlaceholder": "اسم الشريك", "share": "الحصة (٪)", "add": "إضافة شريك", "saveRevision": "حفظ الحصص", "none": "أعدّ الشركاء وحصصهم أولًا."
+    },
+    "distributions": {
+      "title": "التوزيعات المعتمدة", "new": "توزيع جديد", "empty": "لا توجد توزيعات مسجلة.",
+      "approvalWarning": "أدخل فقط مبلغًا قابلًا للتوزيع سبق أن اعتمده المالك والمحاسب.", "structureFirst": "أعدّ أولًا هيكل شركاء يبلغ مجموعه 100٪.",
+      "periodFrom": "بداية الفترة", "periodTo": "نهاية الفترة", "approvedOn": "تاريخ الاعتماد", "amount": "المبلغ القابل للتوزيع",
+      "approvalReference": "مرجع القرار", "approvalReferenceHint": "مثل محضر أو قرار الشركاء أو مرجع المحاسب.", "record": "التسجيل والتوزيع",
+      "period": "الفترة من {from} إلى {to}", "approved": "اعتمد في {date} · {reference}"
+    },
+    "payments": {
+      "pay": "تسجيل دفعة", "amount": "المبلغ", "date": "تاريخ الدفع", "paid": "مدفوع", "remaining": "المتبقي {amount}",
+      "paidOf": "تم دفع {paid} من {total}", "reverse": "إلغاء الدفعة", "reason": "سبب الإلغاء"
+    },
+    "methods": { "bank_transfer": "تحويل بنكي", "cheque": "شيك", "other": "أخرى" },
+    "legal": {
+      "managementOnly": "مؤشر تسيير فقط: قد لا يشمل الضرائب والاستهلاك وتكاليف المخزون والأعباء الاجتماعية أو القيود غير المسجلة بعد.",
+      "distributionWarning": "لا يحدد البرنامج الربح القابل للتوزيع قانونًا. يجب اعتماد الحسابات والالتزامات الضريبية وقرار الشركاء لدى محاسب أو مستشار محلي قبل أي دفع."
+    },
+    "errors": {
+      "invalidMonth": "الشهر غير صالح.", "invalidAmount": "المبلغ غير صالح.", "noteTooLong": "الملاحظة طويلة جدًا.", "invalidDate": "التاريخ غير صالح.",
+      "invalidPeriod": "الفترة غير صالحة.", "futureDate": "لا يمكن أن يكون التاريخ في المستقبل.", "invalidHolders": "أكمل الشركاء والحصص بشكل صحيح.",
+      "duplicateHolder": "يوجد شريكان بالاسم نفسه.", "sharesMustTotal100": "يجب أن يبلغ مجموع الحصص 100٪ بالضبط.", "structureRequired": "أعدّ الشركاء أولًا.",
+      "approvalRequired": "مرجع القرار مطلوب.", "legalEntityRequired": "لا يوجد كيان قانوني معدّ.", "traceableMethodRequired": "استخدم تحويلًا أو شيكًا أو وسيلة أخرى قابلة للتتبع.",
+      "notFound": "العنصر غير موجود.", "reasonRequired": "السبب مطلوب."
+    }
+  },
   "activity": {
     "title": "سجل النشاط",
     "subtitle": "من فعل ماذا ومتى في العيادة. لا يمكن تعديل أو حذف أي شيء في هذا السجل.",
@@ -336,6 +383,11 @@
       "expense_created": "تسجيل مصروف",
       "expense_paid": "دفع مصروف",
       "expense_voided": "إلغاء مصروف",
+      "finance_budget_saved": "مراجعة الميزانية الشهرية",
+      "finance_structure_saved": "مراجعة حصص الشركاء",
+      "finance_distribution_created": "تسجيل توزيع الأرباح",
+      "finance_distribution_paid": "تسجيل دفعة لشريك",
+      "finance_distribution_payment_reversed": "إلغاء دفعة لشريك",
       "health_history_no_changes": "مراجعة السوابق الطبية دون تغيير",
       "health_history_portal_recorded": "ملء الاستبيان الطبي عبر الإنترنت",
       "health_history_recorded": "تسجيل الاستبيان الطبي",

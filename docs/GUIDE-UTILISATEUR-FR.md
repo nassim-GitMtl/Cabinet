@@ -36,20 +36,21 @@ Les mots **Disponible** et **Selon module** décrivent l’état réel du logici
 10. [Facturation et paiements](#facturation-et-paiements)
 11. [Caisse et dépenses](#caisse-et-dépenses)
 12. [Honoraires des praticiens](#honoraires-des-praticiens)
-13. [Catalogue des actes](#catalogue-des-actes)
-14. [Inventaire et consommables](#inventaire-et-consommables)
-15. [Stérilisation](#stérilisation)
-16. [Relances patients](#relances-patients)
-17. [Rapports et exports](#rapports-et-exports)
-18. [Page publique et réservation en ligne](#page-publique-et-réservation-en-ligne)
-19. [Portail patient](#portail-patient)
-20. [Paramètres du cabinet](#paramètres-du-cabinet)
-21. [Super administration de la plateforme](#super-administration-de-la-plateforme)
-22. [Sécurité du compte](#sécurité-du-compte)
-23. [Utilisation sur téléphone et hors connexion](#utilisation-sur-téléphone-et-hors-connexion)
-24. [Parcours quotidiens recommandés](#parcours-quotidiens-recommandés)
-25. [Fonctions prévues mais non disponibles](#fonctions-prévues-mais-non-disponibles)
-26. [Résolution des problèmes courants](#résolution-des-problèmes-courants)
+13. [Budget et associés](#budget-et-associés)
+14. [Catalogue des actes](#catalogue-des-actes)
+15. [Inventaire et consommables](#inventaire-et-consommables)
+16. [Stérilisation](#stérilisation)
+17. [Relances patients](#relances-patients)
+18. [Rapports et exports](#rapports-et-exports)
+19. [Page publique et réservation en ligne](#page-publique-et-réservation-en-ligne)
+20. [Portail patient](#portail-patient)
+21. [Paramètres du cabinet](#paramètres-du-cabinet)
+22. [Super administration de la plateforme](#super-administration-de-la-plateforme)
+23. [Sécurité du compte](#sécurité-du-compte)
+24. [Utilisation sur téléphone et hors connexion](#utilisation-sur-téléphone-et-hors-connexion)
+25. [Parcours quotidiens recommandés](#parcours-quotidiens-recommandés)
+26. [Fonctions prévues mais non disponibles](#fonctions-prévues-mais-non-disponibles)
+27. [Résolution des problèmes courants](#résolution-des-problèmes-courants)
 
 # Premiers pas
 
@@ -80,6 +81,8 @@ Les modules visibles peuvent inclure :
 - Patients
 - Relances
 - Factures
+- Honoraires
+- Budget et associés
 - Rapports
 - Caisse
 - Dépenses
@@ -515,6 +518,35 @@ Quand un praticien enregistre un acte, son tarif s’applique automatiquement et
 ## Verser, corriger, clôturer
 
 **Enregistrer un versement** indique la somme remise au praticien ; en espèces, elle sort de la caisse du jour. Un versement erroné s’annule (il reste visible, barré). **Corriger** ajoute une ligne de correction sur un acte. **Clôturer un mois** le rend définitif : ce qui arrive ensuite compte dans le mois en cours. **Anciennes factures** permet d’attribuer, une par une, les lignes facturées avant l’activation des honoraires.
+
+# Budget et associés
+
+Le menu **Budget et associés** est visible au propriétaire et, pour la partie budget, au comptable. Il réunit le pilotage mensuel et les distributions approuvées sans les confondre avec la comptabilité légale.
+
+## Préparer et suivre un budget mensuel
+
+1. Choisissez le mois.
+2. Cliquez sur **Créer ou réviser le budget**.
+3. Saisissez l’objectif de chiffre d’affaires et les montants prévus par catégorie de dépense.
+4. Enregistrez. Toute modification crée une nouvelle révision ; le passé n’est pas écrasé.
+
+Le tableau compare le budget avec les écritures réelles : factures moins avoirs, encaissements moins remboursements, dépenses non annulées et honoraires des praticiens corrigés des avoirs. Le **solde de gestion** est un indicateur interne. Il peut exclure des impôts, amortissements, coûts de stock, charges sociales ou écritures qui n’ont pas encore été enregistrées ; il ne constitue donc pas un bénéfice comptable.
+
+## Configurer les associés et leurs parts
+
+Le propriétaire ouvre **Associés et parts**, indique la date d’effet, puis ajoute chaque associé et son pourcentage. Le total doit être exactement de 100 %. Une modification crée une nouvelle version : les distributions déjà enregistrées conservent les noms et parts qui s’appliquaient au moment de leur décision.
+
+## Enregistrer et payer une distribution
+
+Une distribution ne doit être créée qu’après validation du montant légalement distribuable par les personnes compétentes :
+
+1. Cliquez sur **Nouvelle distribution**.
+2. Indiquez la période concernée, la date d’approbation, le montant et la référence de la décision (procès-verbal, décision des associés ou référence du comptable).
+3. Le logiciel répartit exactement le montant selon les parts en vigueur, y compris les centimes d’arrondi.
+4. Pour chaque associé, enregistrez un ou plusieurs versements par virement, chèque ou autre moyen traçable.
+5. Un versement erroné s’annule par une contre-écriture ; il n’est jamais supprimé.
+
+Le logiciel empêche de payer plus que l’allocation d’un associé. Il ne décide pas si le bénéfice est juridiquement distribuable et ne remplace pas la validation fiscale, comptable ou juridique locale.
 
 # Catalogue des actes
 
@@ -1009,7 +1041,7 @@ Les fonctions suivantes appartiennent à la feuille de route et ne doivent pas �
 | Financement | Demande de financement à un organisme externe et paiement en ligne ; les devis, échéanciers et acomptes internes existent déjà |
 | Formulaires | Créateur général de formulaires patient ; le questionnaire médical versionné existe déjà |
 | Opérations | Suivi complet des travaux de laboratoire, maintenance des équipements, pièces jointes et récurrence des dépenses |
-| Finance avancée | Facturation familiale, facturation à un tiers et analyse détaillée de rentabilité par fauteuil, traitement ou site |
+| Finance avancée | Facturation familiale, facturation à un tiers et analyse détaillée de rentabilité par fauteuil, traitement ou site ; le budget mensuel et les distributions approuvées entre associés sont déjà disponibles |
 | Entreprise | Entités juridiques multiples, consolidation financière inter-cabinets, API publique et intégrations FHIR ; le mode multi-sites opérationnel existe déjà selon module |
 | Plateforme SaaS | Plans tarifaires, limites d’usage, facturation récurrente, paiement du client et webhooks ; les demandes d’essai, périodes d’essai, modules et créations de cabinets existent déjà |
 

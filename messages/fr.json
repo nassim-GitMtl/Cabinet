@@ -50,6 +50,7 @@
     "skipToContent": "Aller au contenu",
     "invoices": "Factures",
     "honoraria": "Honoraires",
+    "finance": "Budget et associés",
     "reports": "Rapports",
     "dashboardShort": "Accueil",
     "cash": "Caisse",
@@ -223,6 +224,52 @@
       "saved": "Enregistré"
     }
   },
+  "financePlanning": {
+    "title": "Budget et finances du cabinet",
+    "subtitle": "Prévoir les revenus et charges, suivre les écarts réels et tracer les distributions approuvées entre associés.",
+    "common": { "apply": "Afficher", "note": "Note interne" },
+    "budget": {
+      "title": "Budget mensuel", "month": "Mois", "edit": "Créer ou réviser le budget", "dialogTitle": "Budget du mois",
+      "versioned": "Chaque enregistrement crée une nouvelle version : les budgets précédents restent traçables.",
+      "revenueTarget": "Objectif de chiffre d’affaires", "saveRevision": "Enregistrer la révision", "revision": "Révision {revision}",
+      "none": "Aucun budget enregistré pour ce mois.", "category": "Poste", "planned": "Prévu", "actual": "Réel", "variance": "Écart", "revenue": "Revenus facturés"
+    },
+    "metrics": {
+      "netBilled": "Facturé net", "netBilledBasis": "Factures émises moins avoirs, selon leur date de document.",
+      "collections": "Encaissements nets", "collectionsBasis": "Paiements reçus moins remboursements, selon leur date de trésorerie.",
+      "expenses": "Charges enregistrées", "expensesBasis": "Dépenses non annulées, payées ou restant à payer, selon la date de dépense.",
+      "honoraria": "Honoraires acquis", "honorariaBasis": "Part des praticiens sur les factures, corrigée des avoirs.",
+      "managementResult": "Solde de gestion", "managementResultBasis": "Facturé net − dépenses enregistrées − honoraires acquis. Ce n’est pas un bénéfice comptable."
+    },
+    "holders": {
+      "title": "Associés et parts", "description": "Structure utilisée pour les prochaines décisions de distribution.",
+      "configure": "Configurer les associés", "edit": "Nouvelle version des parts", "versioned": "Les parts doivent totaliser exactement 100 %. Une modification crée une nouvelle version.",
+      "effectiveOn": "Applicable à partir du", "name": "Associé", "namePlaceholder": "Nom de l’associé", "share": "Part (%)", "add": "Ajouter un associé", "saveRevision": "Enregistrer les parts", "none": "Configurez d’abord les associés et leurs parts."
+    },
+    "distributions": {
+      "title": "Distributions approuvées", "new": "Nouvelle distribution", "empty": "Aucune distribution enregistrée.",
+      "approvalWarning": "Saisissez uniquement un montant distribuable déjà validé par le propriétaire et son comptable.", "structureFirst": "Configurez d’abord une structure d’associés totalisant 100 %.",
+      "periodFrom": "Début de la période", "periodTo": "Fin de la période", "approvedOn": "Date d’approbation", "amount": "Montant distribuable",
+      "approvalReference": "Référence de la décision", "approvalReferenceHint": "Ex. procès-verbal, décision des associés ou référence du comptable.", "record": "Enregistrer et répartir",
+      "period": "Période du {from} au {to}", "approved": "Approuvé le {date} · {reference}"
+    },
+    "payments": {
+      "pay": "Enregistrer un versement", "amount": "Montant", "date": "Date du versement", "paid": "Payé", "remaining": "Reste {amount}",
+      "paidOf": "{paid} versés sur {total}", "reverse": "Annuler le versement", "reason": "Motif de l’annulation"
+    },
+    "methods": { "bank_transfer": "Virement bancaire", "cheque": "Chèque", "other": "Autre" },
+    "legal": {
+      "managementOnly": "Indicateur de pilotage uniquement : il peut exclure impôts, amortissements, coûts de stock, charges sociales ou écritures non encore enregistrées.",
+      "distributionWarning": "Le logiciel ne détermine pas le bénéfice légalement distribuable. Faites valider les comptes, les obligations fiscales et la décision des associés par un comptable ou conseiller local avant tout versement."
+    },
+    "errors": {
+      "invalidMonth": "Mois invalide.", "invalidAmount": "Montant invalide.", "noteTooLong": "La note est trop longue.", "invalidDate": "Date invalide.",
+      "invalidPeriod": "Période invalide.", "futureDate": "La date ne peut pas être future.", "invalidHolders": "Complétez correctement les associés et leurs parts.",
+      "duplicateHolder": "Deux associés portent le même nom.", "sharesMustTotal100": "Les parts doivent totaliser exactement 100 %.", "structureRequired": "Configurez d’abord les associés.",
+      "approvalRequired": "La référence de la décision est obligatoire.", "legalEntityRequired": "Aucune entité juridique n’est configurée.", "traceableMethodRequired": "Utilisez un virement, un chèque ou un autre moyen traçable.",
+      "notFound": "Élément introuvable.", "reasonRequired": "Le motif est obligatoire."
+    }
+  },
   "activity": {
     "title": "Journal d’activité",
     "subtitle": "Qui a fait quoi et quand dans le cabinet. Rien ne peut être modifié ni effacé dans ce journal.",
@@ -336,6 +383,11 @@
       "expense_created": "Dépense enregistrée",
       "expense_paid": "Dépense payée",
       "expense_voided": "Dépense annulée",
+      "finance_budget_saved": "Budget mensuel révisé",
+      "finance_structure_saved": "Parts des associés révisées",
+      "finance_distribution_created": "Distribution de bénéfices enregistrée",
+      "finance_distribution_paid": "Versement à un associé enregistré",
+      "finance_distribution_payment_reversed": "Versement à un associé annulé",
       "health_history_no_changes": "Antécédents vérifiés, sans changement",
       "health_history_portal_recorded": "Questionnaire médical rempli en ligne",
       "health_history_recorded": "Questionnaire médical enregistré",

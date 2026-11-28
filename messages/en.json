@@ -50,6 +50,7 @@
     "skipToContent": "Skip to content",
     "invoices": "Invoices",
     "honoraria": "Practitioner fees",
+    "finance": "Budget and partners",
     "reports": "Reports",
     "dashboardShort": "Home",
     "cash": "Cash drawer",
@@ -223,6 +224,52 @@
       "saved": "Saved"
     }
   },
+  "financePlanning": {
+    "title": "Clinic budget and finances",
+    "subtitle": "Plan income and expenses, track actual variances, and record approved distributions among partners.",
+    "common": { "apply": "Show", "note": "Internal note" },
+    "budget": {
+      "title": "Monthly budget", "month": "Month", "edit": "Create or revise budget", "dialogTitle": "Monthly budget",
+      "versioned": "Each save creates a new version, preserving previous budgets for traceability.",
+      "revenueTarget": "Revenue target", "saveRevision": "Save revision", "revision": "Revision {revision}",
+      "none": "No budget has been recorded for this month.", "category": "Category", "planned": "Planned", "actual": "Actual", "variance": "Variance", "revenue": "Billed revenue"
+    },
+    "metrics": {
+      "netBilled": "Net billed", "netBilledBasis": "Issued invoices less credit notes, by document date.",
+      "collections": "Net collections", "collectionsBasis": "Payments received less refunds, by cash date.",
+      "expenses": "Recorded expenses", "expensesBasis": "Non-void expenses, paid or payable, by expense date.",
+      "honoraria": "Accrued practitioner fees", "honorariaBasis": "Practitioner shares on invoices, adjusted for credit notes.",
+      "managementResult": "Management balance", "managementResultBasis": "Net billed − recorded expenses − accrued fees. This is not accounting profit."
+    },
+    "holders": {
+      "title": "Partners and shares", "description": "Structure used for future distribution decisions.",
+      "configure": "Configure partners", "edit": "New share version", "versioned": "Shares must total exactly 100%. A change creates a new version.",
+      "effectiveOn": "Effective from", "name": "Partner", "namePlaceholder": "Partner name", "share": "Share (%)", "add": "Add partner", "saveRevision": "Save shares", "none": "Configure the partners and their shares first."
+    },
+    "distributions": {
+      "title": "Approved distributions", "new": "New distribution", "empty": "No distributions recorded.",
+      "approvalWarning": "Enter only a distributable amount already approved by the owner and their accountant.", "structureFirst": "Configure a partner structure totaling 100% first.",
+      "periodFrom": "Period start", "periodTo": "Period end", "approvedOn": "Approval date", "amount": "Distributable amount",
+      "approvalReference": "Decision reference", "approvalReferenceHint": "For example, minutes, partner decision, or accountant reference.", "record": "Record and allocate",
+      "period": "Period from {from} to {to}", "approved": "Approved on {date} · {reference}"
+    },
+    "payments": {
+      "pay": "Record payment", "amount": "Amount", "date": "Payment date", "paid": "Paid", "remaining": "{amount} remaining",
+      "paidOf": "{paid} paid of {total}", "reverse": "Reverse payment", "reason": "Reversal reason"
+    },
+    "methods": { "bank_transfer": "Bank transfer", "cheque": "Cheque", "other": "Other" },
+    "legal": {
+      "managementOnly": "Management indicator only: it may exclude taxes, depreciation, inventory costs, payroll charges, or entries not yet recorded.",
+      "distributionWarning": "The software does not determine legally distributable profit. Have the accounts, tax obligations, and partner decision validated by a local accountant or adviser before any payment."
+    },
+    "errors": {
+      "invalidMonth": "Invalid month.", "invalidAmount": "Invalid amount.", "noteTooLong": "The note is too long.", "invalidDate": "Invalid date.",
+      "invalidPeriod": "Invalid period.", "futureDate": "The date cannot be in the future.", "invalidHolders": "Complete the partners and shares correctly.",
+      "duplicateHolder": "Two partners have the same name.", "sharesMustTotal100": "Shares must total exactly 100%.", "structureRequired": "Configure the partners first.",
+      "approvalRequired": "The decision reference is required.", "legalEntityRequired": "No legal entity is configured.", "traceableMethodRequired": "Use a transfer, cheque, or another traceable method.",
+      "notFound": "Item not found.", "reasonRequired": "A reason is required."
+    }
+  },
   "activity": {
     "title": "Activity log",
     "subtitle": "Who did what and when in the clinic. Nothing in this log can be changed or erased.",
@@ -336,6 +383,11 @@
       "expense_created": "Expense recorded",
       "expense_paid": "Expense paid",
       "expense_voided": "Expense cancelled",
+      "finance_budget_saved": "Monthly budget revised",
+      "finance_structure_saved": "Partner shares revised",
+      "finance_distribution_created": "Profit distribution recorded",
+      "finance_distribution_paid": "Partner payment recorded",
+      "finance_distribution_payment_reversed": "Partner payment reversed",
       "health_history_no_changes": "Medical history checked, no change",
       "health_history_portal_recorded": "Medical questionnaire filled online",
       "health_history_recorded": "Medical questionnaire recorded",

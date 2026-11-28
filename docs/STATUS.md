@@ -4,7 +4,7 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-11-28 by Claude (session 59 — clinic acquisition source and referral codes).
+Last updated: 2026-11-28 by Codex (session 60 — clinic budgets and partner distributions).
 
 ## Recently completed: offline clinic computer + cloud sync
 
@@ -743,6 +743,19 @@ preselected source), request in the console with source and referrer, trial clin
 a credit for the paying demo clinic, referrer card updated. The French user guide has a new "Source des demandes et
 recommandations" section; its PDF copy (`docs/pdf/…`) was not regenerated.
 
+Session 60 (Codex): added the user-requested **budget and partner-finance module** without misrepresenting a management
+estimate as legal profit. `/finance` compares immutable monthly budget revisions with real net billed revenue,
+collections, non-void expenses and practitioner shares, with the exact basis shown for every metric. Owners can version
+a 100%-balanced partner structure, record an externally approved distributable amount with its decision reference, and
+pay each frozen allocation in traceable partial payments; overpayment is blocked and a mistake creates one exact
+negative reversal. Migration 0057 adds seven append-only tenant tables, deferred total constraints, cross-tenant/currency
+guards, owner-only distribution permissions, accountant budget access, audit/change-log coverage and automatic offline
+sync. The French guide and architecture now distinguish budget, management balance and legally distributable profit.
+Integration coverage proves revisions, real-ledger comparison, 100% shares, rounding, partial payment/reversal,
+permissions, immutability and cross-tenant denial. Verification: 263/263 tests, typecheck and full lint green; the Webpack
+production build is green and includes `/finance`. The required standard Turbopack build was retried normally and outside
+the sandbox; both reached the unchanged runner-only CSS helper-port `EPERM`.
+
 ## Requirement coverage map
 
 Legend: ✅ implemented and verified · 🟡 implemented, awaiting validation · 🔌 integration-dependent · ⏳ planned · ⛔ out of scope (reason)
@@ -772,6 +785,7 @@ Legend: ✅ implemented and verified · 🟡 implemented, awaiting validation ·
 | Images/documents, object storage (§12A, §15) | ✅ | Private filesystem or Vercel Blob storage, direct browser upload on Vercel, magic-byte type check, sha256, append-only metadata, before/after pairs and audited private views. DICOM viewer and annotations/measurements ⏳ |
 | Invoices, payments, deposits, refunds, ledger (§16) | ✅ | Invoices from completed procedures (snapshots, billed once, draft/issue/void), per-entity yearly numbering (F-/AV-/R-), payments with idempotency key, partial/auto/over-payment, deposits + later application (no new receipt), credit notes (release excess allocations), refunds ≤ unapplied, payment reversal reopening balances. DB triggers enforce immutability and all allocation/refund/credit limits. Split billing of one procedure, line discounts UI, installments, third-party/family allocation ⏳ |
 | Practitioner fees / honoraires | ✅ | Owner-only setup and visibility (doctor sees his own); per-doctor price list per service (own price, % or fixed; default % fallback), one-off line rule with reason, lab fee deducted when the service says so; append-only ledger frozen at invoice issue; share net of credit notes and collected share derived from payments; payouts with reversal and cash-day integration; closed months; older-line assignment; corrections; own-only view for dentists; XLSX/CSV. Statement per practitioner (PDF), payroll export ⏳ |
+| Budget and partner finance | ✅ | `/finance`: immutable monthly budget revisions compared with real billed/collected/expense/honorarium ledgers; versioned 100% partner shares; externally approved distributable amount; frozen allocations; partial traceable payments and exact reversals. Explicitly a management tool, not a tax/legal profit calculation. |
 | Cash close, expenses (§17) | ✅ | `/cash`: one session per day, opening float, expected cash derived from ledger (cash receipts − cash refunds − cash expenses − cash practitioner payouts ± transfers; card/transfer excluded), count + mandatory discrepancy reason, approval (`cash.close.approve`), print. Cash entries dated on a closed day are blocked (payments, refunds, expenses, movements). `/expenses`: categories, suppliers (auto-created), unpaid/paid/void with DB guards. Per-site drawers ✅ (multi-site). supplier balances, recurring expenses, attachments ⏳ |
 | Dashboards & reports, daily/monthly grouped by invoice, print (§18, §19) | 🟡 | Acquisition report ✅ (sources, treated share, production, booking funnel, referrers). `/reports`: daily + monthly with §18 metric bases (production, invoiced sales, gross/net collections, unbilled), procedures grouped by invoice, invoice list, credit notes, payments by method, by service/provider, per-day breakdown; A4 print. CSV/Excel export, receivables aging, saved views, branch/provider filters ⏳ |
 | Messaging/reminders (§20) | 🟡 | Automatic WhatsApp appointment reminders ✅ (module, Meta Cloud API, daily cron, delivery receipts; live once the platform's Meta keys are set). Relances ✅: reminders, after-visit care + review requests, referral thanks, recalls, unfinished treatments, pending estimates, no-shows with ready messages (FR/EN/AR) sent by staff via WhatsApp/SMS links, contact log, opt-out, editable templates. Automatic SMS sending ⏳ 🔌 |
@@ -826,9 +840,11 @@ for it is complete.
    receipts/reminders. Remaining: compare financing options, configurable deposits/fees within validated local rules,
    financing agreement and consent, plan status and delinquency workflow, patient portal view/payment-provider boundary,
    and an adapter for external lenders without inventing an approval or exposing clinical data.
-9. [ ] **Profitability analytics.** Build permission-gated contribution-margin reporting from real invoice, collection,
-   honorarium, laboratory and consumed-stock costs; show the exact basis and period for each metric; compare service,
-   practitioner, chair and site without mixing currencies or presenting estimates as accounting profit.
+9. [ ] **Profitability analytics.** Existing: monthly budget versus real net invoices, collections, expenses and
+   honoraria, plus an explicitly non-accounting management balance; approved partner distributions are a separate
+   immutable workflow. Remaining: contribution-margin reporting from invoice, collection, honorarium, laboratory and
+   consumed-stock costs; show the exact basis and period for each metric; compare service, practitioner, chair and site
+   without mixing currencies or presenting estimates as accounting profit.
 10. [ ] **Clinical Pro completion.** Existing: permanent-FDI findings/history, signed clinical notes, private images/files,
     before/after pairs and DICOM upload. Remaining: primary visual odontogram, periodontal chart, prescriptions with
     immutable issuance/corrections, image annotations and measurements, and a secure DICOM viewer.

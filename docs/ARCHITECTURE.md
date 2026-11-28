@@ -503,6 +503,32 @@ after the lab fee for prostheses). Started by Codex, finished and hardened by Cl
 - **Pitfall.** Append-only tables only grant SELECT/INSERT, so `SELECT … FOR UPDATE` on them fails with
   "permission denied": lock a parent row instead (corrections lock the invoice).
 
+## Budget and partner distributions (`src/features/finance-planning`, migration 0057)
+
+- **Management planning, not a general ledger.** `/finance` compares the latest immutable monthly budget revision with
+  real issued invoices/credit notes, receipts/refunds, non-void expenses and practitioner shares. The displayed
+  management balance is explicitly not called accounting profit: tax, depreciation, inventory valuation, payroll
+  charges and unrecorded entries may be absent. The later profitability-analytics item still owns service/provider/
+  chair/site contribution-margin reporting.
+- **Immutable budget versions.** `finance_budget_versions` plus complete `finance_budget_lines` snapshots preserve every
+  revision. A transaction advisory lock assigns the next per-month revision. Owners and accountants receive
+  `finance.budget.read/manage`; all reads and writes still use tenant context and exact permission keys.
+- **Capital structure versions.** `profit_structure_versions` and `profit_holders` are append-only snapshots. A deferred
+  database constraint requires each version to total exactly 10,000 basis points. Distribution permissions are
+  owner-only and stripped from every non-owner role even if a stale/custom role contains them.
+- **No automatic dividend decision.** `profit_distributions` accepts only an amount explicitly approved outside the
+  software, with period, approval date and mandatory decision reference. It freezes the applicable holder names and
+  shares into `profit_distribution_allocations`; integer rounding is assigned deterministically and a deferred database
+  constraint proves allocations equal both 100% and the approved amount.
+- **Payments are a ledger.** `profit_distribution_payments` is append-only. Partial traceable payments (bank transfer,
+  cheque or other) cannot exceed the allocation; an error creates one exact negative reversal. An advisory transaction
+  lock on the allocation id prevents concurrent overpayment without requesting UPDATE on an append-only row. Cash/card
+  methods are refused so these shareholder movements cannot silently bypass the clinic cash drawer or merchant ledger.
+- **Isolation and sync.** Every table carries `organization_id`; insert guards re-check all referenced tenant rows and
+  currency. `apply_security()` adds RLS/change logging and the automatic clinic-computer table discovery includes the new
+  records. Integration tests cover permissions, immutable versions, 100% totals, overpayment/reversal and cross-tenant
+  references.
+
 ## Activity log: who did what (`src/features/activity`, `/settings/activity`, migration 0048)
 
 User requirement 2026-11-22: every change is recorded under the person who made it, and the owner can read it.
