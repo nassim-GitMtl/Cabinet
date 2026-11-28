@@ -894,6 +894,12 @@ Côté cabinet, le propriétaire trouve son lien personnel dans **Paramètres > 
 
 Quand un cabinet recommandé a été créé, sa carte dans la console affiche **Offrir 30 jours à …**. Un clic récompense le cabinet qui l’a recommandé, une seule fois : les jours s’ajoutent à son essai (un essai terminé repart d’aujourd’hui) ou, s’il paie déjà, sont notés comme crédit à déduire de son prochain renouvellement. Chaque récompense figure dans le journal d’activité du cabinet récompensé.
 
+### Demander plus de temps
+
+Pendant l’essai, et aussi une fois l’essai terminé, le propriétaire voit **Demander plus de temps** dans le bandeau d’essai. Il peut ajouter un court message (sans aucune information sur un patient) puis envoyer la demande ; le bandeau affiche alors **Demande envoyée · en attente**. Une seule demande peut être en attente à la fois. Sur l’ordinateur du cabinet, le bandeau propose seulement les contacts de l’équipe.
+
+La demande apparaît dans la console, section **Demandes de prolongation**, avec la fin d’essai actuelle et le message ; l’opérateur reçoit aussi un courriel si l’envoi est configuré. **Accorder 14 jours** prolonge l’essai immédiatement (un essai terminé repart d’aujourd’hui) ; **Refuser** laisse la date inchangée. Pour une autre durée, utilisez la prolongation de la carte du cabinet. La décision reste affichée deux semaines dans le bandeau du cabinet, puis le propriétaire peut faire une nouvelle demande.
+
 ## Limites de la super administration
 
 L’espace montre seulement les informations commerciales nécessaires : identité du cabinet, propriétaire, statut et modules attribués. Pour dépanner une fonction, demandez au client les messages d’erreur et les journaux techniques appropriés ; ne demandez jamais son mot de passe ni une copie non sécurisée de données patient.

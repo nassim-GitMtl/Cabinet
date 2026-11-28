@@ -423,6 +423,38 @@ export const trialRequests = pgTable(
 );
 
 /**
+ * Commercial request sent by a clinic owner from the trial banner. This deliberately uses `clinic_id` rather than
+ * `organization_id`: it is platform inbox data, is never part of the tenant sync stream and is exposed only through
+ * narrow SECURITY DEFINER functions. The request text must never contain patient or clinical information.
+ */
+export const trialExtensionRequests = pgTable(
+  "trial_extension_requests",
+  {
+    id: uuid("id").primaryKey().default(sql`uuidv7()`),
+    clinicId: uuid("clinic_id").notNull().references(() => organizations.id),
+    requestedByUserId: uuid("requested_by_user_id").notNull().references(() => users.id),
+    note: text("note"),
+    status: text("status").notNull().default("pending"),
+    requestedAt: timestamp("requested_at", { withTimezone: true }).notNull().defaultNow(),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    decidedByUserId: uuid("decided_by_user_id").references(() => users.id),
+    extensionDays: integer("extension_days"),
+  },
+  (t) => [
+    index("trial_extension_requests_created_idx").on(t.requestedAt),
+    uniqueIndex("trial_extension_requests_pending_clinic_uq").on(t.clinicId).where(sql`${t.status} = 'pending'`),
+    check("trial_extension_requests_status_valid", sql`${t.status} in ('pending', 'approved', 'declined')`),
+    check("trial_extension_requests_note_valid", sql`${t.note} is null or length(${t.note}) <= 1000`),
+    check(
+      "trial_extension_requests_decision_valid",
+      sql`(${t.status} = 'pending' and ${t.decidedAt} is null and ${t.decidedByUserId} is null and ${t.extensionDays} is null)
+        or (${t.status} = 'approved' and ${t.decidedAt} is not null and ${t.decidedByUserId} is not null and ${t.extensionDays} between 1 and 120)
+        or (${t.status} = 'declined' and ${t.decidedAt} is not null and ${t.decidedByUserId} is not null and ${t.extensionDays} is null)`,
+    ),
+  ],
+);
+
+/**
  * One referral code per clinic, created the first time its owner opens the referral page. Platform data (no
  * "organization_id" column: not synced to clinic computers, not part of the clinic's own records).
  */

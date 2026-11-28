@@ -18,12 +18,13 @@ describe("view-only cloud copy permissions", () => {
     const running = sessionPermissions({ ...base, trialExpired: false });
     const over = sessionPermissions({ ...base, trialExpired: true });
     expect(running).toEqual(expect.arrayContaining(["patient.create", "invoice.issue", "appointment.manage"]));
-    expect(over).toEqual(expect.arrayContaining(["patient.read", "invoice.read", "report.financial", "report.export", "patient.export"]));
+    expect(over).toEqual(expect.arrayContaining(["patient.read", "invoice.read", "report.financial", "report.export", "patient.export", "trial.extension.request"]));
     for (const write of ["patient.create", "invoice.issue", "payment.receive", "appointment.manage", "org.settings.manage", "org.staff.manage", "honorarium.pay"]) {
       expect(over).not.toContain(write);
     }
     // The clinic computer's cloud copy stays strictly view-only (no export either), trial or not.
     expect(sessionPermissions({ ...base, readOnlyCopy: true, trialExpired: true })).not.toContain("patient.export");
+    expect(sessionPermissions({ ...base, readOnlyCopy: true, trialExpired: true })).not.toContain("trial.extension.request");
     // Modules still apply.
     expect(over).not.toContain("treatment_plan.read");
   });

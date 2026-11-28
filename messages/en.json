@@ -497,7 +497,10 @@
         "platform_trial_started": "Free trial started",
         "platform_trial_extended": "Free trial extended",
         "platform_trial_converted": "Clinic switched to paying",
-        "platform_referral_rewarded": "Referral rewarded"
+        "platform_referral_rewarded": "Referral rewarded",
+        "trial_extension_requested": "Trial extension requested",
+        "platform_trial_extension_approved": "Trial extension approved",
+        "platform_trial_extension_declined": "Trial extension declined"
     },
     "tables": {
       "outbound_messages": "WhatsApp messages",
@@ -3043,6 +3046,7 @@
       },
       "summary": {
         "newRequests": "New requests",
+        "extensionRequests": "Extensions to review",
         "onTrial": "On trial",
         "endingSoon": "Trial ending within 7 days",
         "expired": "Trial over",
@@ -3069,6 +3073,19 @@
         "activationMessage": "Hello {name}, your Cabinet Dentaire Pro trial clinic is ready. Choose your password here (link valid for 7 days): {link}",
         "source": "Source: {source}",
         "referredBy": "Referred by {clinic}"
+      },
+      "extensionRequests": {
+        "title": "Trial extension requests",
+        "empty": "No trial extension requests yet.",
+        "statuses": { "pending": "To review", "approved": "Approved", "declined": "Declined" },
+        "currentEnd": "Current trial end: {date}",
+        "noNote": "No message added.",
+        "approve": "Grant {days} days",
+        "decline": "Decline",
+        "approvedDays": "{days} days were added to the trial.",
+        "approvedToast": "Extension approved",
+        "declinedToast": "Request declined",
+        "failed": "This request was already handled or is no longer available."
       },
       "trial": {
         "plan": "Plan",
@@ -3125,7 +3142,7 @@
       "patient_engagement": { "name": "Patient engagement", "hint": "Follow-ups and consented cross-clinic sharing." },
       "laboratory": { "name": "Laboratory", "hint": "Laboratory work tracking." }
     },
-    "errors": { "emailTaken": "This address already belongs to an account. Use another address for this new owner.", "clinicUnavailable": "This clinic is no longer available.", "invalidTrialDays": "Choose a trial length between 1 and 120 days.", "requestUnavailable": "This trial request no longer exists.", "alreadyRewarded": "The referring clinic was already rewarded for this clinic.", "referralUnavailable": "This clinic did not come through a referral link." }
+    "errors": { "emailTaken": "This address already belongs to an account. Use another address for this new owner.", "clinicUnavailable": "This clinic is no longer available.", "invalidTrialDays": "Choose a trial length between 1 and 120 days.", "requestUnavailable": "This trial request no longer exists.", "alreadyRewarded": "The referring clinic was already rewarded for this clinic.", "referralUnavailable": "This clinic did not come through a referral link.", "extensionUnavailable": "This extension request was already handled or is no longer available." }
   },
   "visitCockpit": {
     "title": "Clinical visit",
@@ -3306,6 +3323,19 @@
       "whatsApp": "Message us on WhatsApp",
       "expiredTitle": "Your free trial is over.",
       "expiredBody": "Your data is kept and can still be viewed (records, reports, exports). To keep working, contact us to activate your subscription."
+    },
+    "extension": {
+      "request": "Request more time",
+      "requestAgain": "Send another request",
+      "title": "Request a trial extension",
+      "description": "Your request goes directly to the Cabinet Dentaire Pro team console. Do not include any patient information.",
+      "noteLabel": "Message",
+      "noteHint": "Optional · briefly explain how much time you need or why.",
+      "submit": "Send request",
+      "pending": "Request sent · awaiting review",
+      "approved": "Extension approved: +{days} days",
+      "declined": "Extension not approved",
+      "errors": { "noteTooLong": "The message cannot exceed 1,000 characters.", "notOnTrial": "This clinic is not currently on a trial." }
     }
   },
   "referral": {

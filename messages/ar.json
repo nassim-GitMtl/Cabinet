@@ -497,7 +497,10 @@
         "platform_trial_started": "بدء التجربة المجانية",
         "platform_trial_extended": "تمديد التجربة المجانية",
         "platform_trial_converted": "تحويل العيادة إلى اشتراك مدفوع",
-        "platform_referral_rewarded": "مكافأة التوصية"
+        "platform_referral_rewarded": "مكافأة التوصية",
+        "trial_extension_requested": "طلب تمديد التجربة",
+        "platform_trial_extension_approved": "الموافقة على تمديد التجربة",
+        "platform_trial_extension_declined": "رفض تمديد التجربة"
     },
     "tables": {
       "outbound_messages": "رسائل واتساب",
@@ -3043,6 +3046,7 @@
       },
       "summary": {
         "newRequests": "طلبات جديدة",
+        "extensionRequests": "تمديدات تنتظر المعالجة",
         "onTrial": "في فترة تجريبية",
         "endingSoon": "تنتهي تجربتها خلال 7 أيام",
         "expired": "انتهت التجربة",
@@ -3069,6 +3073,19 @@
         "activationMessage": "مرحبًا {name}، عيادتك التجريبية على Cabinet Dentaire Pro جاهزة. اختر كلمة المرور من هنا (الرابط صالح 7 أيام): {link}",
         "source": "المصدر: {source}",
         "referredBy": "بتوصية من {clinic}"
+      },
+      "extensionRequests": {
+        "title": "طلبات تمديد التجربة",
+        "empty": "لا توجد طلبات تمديد حتى الآن.",
+        "statuses": { "pending": "قيد المعالجة", "approved": "مقبول", "declined": "مرفوض" },
+        "currentEnd": "نهاية التجربة الحالية: {date}",
+        "noNote": "لم تُضف رسالة.",
+        "approve": "منح {days} يومًا",
+        "decline": "رفض",
+        "approvedDays": "أُضيف {days} يومًا إلى التجربة.",
+        "approvedToast": "تم قبول التمديد",
+        "declinedToast": "تم رفض الطلب",
+        "failed": "تمت معالجة هذا الطلب أو لم يعد متاحًا."
       },
       "trial": {
         "plan": "الصيغة",
@@ -3125,7 +3142,7 @@
       "patient_engagement": { "name": "علاقة المريض", "hint": "المتابعات والمشاركة بين العيادات بموافقة." },
       "laboratory": { "name": "المخبر", "hint": "متابعة أعمال المخبر." }
     },
-    "errors": { "emailTaken": "هذا العنوان مرتبط بحساب موجود. استعمل عنوانًا آخر لهذا المالك الجديد.", "clinicUnavailable": "هذه العيادة لم تعد متاحة.", "invalidTrialDays": "اختر مدة تجربة بين 1 و120 يومًا.", "requestUnavailable": "طلب التجربة هذا لم يعد موجودًا.", "alreadyRewarded": "سبقت مكافأة العيادة الموصية عن هذه العيادة.", "referralUnavailable": "لم تأتِ هذه العيادة عبر رابط توصية." }
+    "errors": { "emailTaken": "هذا العنوان مرتبط بحساب موجود. استعمل عنوانًا آخر لهذا المالك الجديد.", "clinicUnavailable": "هذه العيادة لم تعد متاحة.", "invalidTrialDays": "اختر مدة تجربة بين 1 و120 يومًا.", "requestUnavailable": "طلب التجربة هذا لم يعد موجودًا.", "alreadyRewarded": "سبقت مكافأة العيادة الموصية عن هذه العيادة.", "referralUnavailable": "لم تأتِ هذه العيادة عبر رابط توصية.", "extensionUnavailable": "تمت معالجة طلب التمديد هذا أو لم يعد متاحًا." }
   },
   "visitCockpit": {
     "title": "جلسة العلاج",
@@ -3306,6 +3323,19 @@
       "whatsApp": "راسلنا على واتساب",
       "expiredTitle": "انتهت تجربتك المجانية.",
       "expiredBody": "بياناتك محفوظة ويمكن الاطلاع عليها (الملفات، التقارير، التصدير). لمواصلة العمل، تواصل معنا لتفعيل اشتراكك."
+    },
+    "extension": {
+      "request": "طلب وقت إضافي",
+      "requestAgain": "إرسال طلب جديد",
+      "title": "طلب تمديد التجربة",
+      "description": "يصل طلبك مباشرة إلى لوحة فريق Cabinet Dentaire Pro. لا تذكر أي معلومات تخص المرضى.",
+      "noteLabel": "رسالة",
+      "noteHint": "اختياري · اشرح باختصار الوقت الذي تحتاجه أو السبب.",
+      "submit": "إرسال الطلب",
+      "pending": "أُرسل الطلب · بانتظار المعالجة",
+      "approved": "تم قبول التمديد: +{days} يومًا",
+      "declined": "لم تتم الموافقة على التمديد",
+      "errors": { "noteTooLong": "لا يمكن أن تتجاوز الرسالة 1,000 حرف.", "notOnTrial": "هذه العيادة ليست في فترة تجريبية حاليًا." }
     }
   },
   "referral": {

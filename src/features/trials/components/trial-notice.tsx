@@ -2,7 +2,10 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { HourglassIcon, LockIcon } from "lucide-react";
 import { normalizePhone } from "@/lib/phone";
 import { trialUrgent } from "@/lib/trial";
-import type { ClinicContext } from "@/server/auth/context";
+import { can, type ClinicContext } from "@/server/auth/context";
+import { nodeRole } from "@/server/sync/node";
+import { bannerTrialExtensionRequest } from "../extension-server";
+import { TrialExtensionRequestControl } from "./trial-extension-request";
 
 /** Platform contact shown to trial clinics (PLATFORM_CONTACT_PHONE / PLATFORM_CONTACT_EMAIL). */
 export function platformContact(env: Record<string, string | undefined> = process.env) {
@@ -15,6 +18,9 @@ export function platformContact(env: Record<string, string | undefined> = proces
 export async function TrialNotice({ ctx }: { ctx: ClinicContext }) {
   if (!ctx.trial.onTrial || ctx.readOnlyCopy) return null;
   const [t, format] = await Promise.all([getTranslations("trial.notice"), getFormatter()]);
+  // Requests are kept by the hosted service: a clinic computer shows the contact links only.
+  const canRequest = can(ctx, "trial.extension.request") && (await nodeRole()) === "cloud";
+  const request = canRequest ? <TrialExtensionRequestControl request={await bannerTrialExtensionRequest(ctx)} /> : null;
   const contact = platformContact();
   const links = <>
     {contact.whatsApp ? <a href={contact.whatsApp} target="_blank" rel="noreferrer" className="font-medium text-primary hover:underline">{t("whatsApp")}</a> : null}
@@ -24,13 +30,14 @@ export async function TrialNotice({ ctx }: { ctx: ClinicContext }) {
   if (ctx.trial.expired) {
     return <div role="status" className="mb-4 flex items-start gap-3 rounded-xl border border-warning/50 bg-warning/10 p-3 text-sm">
       <LockIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-      <div><p className="font-medium">{t("expiredTitle")}</p><p className="text-muted-foreground">{t("expiredBody")}</p><p className="mt-1 flex flex-wrap gap-x-4 gap-y-1">{links}</p></div>
+      <div className="min-w-0 flex-1"><p className="font-medium">{t("expiredTitle")}</p><p className="text-muted-foreground">{t("expiredBody")}</p><div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">{request}{links}</div></div>
     </div>;
   }
   const urgent = trialUrgent(ctx.trial);
   return <div role="status" className={`mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border p-3 text-sm ${urgent ? "border-warning/50 bg-warning/10" : "border-primary/25 bg-primary/5"}`}>
     <HourglassIcon className="size-4 shrink-0" aria-hidden />
     <p><span className="font-medium">{t("daysLeft", { days: ctx.trial.daysLeft ?? 0 })}</span> <span className="text-muted-foreground">{t("endsOn", { date: format.dateTime(ctx.trial.endsAt!, { dateStyle: "long", timeZone: ctx.organization.timezone }) })}</span></p>
+    {request}
     {links}
   </div>;
 }

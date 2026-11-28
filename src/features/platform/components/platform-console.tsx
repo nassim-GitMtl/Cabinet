@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { BadgeCheckIcon, CheckCircle2Icon, GiftIcon, CheckIcon, CircleIcon, CopyIcon, HourglassIcon, InboxIcon, MailIcon, MessageCircleIcon, PhoneIcon, PlusIcon, Settings2Icon } from "lucide-react";
+import { BadgeCheckIcon, CalendarPlus2Icon, CheckCircle2Icon, GiftIcon, CheckIcon, CircleIcon, CopyIcon, HourglassIcon, InboxIcon, MailIcon, MessageCircleIcon, PhoneIcon, PlusIcon, Settings2Icon, XCircleIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { FormError, SelectField, SubmitButton, TextField } from "@/components/form";
@@ -12,8 +12,8 @@ import { initialActionState, type ActionState } from "@/lib/action-state";
 import { REFERRAL_REWARD_DAYS } from "@/lib/clinic-acquisition";
 import { DEFAULT_TRIAL_DAYS, trialState, trialUrgent } from "@/lib/trial";
 import { BILLABLE_MODULES } from "@/server/authz/modules";
-import { convertToPaidAction, extendTrialAction, provisionClinicAction, rewardReferrerAction, setTrialRequestStatusAction, updateClinicModulesAction } from "../actions";
-import type { PlatformClinic, PlatformReferral, TrialRequest, TrialRequestStatus } from "../server";
+import { convertToPaidAction, decideTrialExtensionAction, extendTrialAction, provisionClinicAction, rewardReferrerAction, setTrialRequestStatusAction, updateClinicModulesAction } from "../actions";
+import type { PlatformClinic, PlatformReferral, PlatformTrialExtensionRequest, TrialRequest, TrialRequestStatus } from "../server";
 
 const EXTEND_CHOICES = [7, 14, 30, 60] as const;
 /** A trial shows the whole product, except per-message WhatsApp (a cost to the platform) and the unbuilt laboratory. */
@@ -53,7 +53,7 @@ function referralIndex(referrals: PlatformReferral[]) {
   return index;
 }
 
-export function PlatformConsole({ clinics, requests, referrals, now }: { clinics: PlatformClinic[]; requests: TrialRequest[]; referrals: PlatformReferral[]; now: string }) {
+export function PlatformConsole({ clinics, requests, extensionRequests, referrals, now }: { clinics: PlatformClinic[]; requests: TrialRequest[]; extensionRequests: PlatformTrialExtensionRequest[]; referrals: PlatformReferral[]; now: string }) {
   const t = useTranslations("platform");
   const at = new Date(now);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -67,14 +67,15 @@ export function PlatformConsole({ clinics, requests, referrals, now }: { clinics
     expired: states.filter((s) => s.expired).length,
     paid: states.filter((s) => !s.onTrial).length,
     newRequests: requests.filter((r) => r.status === "new").length,
+    extensionRequests: extensionRequests.filter((r) => r.status === "pending").length,
   };
   return <>
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div><h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1><p className="mt-1 text-muted-foreground">{t("subtitle")}</p></div>
       <Button onClick={() => openCreate({})}><PlusIcon aria-hidden />{t("createClinic")}</Button>
     </div>
-    <dl className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-5">
-      {(["newRequests", "onTrial", "endingSoon", "expired", "paid"] as const).map((key) => <div key={key} className="rounded-xl border bg-card p-3">
+    <dl className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+      {(["newRequests", "extensionRequests", "onTrial", "endingSoon", "expired", "paid"] as const).map((key) => <div key={key} className="rounded-xl border bg-card p-3">
         <dt className="text-xs text-muted-foreground">{t(`summary.${key}`)}</dt><dd className="text-2xl font-semibold tabular-nums">{summary[key]}</dd>
       </div>)}
     </dl>
@@ -86,6 +87,13 @@ export function PlatformConsole({ clinics, requests, referrals, now }: { clinics
           requestId: request.id, clinicName: request.clinicName, ownerFullName: request.contactName, email: request.email, locale: request.locale, phone: request.phone,
         })} />)}
       </div> : <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">{t("requests.empty")}</p>}
+    </section>
+
+    <section aria-labelledby="trial-extension-requests" className="mb-10">
+      <h2 id="trial-extension-requests" className="mb-3 flex items-center gap-2 text-lg font-semibold"><CalendarPlus2Icon className="size-5" aria-hidden />{t("extensionRequests.title")}</h2>
+      {extensionRequests.length ? <div className="grid gap-3 xl:grid-cols-2">
+        {extensionRequests.map((request) => <ExtensionRequestCard key={request.id} request={request} now={at} />)}
+      </div> : <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">{t("extensionRequests.empty")}</p>}
     </section>
 
     <section aria-labelledby="clinics">
@@ -103,6 +111,29 @@ export function PlatformConsole({ clinics, requests, referrals, now }: { clinics
       </DialogContent>
     </Dialog>
   </>;
+}
+
+function ExtensionRequestCard({ request, now }: { request: PlatformTrialExtensionRequest; now: Date }) {
+  const t = useTranslations("platform.extensionRequests");
+  const format = useFormatter();
+  const [pending, start] = useTransition();
+  const decide = (decision: "approved" | "declined") => start(async () => {
+    const result = await decideTrialExtensionAction(request.id, decision);
+    if (result.ok) toast.success(t(decision === "approved" ? "approvedToast" : "declinedToast"));
+    else toast.error(t("failed"));
+  });
+  return <article className={`rounded-xl border bg-card p-4 ${request.status === "pending" ? "border-primary/40" : ""}`}>
+    <div className="flex items-start justify-between gap-3">
+      <div className="min-w-0"><h3 className="font-semibold" dir="auto">{request.clinicName}</h3><p className="text-sm text-muted-foreground"><bdi>{request.ownerName}</bdi> · <bdi>{request.ownerEmail}</bdi></p></div>
+      <div className="text-end"><Badge variant={request.status === "pending" ? "default" : request.status === "approved" ? "secondary" : "outline"}>{t(`statuses.${request.status}`)}</Badge><p className="mt-1 text-xs text-muted-foreground">{format.relativeTime(request.requestedAt, now)}</p></div>
+    </div>
+    <p className="mt-2 text-xs text-muted-foreground">{t("currentEnd", { date: format.dateTime(request.trialEndsAt, { dateStyle: "medium" }) })}</p>
+    {request.note ? <p className="mt-3 whitespace-pre-line rounded-lg bg-muted/50 p-2 text-sm" dir="auto">{request.note}</p> : <p className="mt-3 text-sm text-muted-foreground">{t("noNote")}</p>}
+    {request.status === "pending" ? <div className="mt-3 flex flex-wrap gap-2">
+      <Button size="sm" disabled={pending} onClick={() => decide("approved")}><CheckCircle2Icon aria-hidden />{t("approve", { days: 14 })}</Button>
+      <Button size="sm" variant="outline" disabled={pending} onClick={() => decide("declined")}><XCircleIcon aria-hidden />{t("decline")}</Button>
+    </div> : request.status === "approved" ? <p className="mt-3 flex items-center gap-1 text-sm text-success"><CheckCircle2Icon className="size-4" aria-hidden />{t("approvedDays", { days: request.extensionDays ?? 0 })}</p> : null}
+  </article>;
 }
 
 function CreateClinicForm({ draft }: { draft: Draft }) {

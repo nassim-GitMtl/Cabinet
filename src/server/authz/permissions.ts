@@ -11,6 +11,8 @@ export const PERMISSIONS = [
   "org.staff.manage",
   "org.roles.manage",
   "org.modules.manage",
+  /** Commercial self-service kept available to the owner even when a trial has expired. */
+  "trial.extension.request",
   // Patients (administrative data)
   "patient.read",
   "patient.create",
@@ -100,6 +102,7 @@ export type Permission = (typeof PERMISSIONS)[number];
  * from any other role when permissions are loaded.
  */
 export const OWNER_ONLY_PERMISSIONS: readonly Permission[] = [
+  "trial.extension.request",
   "honorarium.read.all", "honorarium.manage", "honorarium.pay", "honorarium.close",
   "finance.distribution.read", "finance.distribution.manage", "finance.distribution.pay",
 ];
@@ -118,7 +121,7 @@ export function readOnlyCopyPermissions(permissions: readonly string[]): string[
 /** Trial over: same view-only set, plus taking the patient file out (the clinic's data stays the clinic's). */
 export function trialExpiredPermissions(permissions: readonly string[]): string[] {
   const viewOnly = new Set(readOnlyCopyPermissions(permissions));
-  return permissions.filter((p) => viewOnly.has(p) || p === "patient.export");
+  return permissions.filter((p) => viewOnly.has(p) || p === "patient.export" || p === "trial.extension.request");
 }
 
 const ALL: Permission[] = [...PERMISSIONS];

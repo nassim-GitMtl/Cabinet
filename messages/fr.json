@@ -497,7 +497,10 @@
         "platform_trial_started": "Essai gratuit démarré",
         "platform_trial_extended": "Essai gratuit prolongé",
         "platform_trial_converted": "Cabinet passé en payant",
-        "platform_referral_rewarded": "Parrainage récompensé"
+        "platform_referral_rewarded": "Parrainage récompensé",
+        "trial_extension_requested": "Prolongation d'essai demandée",
+        "platform_trial_extension_approved": "Prolongation d'essai accordée",
+        "platform_trial_extension_declined": "Prolongation d'essai refusée"
     },
     "tables": {
       "outbound_messages": "Messages WhatsApp",
@@ -3050,6 +3053,7 @@
       },
       "summary": {
         "newRequests": "Nouvelles demandes",
+        "extensionRequests": "Prolongations à traiter",
         "onTrial": "En essai",
         "endingSoon": "Essai finissant sous 7 jours",
         "expired": "Essai terminé",
@@ -3076,6 +3080,19 @@
         "activationMessage": "Bonjour {name}, votre cabinet d'essai Cabinet Dentaire Pro est prêt. Choisissez votre mot de passe ici (lien valable 7 jours) : {link}",
         "source": "Source : {source}",
         "referredBy": "Recommandé par {clinic}"
+      },
+      "extensionRequests": {
+        "title": "Demandes de prolongation",
+        "empty": "Aucune demande de prolongation pour l'instant.",
+        "statuses": { "pending": "À traiter", "approved": "Accordée", "declined": "Refusée" },
+        "currentEnd": "Fin d'essai actuelle : {date}",
+        "noNote": "Aucun message ajouté.",
+        "approve": "Accorder {days} jours",
+        "decline": "Refuser",
+        "approvedDays": "{days} jours ont été ajoutés à l'essai.",
+        "approvedToast": "Prolongation accordée",
+        "declinedToast": "Demande refusée",
+        "failed": "Cette demande a déjà été traitée ou n'est plus disponible."
       },
       "trial": {
         "plan": "Formule",
@@ -3132,7 +3149,7 @@
       "patient_engagement": { "name": "Relation patient", "hint": "Relances et partage inter-cabinets consenti." },
       "laboratory": { "name": "Laboratoire", "hint": "Suivi des travaux de laboratoire." }
     },
-    "errors": { "emailTaken": "Cette adresse appartient déjà à un compte. Utilisez une autre adresse pour ce nouveau propriétaire.", "clinicUnavailable": "Ce cabinet n'est plus disponible.", "invalidTrialDays": "Choisissez une durée d'essai entre 1 et 120 jours.", "requestUnavailable": "Cette demande d'essai n'existe plus.", "alreadyRewarded": "Le parrain a déjà été récompensé pour ce cabinet.", "referralUnavailable": "Ce cabinet n'est pas venu par un lien de recommandation." }
+    "errors": { "emailTaken": "Cette adresse appartient déjà à un compte. Utilisez une autre adresse pour ce nouveau propriétaire.", "clinicUnavailable": "Ce cabinet n'est plus disponible.", "invalidTrialDays": "Choisissez une durée d'essai entre 1 et 120 jours.", "requestUnavailable": "Cette demande d'essai n'existe plus.", "alreadyRewarded": "Le parrain a déjà été récompensé pour ce cabinet.", "referralUnavailable": "Ce cabinet n'est pas venu par un lien de recommandation.", "extensionUnavailable": "Cette demande de prolongation a déjà été traitée ou n'est plus disponible." }
   },
   "visitCockpit": {
     "title": "Séance clinique",
@@ -3313,6 +3330,19 @@
       "whatsApp": "Nous écrire sur WhatsApp",
       "expiredTitle": "Votre essai gratuit est terminé.",
       "expiredBody": "Vos données sont conservées et restent consultables (dossiers, rapports, exports). Pour continuer à travailler, contactez-nous pour activer votre abonnement."
+    },
+    "extension": {
+      "request": "Demander plus de temps",
+      "requestAgain": "Faire une nouvelle demande",
+      "title": "Demander une prolongation d'essai",
+      "description": "Votre demande arrive directement dans la console de l'équipe Cabinet Dentaire Pro. N'indiquez aucune information sur un patient.",
+      "noteLabel": "Message",
+      "noteHint": "Facultatif · expliquez simplement le temps nécessaire ou votre besoin.",
+      "submit": "Envoyer la demande",
+      "pending": "Demande envoyée · en attente",
+      "approved": "Prolongation accordée : +{days} jours",
+      "declined": "Prolongation non accordée",
+      "errors": { "noteTooLong": "Le message ne peut pas dépasser 1 000 caractères.", "notOnTrial": "Ce cabinet n'est pas actuellement en essai." }
     }
   },
   "referral": {

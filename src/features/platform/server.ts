@@ -14,7 +14,7 @@ import { EmailTakenError, registerClinic } from "@/server/services/onboarding";
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 
 export class PlatformError extends Error {
-  constructor(public readonly code: "emailTaken" | "clinicUnavailable" | "invalidTrialDays" | "requestUnavailable" | "referralUnavailable" | "alreadyRewarded") { super(code); }
+  constructor(public readonly code: "emailTaken" | "clinicUnavailable" | "invalidTrialDays" | "requestUnavailable" | "referralUnavailable" | "alreadyRewarded" | "extensionUnavailable") { super(code); }
 }
 
 export type PlatformClinic = {
@@ -57,6 +57,20 @@ export type PlatformReferral = {
   requestId: string; requestStatus: TrialRequestStatus; referrerOrganizationId: string; referrerName: string;
   referredOrganizationId: string | null;
   reward: { days: number; appliedAs: "trial_extension" | "credit"; at: Date } | null;
+};
+
+export type PlatformTrialExtensionRequest = {
+  id: string;
+  clinicId: string;
+  clinicName: string;
+  ownerName: string;
+  ownerEmail: string;
+  note: string | null;
+  status: "pending" | "approved" | "declined";
+  requestedAt: Date;
+  decidedAt: Date | null;
+  extensionDays: number | null;
+  trialEndsAt: Date;
 };
 
 async function assertPlatformOperator(ctx: PlatformContext) {
@@ -159,6 +173,56 @@ export async function listTrialRequests(ctx: PlatformContext): Promise<TrialRequ
       referredBy: r.referred_by_organization_id ? { organizationId: r.referred_by_organization_id, name: r.referred_by_name ?? "" } : null,
     }));
   });
+}
+
+/** Commercial inbox only: clinic identity, owner contact, request note and trial dates; never tenant records. */
+export async function listTrialExtensionRequests(ctx: PlatformContext): Promise<PlatformTrialExtensionRequest[]> {
+  return withDbContext({ userId: ctx.userId, actorType: "staff" }, async (tx) => {
+    const rows = await tx.execute<{
+      id: string; clinic_id: string; clinic_name: string; owner_name: string; owner_email: string; note: string | null;
+      status: "pending" | "approved" | "declined"; requested_at: Date; decided_at: Date | null;
+      extension_days: number | null; trial_ends_at: Date | null;
+    }>(sql`select * from app_private.platform_list_trial_extension_requests()`);
+    return rows.filter((row) => row.trial_ends_at !== null).map((row) => ({
+      id: row.id, clinicId: row.clinic_id, clinicName: row.clinic_name, ownerName: row.owner_name ?? "",
+      ownerEmail: row.owner_email ?? "", note: row.note, status: row.status, requestedAt: new Date(row.requested_at),
+      decidedAt: row.decided_at ? new Date(row.decided_at) : null,
+      extensionDays: row.extension_days === null ? null : Number(row.extension_days),
+      trialEndsAt: new Date(row.trial_ends_at!),
+    }));
+  });
+}
+
+/** One-way operator decision. Approval and extension are atomic in the database. */
+export async function decideTrialExtensionRequest(
+  ctx: PlatformContext,
+  requestId: string,
+  decision: "approved" | "declined",
+  days: number | null = decision === "approved" ? 14 : null,
+) {
+  if (decision === "approved") validTrialDays(days ?? 0);
+  if (decision === "declined" && days !== null) throw new PlatformError("extensionUnavailable");
+  const request = (await listTrialExtensionRequests(ctx)).find((item) => item.id === requestId);
+  if (!request || request.status !== "pending") throw new PlatformError("extensionUnavailable");
+  try {
+    return await asOperatorOn(ctx, request.clinicId, async (tx) => {
+      const [row] = await tx.execute<{ clinic_id: string; trial_ends_at: Date }>(sql`
+        select * from app_private.platform_decide_trial_extension_request(${requestId}::uuid, ${decision}, ${days}::int)`);
+      if (!row?.clinic_id) throw new PlatformError("extensionUnavailable");
+      await audit(tx, {
+        organizationId: row.clinic_id, actorType: "platform", actorUserId: ctx.userId,
+        action: decision === "approved" ? "platform.trial.extension.approved" : "platform.trial.extension.declined",
+        entityType: "trial_extension_request", entityId: requestId,
+        metadata: decision === "approved" ? { days, trialEndsAt: new Date(row.trial_ends_at).toISOString() } : {},
+      });
+      return { organizationId: row.clinic_id, trialEndsAt: new Date(row.trial_ends_at) };
+    });
+  } catch (error) {
+    if (error instanceof PlatformError) throw error;
+    const e = error as { code?: string; cause?: { code?: string } };
+    if ((e.cause?.code ?? e.code) === "P0002") throw new PlatformError("extensionUnavailable");
+    throw error;
+  }
 }
 
 export async function listReferrals(ctx: PlatformContext): Promise<PlatformReferral[]> {

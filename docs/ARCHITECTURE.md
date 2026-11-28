@@ -175,6 +175,12 @@ tests/                    integration tests + support (global setup resets cabin
   through `clinic_referral_summary()` under its tenant context; it never learns which clinics it brought. Trial requests
   store the acquisition source and the resolved referring clinic. Rewards go through `platform_record_referral_reward`
   (once per referred clinic): days added to a trial, or a credit for a paying clinic until subscriptions exist.
+- Trial extension requests (0058) are platform data too: `trial_extension_requests` has `clinic_id`, not
+  `organization_id` (never synced), and no direct app access. Only the active owner of the current clinic can create or
+  read its latest request (`clinic_request_trial_extension`, `clinic_latest_trial_extension_request`); the operator
+  lists and decides through `platform_*` functions, and approval extends `organizations.trial_ends_at` in the same locked
+  transaction. A request is decided once (trigger). The control is shown only on the hosted service, since a clinic
+  computer's copy of this table would never reach the console.
 
 ## Financial subledger (implemented — `src/features/billing`, migrations 0005/0006)
 

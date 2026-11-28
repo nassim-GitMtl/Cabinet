@@ -4,7 +4,7 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-11-28 by Codex (session 60 — clinic budgets and partner distributions).
+Last updated: 2026-11-28 by Claude (session 61 — "Request more time" from the trial banner).
 
 ## Recently completed: offline clinic computer + cloud sync
 
@@ -723,6 +723,23 @@ completed states through real clinic workflows and the existing non-operator dat
 tests, typecheck, full lint and the Webpack production build are green. The standard Turbopack build was retried both
 normally and outside the sandbox; both reached the unchanged runner-only CSS helper-port `EPERM`.
 
+Session 61 (Claude): completed next step 4, **"Request more time" from the trial banner**. Codex had written most of it
+(migration 0058, services, console section, banner control, strings, integration tests) when it hit its usage limit
+before running any check; Claude finished it. Migration 0058: platform table `trial_extension_requests` (no
+`organization_id`: never synced; RLS on, no app grants; one pending request per clinic; a trigger allows only the first
+decision and forbids deletion) and four SECURITY DEFINER functions: `clinic_request_trial_extension` /
+`clinic_latest_trial_extension_request` (active owner of the current clinic only) and the operator's
+`platform_list_trial_extension_requests` / `platform_decide_trial_extension_request` (approval and the trial extension
+in one locked transaction; a finished trial restarts from today). New permission `trial.extension.request`: owner-only,
+kept after the trial ends, removed on the view-only cloud copy. Claude's part: the control is hidden for non-owners on an
+expired banner and on a clinic computer (requests live on the hosted service; contacts stay); the dialog closes from the
+action instead of an effect (lint); the operator gets an email (`PLATFORM_CONTACT_EMAIL`, best effort after commit); a
+decision stays on the banner for 14 days, then "Request more time" comes back. Audit codes `trial.extension.requested`,
+`platform.trial.extension.approved/declined` are labelled. 266/266 tests (+3), typecheck, lint, build green.
+Browser-checked on the local database (demo clinic put on a 3-day trial, then back to paying): request with a note,
+banner "Request sent · awaiting review", console card with the note, "Grant 14 days", banner "17 days left · Extension
+approved: +14 days", no console errors. French guide: new "Demander plus de temps" section (PDF not regenerated).
+
 Session 59 (Claude): completed next step 3, **acquisition source and referral codes**. Migration 0056: `trial_requests`
 gains `source` (fixed list in `src/lib/clinic-acquisition.ts`: colleague, facebook, instagram, supplier, event, search,
 visit, other), `source_detail` (kept for "other" only) and `referred_by_organization_id`; platform-only tables
@@ -826,8 +843,9 @@ for it is complete.
 3. [x] **Acquisition source and referral codes.** "How did you hear about us?" on `/essai`, one referral link per clinic
    (Settings → Recommander le logiciel), who-brought-whom in the console and a one-click audited reward (30 days on a
    trial, or a renewal credit for a paying clinic) are implemented and integration-tested (session 59).
-4. [ ] **"Request more time" from the trial banner.** The owner asks for an extension with an optional note; the
-   request lands in the console inbox next to trial requests; the operator extends or declines in one click.
+4. [x] **"Request more time" from the trial banner.** The owner asks from the banner (also once the trial is over) with an
+   optional note; the request lands in the console inbox next to trial requests and emails the operator; one click grants
+   14 days or declines, atomically and audited (sessions 60–61).
 5. [ ] **Conversion funnel in the console.** Per month: trial requests → clinics created → clinics active (real staff
    activity) → paying, with the source from item 3; counts only.
 6. [ ] **Public home page.** Features that exist today (no invented claims), screenshots of the demo clinic, FAQ,
