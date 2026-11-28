@@ -749,7 +749,7 @@ clinic's records) and `cabinet_app` has no direct access. Functions (v1 kept for
 `submit_trial_request_v2` (unknown codes are ignored, never an error), `clinic_referral_summary()` (current clinic only:
 code plus counts, never which clinics), `platform_list_trial_requests_v2`, `platform_list_referrals`,
 `platform_record_referral_reward` (trial clinic: days added to its trial, an expired trial reopens from today; paying
-clinic: recorded as a renewal credit until item 14 adds "paid until"). `/essai` asks "How did you hear about us?"
+clinic: recorded as a renewal credit until the subscription item adds "paid until"). `/essai` asks "How did you hear about us?"
 (required; "A colleague" preselected on a referral link) and carries `?ref=`. Settings → "Recommander le logiciel"
 (owner, cloud only): link, copy, WhatsApp share, counts and days received. Console: source and "referred by" on requests;
 on clinics "referred by" with a one-click reward ("Offrir 30 jours"), requests/clinics brought and credit owed; audited
@@ -830,7 +830,8 @@ Distinctive product pillars to preserve in future work:
 
 ## Next steps (in order)
 
-Commercial completion order confirmed by the user on 2026-11-28. Each `continue` takes the first unchecked item and
+Commercial completion order confirmed by the user on 2026-11-28 (items 6–7, two-way WhatsApp and the cancellation
+waitlist, added by the user the same day after step 5). Each `continue` takes the first unchecked item and
 finishes one safe, testable vertical slice end to end; an item stays unchecked until every remaining deliverable listed
 for it is complete.
 
@@ -848,43 +849,54 @@ for it is complete.
    14 days or declines, atomically and audited (sessions 60–61).
 5. [ ] **Conversion funnel in the console.** Per month: trial requests → clinics created → clinics active (real staff
    activity) → paying, with the source from item 3; counts only.
-6. [ ] **Public home page.** Features that exist today (no invented claims), screenshots of the demo clinic, FAQ,
+6. [ ] **Two-way WhatsApp confirmations.** Existing: automatic template reminders through the Meta Cloud API and
+   delivery statuses (the webhook ignores patient replies today). Remaining: reminder template with quick-reply buttons
+   (Confirm / Cancel / Change), the webhook matching each reply to its appointment through the reminder message id,
+   confirm or cancel applied forward-only and audited as a patient action, "Change" and free-text replies landing in a
+   reception inbox (staff answer inside WhatsApp's 24-hour window), STOP honoured as opt-out, reception notified, and
+   confirmation/cancellation rates in reports. Needs the user to get the button template approved by Meta.
+7. [ ] **Cancellation waitlist.** Patients waiting for an earlier slot, with preferred provider, site, days, time
+   windows, duration and priority. When a slot frees up (cancellation, no-show, move, WhatsApp "Cancel"), reception sees
+   the matching patients; an offer goes by WhatsApp or SMS link with a single-use, expiring booking link, first to accept
+   gets the slot (existing overlap constraints decide races), others are told it is taken. Audited; waitlist size, offers
+   and slots refilled in reports.
+8. [ ] **Public home page.** Features that exist today (no invented claims), screenshots of the demo clinic, FAQ,
    FR/AR/EN, link to `/essai`; replaces landing directly on the login form.
-7. [ ] **Patient forms and digital consent.** Existing: versioned medical questionnaire through staff, tablet and portal;
+9. [ ] **Patient forms and digital consent.** Existing: versioned medical questionnaire through staff, tablet and portal;
    exact patient-controlled inter-clinic sharing consent. Remaining: multilingual form builder, reusable intake/clinical
    templates, assignment and completion tracking, immutable consent documents, patient/staff/witness signatures,
    withdrawal/correction workflow, signed PDF and evidence/audit export.
-8. [ ] **Treatment financing.** Existing: accepted estimates, internal installment schedules, deposits and installment
-   receipts/reminders. Remaining: compare financing options, configurable deposits/fees within validated local rules,
-   financing agreement and consent, plan status and delinquency workflow, patient portal view/payment-provider boundary,
-   and an adapter for external lenders without inventing an approval or exposing clinical data.
-9. [ ] **Profitability analytics.** Existing: monthly budget versus real net invoices, collections, expenses and
-   honoraria, plus an explicitly non-accounting management balance; approved partner distributions are a separate
-   immutable workflow. Remaining: contribution-margin reporting from invoice, collection, honorarium, laboratory and
-   consumed-stock costs; show the exact basis and period for each metric; compare service, practitioner, chair and site
-   without mixing currencies or presenting estimates as accounting profit.
-10. [ ] **Clinical Pro completion.** Existing: permanent-FDI findings/history, signed clinical notes, private images/files,
+10. [ ] **Treatment financing.** Existing: accepted estimates, internal installment schedules, deposits and installment
+    receipts/reminders. Remaining: compare financing options, configurable deposits/fees within validated local rules,
+    financing agreement and consent, plan status and delinquency workflow, patient portal view/payment-provider boundary,
+    and an adapter for external lenders without inventing an approval or exposing clinical data.
+11. [ ] **Profitability analytics.** Existing: monthly budget versus real net invoices, collections, expenses and
+    honoraria, plus an explicitly non-accounting management balance; approved partner distributions are a separate
+    immutable workflow. Remaining: contribution-margin reporting from invoice, collection, honorarium, laboratory and
+    consumed-stock costs; show the exact basis and period for each metric; compare service, practitioner, chair and site
+    without mixing currencies or presenting estimates as accounting profit.
+12. [ ] **Clinical Pro completion.** Existing: permanent-FDI findings/history, signed clinical notes, private images/files,
     before/after pairs and DICOM upload. Remaining: primary visual odontogram, periodontal chart, prescriptions with
     immutable issuance/corrections, image annotations and measurements, and a secure DICOM viewer.
-11. [ ] **Operations completion.** Existing: inventory, FEFO lots, purchase orders/receiving, suppliers, reorder suggestions,
+13. [ ] **Operations completion.** Existing: inventory, FEFO lots, purchase orders/receiving, suppliers, reorder suggestions,
     sterilization cycles and traceability. Remaining: reorder suggestion → order workflow, returns and supplier balances,
     laboratory cases with due dates/status/cost/attachments, and equipment maintenance schedules, incidents and service log.
-12. [ ] **Patient Experience completion.** Existing: portal, medical questionnaire, automatic WhatsApp reminders, manual
+14. [ ] **Patient Experience completion.** Existing: portal, medical questionnaire, automatic WhatsApp reminders, manual
     follow-ups and visual treatment journey. Remaining: guardian/family access with exact per-patient scopes, consolidated
     family appointments/balances without record leakage, aftercare journey items and journey links in follow-ups, and
     patient notification preferences/history plus evidence-backed marketing consent and opted-in campaign lists.
-13. [ ] **Enterprise completion.** Existing: multiple operational sites, custom permissions, immutable activity/change logs
+15. [ ] **Enterprise completion.** Existing: multiple operational sites, custom permissions, immutable activity/change logs
     and clinic switching. Remaining: multiple legal entities/branches, scoped enterprise roles, audit export, documented
     versioned API with service credentials/webhooks, and consolidated analytics that preserve tenant, site, entity and
     currency boundaries.
-14. [ ] **SaaS subscription control.** Existing: operator-only clinic provisioning, enforced module entitlements, trial
+16. [ ] **SaaS subscription control.** Existing: operator-only clinic provisioning, enforced module entitlements, trial
     requests, trial periods/extension/paid conversion, expiry read-only mode and metadata-only usage counts. Remaining:
     plan/pricing catalogue, subscription lifecycle, explicit usage limits, provider checkout/customer portal, idempotent
     signed billing webhooks, invoice/payment/dunning state, suspension/reactivation and commercial reporting.
     First slice (user, 2026-11-28): a "paid until" date per clinic (today "paid" never ends), renewal reminders 15 and
     3 days before, manually recorded payments (CCP, BaridiMob, bank transfer) and the trial's read-only mode when a
     clinic does not renew.
-15. [ ] **Core commercial hardening.** Patients, agenda, reception, invoices, payments and reports are implemented.
+17. [ ] **Core commercial hardening.** Patients, agenda, reception, invoices, payments and reports are implemented.
     Complete production onboarding, empty/demo-state separation, accessibility and cross-device E2E coverage, performance
     budgets, observability/alerts, backup/restore drills, migration/rollback rehearsal, data export/retention controls and
     locally reviewed invoice/legal configuration before general sale.
