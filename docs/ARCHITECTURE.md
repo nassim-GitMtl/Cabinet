@@ -14,6 +14,20 @@ This file records decisions that every agent (Claude, Codex) must follow. Update
 | Tests | Vitest 4 projects: `unit` (`src/**/*.test.ts`) and `integration` (`tests/integration`, real Postgres `cabinet_test`) | `server-only` is aliased to an empty module in tests and scripts (`tsconfig.scripts.json`). |
 | Jobs / storage | **Planned**: pg-boss (Postgres queue + transactional outbox), S3-compatible private object storage (MinIO in dev) | Not installed yet. |
 
+## Design system (user decision 2026-11-29, unslop pass)
+
+- Character: calm, exact, quietly warm. Near-neutral warm surfaces; forest green (`--primary`) only for the main
+  action and the current selection; colour belongs to content (statuses, money), never to chrome. Tokens live in
+  `src/app/globals.css`; light theme only (`dark:` utilities stay inert, toasts forced light) until a dark mode item.
+- Type: IBM Plex Sans (Latin) + IBM Plex Sans Arabic + IBM Plex Mono, bundled in `src/app/fonts` (no network). Weights
+  400/500, 600 rarely; no serif, no tracked uppercase labels; Arabic letter spacing is forced to 0 globally; tables use
+  tabular figures.
+- Sizes: radii on a 4px grid (`rounded-md` 8, `lg` 10, `xl` 12, `2xl` 16); controls 36px with a mouse and 44px on touch
+  screens through `pointer-coarse:` (buttons, inputs, selects, nav rows). Hairline borders and `shadow-xs` at most; no
+  coloured shadows, glass or `transition-all`.
+- Signature: FDI tooth numbers render with `ToothChip` (`src/components/app/tooth-chip.tsx`) wherever a tooth is named.
+- `PageHeader` is a plain title row with a hairline, not a card. Pages are redesigned one at a time on top of this.
+
 ## Code layout
 
 ```

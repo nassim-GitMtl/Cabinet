@@ -24,14 +24,14 @@ export function DocumentHeader({
   const identifiers = Object.entries(issuer?.identifiers ?? {}).filter(([, v]) => v);
   const contact = [issuer?.phone ? formatPhone(issuer.phone) : null, issuer?.email].filter(Boolean).join(" · ");
   return (
-    <header className="mb-5 flex items-start justify-between gap-6 border-b-2 border-[#0f7f86] pb-3">
+    <header className="mb-5 flex items-start justify-between gap-6 border-b-2 border-[#005941] pb-3">
       <div className="flex items-start gap-3">
         {logoVersion ? (
           // eslint-disable-next-line @next/next/no-img-element -- private, uncached route; next/image adds nothing for print
           <img src={`/api/clinic/logo?v=${logoVersion}`} alt="" className="max-h-16 max-w-32 object-contain" />
         ) : null}
         <div>
-          <p className="text-lg font-bold text-[#0f7f86]">
+          <p className="text-lg font-bold text-[#005941]">
             <bdi>{name}</bdi>
           </p>
           {issuer?.legalName && issuer.legalName !== name ? <p><bdi>{issuer.legalName}</bdi></p> : null}

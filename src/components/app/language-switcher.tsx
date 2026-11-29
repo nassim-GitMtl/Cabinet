@@ -22,6 +22,7 @@ export function LanguageSwitcher({ className, compact = false }: { className?: s
       <span className="flex items-center gap-2">
         {compact ? null : <LanguagesIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
         <NativeSelect
+          className={compact ? "min-w-16" : undefined}
           value={locale}
           disabled={pending}
           aria-label={t("language")}

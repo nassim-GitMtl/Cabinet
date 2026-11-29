@@ -78,15 +78,13 @@ type Props = {
 };
 
 function Brand() {
+  const t = useTranslations("common");
   return (
-    <span className="flex items-center gap-3 font-semibold tracking-tight">
-      <span aria-hidden className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground shadow-[0_8px_18px_-12px_color-mix(in_oklch,var(--primary),black_35%)]">
-        <ToothIcon className="size-6" />
+    <span className="flex items-center gap-3">
+      <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
+        <ToothIcon className="size-5" />
       </span>
-      <span className="leading-tight">
-        <span className="block text-[15px] tracking-[-0.015em]">Cabinet Dentaire</span>
-        <span className="block text-[10px] font-bold uppercase tracking-[0.24em] text-primary">Pro</span>
-      </span>
+      <span className="text-base leading-none font-semibold">{t("appName")}</span>
     </span>
   );
 }
@@ -94,13 +92,11 @@ function Brand() {
 function NavigationCountBadge({
   count,
   urgent,
-  inverted = false,
   label,
   className,
 }: {
   count: number;
   urgent: boolean;
-  inverted?: boolean;
   label: string;
   className?: string;
 }) {
@@ -109,8 +105,8 @@ function NavigationCountBadge({
     <span
       aria-label={label}
       className={cn(
-        "ms-auto inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-bold leading-5 tabular-nums",
-        urgent ? "bg-destructive text-white" : inverted ? "bg-primary-foreground text-primary" : "bg-primary/12 text-primary",
+        "ms-auto inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-xs leading-5 font-medium tabular-nums",
+        urgent ? "bg-destructive text-white" : "bg-primary/10 text-primary",
         className,
       )}
     >
@@ -171,27 +167,27 @@ export function AppShell({ clinicName, userName, roleName, nav, canCreatePatient
       </a>
 
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col border-e border-sidebar-border bg-sidebar/94 shadow-[7px_0_28px_-25px_rgba(48,39,25,.38)] lg:flex no-print">
-        <div className="px-5 pt-5 pb-5">
+      <aside className="sticky top-0 hidden h-dvh w-66 shrink-0 flex-col border-e border-sidebar-border bg-sidebar lg:flex no-print">
+        <div className="px-5 pt-5 pb-4">
           <Brand />
         </div>
-        <div className="mx-4 mb-5 flex items-start gap-2 rounded-xl border border-primary/12 bg-accent/45 p-3.5">
+        <div className="mx-3 mb-6 flex items-start gap-2 rounded-xl border border-sidebar-border bg-card p-3">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold" title={clinicName} dir="auto">
+            <p className="truncate text-sm font-medium" title={clinicName} dir="auto">
               {clinicName}
             </p>
             <p className="mt-0.5 truncate text-xs text-muted-foreground">{roleName}</p>
             <SiteSwitcher sites={sites} siteId={siteId} />
             {hasMultipleClinics ? (
-              <Link href="/select-clinic" className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
-                <ArrowLeftRightIcon className="size-3" aria-hidden />
+              <Link href="/select-clinic" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+                <ArrowLeftRightIcon className="size-3.5" aria-hidden />
                 {t("switchClinic")}
               </Link>
             ) : null}
           </div>
           <NotificationCenter notifications={notifications} className="-me-1 -mt-1" />
         </div>
-        <p className="px-6 pb-2 text-[10px] font-bold uppercase tracking-[0.22em] text-muted-foreground/85">{t("workspace")}</p>
+        <p className="px-6 pb-2 text-xs font-medium text-muted-foreground">{t("workspace")}</p>
         <nav aria-label={t("mainNavigation")} className="flex-1 space-y-0.5 overflow-y-auto px-3">
           {nav.map((key) => {
             const item = NAV[key];
@@ -203,17 +199,16 @@ export function AppShell({ clinicName, userName, roleName, nav, canCreatePatient
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "group relative flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-sm font-medium transition-all",
+                  "group relative flex h-9 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors duration-150 pointer-coarse:h-11",
                   active
-                    ? "bg-primary text-primary-foreground shadow-[0_8px_18px_-14px_color-mix(in_oklch,var(--primary),black_40%)]"
-                    : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                    ? "bg-sidebar-accent text-sidebar-accent-foreground before:absolute before:inset-y-2 before:start-0 before:w-0.5 before:rounded-full before:bg-primary"
+                    : "text-sidebar-foreground hover:bg-muted",
                 )}
               >
-                <item.icon className={cn("size-4.5 transition-transform group-hover:scale-105", active && "text-primary-foreground")} aria-hidden />
+                <item.icon className={cn("size-4.5", active ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} aria-hidden />
                 {t(item.label as never)}
                 <NavigationCountBadge
                   {...summary}
-                  inverted={active}
                   label={nt("navigationCount", { count: summary.count })}
                 />
               </Link>
@@ -223,7 +218,7 @@ export function AppShell({ clinicName, userName, roleName, nav, canCreatePatient
         <div className="mx-3 mb-2"><ToothNumberGuide /></div>
         <div className="space-y-3 border-t border-sidebar-border p-4">
           <div className="flex items-center gap-3 px-1 py-1.5">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-sm font-bold text-accent-foreground" aria-hidden>
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-sm font-medium text-accent-foreground" aria-hidden>
               {userName.trim().charAt(0).toUpperCase()}
             </span>
             <div className="min-w-0">
@@ -244,14 +239,14 @@ export function AppShell({ clinicName, userName, roleName, nav, canCreatePatient
 
       <div className="relative flex min-w-0 flex-1 flex-col">
         {/* Mobile top bar */}
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-background/90 px-4 py-2.5 shadow-[0_8px_18px_-16px_rgba(48,39,25,.3)] backdrop-blur-xl lg:hidden no-print">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-background px-4 py-2 lg:hidden no-print">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-primary text-primary-foreground">
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
               <ToothIcon className="size-5" />
             </span>
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold" dir="auto">{clinicName}</p>
-              {sites.length > 1 ? <SiteSwitcher sites={sites} siteId={siteId} compact /> : <p className="truncate text-[11px] text-muted-foreground">{userName}</p>}
+              <p className="truncate text-sm font-medium" dir="auto">{clinicName}</p>
+              {sites.length > 1 ? <SiteSwitcher sites={sites} siteId={siteId} compact /> : <p className="truncate text-xs text-muted-foreground">{userName}</p>}
             </div>
           </div>
           <div className="flex items-center gap-1">
@@ -268,14 +263,14 @@ export function AppShell({ clinicName, userName, roleName, nav, canCreatePatient
         </header>
 
         {/* Phone bottom space clears the bottom bar and the floating "+" button (top edge ≈ 9.25rem + safe area). */}
-        <main id="main" className="mx-auto w-full max-w-[92rem] flex-1 px-4 pt-5 pb-[calc(10.5rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-9 lg:pt-8 lg:pb-12 xl:px-12">
+        <main id="main" className="mx-auto w-full max-w-360 flex-1 px-4 pt-5 pb-[calc(10.5rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-9 lg:pt-8 lg:pb-12 xl:px-12">
           {children}
         </main>
 
         {/* Mobile bottom navigation */}
         <nav
           aria-label={t("mainNavigation")}
-          className="fixed inset-x-3 bottom-3 z-30 overflow-hidden rounded-2xl border border-border bg-card/92 pb-[env(safe-area-inset-bottom)] shadow-[0_14px_34px_-18px_rgba(48,39,25,.38)] backdrop-blur-xl lg:hidden no-print"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:hidden no-print"
         >
           <ul className="mx-auto flex max-w-lg items-stretch justify-around">
             {nav.filter((key) => MOBILE_PRIMARY.includes(key)).map((key) => {
@@ -288,12 +283,12 @@ export function AppShell({ clinicName, userName, roleName, nav, canCreatePatient
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors",
+                      "relative flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors duration-150",
                       active ? "text-primary" : "text-muted-foreground",
                     )}
                   >
                     <span className="relative">
-                      <item.icon className={cn("size-5", active && "drop-shadow-sm")} aria-hidden />
+                      <item.icon className="size-5" aria-hidden />
                       <NavigationCountBadge
                         {...summary}
                         label={nt("navigationCount", { count: summary.count })}
@@ -310,7 +305,7 @@ export function AppShell({ clinicName, userName, roleName, nav, canCreatePatient
                 <Sheet>
                   <SheetTrigger
                     className={cn(
-                      "flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors",
+                      "flex min-h-14 w-full flex-col items-center justify-center gap-1 text-xs font-medium transition-colors duration-150",
                       nav.some((key) => !MOBILE_PRIMARY.includes(key) && isActive(NAV[key].href)) ? "text-primary" : "text-muted-foreground",
                     )}
                   >

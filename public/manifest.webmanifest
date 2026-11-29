@@ -4,6 +4,6 @@
   "start_url": "/dashboard",
   "display": "standalone",
   "background_color": "#f8fafb",
-  "theme_color": "#0f7f86",
+  "theme_color": "#005941",
   "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }

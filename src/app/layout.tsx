@@ -10,12 +10,24 @@ import "./globals.css";
 
 // Fonts are bundled in the repository (SIL Open Font License) so the app builds
 // and runs with no internet access on a clinic server.
+// IBM Plex Sans and IBM Plex Sans Arabic are one design in two scripts, so mixed French/Arabic lines keep one texture.
 const latin = localFont({
   variable: "--font-latin",
   display: "swap",
   src: [
-    { path: "./fonts/inter-latin-wght-normal.woff2", weight: "100 900", style: "normal" },
-    { path: "./fonts/inter-latin-ext-wght-normal.woff2", weight: "100 900", style: "normal" },
+    { path: "./fonts/ibm-plex-sans-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/ibm-plex-sans-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/ibm-plex-sans-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/ibm-plex-sans-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
+});
+/** Figures and codes that must line up, like FDI tooth numbers. */
+const mono = localFont({
+  variable: "--font-plex-mono",
+  display: "swap",
+  src: [
+    { path: "./fonts/ibm-plex-mono-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/ibm-plex-mono-latin-500-normal.woff2", weight: "500", style: "normal" },
   ],
 });
 const arabic = localFont({
@@ -41,7 +53,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#0f7f86",
+  themeColor: "#005941",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -51,7 +63,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
   const dir = isLocale(locale) ? directionOf(locale) : "ltr";
   return (
-    <html lang={locale} dir={dir} className={`${latin.variable} ${arabic.variable} h-full antialiased`}>
+    <html lang={locale} dir={dir} className={`${latin.variable} ${arabic.variable} ${mono.variable} h-full antialiased`}>
       <body className="min-h-full bg-background">
         <NextIntlClientProvider>
           <TooltipProvider>

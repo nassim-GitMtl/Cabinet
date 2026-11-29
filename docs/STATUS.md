@@ -6,6 +6,15 @@ alternate on this repo; this file is the shared memory between them.
 
 Last updated: 2026-11-29 by Codex (session 65 — operator-controlled automatic trial acceptance).
 
+Session 66 (Claude): **design system pass (unslop) on the shared look**, user-approved direction: IBM Plex everywhere,
+quiet selected menu item, light theme only. Tokens, fonts, shared components (`src/components/ui`), app shell, page
+header and tooth guide only; pages keep their own classes until their own pass. See ARCHITECTURE "Design system".
+Verified: 281/281 tests, typecheck, lint, build; browser-checked on the local database in English and Arabic (RTL
+mirror, Plex Latin + Arabic in one line), at phone width with touch emulation (controls 44px, docked bottom bar) and
+the tooth guide with the new chip. Also fixed: the compact language picker in the phone top bar was 44px wide and hid
+its label. Next design passes, one page per run: agenda, reception, patient file, dashboard (drop the "Hello, …"
+greeting), invoices/cash, public pages (colour washes on /essai, /book, /c, portal).
+
 **Session 65:** `/platform` now has a disabled-by-default switch that lets the platform operator automatically accept
 new public trial requests. A valid request atomically creates a 30-day clinic, grants the safe trial modules (never the
 cost-bearing WhatsApp or unfinished Laboratory modules), records immutable platform authorization/audit, converts the

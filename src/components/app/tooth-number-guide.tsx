@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { ToothChip } from "./tooth-chip";
 
 export function ToothIcon({ className }: { className?: string }) {
   return (
@@ -36,7 +37,7 @@ export function ToothNumberGuide({ compact = false }: { compact?: boolean }) {
         type="button"
         variant={compact ? "ghost" : "outline"}
         size={compact ? "icon" : "default"}
-        className={cn(!compact && "w-full justify-start gap-2 border-sidebar-border bg-background/70")}
+        className={cn(!compact && "w-full justify-start gap-2 border-sidebar-border bg-card")}
         aria-label={t("open")}
         onClick={() => setOpen(true)}
       >
@@ -47,20 +48,20 @@ export function ToothNumberGuide({ compact = false }: { compact?: boolean }) {
         <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-lg">
-              <span className="grid size-9 place-items-center rounded-xl bg-primary/10 text-primary"><ToothIcon className="size-6" /></span>
+              <span className="grid size-9 place-items-center rounded-lg bg-primary/10 text-primary"><ToothIcon className="size-5" /></span>
               {t("title")}
             </DialogTitle>
             <DialogDescription>{t("description")}</DialogDescription>
           </DialogHeader>
 
-          <div className="rounded-2xl border bg-gradient-to-b from-primary/5 via-card to-card p-3 sm:p-5" dir="ltr">
-            <div className="mb-3 text-center text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+          <div className="rounded-2xl border bg-muted/40 p-3 sm:p-5" dir="ltr">
+            <div className="mb-3 text-center text-xs font-medium text-muted-foreground">
               {t("upperArch")}
             </div>
-            <div className="grid grid-cols-2 divide-x overflow-hidden rounded-xl border bg-card shadow-sm">
+            <div className="grid grid-cols-2 divide-x overflow-hidden rounded-xl border bg-card">
               {QUADRANTS.slice(0, 2).map((quadrant) => (
                 <div key={quadrant.key} className="p-2 sm:p-3">
-                  <p className="mb-2 text-center text-[11px] font-medium text-primary">{t(quadrant.key)}</p>
+                  <p className="mb-2 text-center text-xs font-medium text-primary">{t(quadrant.key)}</p>
                   <div className="grid grid-cols-4 gap-1 sm:grid-cols-8">
                     {quadrant.numbers.map((number) => <ToothNumber key={number} number={number} />)}
                   </div>
@@ -70,21 +71,21 @@ export function ToothNumberGuide({ compact = false }: { compact?: boolean }) {
 
             <div className="my-3 flex items-center gap-3" aria-hidden>
               <span className="h-px flex-1 bg-border" />
-              <span className="grid size-8 place-items-center rounded-full border bg-background text-xs font-bold text-primary">FDI</span>
+              <span className="grid h-6 place-items-center rounded-md border bg-card px-2 font-mono text-xs font-medium text-primary">FDI</span>
               <span className="h-px flex-1 bg-border" />
             </div>
 
-            <div className="grid grid-cols-2 divide-x overflow-hidden rounded-xl border bg-card shadow-sm">
+            <div className="grid grid-cols-2 divide-x overflow-hidden rounded-xl border bg-card">
               {QUADRANTS.slice(2).map((quadrant) => (
                 <div key={quadrant.key} className="p-2 sm:p-3">
                   <div className="grid grid-cols-4 gap-1 sm:grid-cols-8">
                     {quadrant.numbers.map((number) => <ToothNumber key={number} number={number} />)}
                   </div>
-                  <p className="mt-2 text-center text-[11px] font-medium text-primary">{t(quadrant.key)}</p>
+                  <p className="mt-2 text-center text-xs font-medium text-primary">{t(quadrant.key)}</p>
                 </div>
               ))}
             </div>
-            <div className="mt-3 text-center text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+            <div className="mt-3 text-center text-xs font-medium text-muted-foreground">
               {t("lowerArch")}
             </div>
           </div>
@@ -100,9 +101,5 @@ export function ToothNumberGuide({ compact = false }: { compact?: boolean }) {
 }
 
 function ToothNumber({ number }: { number: number }) {
-  return (
-    <span className="group grid aspect-square min-h-8 place-items-center rounded-lg border bg-background text-xs font-bold tabular text-foreground shadow-xs transition hover:-translate-y-0.5 hover:border-primary hover:bg-primary hover:text-primary-foreground sm:min-h-10">
-      {number}
-    </span>
-  );
+  return <ToothChip number={number} className="aspect-square h-auto min-h-8 w-full bg-card text-sm sm:min-h-10" />;
 }
