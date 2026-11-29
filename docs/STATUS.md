@@ -4,7 +4,19 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-11-29 by Codex (session 70 — patient record design pass).
+Last updated: 2026-11-29 by Codex (session 71 — invoice register design pass).
+
+Session 71 (Codex): **invoice register design pass** in the approved calm clinical direction. The ready-to-invoice
+worklist is now a compact ledger queue instead of a tinted promotional card: patient/procedure context stays together,
+amounts align in a financial column and the real invoice action is the only accent. Search and date controls became a
+quiet secondary toolbar, invoice-state filters use a documentary underline, and the filtered totals reconcile in one
+divided financial strip with the remaining balance leading. Mobile invoice rows and the desktop table now isolate
+document numbers, patient numbers, dates and money for predictable FR/EN/AR bidirectional display; the invoice action
+also uses the required `ButtonLink`. No billing calculation, workflow, permission, service or data logic changed.
+Browser-checked the populated register against the fictitious local seed in Arabic RTL and the compact phone shell;
+the page, health and notification endpoints returned 200. 283/283 tests, typecheck and repository-wide lint pass; the
+supported Webpack production build is green. The required Turbopack command still reaches the documented runner-only
+CSS worker-port `EPERM`, including after escalation.
 
 Session 70 (Codex): **patient record design pass** in the approved calm clinical direction. The persistent identity
 area is now a restrained chart header with clearer name, patient number, age, birth date, practitioner and contact
@@ -52,7 +64,7 @@ header and tooth guide only; pages keep their own classes until their own pass. 
 Verified: 281/281 tests, typecheck, lint, build; browser-checked on the local database in English and Arabic (RTL
 mirror, Plex Latin + Arabic in one line), at phone width with touch emulation (controls 44px, docked bottom bar) and
 the tooth guide with the new chip. Also fixed: the compact language picker in the phone top bar was 44px wide and hid
-its label. Next design passes, one page per run: invoices/cash, public pages (colour washes on /essai,
+its label. Next design passes, one page per run: cash, public pages (colour washes on /essai,
 /book, /c, portal).
 
 **Session 65:** `/platform` now has a disabled-by-default switch that lets the platform operator automatically accept

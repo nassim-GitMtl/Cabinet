@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { FileCheck2Icon, FileTextIcon } from "lucide-react";
+import { FileTextIcon } from "lucide-react";
 import { ForbiddenState, PageHeader } from "@/components/app/page-header";
 import { Pagination } from "@/components/app/pagination";
+import { ButtonLink } from "@/components/button-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -50,28 +51,22 @@ export default async function InvoicesPage({ searchParams }: PageProps<"/invoice
       <PageHeader title={t("billing.title")} description={t("common.results", { count: result.count })} />
 
       {ready.length ? (
-        <section className="mb-5 overflow-hidden rounded-xl border border-primary/20 bg-card shadow-sm">
-          <div className="flex items-center justify-between border-b bg-primary/5 px-4 py-3">
+        <section className="mb-8 overflow-hidden border-y bg-card sm:rounded-xl sm:border">
+          <div className="border-b px-4 py-4 sm:px-5">
             <div>
-              <h2 className="flex items-center gap-2 font-semibold">
-                <FileCheck2Icon className="size-5 text-primary" aria-hidden />
-                {t("billing.readyToInvoice")}
-              </h2>
-              <p className="text-xs text-muted-foreground">{t("billing.readyToInvoiceHint", { count: ready.length })}</p>
+              <h2 className="font-medium">{t("billing.readyToInvoice")}</h2>
+              <p className="mt-1 text-sm text-muted-foreground">{t("billing.readyToInvoiceHint", { count: ready.length })}</p>
             </div>
-            <span className="rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-primary-foreground">
-              {ready.reduce((total, row) => total + row.procedureCount, 0)}
-            </span>
           </div>
           <ul className="divide-y">
             {ready.map((row) => (
-              <li key={row.patientId} className="flex flex-wrap items-center gap-3 p-4">
-                <div className="min-w-0 flex-1">
+              <li key={row.patientId} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:px-5">
+                <div className="row-span-2 min-w-0 sm:row-span-1">
                   <p className="font-medium">
                     <bdi>{`${row.lastName.toUpperCase()} ${row.firstName}`}</bdi>{" "}
-                    <span className="text-xs text-muted-foreground">{row.patientNumber}</span>
+                    <bdi dir="ltr" className="text-xs font-normal text-muted-foreground">{row.patientNumber}</bdi>
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="mt-1 text-sm text-muted-foreground">
                     {t("billing.readySummary", {
                       count: row.procedureCount,
                       from: formatDateOnly(row.oldestDate),
@@ -79,20 +74,17 @@ export default async function InvoicesPage({ searchParams }: PageProps<"/invoice
                     })}
                   </p>
                 </div>
-                <p className="font-semibold tabular">{m(row.amountMinor)}</p>
-                <Link
-                  href={`/patients/${row.patientId}/billing/new`}
-                  className="inline-flex h-9 items-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-                >
+                <p className="text-lg font-medium tabular-nums"><bdi dir="ltr">{m(row.amountMinor)}</bdi></p>
+                <ButtonLink href={`/patients/${row.patientId}/billing/new`} size="sm" className="w-fit justify-self-end">
                   {t("billing.invoiceNow")}
-                </Link>
+                </ButtonLink>
               </li>
             ))}
           </ul>
         </section>
       ) : null}
 
-      <form method="get" className="mb-3 grid gap-2 rounded-xl border bg-card p-3 sm:grid-cols-[1fr_auto_auto_auto] sm:items-end">
+      <form method="get" className="mb-5 grid gap-3 border-y py-4 sm:grid-cols-[minmax(14rem,1fr)_auto_auto_auto] sm:items-end sm:rounded-xl sm:border sm:bg-card sm:p-4">
         <input type="hidden" name="state" value={state} />
         <label className="grid gap-1 text-xs text-muted-foreground">
           {t("common.search")}
@@ -106,37 +98,44 @@ export default async function InvoicesPage({ searchParams }: PageProps<"/invoice
           {t("billing.to")}
           <Input name="to" type="date" defaultValue={to} />
         </label>
-        <Button type="submit">{t("billing.apply")}</Button>
+        <Button type="submit" variant="outline">{t("billing.apply")}</Button>
       </form>
 
-      <nav aria-label={t("billing.status")} className="mb-4 flex gap-1 overflow-x-auto rounded-lg border bg-card p-1 text-sm">
+      <nav aria-label={t("billing.status")} className="mb-5 flex gap-6 overflow-x-auto border-b text-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {STATES.map((s) => (
           <Link
             key={s}
             href={href({ state: s, page: null })}
             aria-current={state === s ? "page" : undefined}
-            className={cn("shrink-0 rounded-md px-3 py-1.5 font-medium", state === s ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}
+            className={cn(
+              "shrink-0 border-b-2 px-0.5 py-3 font-medium transition-colors",
+              state === s ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+            )}
           >
             {t(`billing.filter.${s}`)}
           </Link>
         ))}
       </nav>
 
-      <section aria-label={t("billing.totalsFiltered")} className="mb-4 grid grid-cols-2 gap-3 rounded-xl border bg-card p-4 text-sm sm:grid-cols-4">
-        <p className="col-span-2 text-xs text-muted-foreground sm:col-span-4">{t("billing.totalsFiltered")}</p>
-        {(
-          [
-            ["billing.total", result.totals.totalMinor],
-            ["billing.paid", result.totals.paidMinor],
-            ["billing.credited", result.totals.creditedMinor],
-            ["billing.balance", result.totals.balanceMinor],
-          ] as const
-        ).map(([k, v]) => (
-          <div key={k}>
-            <p className="text-xs text-muted-foreground">{t(k)}</p>
-            <p className="font-semibold tabular">{m(v)}</p>
-          </div>
-        ))}
+      <section aria-label={t("billing.totalsFiltered")} className="mb-6 overflow-hidden rounded-xl border bg-card">
+        <p className="border-b px-4 py-3 text-xs text-muted-foreground sm:px-5">{t("billing.totalsFiltered")}</p>
+        <div className="grid grid-cols-2 sm:grid-cols-4">
+          {(
+            [
+              ["billing.total", result.totals.totalMinor],
+              ["billing.paid", result.totals.paidMinor],
+              ["billing.credited", result.totals.creditedMinor],
+              ["billing.balance", result.totals.balanceMinor],
+            ] as const
+          ).map(([k, v], index) => (
+            <div key={k} className={cn("min-w-0 p-4 sm:p-5", index % 2 === 1 && "border-s", index >= 2 && "border-t sm:border-t-0", index > 0 && "sm:border-s")}>
+              <p className="text-xs text-muted-foreground sm:text-sm">{t(k)}</p>
+              <p className={cn("mt-2 tabular-nums", k === "billing.balance" ? "text-xl font-medium" : "text-base font-medium")}>
+                <bdi dir="ltr">{m(v)}</bdi>
+              </p>
+            </div>
+          ))}
+        </div>
       </section>
 
       {result.rows.length === 0 ? (
@@ -146,20 +145,20 @@ export default async function InvoicesPage({ searchParams }: PageProps<"/invoice
         </div>
       ) : (
         <>
-          <ul className="divide-y rounded-xl border bg-card md:hidden">
+          <ul className="divide-y border-y bg-card sm:rounded-xl sm:border md:hidden">
             {result.rows.map((r) => (
               <li key={r.id}>
-                <Link href={`/invoices/${r.id}`} className="flex items-center gap-3 p-4 active:bg-accent">
+                <Link href={`/invoices/${r.id}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 p-4 transition-colors hover:bg-muted/50 active:bg-muted">
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium tabular">{r.number ?? t("billing.draftNumber")}</p>
-                    <p className="truncate text-sm">
+                    <p className="font-medium tabular-nums"><bdi dir="ltr">{r.number ?? t("billing.draftNumber")}</bdi></p>
+                    <p className="mt-1 truncate text-sm">
                       <bdi>{`${r.lastName.toUpperCase()} ${r.firstName}`}</bdi>
                     </p>
-                    <p className="text-xs text-muted-foreground tabular">{formatDateOnly(r.documentDate) || formatDateOnly(r.createdAt.toISOString().slice(0, 10))}</p>
+                    <p className="mt-1 text-xs text-muted-foreground tabular-nums"><bdi dir="ltr">{formatDateOnly(r.documentDate) || formatDateOnly(r.createdAt.toISOString().slice(0, 10))}</bdi></p>
                   </div>
-                  <div className="text-end">
-                    <p className="font-semibold tabular">{m(r.totalMinor)}</p>
-                    <StateBadge state={r.state} label={t(`billing.state.${r.state}`)} />
+                  <div className="space-y-2 text-end">
+                    <p className="font-medium tabular-nums"><bdi dir="ltr">{m(r.totalMinor)}</bdi></p>
+                    <div><StateBadge state={r.state} label={t(`billing.state.${r.state}`)} /></div>
                   </div>
                 </Link>
               </li>
@@ -181,19 +180,19 @@ export default async function InvoicesPage({ searchParams }: PageProps<"/invoice
               <TableBody>
                 {result.rows.map((r) => (
                   <TableRow key={r.id} className="relative">
-                    <TableCell className="tabular">
+                    <TableCell className="tabular-nums">
                       <Link href={`/invoices/${r.id}`} className="font-medium after:absolute after:inset-0 hover:underline">
-                        {r.number ?? t("billing.draftNumber")}
+                        <bdi dir="ltr">{r.number ?? t("billing.draftNumber")}</bdi>
                       </Link>
                     </TableCell>
-                    <TableCell className="tabular">{formatDateOnly(r.documentDate)}</TableCell>
+                    <TableCell className="tabular-nums"><bdi dir="ltr">{formatDateOnly(r.documentDate)}</bdi></TableCell>
                     <TableCell>
                       <bdi>{`${r.lastName.toUpperCase()} ${r.firstName}`}</bdi>
-                      <span className="ms-1 text-xs text-muted-foreground">{r.patientNumber}</span>
+                      <bdi dir="ltr" className="ms-1 text-xs text-muted-foreground">{r.patientNumber}</bdi>
                     </TableCell>
-                    <TableCell className="text-end tabular">{m(r.totalMinor)}</TableCell>
-                    <TableCell className="text-end tabular">{m(r.paidMinor)}</TableCell>
-                    <TableCell className="text-end font-medium tabular">{m(r.balanceMinor)}</TableCell>
+                    <TableCell className="text-end tabular-nums"><bdi dir="ltr">{m(r.totalMinor)}</bdi></TableCell>
+                    <TableCell className="text-end tabular-nums"><bdi dir="ltr">{m(r.paidMinor)}</bdi></TableCell>
+                    <TableCell className="text-end font-medium tabular-nums"><bdi dir="ltr">{m(r.balanceMinor)}</bdi></TableCell>
                     <TableCell>
                       <StateBadge state={r.state} label={t(`billing.state.${r.state}`)} />
                     </TableCell>
