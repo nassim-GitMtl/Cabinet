@@ -694,6 +694,11 @@ automatiquement et laisse une trace d’audit. Une demande de changement ou un m
 Si le cabinet fonctionne sur un ordinateur hors ligne, la réponse est signalée pour traitement manuel : la copie cloud
 ne modifie jamais les données dont l’ordinateur du cabinet est responsable.
 
+Pour un cabinet hébergé dans le cloud, la réception peut répondre directement dans cette fiche pendant les 24 heures
+qui suivent le message du patient. L’écran indique l’heure limite imposée par Meta. Une réponse acceptée ferme la tâche ;
+en cas d’échec, la tâche reste ouverte afin de pouvoir réessayer. Après 24 heures, un nouveau contact WhatsApp exige un
+modèle approuvé. Pour un cabinet hébergé sur son ordinateur, utilisez **Ouvrir WhatsApp**, puis marquez la tâche traitée.
+
 ## Personnaliser les modèles
 
 Dans **Paramètres > Relances**, modifiez les modèles français, anglais et arabe, les conseils après soin et l’adresse de demande d’avis. Vérifiez les variables affichées avant d’enregistrer.
@@ -705,6 +710,7 @@ Dans **Paramètres > Relances**, modifiez les modèles français, anglais et ara
 Ouvrez **Rapports**, puis choisissez le jour ou le mois. Le rapport distingue notamment :
 
 - production selon la date des soins ;
+- réponses aux rappels WhatsApp : rappels envoyés, taux de réponse, de confirmation et d’annulation, et demandes de changement ;
 - ventes facturées selon la date des documents ;
 - encaissements bruts ;
 - encaissements nets après remboursements ;

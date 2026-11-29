@@ -12,6 +12,8 @@ import { getReport } from "@/features/reports/server";
 import { toXlsx } from "@/lib/export/xlsx";
 import { addDays, todayInZone } from "@/lib/dates";
 import { ForbiddenError } from "@/server/auth/context";
+import { appointments, outboundMessages, whatsappReplies } from "@/server/db/schema";
+import { withDbContext } from "@/server/db/tenant";
 import { contextFor, makeClinic } from "../support/factories";
 
 const blank = {
@@ -31,7 +33,7 @@ async function setup(name: string) {
     serviceId: svc.id, branchId: support.branches[0]!.id, performingProviderId: support.providers[0]!.id, serviceDate: today,
     quantity: 1, unitPriceMinor: svc.priceMinor, priceOverrideReason: null, toothNumber: null, surfaces: [], arch: null, quadrant: null,
   });
-  return { ctx, patientId: p.id, procId: proc.id, today };
+  return { ctx, patientId: p.id, procId: proc.id, today, branchId: support.branches[0]!.id, providerId: support.providers[0]!.id };
 }
 
 describe("receivables aging", () => {
@@ -83,9 +85,34 @@ describe("report export", () => {
     const procedures = sheets.find((s) => s.name === "reports.export.procedures")!;
     expect(procedures.rows).toHaveLength(report.procedures.length);
     expect(sheets.map((s) => s.name)).toContain("reports.export.invoices");
-    const ws = strFromU8(unzipSync(toXlsx(sheets))["xl/worksheets/sheet2.xml"]!);
+    const procedureSheet = sheets.indexOf(procedures) + 1;
+    const ws = strFromU8(unzipSync(toXlsx(sheets))[`xl/worksheets/sheet${procedureSheet}.xml`]!);
     // Patient last name "=Test" is stored as an inline string, never a formula.
     expect(ws).toContain("=TEST");
     expect(ws).not.toContain("<f>");
+  });
+
+  it("reports confirmation, cancellation and response rates from the latest patient answer", async () => {
+    const f = await setup("Cabinet Statistiques WhatsApp");
+    const asSystem = <T,>(fn: Parameters<typeof withDbContext<T>>[1]) => withDbContext({ organizationId: f.ctx.organizationId, actorType: "system" }, fn);
+    const startsAt = new Date(`${f.today}T15:00:00Z`);
+    const [appointment] = await asSystem((tx) => tx.insert(appointments).values({
+      organizationId: f.ctx.organizationId, branchId: f.branchId, patientId: f.patientId, providerId: f.providerId,
+      startsAt, endsAt: new Date(startsAt.getTime() + 1_800_000), createdByUserId: f.ctx.userId,
+    }).returning());
+    const [reminder] = await asSystem((tx) => tx.insert(outboundMessages).values({
+      organizationId: f.ctx.organizationId, patientId: f.patientId, appointmentId: appointment!.id, appointmentStartsAt: startsAt,
+      kind: "appointment_reminder", channel: "whatsapp", toE164: "+213661000099", locale: "fr",
+      templateName: "rappel_rendez_vous", params: { firstName: "Relevé", clinic: "Cabinet", date: f.today, time: "10:00", clinicPhone: "0550000000" },
+      status: "sent", providerMessageId: `wamid.report.${randomUUID()}`, attempts: 1, sentAt: new Date(),
+    }).returning());
+    await asSystem((tx) => tx.insert(whatsappReplies).values({
+      organizationId: f.ctx.organizationId, patientId: f.patientId, appointmentId: appointment!.id, outboundMessageId: reminder!.id,
+      providerMessageId: `wamid.report.reply.${randomUUID()}`, kind: "confirm", outcome: "applied", receivedAt: new Date(), handledAt: new Date(),
+    }));
+    const report = await getReport(f.ctx, { from: f.today, to: f.today });
+    expect(report.whatsapp).toEqual({ sent: 1, responded: 1, confirmed: 1, cancelled: 0, changeRequested: 0 });
+    const sheets = reportSheets(report, (k) => k, (n) => n.fr);
+    expect(sheets.map((sheet) => sheet.name)).toContain("reports.whatsapp.exportSheet");
   });
 });

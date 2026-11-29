@@ -85,3 +85,34 @@ export const whatsappReplies = pgTable(
     check("whatsapp_replies_body_valid", sql`(${t.kind} = 'text') = (${t.body} is not null) and (${t.body} is null or length(${t.body}) <= 2000)`),
   ],
 );
+
+export const WHATSAPP_STAFF_MESSAGE_STATUSES = ["queued", "sent", "failed"] as const;
+export type WhatsAppStaffMessageStatus = (typeof WHATSAPP_STAFF_MESSAGE_STATUSES)[number];
+
+/** A free-form answer sent by a staff member inside Meta's 24-hour customer-service window. */
+export const whatsappStaffMessages = pgTable(
+  "whatsapp_staff_messages",
+  {
+    id: id(),
+    organizationId: organizationId().references(() => organizations.id),
+    inboundReplyId: uuid("inbound_reply_id").notNull().references(() => whatsappReplies.id),
+    patientId: uuid("patient_id").notNull().references(() => patients.id),
+    sentByUserId: uuid("sent_by_user_id").notNull().references(() => users.id),
+    toE164: text("to_e164").notNull(),
+    body: text("body").notNull(),
+    status: text("status").$type<WhatsAppStaffMessageStatus>().notNull().default("queued"),
+    providerMessageId: text("provider_message_id"),
+    errorCode: text("error_code"),
+    errorTitle: text("error_title"),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("whatsapp_staff_messages_active_reply_uq").on(t.inboundReplyId).where(sql`status in ('queued', 'sent')`),
+    uniqueIndex("whatsapp_staff_messages_provider_id_uq").on(t.providerMessageId).where(sql`provider_message_id is not null`),
+    index("whatsapp_staff_messages_org_time_idx").on(t.organizationId, t.createdAt),
+    check("whatsapp_staff_messages_status_valid", sql`${t.status} in ('queued', 'sent', 'failed')`),
+    check("whatsapp_staff_messages_phone_valid", sql`${t.toE164} ~ '^\\+[0-9]{8,15}$'`),
+    check("whatsapp_staff_messages_body_valid", sql`length(btrim(${t.body})) between 1 and 2000`),
+  ],
+);

@@ -86,6 +86,46 @@ export async function sendWhatsAppTemplate(
   return { ok: false, code, title: (body?.error?.message ?? `HTTP ${response.status}`).slice(0, 300), retryable };
 }
 
+/** Sends a free-form answer during Meta's 24-hour customer-service window. */
+export async function sendWhatsAppText(
+  config: WhatsAppConfig,
+  input: { toE164: string; body: string },
+  fetchImpl: typeof fetch = fetch,
+): Promise<SendResult> {
+  const to = input.toE164.replace(/^\+/, "");
+  const bodyText = input.body.trim();
+  if (!/^\d{8,15}$/.test(to)) return { ok: false, code: "invalid_number", title: "Invalid phone number", retryable: false };
+  if (!bodyText || bodyText.length > 2000) return { ok: false, code: "invalid_body", title: "Invalid message body", retryable: false };
+  let response: Response;
+  try {
+    response = await fetchImpl(`https://graph.facebook.com/${config.version}/${config.phoneNumberId}/messages`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${config.token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        messaging_product: "whatsapp",
+        recipient_type: "individual",
+        to,
+        type: "text",
+        text: { preview_url: false, body: bodyText },
+      }),
+      signal: AbortSignal.timeout(15_000),
+    });
+  } catch {
+    return { ok: false, code: "network", title: "WhatsApp could not be reached", retryable: true };
+  }
+  const payload = (await response.json().catch(() => null)) as
+    | { messages?: Array<{ id?: string }>; error?: { code?: number; message?: string } }
+    | null;
+  const id = payload?.messages?.[0]?.id;
+  if (response.ok && id) return { ok: true, providerMessageId: id };
+  return {
+    ok: false,
+    code: String(payload?.error?.code ?? response.status),
+    title: (payload?.error?.message ?? `HTTP ${response.status}`).slice(0, 300),
+    retryable: response.status === 429 || response.status >= 500,
+  };
+}
+
 /** Checks Meta's `X-Hub-Signature-256: sha256=<hex>` (HMAC-SHA256 of the raw body with the app secret). */
 export function validWebhookSignature(rawBody: string, header: string | null, appSecret: string | undefined) {
   if (!appSecret || !header?.startsWith("sha256=")) return false;

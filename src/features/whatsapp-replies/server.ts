@@ -2,9 +2,17 @@ import "server-only";
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { audit } from "@/server/audit";
 import { requireModule, requirePermission, tenantTx, type ClinicContext } from "@/server/auth/context";
-import { appointments, patients, whatsappReplies } from "@/server/db/schema";
+import { appointments, organizations, outboundMessages, patients, whatsappReplies, whatsappStaffMessages } from "@/server/db/schema";
 import { withDbContext } from "@/server/db/tenant";
-import type { WhatsAppReplyEvent } from "@/server/whatsapp";
+import { sendWhatsAppText, whatsAppConfig, type SendResult, type WhatsAppConfig, type WhatsAppReplyEvent } from "@/server/whatsapp";
+
+export class WhatsAppReplyError extends Error {
+  constructor(public readonly code: "notConfigured" | "expired" | "alreadyHandled" | "manualOnly" | "unavailable" | "sendFailed") {
+    super(code);
+  }
+}
+
+type TextSender = (config: WhatsAppConfig, input: { toE164: string; body: string }) => Promise<SendResult>;
 
 export async function applyWhatsAppReplies(events: WhatsAppReplyEvent[]) {
   let matched = 0;
@@ -56,10 +64,78 @@ export async function applyWhatsAppReplies(events: WhatsAppReplyEvent[]) {
 export async function listWhatsAppReplies(ctx: ClinicContext, openOnly = true) {
   requireModule(ctx, "whatsapp_reminders");
   requirePermission(ctx, "patient.followup");
-  return tenantTx(ctx, (tx) => tx.select({ reply: whatsappReplies, firstName: patients.firstName, lastName: patients.lastName, startsAt: appointments.startsAt })
+  return tenantTx(ctx, (tx) => tx.select({ reply: whatsappReplies, firstName: patients.firstName, lastName: patients.lastName, startsAt: appointments.startsAt, toE164: outboundMessages.toE164, dataHome: organizations.dataHome })
     .from(whatsappReplies).innerJoin(patients, eq(patients.id, whatsappReplies.patientId))
     .leftJoin(appointments, eq(appointments.id, whatsappReplies.appointmentId))
+    .leftJoin(outboundMessages, eq(outboundMessages.id, whatsappReplies.outboundMessageId))
+    .innerJoin(organizations, eq(organizations.id, whatsappReplies.organizationId))
     .where(openOnly ? isNull(whatsappReplies.handledAt) : undefined).orderBy(desc(whatsappReplies.receivedAt)).limit(200));
+}
+
+/** Answers an inbound message in Meta's 24-hour customer-service window, then closes that inbox item. */
+export async function sendStaffWhatsAppReply(
+  ctx: ClinicContext,
+  input: { replyId: string; body: string },
+  opts: { now?: Date; config?: WhatsAppConfig | null; send?: TextSender } = {},
+) {
+  requireModule(ctx, "whatsapp_reminders");
+  requirePermission(ctx, "patient.followup");
+  const body = input.body.trim();
+  if (!/^[0-9a-f-]{36}$/i.test(input.replyId) || !body || body.length > 2000) throw new WhatsAppReplyError("unavailable");
+  const config = opts.config === undefined ? whatsAppConfig() : opts.config;
+  if (!config) throw new WhatsAppReplyError("notConfigured");
+  const now = opts.now ?? new Date();
+  const queued = await tenantTx(ctx, async (tx) => {
+    const [reply] = await tx.select().from(whatsappReplies).where(eq(whatsappReplies.id, input.replyId)).for("update");
+    if (!reply?.outboundMessageId) throw new WhatsAppReplyError("unavailable");
+    const [[messageTarget], [organization]] = await Promise.all([
+      tx.select({ toE164: outboundMessages.toE164 }).from(outboundMessages).where(eq(outboundMessages.id, reply.outboundMessageId)).limit(1),
+      tx.select({ dataHome: organizations.dataHome }).from(organizations).where(eq(organizations.id, ctx.organizationId)).limit(1),
+    ]);
+    if (!messageTarget?.toE164 || !organization) throw new WhatsAppReplyError("unavailable");
+    if (organization.dataHome !== "cloud") throw new WhatsAppReplyError("manualOnly");
+    if (reply.handledAt) throw new WhatsAppReplyError("alreadyHandled");
+    if (reply.receivedAt.getTime() + 24 * 3_600_000 <= now.getTime()) throw new WhatsAppReplyError("expired");
+    const [message] = await tx.insert(whatsappStaffMessages).values({
+      organizationId: ctx.organizationId,
+      inboundReplyId: reply.id,
+      patientId: reply.patientId,
+      sentByUserId: ctx.userId,
+      toE164: messageTarget.toE164,
+      body,
+    }).returning({ id: whatsappStaffMessages.id, patientId: whatsappStaffMessages.patientId, toE164: whatsappStaffMessages.toE164 });
+    await audit(tx, { organizationId: ctx.organizationId, actorType: "staff", actorUserId: ctx.userId,
+      action: "whatsapp.staff_reply.queued", entityType: "whatsapp_staff_message", entityId: message!.id,
+      patientId: message!.patientId, metadata: { inboundReplyId: reply.id } });
+    return message!;
+  }).catch((error: unknown) => {
+    if (error instanceof WhatsAppReplyError) throw error;
+    if (String(error).includes("whatsapp_staff_messages_active_reply_uq")) throw new WhatsAppReplyError("alreadyHandled");
+    throw error;
+  });
+
+  const result = await (opts.send ?? sendWhatsAppText)(config, { toE164: queued.toE164, body });
+  await tenantTx(ctx, async (tx) => {
+    if (result.ok) {
+      await tx.update(whatsappStaffMessages).set({ status: "sent", providerMessageId: result.providerMessageId, sentAt: now })
+        .where(and(eq(whatsappStaffMessages.id, queued.id), eq(whatsappStaffMessages.status, "queued")));
+      await tx.update(whatsappReplies).set({ handledAt: now, handledByUserId: ctx.userId })
+        .where(and(eq(whatsappReplies.id, input.replyId), isNull(whatsappReplies.handledAt)));
+      await audit(tx, { organizationId: ctx.organizationId, actorType: "staff", actorUserId: ctx.userId,
+        action: "whatsapp.staff_reply.sent", entityType: "whatsapp_staff_message", entityId: queued.id,
+        patientId: queued.patientId, metadata: { inboundReplyId: input.replyId } });
+      await audit(tx, { organizationId: ctx.organizationId, actorType: "staff", actorUserId: ctx.userId,
+        action: "whatsapp.reply.handled", entityType: "whatsapp_reply", entityId: input.replyId, patientId: queued.patientId });
+    } else {
+      await tx.update(whatsappStaffMessages).set({ status: "failed", errorCode: result.code, errorTitle: result.title })
+        .where(and(eq(whatsappStaffMessages.id, queued.id), eq(whatsappStaffMessages.status, "queued")));
+      await audit(tx, { organizationId: ctx.organizationId, actorType: "staff", actorUserId: ctx.userId,
+        action: "whatsapp.staff_reply.failed", entityType: "whatsapp_staff_message", entityId: queued.id,
+        patientId: queued.patientId, metadata: { inboundReplyId: input.replyId, code: result.code } });
+    }
+  });
+  if (!result.ok) throw new WhatsAppReplyError("sendFailed");
+  return { id: queued.id, providerMessageId: result.providerMessageId };
 }
 
 export async function markWhatsAppReplyHandled(ctx: ClinicContext, id: string) {

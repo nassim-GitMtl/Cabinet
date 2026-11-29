@@ -501,11 +501,12 @@
         "trial_extension_requested": "Prolongation d'essai demandée",
         "platform_trial_extension_approved": "Prolongation d'essai accordée",
         "platform_trial_extension_declined": "Prolongation d'essai refusée",
-        "whatsapp_reply_confirm": "Rendez-vous confirmé par WhatsApp", "whatsapp_reply_cancel": "Rendez-vous annulé par WhatsApp", "whatsapp_reply_change": "Changement de rendez-vous demandé par WhatsApp", "whatsapp_reply_stop": "Messages transactionnels refusés par WhatsApp", "whatsapp_reply_text": "Message WhatsApp reçu", "whatsapp_reply_handled": "Réponse WhatsApp traitée"
+        "whatsapp_reply_confirm": "Rendez-vous confirmé par WhatsApp", "whatsapp_reply_cancel": "Rendez-vous annulé par WhatsApp", "whatsapp_reply_change": "Changement de rendez-vous demandé par WhatsApp", "whatsapp_reply_stop": "Messages transactionnels refusés par WhatsApp", "whatsapp_reply_text": "Message WhatsApp reçu", "whatsapp_reply_handled": "Réponse WhatsApp traitée", "whatsapp_staff_reply_queued": "Réponse WhatsApp mise en envoi", "whatsapp_staff_reply_sent": "Réponse WhatsApp envoyée", "whatsapp_staff_reply_failed": "Échec de la réponse WhatsApp"
     },
     "tables": {
       "outbound_messages": "Messages WhatsApp",
       "whatsapp_replies": "Réponses WhatsApp",
+      "whatsapp_staff_messages": "Réponses WhatsApp du personnel",
       "patient_journey_items": "Parcours patient",
       "patient_journey_access": "Accès au parcours",
       "appointment_types": "Types de rendez-vous",
@@ -1518,6 +1519,7 @@
       "unbilledBasis": "Actes de la période sans facture émise ou en brouillon.",
       "deposits": "dont acomptes"
     },
+    "whatsapp": { "title": "Réponses aux rappels WhatsApp", "sent": "Rappels envoyés", "responseRate": "Taux de réponse", "confirmationRate": "Taux de confirmation", "cancellationRate": "Taux d’annulation", "changeRequests": "Demandes de changement", "basis": "Dernier rappel envoyé pour chaque rendez-vous de la période.", "countOfSent": "{count} sur {sent} rappels envoyés.", "rate": "Taux", "exportSheet": "WhatsApp" },
     "reversedNote": "{count, plural, =0 {Aucun acte annulé} one {# acte annulé ou erroné exclu} other {# actes annulés ou erronés exclus}}.",
     "groupedTitle": "Actes groupés par facture",
     "unbilledGroup": "Non facturé",
@@ -3001,9 +3003,10 @@
     "cancel": "Annuler"
   },
   "whatsappReplies": {
-    "title": "Réponses WhatsApp", "subtitle": "Demandes de changement et messages libres reçus après les rappels automatiques.", "back": "Retour aux relances", "empty": "Aucune réponse ne demande l'attention de la réception.", "handled": "Marquer traitée",
+    "title": "Réponses WhatsApp", "subtitle": "Demandes de changement et messages libres reçus après les rappels automatiques.", "back": "Retour aux relances", "empty": "Aucune réponse ne demande l'attention de la réception.", "handled": "Marquer traitée", "replyLabel": "Répondre au patient", "replyPlaceholder": "Écrivez une réponse administrative, sans contenu clinique sensible…", "send": "Envoyer par WhatsApp", "windowEnds": "Réponse libre autorisée par Meta jusqu’au {date, date, medium} à {date, time, short}.", "windowExpired": "La fenêtre Meta de 24 heures est terminée. Un nouveau message nécessite un modèle approuvé.", "manualReplyHint": "Ce cabinet est hébergé sur son ordinateur : répondez depuis son WhatsApp puis marquez la demande comme traitée.", "openWhatsApp": "Ouvrir WhatsApp",
     "kinds": { "confirm": "Confirmation", "cancel": "Annulation", "change": "Changer la date", "text": "Message libre", "stop": "Désinscription" },
-    "outcomes": { "applied": "La demande a été appliquée automatiquement.", "already": "Le rendez-vous était déjà dans cet état.", "not_applicable": "La demande était trop tardive ou ne pouvait plus être appliquée.", "manual": "À appliquer sur l'ordinateur du cabinet.", "none": "Réponse à traiter par la réception." }
+    "outcomes": { "applied": "La demande a été appliquée automatiquement.", "already": "Le rendez-vous était déjà dans cet état.", "not_applicable": "La demande était trop tardive ou ne pouvait plus être appliquée.", "manual": "À appliquer sur l'ordinateur du cabinet.", "none": "Réponse à traiter par la réception." },
+    "errors": { "tooLong": "La réponse ne peut pas dépasser 2 000 caractères.", "notConfigured": "WhatsApp n’est pas configuré sur ce serveur.", "expired": "La fenêtre Meta de 24 heures est terminée.", "alreadyHandled": "Cette réponse est déjà traitée ou une réponse est déjà en cours d’envoi.", "manualOnly": "Ce cabinet doit répondre depuis son ordinateur.", "unavailable": "Cette réponse ou son destinataire n’est plus disponible.", "sendFailed": "WhatsApp n’a pas accepté le message. La demande reste ouverte; réessayez." }
   },
   "notifications": {
     "title": "Notifications",

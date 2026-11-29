@@ -34,6 +34,24 @@ export function reportSheets(report: Report, t: T, label: (n: LocalizedText) => 
     ],
   };
   sheets.push(summary);
+  if (report.whatsapp) {
+    const rate = (value: number) => report.whatsapp!.sent ? `${(value * 100 / report.whatsapp!.sent).toFixed(1)}%` : "0%";
+    sheets.push({
+      name: t("reports.whatsapp.exportSheet"),
+      columns: [
+        { header: t("reports.export.metric"), kind: "text" },
+        { header: t("reports.count"), kind: "number" },
+        { header: t("reports.whatsapp.rate"), kind: "text" },
+      ],
+      rows: [
+        [t("reports.whatsapp.sent"), report.whatsapp.sent, ""],
+        [t("reports.whatsapp.responseRate"), report.whatsapp.responded, rate(report.whatsapp.responded)],
+        [t("reports.whatsapp.confirmationRate"), report.whatsapp.confirmed, rate(report.whatsapp.confirmed)],
+        [t("reports.whatsapp.cancellationRate"), report.whatsapp.cancelled, rate(report.whatsapp.cancelled)],
+        [t("reports.whatsapp.changeRequests"), report.whatsapp.changeRequested, rate(report.whatsapp.changeRequested)],
+      ],
+    });
+  }
   sheets.push({
     name: t("reports.export.procedures"),
     moneyExponent: exp,

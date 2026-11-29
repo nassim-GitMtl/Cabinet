@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq, gte, inArray, lte } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { can, ForbiddenError, tenantTx, type ClinicContext } from "@/server/auth/context";
 import { mainSiteId } from "@/server/sites";
 import {
@@ -188,12 +188,48 @@ async function loadFinance(ctx: ClinicContext, p: Period) {
   });
 }
 
+async function loadWhatsAppStats(ctx: ClinicContext, p: Period) {
+  return tenantTx(ctx, async (tx) => {
+    const [row] = await tx.execute<{ sent: number; responded: number; confirmed: number; cancelled: number; change_requested: number }>(sql`
+      with latest_reminders as (
+        select distinct on (m.appointment_id) m.id
+          from outbound_messages m
+         where m.organization_id = ${ctx.organizationId}::uuid
+           and m.appointment_id is not null
+           and m.status in ('sent', 'delivered', 'read')
+           and (m.appointment_starts_at at time zone ${ctx.organization.timezone})::date between ${p.from}::date and ${p.to}::date
+         order by m.appointment_id, m.appointment_starts_at desc, m.created_at desc
+      ), latest_replies as (
+        select distinct on (r.outbound_message_id) r.outbound_message_id, r.kind
+          from whatsapp_replies r
+          join latest_reminders m on m.id = r.outbound_message_id
+         where r.kind in ('confirm', 'cancel', 'change')
+         order by r.outbound_message_id, r.received_at desc, r.created_at desc
+      )
+      select count(*)::int as sent,
+             count(lr.kind)::int as responded,
+             count(*) filter (where lr.kind = 'confirm')::int as confirmed,
+             count(*) filter (where lr.kind = 'cancel')::int as cancelled,
+             count(*) filter (where lr.kind = 'change')::int as change_requested
+        from latest_reminders m left join latest_replies lr on lr.outbound_message_id = m.id
+    `);
+    return {
+      sent: row?.sent ?? 0,
+      responded: row?.responded ?? 0,
+      confirmed: row?.confirmed ?? 0,
+      cancelled: row?.cancelled ?? 0,
+      changeRequested: row?.change_requested ?? 0,
+    };
+  });
+}
+
 const sum = <T>(rows: T[], f: (r: T) => number) => rows.reduce((s, r) => s + f(r), 0);
 
 export async function getReport(ctx: ClinicContext, period: Period) {
   requireReports(ctx);
   const currency = ctx.organization.defaultCurrency;
   const { procedures, reversedCount } = await loadProcedures(ctx, period);
+  const whatsapp = ctx.organization.enabledModules.includes("whatsapp_reminders") ? await loadWhatsAppStats(ctx, period) : null;
   const showFinance = can(ctx, "report.financial");
   const fin = showFinance ? await loadFinance(ctx, period) : null;
   const inCurrency = <T extends { currency: string }>(rows: T[]) => rows.filter((r) => r.currency === currency);
@@ -314,6 +350,7 @@ export async function getReport(ctx: ClinicContext, period: Period) {
     byService: [...byService.values()].sort((a, b) => b.amountMinor - a.amountMinor),
     byProvider: [...byProvider.values()].sort((a, b) => b.amountMinor - a.amountMinor),
     days: [...days.values()].sort((a, b) => a.date.localeCompare(b.date)),
+    whatsapp,
     finance,
   };
 }
@@ -330,4 +367,3 @@ export function monthPeriod(month: string): Period | null {
   const last = new Date(Date.UTC(y, mo, 0)).getUTCDate();
   return { from: `${m[1]}-${m[2]}-01`, to: `${m[1]}-${m[2]}-${String(last).padStart(2, "0")}` };
 }
-

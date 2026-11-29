@@ -501,11 +501,12 @@
         "trial_extension_requested": "طلب تمديد التجربة",
         "platform_trial_extension_approved": "الموافقة على تمديد التجربة",
         "platform_trial_extension_declined": "رفض تمديد التجربة",
-        "whatsapp_reply_confirm": "تأكيد الموعد عبر واتساب", "whatsapp_reply_cancel": "إلغاء الموعد عبر واتساب", "whatsapp_reply_change": "طلب تغيير الموعد عبر واتساب", "whatsapp_reply_stop": "رفض الرسائل المعاملاتية عبر واتساب", "whatsapp_reply_text": "استلام رسالة واتساب", "whatsapp_reply_handled": "معالجة رد واتساب"
+        "whatsapp_reply_confirm": "تأكيد الموعد عبر واتساب", "whatsapp_reply_cancel": "إلغاء الموعد عبر واتساب", "whatsapp_reply_change": "طلب تغيير الموعد عبر واتساب", "whatsapp_reply_stop": "رفض الرسائل المعاملاتية عبر واتساب", "whatsapp_reply_text": "استلام رسالة واتساب", "whatsapp_reply_handled": "معالجة رد واتساب", "whatsapp_staff_reply_queued": "وضع رد واتساب في قائمة الإرسال", "whatsapp_staff_reply_sent": "إرسال رد واتساب", "whatsapp_staff_reply_failed": "فشل إرسال رد واتساب"
     },
     "tables": {
       "outbound_messages": "رسائل واتساب",
       "whatsapp_replies": "ردود واتساب",
+      "whatsapp_staff_messages": "ردود الموظفين عبر واتساب",
       "patient_journey_items": "مسار المريض",
       "patient_journey_access": "الوصول إلى المسار",
       "appointment_types": "أنواع المواعيد",
@@ -1518,6 +1519,7 @@
       "unbilledBasis": "أعمال الفترة دون فاتورة صادرة أو مسودة.",
       "deposits": "منها تسبيقات"
     },
+    "whatsapp": { "title": "الردود على تذكيرات واتساب", "sent": "التذكيرات المرسلة", "responseRate": "معدل الرد", "confirmationRate": "معدل التأكيد", "cancellationRate": "معدل الإلغاء", "changeRequests": "طلبات التغيير", "basis": "آخر تذكير مرسل لكل موعد خلال الفترة.", "countOfSent": "{count} من أصل {sent} تذكيراً مرسلاً.", "rate": "المعدل", "exportSheet": "واتساب" },
     "reversedNote": "{count, plural, =0 {لا توجد أعمال ملغاة} one {عمل واحد ملغى أو خاطئ مستثنى} other {# أعمال ملغاة أو خاطئة مستثناة}}.",
     "groupedTitle": "الأعمال مجمعة حسب الفاتورة",
     "unbilledGroup": "غير مفوتر",
@@ -2994,9 +2996,10 @@
     "cancel": "إلغاء"
   },
   "whatsappReplies": {
-    "title": "ردود واتساب", "subtitle": "طلبات تغيير الموعد والرسائل الحرة المستلمة بعد التذكيرات التلقائية.", "back": "العودة إلى المتابعات", "empty": "لا توجد ردود تحتاج إلى متابعة الاستقبال.", "handled": "تحديد كمعالَجة",
+    "title": "ردود واتساب", "subtitle": "طلبات تغيير الموعد والرسائل الحرة المستلمة بعد التذكيرات التلقائية.", "back": "العودة إلى المتابعات", "empty": "لا توجد ردود تحتاج إلى متابعة الاستقبال.", "handled": "تحديد كمعالَجة", "replyLabel": "الرد على المريض", "replyPlaceholder": "اكتب رداً إدارياً دون معلومات سريرية حساسة…", "send": "الإرسال عبر واتساب", "windowEnds": "تسمح Meta بالرد الحر حتى {date, date, medium} على الساعة {date, time, short}.", "windowExpired": "انتهت نافذة Meta البالغة 24 ساعة. تتطلب الرسالة الجديدة قالباً معتمداً.", "manualReplyHint": "هذه العيادة مستضافة على حاسوبها: أجب من واتساب الخاص بها ثم ضع علامة تمت المعالجة.", "openWhatsApp": "فتح واتساب",
     "kinds": { "confirm": "تأكيد", "cancel": "إلغاء", "change": "تغيير التاريخ", "text": "رسالة حرة", "stop": "إلغاء الاشتراك" },
-    "outcomes": { "applied": "طُبّق الطلب تلقائيًا.", "already": "كان الموعد في هذه الحالة بالفعل.", "not_applicable": "وصل الطلب متأخرًا أو تعذر تطبيقه.", "manual": "يُطبّق على حاسوب العيادة.", "none": "يجب على الاستقبال معالجة هذا الرد." }
+    "outcomes": { "applied": "طُبّق الطلب تلقائيًا.", "already": "كان الموعد في هذه الحالة بالفعل.", "not_applicable": "وصل الطلب متأخرًا أو تعذر تطبيقه.", "manual": "يُطبّق على حاسوب العيادة.", "none": "يجب على الاستقبال معالجة هذا الرد." },
+    "errors": { "tooLong": "لا يمكن أن يتجاوز الرد 2000 حرف.", "notConfigured": "واتساب غير مُعدّ على هذا الخادم.", "expired": "انتهت نافذة رد Meta البالغة 24 ساعة.", "alreadyHandled": "تمت معالجة هذا الرد أو يجري إرسال رد عليه.", "manualOnly": "يجب على هذه العيادة الرد من حاسوبها.", "unavailable": "لم يعد هذا الرد أو مستلمه متاحاً.", "sendFailed": "لم يقبل واتساب الرسالة. يبقى الطلب مفتوحاً؛ حاول مجدداً." }
   },
   "notifications": {
     "title": "الإشعارات",

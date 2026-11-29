@@ -3,9 +3,9 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { createPatient } from "@/features/patients/server";
 import { getProcedureEntrySupport } from "@/features/procedures/server";
-import { applyWhatsAppReplies, listWhatsAppReplies, markWhatsAppReplyHandled } from "@/features/whatsapp-replies/server";
+import { applyWhatsAppReplies, listWhatsAppReplies, markWhatsAppReplyHandled, sendStaffWhatsAppReply, WhatsAppReplyError } from "@/features/whatsapp-replies/server";
 import { ForbiddenError } from "@/server/auth/context";
-import { appointments, organizations, outboundMessages, patients, whatsappReplies } from "@/server/db/schema";
+import { appointments, organizations, outboundMessages, patients, whatsappReplies, whatsappStaffMessages } from "@/server/db/schema";
 import { withDbContext } from "@/server/db/tenant";
 import type { WhatsAppReplyEvent } from "@/server/whatsapp";
 import { contextFor, expectDbError, makeClinic } from "../support/factories";
@@ -65,9 +65,11 @@ async function setup(name: string, dataHome: "cloud" | "clinic" = "cloud") {
 }
 
 describe("two-way WhatsApp replies", () => {
+  const config = { token: "test", phoneNumberId: "123456", version: "v26.0", template: "test", languages: ["fr"] };
+
   it("applies safe patient actions once and leaves change/text replies in the staff inbox", async () => {
     const f = await setup("Réponses WhatsApp");
-    const confirmation = f.event("confirm", "wamid.patient.confirm");
+    const confirmation = f.event("confirm", `wamid.patient.confirm.${randomUUID()}`);
     expect(await applyWhatsAppReplies([confirmation])).toBe(1);
     expect(await applyWhatsAppReplies([confirmation])).toBe(0);
     let [appointment] = await f.asSystem((tx) => tx.select().from(appointments).where(eq(appointments.id, f.appointmentId)));
@@ -117,5 +119,54 @@ describe("two-way WhatsApp replies", () => {
     const f = await setup("Réponse inconnue");
     expect(await applyWhatsAppReplies([{ ...f.event("confirm"), fromE164: "+213661999999" }])).toBe(0);
     expect(await listWhatsAppReplies(f.ctx)).toEqual([]);
+  });
+
+  it("lets staff answer once inside the 24-hour window and closes the inbox item", async () => {
+    const f = await setup("Réponse du personnel");
+    expect(await applyWhatsAppReplies([f.event("text", `wamid.staff.reply.${randomUUID()}`, "Pouvez-vous me rappeler ?")])).toBe(1);
+    const [open] = await listWhatsAppReplies(f.ctx);
+    const sent: Array<{ toE164: string; body: string }> = [];
+    const providerMessageId = `wamid.staff.out.${randomUUID()}`;
+    const result = await sendStaffWhatsAppReply(f.ctx, { replyId: open!.reply.id, body: "Oui, nous vous appelons à 15 h." }, {
+      config,
+      send: async (_config, input) => { sent.push(input); return { ok: true, providerMessageId }; },
+    });
+    expect(result.providerMessageId).toBe(providerMessageId);
+    expect(sent).toEqual([{ toE164: "+213661000099", body: "Oui, nous vous appelons à 15 h." }]);
+    expect(await listWhatsAppReplies(f.ctx)).toEqual([]);
+    const [message] = await f.asSystem((tx) => tx.select().from(whatsappStaffMessages).where(eq(whatsappStaffMessages.inboundReplyId, open!.reply.id)));
+    expect(message).toMatchObject({ status: "sent", providerMessageId, body: "Oui, nous vous appelons à 15 h." });
+    await expect(sendStaffWhatsAppReply(f.ctx, { replyId: open!.reply.id, body: "Encore" }, { config, send: async () => ({ ok: true, providerMessageId: "other" }) }))
+      .rejects.toMatchObject({ code: "alreadyHandled" });
+
+    const other = await makeClinic("Cabinet isolé WhatsApp");
+    const invisible = await withDbContext({ organizationId: other.organizationId, actorType: "staff", userId: other.userId }, (tx) => tx.select().from(whatsappStaffMessages));
+    expect(invisible).toEqual([]);
+    await expectDbError(f.asSystem((tx) => tx.update(whatsappStaffMessages).set({ body: "altéré" }).where(eq(whatsappStaffMessages.id, message!.id))), /content is immutable/);
+    await expectDbError(f.asSystem((tx) => tx.delete(whatsappStaffMessages).where(eq(whatsappStaffMessages.id, message!.id))), /permission denied/);
+  });
+
+  it("keeps the inbox open after provider failure and refuses expired or clinic-homed replies", async () => {
+    const f = await setup("Échec réponse WhatsApp");
+    expect(await applyWhatsAppReplies([f.event("text", `wamid.staff.failure.${randomUUID()}`, "Bonjour")])).toBe(1);
+    const [open] = await listWhatsAppReplies(f.ctx);
+    await expect(sendStaffWhatsAppReply(f.ctx, { replyId: open!.reply.id, body: "Réponse" }, {
+      config,
+      send: async () => ({ ok: false, code: "429", title: "rate limited", retryable: true }),
+    })).rejects.toMatchObject({ code: "sendFailed" });
+    expect(await listWhatsAppReplies(f.ctx)).toHaveLength(1);
+    const [failed] = await f.asSystem((tx) => tx.select().from(whatsappStaffMessages).where(eq(whatsappStaffMessages.inboundReplyId, open!.reply.id)));
+    expect(failed).toMatchObject({ status: "failed", errorCode: "429" });
+
+    await expect(sendStaffWhatsAppReply(f.ctx, { replyId: open!.reply.id, body: "Trop tard" }, {
+      now: new Date(open!.reply.receivedAt.getTime() + 24 * 3_600_000), config,
+      send: async () => ({ ok: true, providerMessageId: "never" }),
+    })).rejects.toBeInstanceOf(WhatsAppReplyError);
+
+    const clinic = await setup("Réponse locale", "clinic");
+    expect(await applyWhatsAppReplies([clinic.event("text", `wamid.local.reply.${randomUUID()}`, "Bonjour")])).toBe(1);
+    const [localOpen] = await listWhatsAppReplies(clinic.ctx);
+    await expect(sendStaffWhatsAppReply(clinic.ctx, { replyId: localOpen!.reply.id, body: "Réponse" }, { config }))
+      .rejects.toMatchObject({ code: "manualOnly" });
   });
 });

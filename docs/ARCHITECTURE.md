@@ -583,7 +583,7 @@ context and revocable access").
   journey switched on, image files only; `private, no-store`, `nosniff`, `CSP: sandbox`; each view audited
   (`patient_journey.file_viewed`).
 
-## Automatic and two-way WhatsApp reminders (`src/features/reminders`, `src/features/whatsapp-replies`, migrations 0051/0060)
+## Automatic and two-way WhatsApp reminders (`src/features/reminders`, `src/features/whatsapp-replies`, migrations 0051/0060/0061)
 
 User decision 2026-11-28: WhatsApp only, through the platform's own Meta WhatsApp Cloud API account, sold per clinic as
 module `whatsapp_reminders` (self-registered clinics do not get it: messages cost the platform money).
@@ -617,6 +617,16 @@ module `whatsapp_reminders` (self-registered clinics do not get it: messages cos
   Staff need `patient.followup` and the sold `whatsapp_reminders` module. If the clinic computer is authoritative
   (`data_home=clinic`), the cloud webhook records the reply with outcome `manual` but never edits the read-only cloud
   copy; reception applies it at the clinic. Reply content is immutable and tenant RLS blocks cross-clinic access.
+- **Staff answers.** Only a cloud-authoritative clinic may send a free-form answer, and only before
+  `received_at + 24 hours` (Meta's customer-service window). The recipient always comes from the matched immutable
+  reminder, never from browser input. `whatsapp_staff_messages` records each attempt; its content is immutable/no-delete
+  and only `queued -> sent|failed` is permitted. The external call runs outside the transaction; success atomically
+  closes the inbox item, while failure leaves it open for an explicit retry. Clinic-homed cabinets get a `wa.me` manual
+  link instead, so the platform token is never distributed to clinic computers.
+- **Report basis.** For each appointment whose start falls in the selected clinic-local period, reports count only its
+  latest accepted reminder (`sent|delivered|read`) and the latest actionable reply to that reminder. Response,
+  confirmation and cancellation rates divide those counts by reminders sent; change requests remain a separate count.
+  The same numbers are exported on a dedicated WhatsApp worksheet.
 
 ## Multi-site (`src/server/sites.ts`, `src/features/sites`, migration 0052)
 

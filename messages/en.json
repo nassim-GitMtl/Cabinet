@@ -501,11 +501,12 @@
         "trial_extension_requested": "Trial extension requested",
         "platform_trial_extension_approved": "Trial extension approved",
         "platform_trial_extension_declined": "Trial extension declined",
-        "whatsapp_reply_confirm": "Appointment confirmed through WhatsApp", "whatsapp_reply_cancel": "Appointment cancelled through WhatsApp", "whatsapp_reply_change": "Appointment change requested through WhatsApp", "whatsapp_reply_stop": "Transactional messages declined through WhatsApp", "whatsapp_reply_text": "WhatsApp message received", "whatsapp_reply_handled": "WhatsApp reply handled"
+        "whatsapp_reply_confirm": "Appointment confirmed through WhatsApp", "whatsapp_reply_cancel": "Appointment cancelled through WhatsApp", "whatsapp_reply_change": "Appointment change requested through WhatsApp", "whatsapp_reply_stop": "Transactional messages declined through WhatsApp", "whatsapp_reply_text": "WhatsApp message received", "whatsapp_reply_handled": "WhatsApp reply handled", "whatsapp_staff_reply_queued": "WhatsApp reply queued", "whatsapp_staff_reply_sent": "WhatsApp reply sent", "whatsapp_staff_reply_failed": "WhatsApp reply failed"
     },
     "tables": {
       "outbound_messages": "WhatsApp messages",
       "whatsapp_replies": "WhatsApp replies",
+      "whatsapp_staff_messages": "Staff WhatsApp replies",
       "patient_journey_items": "Patient journey",
       "patient_journey_access": "Journey access",
       "appointment_types": "Appointment types",
@@ -1518,6 +1519,7 @@
       "unbilledBasis": "Procedures in the period without an issued or draft invoice.",
       "deposits": "of which deposits"
     },
+    "whatsapp": { "title": "WhatsApp reminder responses", "sent": "Reminders sent", "responseRate": "Response rate", "confirmationRate": "Confirmation rate", "cancellationRate": "Cancellation rate", "changeRequests": "Change requests", "basis": "Latest reminder sent for each appointment in the period.", "countOfSent": "{count} of {sent} reminders sent.", "rate": "Rate", "exportSheet": "WhatsApp" },
     "reversedNote": "{count, plural, =0 {No reversed procedures} one {# reversed or erroneous procedure excluded} other {# reversed or erroneous procedures excluded}}.",
     "groupedTitle": "Procedures grouped by invoice",
     "unbilledGroup": "Not billed",
@@ -2994,9 +2996,10 @@
     "cancel": "Cancel"
   },
   "whatsappReplies": {
-    "title": "WhatsApp replies", "subtitle": "Change requests and free-text messages received after automatic reminders.", "back": "Back to follow-ups", "empty": "No reply needs reception's attention.", "handled": "Mark handled",
+    "title": "WhatsApp replies", "subtitle": "Change requests and free-text messages received after automatic reminders.", "back": "Back to follow-ups", "empty": "No reply needs reception's attention.", "handled": "Mark handled", "replyLabel": "Reply to the patient", "replyPlaceholder": "Write an administrative reply without sensitive clinical content…", "send": "Send through WhatsApp", "windowEnds": "Meta allows a free-form reply until {date, date, medium} at {date, time, short}.", "windowExpired": "Meta's 24-hour window has ended. A new message requires an approved template.", "manualReplyHint": "This clinic is hosted on its own computer: reply from its WhatsApp, then mark the request handled.", "openWhatsApp": "Open WhatsApp",
     "kinds": { "confirm": "Confirmation", "cancel": "Cancellation", "change": "Change date", "text": "Free-text message", "stop": "Opt-out" },
-    "outcomes": { "applied": "The request was applied automatically.", "already": "The appointment was already in this state.", "not_applicable": "The request was too late or could no longer be applied.", "manual": "Apply this on the clinic computer.", "none": "Reception must handle this reply." }
+    "outcomes": { "applied": "The request was applied automatically.", "already": "The appointment was already in this state.", "not_applicable": "The request was too late or could no longer be applied.", "manual": "Apply this on the clinic computer.", "none": "Reception must handle this reply." },
+    "errors": { "tooLong": "The reply cannot exceed 2,000 characters.", "notConfigured": "WhatsApp is not configured on this server.", "expired": "Meta's 24-hour reply window has ended.", "alreadyHandled": "This reply is already handled or a response is being sent.", "manualOnly": "This clinic must reply from its own computer.", "unavailable": "This reply or its recipient is no longer available.", "sendFailed": "WhatsApp did not accept the message. The request remains open; try again." }
   },
   "notifications": {
     "title": "Notifications",

@@ -57,6 +57,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
   const monthLabel = new Intl.DateTimeFormat(fmt.intl, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${month}-01T00:00:00Z`));
   const title = view === "daily" ? t("reports.dailyTitle", { date: formatDateOnly(date) }) : t("reports.monthlyTitle", { month: monthLabel });
   const f = report.finance;
+  const ratio = (value: number) => new Intl.NumberFormat(fmt.intl, { style: "percent", maximumFractionDigits: 1 }).format(report.whatsapp?.sent ? value / report.whatsapp.sent : 0);
 
   return (
     <div className="print-report">
@@ -130,6 +131,16 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
         ) : null}
       </section>
       {!f ? <p className="mt-3 text-sm text-muted-foreground">{t("reports.financeHidden")}</p> : null}
+
+      {report.whatsapp ? <Section title={t("reports.whatsapp.title")}>
+        <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5 print:grid-cols-5">
+          <Kpi label={t("reports.whatsapp.sent")} value={String(report.whatsapp.sent)} basis={t("reports.whatsapp.basis")} />
+          <Kpi label={t("reports.whatsapp.responseRate")} value={ratio(report.whatsapp.responded)} basis={t("reports.whatsapp.countOfSent", { count: report.whatsapp.responded, sent: report.whatsapp.sent })} />
+          <Kpi label={t("reports.whatsapp.confirmationRate")} value={ratio(report.whatsapp.confirmed)} basis={t("reports.whatsapp.countOfSent", { count: report.whatsapp.confirmed, sent: report.whatsapp.sent })} />
+          <Kpi label={t("reports.whatsapp.cancellationRate")} value={ratio(report.whatsapp.cancelled)} basis={t("reports.whatsapp.countOfSent", { count: report.whatsapp.cancelled, sent: report.whatsapp.sent })} />
+          <Kpi label={t("reports.whatsapp.changeRequests")} value={String(report.whatsapp.changeRequested)} basis={t("reports.whatsapp.countOfSent", { count: report.whatsapp.changeRequested, sent: report.whatsapp.sent })} />
+        </div>
+      </Section> : null}
 
       {view === "daily" ? <DailySections report={report} m={m} label={fmt.label} t={t} /> : <MonthlySections report={report} m={m} label={fmt.label} t={t} />}
 

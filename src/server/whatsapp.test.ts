@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { replyEvents, sendWhatsAppTemplate, statusEvents, templateLanguage, validWebhookSignature, whatsAppConfig } from "./whatsapp";
+import { replyEvents, sendWhatsAppTemplate, sendWhatsAppText, statusEvents, templateLanguage, validWebhookSignature, whatsAppConfig } from "./whatsapp";
 
 const env = { WHATSAPP_ACCESS_TOKEN: "token-abc", WHATSAPP_PHONE_NUMBER_ID: "1234567890" } as unknown as NodeJS.ProcessEnv;
 
@@ -41,6 +41,17 @@ describe("WhatsApp Cloud API client", () => {
       { type: "button", sub_type: "quick_reply", index: "1", parameters: [{ type: "payload", payload: `cancel:${outboundId}` }] },
       { type: "button", sub_type: "quick_reply", index: "2", parameters: [{ type: "payload", payload: `change:${outboundId}` }] },
     ]);
+  });
+
+  it("sends a free-form staff response as a text message", async () => {
+    const fetchImpl = vi.fn(async () => Response.json({ messages: [{ id: "wamid.staff" }] }));
+    expect(await sendWhatsAppText(whatsAppConfig(env)!, { toE164: "+213661000001", body: "  Nous vous appelons à 15 h.  " }, fetchImpl as unknown as typeof fetch))
+      .toEqual({ ok: true, providerMessageId: "wamid.staff" });
+    const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(JSON.parse(String(init.body))).toEqual({
+      messaging_product: "whatsapp", recipient_type: "individual", to: "213661000001", type: "text",
+      text: { preview_url: false, body: "Nous vous appelons à 15 h." },
+    });
   });
 
   it("tells retryable failures from final ones and never calls out for bad input", async () => {
