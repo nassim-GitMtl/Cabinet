@@ -3,7 +3,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CheckIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { normalizeReferralCode } from "@/lib/clinic-acquisition";
 import { DEFAULT_TRIAL_DAYS } from "@/lib/trial";
 import { getSession } from "@/server/auth/context";
@@ -22,21 +21,45 @@ export default async function TrialPage({ searchParams }: PageProps<"/essai">) {
   if (await getSession()) redirect("/dashboard");
   const [t, query] = await Promise.all([getTranslations("trial"), searchParams]);
   const referralCode = normalizeReferralCode(typeof query.ref === "string" ? query.ref : null);
-  return <Card className="w-full max-w-2xl">
-    <CardHeader>
-      <CardTitle className="text-2xl">{t("title", { days: DEFAULT_TRIAL_DAYS })}</CardTitle>
-      <CardDescription>{t("subtitle")}</CardDescription>
-    </CardHeader>
-    <CardContent className="space-y-6">
-      <ul className="grid gap-2 text-sm sm:grid-cols-2">
-        {POINTS.map((key) => <li key={key} className="flex items-start gap-2"><CheckIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />{t(`points.${key}`)}</li>)}
-      </ul>
-      {referralCode ? <p className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm">{t("referred")}</p> : null}
-      <TrialForm referralCode={referralCode} />
-      <p className="text-center text-sm text-muted-foreground">
-        {t("haveAccount")}{" "}
-        <Link href="/login" className="font-medium text-primary hover:underline">{t("signIn")}</Link>
-      </p>
-    </CardContent>
-  </Card>;
+  return (
+    <section className="grid w-full max-w-6xl overflow-hidden rounded-2xl border border-border bg-card shadow-xs lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]">
+      <div className="flex flex-col bg-muted/35 p-6 sm:p-8 lg:p-10">
+        <div>
+          <h1 className="max-w-xl text-3xl leading-tight font-medium sm:text-4xl">
+            {t("title", { days: DEFAULT_TRIAL_DAYS })}
+          </h1>
+          <p className="mt-4 max-w-xl text-base leading-7 text-muted-foreground">{t("subtitle")}</p>
+        </div>
+
+        <ul className="mt-8 divide-y divide-border border-y border-border text-sm sm:text-base">
+          {POINTS.map((key) => (
+            <li key={key} className="flex items-start gap-3 py-3">
+              <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-sm border border-primary/25 bg-primary/5 text-primary">
+                <CheckIcon className="size-3.5" strokeWidth={1.75} aria-hidden />
+              </span>
+              <span className="leading-6">{t(`points.${key}`)}</span>
+            </li>
+          ))}
+        </ul>
+
+        {referralCode ? (
+          <p className="mt-6 border-s-2 border-primary ps-4 text-sm leading-6 text-muted-foreground">
+            {t("referred")}
+          </p>
+        ) : null}
+      </div>
+
+      <div className="p-6 sm:p-8 lg:p-10">
+        <div className="mb-6 border-b border-border pb-5">
+          <h2 className="text-xl font-medium">{t("detailsTitle")}</h2>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">{t("detailsHint")}</p>
+        </div>
+        <TrialForm referralCode={referralCode} />
+        <p className="mt-6 border-t border-border pt-5 text-sm text-muted-foreground">
+          {t("haveAccount")}{" "}
+          <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">{t("signIn")}</Link>
+        </p>
+      </div>
+    </section>
+  );
 }

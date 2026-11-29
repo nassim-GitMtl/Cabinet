@@ -3329,8 +3329,10 @@
     }
   },
   "trial": {
-    "title": "Essai gratuit de {days} jours",
+    "title": "Essayez Cabinet Dentaire Pro pendant {days} jours",
     "subtitle": "Laissez vos coordonnées : nous créons votre cabinet, vous montrons le logiciel et vous accompagnons pendant tout l'essai. Sans engagement ni paiement.",
+    "detailsTitle": "Parlez-nous de votre cabinet",
+    "detailsHint": "Ces informations nous permettent de préparer un espace adapté à votre équipe.",
     "points": {
       "agenda": "Agenda, fauteuils et prise de rendez-vous en ligne",
       "patients": "Dossier patient, schéma dentaire et plans de traitement",

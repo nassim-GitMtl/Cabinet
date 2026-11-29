@@ -3322,8 +3322,10 @@
     }
   },
   "trial": {
-    "title": "{days}-day free trial",
+    "title": "Try Cabinet Dentaire Pro for {days} days",
     "subtitle": "Leave your details: we set up your clinic, show you the software and support you throughout the trial. No commitment, no payment.",
+    "detailsTitle": "Tell us about your clinic",
+    "detailsHint": "These details help us prepare a workspace suited to your team.",
     "points": {
       "agenda": "Agenda, chairs and online booking",
       "patients": "Patient file, dental chart and treatment plans",

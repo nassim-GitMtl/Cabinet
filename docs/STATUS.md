@@ -4,7 +4,20 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-11-29 by Codex (session 72 — cash closeout design pass).
+Last updated: 2026-11-29 by Codex (session 73 — public trial page design pass).
+
+Session 73 (Codex): **public trial page design pass** in the approved calm clinical direction. `/essai` is now a
+purpose-built two-part intake sheet instead of a generic centered form card: the clinic-specific trial promise and the
+real included functions form a restrained documentary panel, while the request fields have their own clear heading and
+single primary action. The shared public/auth shell loses its decorative green colour wash in favour of the neutral
+design-system background and hairline header. Feature checks now form one aligned control line rather than competing
+tiles; referral, privacy and existing-account messages remain quiet supporting information. Phone and email keep LTR
+entry with locale-aware alignment, and the complete composition mirrors cleanly in Arabic. No trial duration,
+provisioning, referral, validation, honeypot, throttle, server action or data logic changed. Browser-checked the page in
+English and forced-locale Arabic RTL against the local server; `/essai`, health and notification endpoints returned 200.
+283/283 tests, typecheck and repository-wide lint pass; the supported Webpack production build is green for all 55
+pages. The required Turbopack command still reaches the documented runner-only `print.css.css` worker-port `EPERM`,
+including after escalation.
 
 Session 72 (Codex): **cash closeout design pass** in the approved calm clinical direction. The selected day now reads
 as a controlled closeout sheet: expected cash leads, the opening float and cash movements form an aligned ledger, and
@@ -77,8 +90,7 @@ header and tooth guide only; pages keep their own classes until their own pass. 
 Verified: 281/281 tests, typecheck, lint, build; browser-checked on the local database in English and Arabic (RTL
 mirror, Plex Latin + Arabic in one line), at phone width with touch emulation (controls 44px, docked bottom bar) and
 the tooth guide with the new chip. Also fixed: the compact language picker in the phone top bar was 44px wide and hid
-its label. Next design passes, one page per run: public pages (colour washes on /essai,
-/book, /c, portal).
+its label. Next design passes, one page per run: public pages (next: `/book`, then `/c` and portal).
 
 **Session 65:** `/platform` now has a disabled-by-default switch that lets the platform operator automatically accept
 new public trial requests. A valid request atomically creates a 30-day clinic, grants the safe trial modules (never the
