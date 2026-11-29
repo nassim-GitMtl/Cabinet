@@ -4,7 +4,16 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-11-29 by Codex (session 64 — two-way WhatsApp staff replies and response rates).
+Last updated: 2026-11-29 by Codex (session 65 — operator-controlled automatic trial acceptance).
+
+**Session 65:** `/platform` now has a disabled-by-default switch that lets the platform operator automatically accept
+new public trial requests. A valid request atomically creates a 30-day clinic, grants the safe trial modules (never the
+cost-bearing WhatsApp or unfinished Laboratory modules), records immutable platform authorization/audit, converts the
+request and returns a seven-day owner password-activation link on the confirmation page. Validation, honeypot and IP
+throttling stay active; any provisioning failure rolls back the clinic and leaves the request in the manual inbox.
+Removing the authorizing operator stops automatic creation. Clinic users cannot read or mutate the platform setting.
+281/281 tests pass; typecheck and lint are clean. The required Turbopack command still hits the documented runner-only
+CSS worker-port `EPERM` even after escalation; the supported Webpack production build is green.
 
 **Next step 6 software is complete.** Staff can now answer an inbound patient message during Meta's 24-hour conversation
 window, failed sends remain actionable, clinic-computer cabinets get a manual WhatsApp handoff, and daily/monthly reports
@@ -857,7 +866,7 @@ Legend: ✅ implemented and verified · 🟡 implemented, awaiting validation ·
 | Lab, inventory, sterilization (§22, §23) | 🟡 | Inventory ✅: items, per-branch lots, immutable movement ledger, low/expiry alerts, FEFO usage, supplier purchase orders/receiving, barcode/QR camera and GS1 scan actions. Consumable recipes per procedure (confirm or auto), patient-to-lot recall with export, and explainable reorder suggestions ✅. Sterilization ✅: equipment/sets, immutable cycles and indicators, authorized release/fail/recall, Code 128 pouch labels, patient/procedure linkage and full trace. Lab ⏳ |
 | Imports/FHIR/integrations (§26) | 🟡 | Patient list import (CSV/XLSX, mapping, preview, duplicates, history) ✅. Clinical/financial history import, FHIR and other integrations ⏳ 🔌 |
 | Backups/restore exercise (§27, scenario 32) | 🟡 | Daily dump + clinical-files archive with sha256, `restore.sh` restores both. Timed restore exercise on a real clinic server ⏳ |
-| Platform operations console (§25) | ✅ | Metadata-only `/platform`: operator-gated clinic list, one-time owner activation provisioning, enforced per-clinic modules and aggregate 0–5 trial activation progress. Platform role grants no tenant membership or patient/clinical access; SECURITY DEFINER functions expose only exact commercial metadata. Subscription billing/provider webhooks and plan/pricing UI ⏳ 🔌 |
+| Platform operations console (§25) | ✅ | Metadata-only `/platform`: operator-gated clinic list, one-time owner activation provisioning, disabled-by-default automatic 30-day trial acceptance with immediate activation link and immutable setting audit, enforced per-clinic modules and aggregate 0–5 trial activation progress. Platform role grants no tenant membership or patient/clinical access; SECURITY DEFINER functions expose only exact commercial metadata. Subscription billing/provider webhooks and plan/pricing UI ⏳ 🔌 |
 
 ## Product direction (user, 2026-11-19)
 
@@ -939,7 +948,8 @@ for it is complete.
     versioned API with service credentials/webhooks, and consolidated analytics that preserve tenant, site, entity and
     currency boundaries.
 16. [ ] **SaaS subscription control.** Existing: operator-only clinic provisioning, enforced module entitlements, trial
-    requests, trial periods/extension/paid conversion, expiry read-only mode and metadata-only usage counts. Remaining:
+    requests, operator-controlled automatic 30-day acceptance with immediate owner activation, trial periods/extension/
+    paid conversion, expiry read-only mode and metadata-only usage counts. Remaining:
     plan/pricing catalogue, subscription lifecycle, explicit usage limits, provider checkout/customer portal, idempotent
     signed billing webhooks, invoice/payment/dunning state, suspension/reactivation and commercial reporting.
     First slice (user, 2026-11-28): a "paid until" date per clinic (today "paid" never ends), renewal reminders 15 and

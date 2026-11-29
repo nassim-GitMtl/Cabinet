@@ -165,6 +165,13 @@ tests/                    integration tests + support (global setup resets cabin
   has passed, `sessionPermissions()` keeps view/report/export keys only (`trialExpiredPermissions`), public booking and
   automatic reminders stop; nothing is deleted. Trial requests from the public `/essai` page are platform data
   (`trial_requests`, no `organization_id`, no direct app access) read and handled only through `app_private.platform_*`.
+- Automatic trial acceptance (0062) is an operator-authorized, disabled-by-default singleton setting. Enabling it records
+  the active operator in an append-only platform audit table. After the public form passes validation, honeypot and IP
+  throttling, one transaction creates a 30-day clinic with the safe trial module set, a seven-day password-activation
+  token, the platform audit event and the request conversion. The confirmation page exposes that token only to the
+  requester. Any provisioning failure rolls the clinic back and leaves the durable request `new` for manual handling;
+  removing or disabling the authorizing operator also prevents automatic creation. Clinic logins cannot read either
+  settings table, and the operator still receives no tenant membership or clinical access.
 - Trial activation (0055) is derived live, never stored as a mutable score: no active demonstration prices, at least one
   staff invitation (or second active member), first appointment, first issued invoice and a successful patient import.
   The clinic checklist reads these facts under its tenant context. The operator uses the versioned

@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { CheckCircle2Icon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { ButtonLink } from "@/components/button-link";
 import { FormError, SelectField, SubmitButton, TextAreaField, TextField } from "@/components/form";
 import { submitTrialRequestAction } from "@/features/trials/actions";
 import { initialActionState } from "@/lib/action-state";
@@ -15,9 +16,11 @@ export function TrialForm({ referralCode }: { referralCode: string | null }) {
   const [state, action] = useActionState(submitTrialRequestAction, initialActionState);
   const [source, setSource] = useState(state.values?.source ?? (referralCode ? "colleague" : ""));
   if (state.ok) {
+    const activationPath = (state.data as { activationPath?: string } | undefined)?.activationPath;
     return <div role="status" className="rounded-xl border border-success/40 bg-success/10 p-5">
-      <p className="flex items-center gap-2 font-semibold"><CheckCircle2Icon className="size-5 text-success" aria-hidden />{t("sentTitle")}</p>
-      <p className="mt-2 text-sm text-muted-foreground">{t("sentBody")}</p>
+      <p className="flex items-center gap-2 font-semibold"><CheckCircle2Icon className="size-5 text-success" aria-hidden />{t(activationPath ? "readyTitle" : "sentTitle")}</p>
+      <p className="mt-2 text-sm text-muted-foreground">{t(activationPath ? "readyBody" : "sentBody")}</p>
+      {activationPath ? <ButtonLink href={activationPath} className="mt-4">{t("activate")}</ButtonLink> : null}
     </div>;
   }
   const v = state.values ?? {};

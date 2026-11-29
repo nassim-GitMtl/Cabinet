@@ -20,8 +20,11 @@ export async function submitTrialRequestAction(_previous: ActionState, formData:
     source: isClinicSource(values.source) ? values.source : null, sourceDetail: opt(values.sourceDetail), referralCode: opt(values.ref),
   };
   try {
-    await submitTrialRequest(input, clientIpFromHeaders(await headers()));
-    return { ok: true };
+    const submitted = await submitTrialRequest(input, clientIpFromHeaders(await headers()));
+    return {
+      ok: true,
+      data: submitted.activationToken ? { activationPath: `/reset-password/${submitted.activationToken}` } : undefined,
+    };
   } catch (error) {
     if (error instanceof TrialRequestError) {
       return error.code === "invalid" ? { fieldErrors: error.fields, values } : { error: "trial.errors.tooMany", values };

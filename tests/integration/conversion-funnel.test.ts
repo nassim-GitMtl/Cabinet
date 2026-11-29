@@ -41,8 +41,8 @@ describe("conversion funnel", () => {
     const op = await operator();
     const before = await getConversionFunnel(op);
 
-    const onTrialId = await submitTrialRequest(request("event"), randomIp());
-    const paidId = await submitTrialRequest(request("event"), randomIp());
+    const { id: onTrialId } = await submitTrialRequest(request("event"), randomIp());
+    const { id: paidId } = await submitTrialRequest(request("event"), randomIp());
     await submitTrialRequest(request("search"), randomIp());
     const provision = (requestId: string, trialDays: number | null) => provisionPlatformClinic(op, {
       clinicName: "Cabinet Entonnoir", kind: "solo", ownerFullName: "Dr Lina Entonnoir", email: `owner-${randomUUID()}@example.test`,

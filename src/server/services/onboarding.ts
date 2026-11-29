@@ -43,12 +43,18 @@ export type RegisterClinicInput = {
 
 export class EmailTakenError extends Error {}
 
+export type RegisteredClinic = { userId: string; organizationId: string };
+
 /**
  * Creates a user, a new independent clinic tenant (organization + default
  * legal entity + main branch), system roles from templates, the owner
  * membership and the editable starter catalog. All in one transaction.
  */
-export async function registerClinic(input: RegisterClinicInput, database: Database = db) {
+export async function registerClinic(
+  input: RegisterClinicInput,
+  database: Database = db,
+  afterCreate?: (tx: Tx, clinic: RegisteredClinic) => Promise<void>,
+) {
   const passwordHash = await hashPassword(input.password);
   const currency = input.currency ?? "DZD";
   const timezone = input.timezone ?? "Africa/Algiers";
@@ -143,7 +149,9 @@ export async function registerClinic(input: RegisterClinicInput, database: Datab
       metadata: input.createdByPlatformUserId ? { provisionedByPlatform: true, enabledModules: input.enabledModules ?? [] } : undefined,
     });
 
-    return { userId: user!.id, organizationId };
+    const created = { userId: user!.id, organizationId };
+    await afterCreate?.(tx, created);
+    return created;
   });
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition, type ReactNode } from "react";
-import { BadgeCheckIcon, CalendarPlus2Icon, CheckCircle2Icon, GiftIcon, CheckIcon, CircleIcon, CopyIcon, HourglassIcon, InboxIcon, MailIcon, MessageCircleIcon, PhoneIcon, PlusIcon, Settings2Icon, XCircleIcon } from "lucide-react";
+import { BadgeCheckIcon, BotIcon, CalendarPlus2Icon, CheckCircle2Icon, GiftIcon, CheckIcon, CircleIcon, CopyIcon, HourglassIcon, InboxIcon, MailIcon, MessageCircleIcon, PhoneIcon, PlusIcon, Settings2Icon, XCircleIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { FormError, SelectField, SubmitButton, TextField } from "@/components/form";
@@ -12,8 +12,8 @@ import { initialActionState, type ActionState } from "@/lib/action-state";
 import { REFERRAL_REWARD_DAYS } from "@/lib/clinic-acquisition";
 import { DEFAULT_TRIAL_DAYS, trialState, trialUrgent } from "@/lib/trial";
 import { BILLABLE_MODULES } from "@/server/authz/modules";
-import { convertToPaidAction, decideTrialExtensionAction, extendTrialAction, provisionClinicAction, rewardReferrerAction, setTrialRequestStatusAction, updateClinicModulesAction } from "../actions";
-import type { PlatformClinic, PlatformReferral, PlatformTrialExtensionRequest, TrialRequest, TrialRequestStatus } from "../server";
+import { convertToPaidAction, decideTrialExtensionAction, extendTrialAction, provisionClinicAction, rewardReferrerAction, setAutoAcceptTrialsAction, setTrialRequestStatusAction, updateClinicModulesAction } from "../actions";
+import type { PlatformClinic, PlatformReferral, PlatformTrialExtensionRequest, TrialAutomationSettings, TrialRequest, TrialRequestStatus } from "../server";
 
 const EXTEND_CHOICES = [7, 14, 30, 60] as const;
 /** A trial shows the whole product, except per-message WhatsApp (a cost to the platform) and the unbuilt laboratory. */
@@ -53,7 +53,7 @@ function referralIndex(referrals: PlatformReferral[]) {
   return index;
 }
 
-export function PlatformConsole({ clinics, requests, extensionRequests, referrals, now, funnel }: { clinics: PlatformClinic[]; requests: TrialRequest[]; extensionRequests: PlatformTrialExtensionRequest[]; referrals: PlatformReferral[]; now: string; funnel?: ReactNode }) {
+export function PlatformConsole({ clinics, requests, extensionRequests, referrals, automation, now, funnel }: { clinics: PlatformClinic[]; requests: TrialRequest[]; extensionRequests: PlatformTrialExtensionRequest[]; referrals: PlatformReferral[]; automation: TrialAutomationSettings; now: string; funnel?: ReactNode }) {
   const t = useTranslations("platform");
   const at = new Date(now);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -79,6 +79,8 @@ export function PlatformConsole({ clinics, requests, extensionRequests, referral
         <dt className="text-xs text-muted-foreground">{t(`summary.${key}`)}</dt><dd className="text-2xl font-semibold tabular-nums">{summary[key]}</dd>
       </div>)}
     </dl>
+
+    <TrialAutomationCard automation={automation} />
 
     <section aria-labelledby="trial-requests" className="mb-10">
       <h2 id="trial-requests" className="mb-3 flex items-center gap-2 text-lg font-semibold"><InboxIcon className="size-5" aria-hidden />{t("requests.title")}</h2>
@@ -113,6 +115,39 @@ export function PlatformConsole({ clinics, requests, extensionRequests, referral
       </DialogContent>
     </Dialog>
   </>;
+}
+
+function TrialAutomationCard({ automation }: { automation: TrialAutomationSettings }) {
+  const t = useTranslations("platform.automation");
+  const [pending, start] = useTransition();
+  const toggle = () => start(async () => {
+    const result = await setAutoAcceptTrialsAction(!automation.enabled);
+    if (result.ok) toast.success(t(automation.enabled ? "disabledToast" : "enabledToast"));
+    else toast.error(t("failed"));
+  });
+  return <section className="mb-8 rounded-xl border bg-card p-4" aria-labelledby="trial-automation-title">
+    <div className="flex items-start justify-between gap-4">
+      <div className="flex min-w-0 items-start gap-3">
+        <span className="rounded-lg bg-primary/10 p-2 text-primary"><BotIcon className="size-5" aria-hidden /></span>
+        <div>
+          <h2 id="trial-automation-title" className="font-semibold">{t("title")}</h2>
+          <p className="mt-1 max-w-3xl text-sm text-muted-foreground">{t(automation.enabled ? "enabledHint" : "disabledHint")}</p>
+          <p className="mt-2 text-xs text-muted-foreground">{t("safety")}</p>
+        </div>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={automation.enabled}
+        aria-label={t("title")}
+        disabled={pending}
+        onClick={toggle}
+        className={`relative mt-1 h-7 w-12 shrink-0 rounded-full border transition-colors disabled:opacity-50 ${automation.enabled ? "border-primary bg-primary" : "border-input bg-muted"}`}
+      >
+        <span className={`absolute top-0.5 size-5 rounded-full bg-background shadow-sm transition-[inset-inline-start] ${automation.enabled ? "start-6" : "start-1"}`} />
+      </button>
+    </div>
+  </section>;
 }
 
 function ExtensionRequestCard({ request, now }: { request: PlatformTrialExtensionRequest; now: Date }) {

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { formValues, type ActionState } from "@/lib/action-state";
 import { requirePlatformOperator } from "@/server/auth/platform";
 import { DEFAULT_TRIAL_DAYS } from "@/lib/trial";
-import { convertPlatformClinicToPaid, decideTrialExtensionRequest, extendPlatformTrial, PlatformError, provisionPlatformClinic, rewardReferrer, setPlatformClinicModules, setTrialRequestStatus, TRIAL_REQUEST_STATUSES, type TrialRequestStatus } from "./server";
+import { convertPlatformClinicToPaid, decideTrialExtensionRequest, extendPlatformTrial, PlatformError, provisionPlatformClinic, rewardReferrer, setAutoAcceptTrials, setPlatformClinicModules, setTrialRequestStatus, TRIAL_REQUEST_STATUSES, type TrialRequestStatus } from "./server";
 
 const fail = (error: unknown, values?: Record<string, string>): ActionState => {
   if (error instanceof PlatformError) return { error: `platform.errors.${error.code}`, values };
@@ -94,6 +94,18 @@ export async function decideTrialExtensionAction(requestId: string, decision: "a
   const ctx = await requirePlatformOperator();
   try {
     await decideTrialExtensionRequest(ctx, requestId, decision);
+    revalidatePath("/platform");
+    return { ok: true };
+  } catch (error) {
+    return fail(error);
+  }
+}
+
+export async function setAutoAcceptTrialsAction(enabled: boolean): Promise<ActionState> {
+  const ctx = await requirePlatformOperator();
+  if (typeof enabled !== "boolean") return { error: "platform.errors.clinicUnavailable" };
+  try {
+    await setAutoAcceptTrials(ctx, enabled);
     revalidatePath("/platform");
     return { ok: true };
   } catch (error) {

@@ -898,6 +898,16 @@ La page publique **Demander un essai** recueille le cabinet, le contact, le tél
 
 La carte d’un cabinet indique son offre, la fin de l’essai et des compteurs d’utilisation sans contenu patient. L’opérateur peut prolonger ou démarrer un essai et convertir le cabinet en offre payante.
 
+### Accepter automatiquement les nouveaux essais
+
+Le bouton **Accepter automatiquement les nouveaux essais**, en haut de la Super administration, est désactivé par défaut.
+
+- **Activé** : après les contrôles anti-abus, chaque nouvelle demande valide crée immédiatement un cabinet d’essai de 30 jours avec les modules d’essai sans coût externe. La page de confirmation remet au demandeur un lien personnel valable sept jours pour choisir son mot de passe.
+- **Désactivé** : la demande reste dans **Demandes d’essai** jusqu’à votre traitement manuel habituel.
+- **En cas d’échec** : aucun cabinet incomplet n’est conservé ; la demande reste dans la boîte pour être traitée manuellement.
+
+Chaque changement du bouton est attribué à l’opérateur dans un historique non modifiable. Le formulaire conserve sa validation, son champ piège et sa limitation par adresse IP. Les rappels WhatsApp et le module Laboratoire ne sont pas accordés automatiquement : ils nécessitent toujours une décision commerciale explicite. Si l’opérateur qui a autorisé l’automatisation perd son accès à la plateforme, les créations automatiques s’arrêtent.
+
 À l’expiration, le personnel conserve la consultation, les rapports et les exports, mais les modifications sont bloquées. La réservation publique et les rappels WhatsApp automatiques s’arrêtent également. Les données ne sont jamais supprimées à la fin de l’essai ; une prolongation ou le passage en offre payante rétablit les actions autorisées.
 
 ### Source des demandes et recommandations entre cabinets

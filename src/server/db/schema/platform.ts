@@ -49,6 +49,39 @@ export const users = pgTable(
   (t) => [uniqueIndex("users_email_lower_uq").on(sql`lower(${t.email})`)],
 );
 
+/** Singleton commercial settings. Platform-only: no clinic can read or change these rows directly. */
+export const platformSettings = pgTable(
+  "platform_settings",
+  {
+    singleton: boolean("singleton").primaryKey().default(true),
+    autoAcceptTrials: boolean("auto_accept_trials").notNull().default(false),
+    /** Operator who explicitly authorized the current automatic-provisioning mode. */
+    authorizedByUserId: uuid("authorized_by_user_id").references(() => users.id),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    check("platform_settings_singleton_ck", sql`${t.singleton} = true`),
+    check("platform_settings_auto_authorizer_ck", sql`not ${t.autoAcceptTrials} or ${t.authorizedByUserId} is not null`),
+  ],
+);
+
+/** Append-only audit of platform-setting changes (platform data, never tenant or clinical data). */
+export const platformSettingEvents = pgTable(
+  "platform_setting_events",
+  {
+    id: id(),
+    setting: text("setting").notNull(),
+    previousValue: boolean("previous_value").notNull(),
+    newValue: boolean("new_value").notNull(),
+    actorUserId: uuid("actor_user_id").notNull().references(() => users.id),
+    occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("platform_setting_events_time_idx").on(t.occurredAt),
+    check("platform_setting_events_setting_ck", sql`${t.setting} in ('auto_accept_trials')`),
+  ],
+);
+
 export const sessions = pgTable(
   "sessions",
   {

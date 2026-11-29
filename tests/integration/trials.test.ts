@@ -4,16 +4,17 @@ import { describe, expect, it } from "vitest";
 import { createBookingLink, getPublicBookingInfo } from "@/features/booking/server";
 import { createPatient } from "@/features/patients/server";
 import {
-  convertPlatformClinicToPaid, extendPlatformTrial, listPlatformClinics, listTrialRequests, provisionPlatformClinic,
-  setPlatformClinicModules, setTrialRequestStatus,
+  convertPlatformClinicToPaid, extendPlatformTrial, getTrialAutomationSettings, listPlatformClinics, listTrialRequests,
+  provisionPlatformClinic, setAutoAcceptTrials, setPlatformClinicModules, setTrialRequestStatus,
 } from "@/features/platform/server";
 import { getProcedureEntrySupport } from "@/features/procedures/server";
 import { runAutoReminders, setAutoReminders } from "@/features/reminders/server";
 import { submitTrialRequest, type TrialRequestInput } from "@/features/trials/server";
 import { addDays, todayInZone, zonedToUtc } from "@/lib/dates";
 import { BILLABLE_MODULES } from "@/server/authz/modules";
+import { getStaffPasswordReset } from "@/server/auth/password-reset";
 import { db } from "@/server/db/client";
-import { appointments, branches, organizations, trialRequests, users } from "@/server/db/schema";
+import { appointments, branches, organizations, platformSettingEvents, platformSettings, trialRequests, users } from "@/server/db/schema";
 import { withDbContext } from "@/server/db/tenant";
 import type { SendResult, WhatsAppConfig } from "@/server/whatsapp";
 import { contextFor, expectDbError, makeClinic } from "../support/factories";
@@ -44,7 +45,7 @@ describe("free trials", () => {
   it("turns a trial request into a trial clinic, then extends it and converts it to paid", async () => {
     const ctx = await operator();
     const now = new Date();
-    const requestId = await submitTrialRequest(request(), randomIp());
+    const { id: requestId } = await submitTrialRequest(request(), randomIp());
     const inbox = await listTrialRequests(ctx);
     expect(inbox.find((r) => r.id === requestId)).toMatchObject({ status: "new", phone: "+213550123456", practitioners: 2, city: "Alger" });
 
@@ -88,6 +89,41 @@ describe("free trials", () => {
     expect(stored!.enabledModules).toEqual(["core", "whatsapp_reminders", "multi_site"]);
   });
 
+  it("automatically creates a 30-day trial only while the operator switch is enabled", async () => {
+    const ctx = await operator();
+    expect(await getTrialAutomationSettings(ctx)).toMatchObject({ enabled: false, authorizedByUserId: null });
+    await setAutoAcceptTrials(ctx, true);
+
+    try {
+      expect(await getTrialAutomationSettings(ctx)).toMatchObject({ enabled: true, authorizedByUserId: ctx.userId });
+      const input = request({ practitioners: 3 });
+      const automatic = await submitTrialRequest(input, randomIp());
+      expect(automatic.activationToken).toMatch(/^[A-Za-z0-9_-]{32,64}$/);
+
+      const activation = await getStaffPasswordReset(automatic.activationToken!);
+      expect(activation).toMatchObject({ email: input.email, fullName: input.contactName });
+      const converted = (await listTrialRequests(ctx)).find((row) => row.id === automatic.id)!;
+      expect(converted).toMatchObject({ status: "converted", convertedOrganizationId: expect.any(String) });
+      const clinic = (await listPlatformClinics(ctx)).find((row) => row.id === converted.convertedOrganizationId)!;
+      expect(clinic.enabledModules).toEqual(["core", ...BILLABLE_MODULES.filter((module) => module !== "whatsapp_reminders" && module !== "laboratory")]);
+      expect(clinic.trialEndsAt!.getTime() - Date.now()).toBeGreaterThan(29 * DAY);
+      expect(clinic.trialEndsAt!.getTime() - Date.now()).toBeLessThanOrEqual(30 * DAY);
+    } finally {
+      await setAutoAcceptTrials(ctx, false);
+    }
+
+    const manual = await submitTrialRequest(request(), randomIp());
+    expect(manual.activationToken).toBeNull();
+    expect((await listTrialRequests(ctx)).find((row) => row.id === manual.id)).toMatchObject({ status: "new", convertedOrganizationId: null });
+
+    const clinic = await makeClinic("Automatisation Curieux");
+    const ordinary = { userId: clinic.userId, fullName: "Owner", email: clinic.user.email };
+    await expect(getTrialAutomationSettings(ordinary)).rejects.toThrow();
+    await expect(setAutoAcceptTrials(ordinary, true)).rejects.toThrow();
+    await expectDbError(db.select().from(platformSettings), /permission denied/);
+    await expectDbError(db.select().from(platformSettingEvents), /permission denied/);
+  });
+
   it("checks the public form, throttles it, and shows requests to the operator only", async () => {
     await expect(submitTrialRequest(request({ phone: "12", email: "nope", clinicName: " " }), randomIp())).rejects.toMatchObject({
       code: "invalid", fields: { phone: "invalidPhone", email: "invalidEmail", clinicName: "required" },
@@ -99,7 +135,7 @@ describe("free trials", () => {
     const clinic = await makeClinic("Essai Curieux");
     const ordinary = { userId: clinic.userId, fullName: "Owner", email: clinic.user.email };
     await expect(listTrialRequests(ordinary)).rejects.toThrow();
-    const id = await submitTrialRequest(request(), randomIp());
+    const { id } = await submitTrialRequest(request(), randomIp());
     await expect(setTrialRequestStatus(ordinary, id, "declined")).rejects.toThrow();
     await expect(extendPlatformTrial(ordinary, clinic.organizationId, 30)).rejects.toThrow();
     await expect(convertPlatformClinicToPaid(ordinary, clinic.organizationId)).rejects.toThrow();

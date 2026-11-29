@@ -3047,6 +3047,15 @@
     "activationHint": "Transmettez ce lien au propriétaire par un canal sûr. Il expire après 7 jours.",
     "copy": "Copier le lien",
     "copied": "Lien copié",
+    "automation": {
+      "title": "Accepter automatiquement les nouveaux essais",
+      "enabledHint": "Actif : chaque demande valide crée immédiatement un cabinet d'essai de 30 jours et remet un lien d'activation au demandeur.",
+      "disabledHint": "Inactif : les nouvelles demandes restent dans la boîte ci-dessous jusqu'à leur création manuelle.",
+      "safety": "Les limites anti-abus et le champ piège restent actifs. En cas d'échec, la demande reste disponible pour un traitement manuel.",
+      "enabledToast": "Acceptation automatique activée",
+      "disabledToast": "Acceptation automatique désactivée",
+      "failed": "Impossible de modifier l'automatisation"
+    },
     "manageModules": "Gérer les modules",
     "manageClinic": "Modules · {clinic}",
     "enforcementHint": "Les écrans et les actions serveur correspondants deviennent indisponibles dès l'enregistrement.",
@@ -3351,6 +3360,9 @@
     "referred": "Un confrère vous a recommandé le logiciel : votre demande lui sera attribuée.",
     "sentTitle": "Demande envoyée, merci !",
     "sentBody": "Nous vous contactons très vite pour créer votre cabinet et vous montrer le logiciel. Gardez votre téléphone à portée de main.",
+    "readyTitle": "Votre cabinet d'essai est prêt !",
+    "readyBody": "Créez maintenant votre mot de passe pour commencer immédiatement. Ce lien personnel expire après 7 jours.",
+    "activate": "Créer mon mot de passe",
     "haveAccount": "Déjà un compte ?",
     "signIn": "Se connecter",
     "errors": {

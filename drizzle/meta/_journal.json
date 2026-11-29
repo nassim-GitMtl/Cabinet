@@ -435,6 +435,13 @@
       "when": 1795911114585,
       "tag": "0061_whatsapp_staff_replies",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1795951179705,
+      "tag": "0062_auto_trial_acceptance",
+      "breakpoints": true
     }
   ]
 }

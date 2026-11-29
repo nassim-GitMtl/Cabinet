@@ -77,6 +77,12 @@ export type PlatformTrialExtensionRequest = {
   trialEndsAt: Date | null;
 };
 
+export type TrialAutomationSettings = {
+  enabled: boolean;
+  authorizedByUserId: string | null;
+  updatedAt: Date;
+};
+
 async function assertPlatformOperator(ctx: PlatformContext) {
   try {
     await withDbContext({ userId: ctx.userId, actorType: "staff" }, async (tx) => {
@@ -85,6 +91,31 @@ async function assertPlatformOperator(ctx: PlatformContext) {
   } catch {
     throw new PlatformError("clinicUnavailable");
   }
+}
+
+/** Platform-only commercial switch; the database function re-checks the operator on every read. */
+export async function getTrialAutomationSettings(ctx: PlatformContext): Promise<TrialAutomationSettings> {
+  return withDbContext({ userId: ctx.userId, actorType: "staff" }, async (tx) => {
+    const [row] = await tx.execute<{ enabled: boolean; authorized_by_user_id: string | null; updated_at: Date }>(
+      sql`select * from app_private.platform_get_trial_automation()`,
+    );
+    if (!row) throw new PlatformError("clinicUnavailable");
+    return {
+      enabled: row.enabled,
+      authorizedByUserId: row.authorized_by_user_id,
+      updatedAt: new Date(row.updated_at),
+    };
+  });
+}
+
+/** Enabling records the authorizing operator; disabling removes that authority. Both are audited in the database. */
+export async function setAutoAcceptTrials(ctx: PlatformContext, enabled: boolean): Promise<void> {
+  await withDbContext({ userId: ctx.userId, actorType: "staff" }, async (tx) => {
+    const [row] = await tx.execute<{ enabled: boolean }>(
+      sql`select app_private.platform_set_auto_accept_trials(${enabled}) as enabled`,
+    );
+    if (row?.enabled !== enabled) throw new PlatformError("clinicUnavailable");
+  });
 }
 
 export async function listPlatformClinics(ctx: PlatformContext): Promise<PlatformClinic[]> {

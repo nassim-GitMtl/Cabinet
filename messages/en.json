@@ -3040,6 +3040,15 @@
     "activationHint": "Send this link to the owner through a secure channel. It expires after 7 days.",
     "copy": "Copy link",
     "copied": "Link copied",
+    "automation": {
+      "title": "Automatically accept new trials",
+      "enabledHint": "On: every valid request immediately creates a 30-day trial clinic and gives the requester an activation link.",
+      "disabledHint": "Off: new requests remain in the inbox below until you create them manually.",
+      "safety": "Rate limits and the honeypot remain active. If automation fails, the request stays available for manual handling.",
+      "enabledToast": "Automatic acceptance enabled",
+      "disabledToast": "Automatic acceptance disabled",
+      "failed": "Unable to change trial automation"
+    },
     "manageModules": "Manage modules",
     "manageClinic": "Modules · {clinic}",
     "enforcementHint": "The related screens and server actions become unavailable as soon as you save.",
@@ -3344,6 +3353,9 @@
     "referred": "A colleague recommended the software to you: your request will be credited to them.",
     "sentTitle": "Request sent, thank you!",
     "sentBody": "We will contact you very soon to set up your clinic and show you the software. Keep your phone close.",
+    "readyTitle": "Your trial clinic is ready!",
+    "readyBody": "Create your password now to get started immediately. This personal link expires after 7 days.",
+    "activate": "Create my password",
     "haveAccount": "Already have an account?",
     "signIn": "Sign in",
     "errors": {

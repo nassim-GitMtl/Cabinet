@@ -30,7 +30,7 @@ const setTrialEnd = (organizationId: string, trialEndsAt: Date | null) =>
 
 /** A referred request turned into a clinic by the operator. */
 async function referredClinic(ctx: Awaited<ReturnType<typeof operator>>, code: string) {
-  const requestId = await submitTrialRequest(request({ referralCode: code.toLowerCase() }), randomIp());
+  const { id: requestId } = await submitTrialRequest(request({ referralCode: code.toLowerCase() }), randomIp());
   const created = await provisionPlatformClinic(ctx, {
     clinicName: "Cabinet Filleul", kind: "solo", ownerFullName: "Dr Nadia Filleule", email: `owner-${randomUUID()}@example.test`,
     ownerIsDentist: true, locale: "fr", modules: ["billing"], trialDays: 30, requestId,
@@ -50,8 +50,8 @@ describe("clinic referrals", () => {
     await expect(getReferralSummary(reception)).rejects.toBeInstanceOf(ForbiddenError);
 
     const ctx = await operator();
-    const viaLink = await submitTrialRequest(request({ referralCode: ` ${first.code.toLowerCase()} `, source: "other", sourceDetail: "Groupe dentistes Oran" }), randomIp());
-    const unknownCode = await submitTrialRequest(request({ referralCode: "ZZZZ9999" }), randomIp());
+    const { id: viaLink } = await submitTrialRequest(request({ referralCode: ` ${first.code.toLowerCase()} `, source: "other", sourceDetail: "Groupe dentistes Oran" }), randomIp());
+    const { id: unknownCode } = await submitTrialRequest(request({ referralCode: "ZZZZ9999" }), randomIp());
     const inbox = await listTrialRequests(ctx);
     expect(inbox.find((r) => r.id === viaLink)).toMatchObject({
       source: "other", sourceDetail: "Groupe dentistes Oran", referredBy: { organizationId: referrer.organizationId, name: "Cabinet Parrain" },
@@ -62,7 +62,7 @@ describe("clinic referrals", () => {
 
     // "How did you hear about us?" is required; the detail is only kept for "other".
     await expect(submitTrialRequest(request({ source: null }), randomIp())).rejects.toMatchObject({ code: "invalid", fields: { source: "required" } });
-    const detailIgnored = await submitTrialRequest(request({ source: "facebook", sourceDetail: "ignored" }), randomIp());
+    const { id: detailIgnored } = await submitTrialRequest(request({ source: "facebook", sourceDetail: "ignored" }), randomIp());
     expect((await listTrialRequests(ctx)).find((r) => r.id === detailIgnored)).toMatchObject({ source: "facebook", sourceDetail: null });
   });
 
