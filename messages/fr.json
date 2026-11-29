@@ -916,6 +916,7 @@
     "emptyDay": "Aucun rendez-vous pour ce praticien ce jour-là.",
     "noProviders": "Aucun praticien actif n'est configuré.",
     "emptyReception": "Aucun patient n'est actuellement attendu à la réception.",
+    "todayAppointments": "Rendez-vous du jour",
     "scheduledCount": "{count} prévus",
     "waitingCount": "{count} en attente",
     "treatmentCount": "{count} en soins",

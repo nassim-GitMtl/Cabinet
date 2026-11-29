@@ -916,6 +916,7 @@
     "emptyDay": "No appointments for this clinician on this day.",
     "noProviders": "No active clinician is configured.",
     "emptyReception": "No patients are currently expected at reception.",
+    "todayAppointments": "Today's appointments",
     "scheduledCount": "{count} scheduled",
     "waitingCount": "{count} waiting",
     "treatmentCount": "{count} in treatment",

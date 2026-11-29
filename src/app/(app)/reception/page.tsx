@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { PageHeader, ForbiddenState } from "@/components/app/page-header";
-import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/button-link";
 import { AppointmentCard, EmptyAgenda, type AppointmentViewItem, type QueueSetup } from "@/features/agenda/components/agenda-ui";
 import { getQueueSetup, listAppointments } from "@/features/agenda/server";
@@ -61,20 +60,20 @@ export default async function ReceptionPage() {
         description={t("receptionHint")}
         actions={<ButtonLink href="/waiting-room" target="_blank" variant="outline"><MonitorUpIcon aria-hidden />{t("queue.openDisplay")}</ButtonLink>}
       />
-      <div className="mb-5 flex flex-wrap gap-2">
-        <Badge variant="outline">{t("scheduledCount", { count: items.length })}</Badge>
-        <Badge variant="secondary">{t("waitingCount", { count: queue.length })}</Badge>
-        <Badge>{t("treatmentCount", { count: inTreatment.length })}</Badge>
-      </div>
+      <dl className="mb-8 grid grid-cols-3 rounded-xl border bg-card py-4">
+        <ReceptionMetric label={t("todayAppointments")} value={items.length} />
+        <ReceptionMetric label={t("queue.waitingSection")} value={queue.length} divided />
+        <ReceptionMetric label={t("queue.treatmentSection")} value={inTreatment.length} divided />
+      </dl>
       {active.length ? (
-        <div className="space-y-7">
-          <QueueSection title={t("queue.waitingSection")} count={queue.length}>
+        <div className="space-y-8">
+          <QueueSection title={t("queue.waitingSection")} count={queue.length} tone="waiting">
             {queue.map((item) => <AppointmentCard key={item.id} item={item} canManage={can(ctx, "appointment.manage")} reception queueSetup={queueSetup} />)}
           </QueueSection>
-          <QueueSection title={t("queue.treatmentSection")} count={inTreatment.length}>
+          <QueueSection title={t("queue.treatmentSection")} count={inTreatment.length} tone="treatment">
             {inTreatment.map((item) => <AppointmentCard key={item.id} item={item} canManage={can(ctx, "appointment.manage")} reception queueSetup={queueSetup} />)}
           </QueueSection>
-          <QueueSection title={t("queue.expectedSection")} count={expected.length}>
+          <QueueSection title={t("queue.expectedSection")} count={expected.length} tone="expected">
             {expected.map((item) => <AppointmentCard key={item.id} item={item} canManage={can(ctx, "appointment.manage")} reception queueSetup={queueSetup} />)}
           </QueueSection>
         </div>
@@ -83,15 +82,31 @@ export default async function ReceptionPage() {
   );
 }
 
-function QueueSection({ title, count, children }: { title: string; count: number; children: React.ReactNode }) {
+function ReceptionMetric({ label, value, divided = false }: { label: string; value: number; divided?: boolean }) {
+  return (
+    <div className={`min-w-0 px-4 sm:px-5 ${divided ? "border-s border-border" : ""}`}>
+      <dt className="text-xs leading-4 text-muted-foreground sm:text-sm sm:leading-5">{label}</dt>
+      <dd className="mt-2 text-2xl font-medium tabular-nums sm:text-3xl">{value}</dd>
+    </div>
+  );
+}
+
+const QUEUE_TONE = {
+  waiting: "bg-amber-500",
+  treatment: "bg-primary",
+  expected: "bg-muted-foreground/45",
+} as const;
+
+function QueueSection({ title, count, tone, children }: { title: string; count: number; tone: keyof typeof QUEUE_TONE; children: React.ReactNode }) {
   if (!count) return null;
   return (
-    <section>
+    <section aria-labelledby={`reception-${tone}`}>
       <div className="mb-3 flex items-center gap-2">
-        <h2 className="font-display text-lg font-semibold">{title}</h2>
-        <Badge variant="outline">{count}</Badge>
+        <span className={`size-2 shrink-0 rounded-full ${QUEUE_TONE[tone]}`} aria-hidden />
+        <h2 id={`reception-${tone}`} className="text-lg font-medium">{title}</h2>
+        <span className="text-sm text-muted-foreground tabular-nums">{count}</span>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
+      <div className="divide-y overflow-hidden rounded-xl border bg-card">{children}</div>
     </section>
   );
 }

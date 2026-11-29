@@ -916,6 +916,7 @@
     "emptyDay": "لا توجد مواعيد لهذا الطبيب في هذا اليوم.",
     "noProviders": "لا يوجد طبيب نشط مُعدّ.",
     "emptyReception": "لا يوجد مرضى منتظرون حاليًا في الاستقبال.",
+    "todayAppointments": "مواعيد اليوم",
     "scheduledCount": "{count, plural, =0 {لا مواعيد} one {موعد واحد} two {موعدان} few {# مواعيد} other {# موعد}}",
     "waitingCount": "{count} في الانتظار",
     "treatmentCount": "{count} قيد العلاج",
