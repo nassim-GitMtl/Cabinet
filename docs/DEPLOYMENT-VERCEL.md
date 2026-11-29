@@ -1,4 +1,4 @@
-# Déployer Cabinet Dentaire Pro sur Vercel et Neon
+# Déployer Cuspide sur Vercel et Neon
 
 Cette variante héberge l'application Next.js sur Vercel, PostgreSQL sur Neon et les photos, radios, PDF et DICOM dans
 un magasin **Vercel Blob privé**. Elle ne dépend d'aucun disque local éphémère. Les données réelles ne doivent être

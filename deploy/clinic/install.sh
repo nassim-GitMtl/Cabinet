@@ -51,6 +51,6 @@ fi
 docker compose up -d --wait db app proxy backup
 . ./.env
 echo
-echo "Cabinet Dentaire Pro est prêt :  https://$CLINIC_HOST"
+echo "Cuspide est prêt :  https://$CLINIC_HOST"
 echo "Certificat à installer sur chaque appareil :  http://$CLINIC_HOST/ca.crt"
 echo "Sauvegardes quotidiennes à ${BACKUP_HOUR}h dans : $(pwd)/backups"

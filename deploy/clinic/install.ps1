@@ -1,4 +1,4 @@
-# Cabinet Dentaire Pro — installation hors ligne sous Windows.
+# Cuspide — installation hors ligne sous Windows.
 # Docker Desktop doit être installé, démarré et configuré pour les conteneurs Linux.
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
@@ -65,11 +65,11 @@ Write-Host "Chargement des images Docker hors ligne…"
 & docker load --input $images.FullName
 Assert-LastCommand "Le chargement des images Docker a échoué."
 
-Write-Host "Démarrage de Cabinet Dentaire Pro…"
+Write-Host "Démarrage de Cuspide…"
 & docker compose up -d --wait db app proxy backup
 Assert-LastCommand "Le démarrage de l'application a échoué."
 
 Write-Host ""
-Write-Host "Cabinet Dentaire Pro est prêt : https://$clinicAddress"
+Write-Host "Cuspide est prêt : https://$clinicAddress"
 Write-Host "Certificat à installer sur chaque appareil : http://$clinicAddress/ca.crt"
 Write-Host "Sauvegardes quotidiennes : $PSScriptRoot\backups"

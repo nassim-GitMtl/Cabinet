@@ -1,6 +1,6 @@
 {
-  "name": "Cabinet Dentaire Pro",
-  "short_name": "Cabinet",
+  "name": "Cuspide",
+  "short_name": "Cuspide",
   "start_url": "/dashboard",
   "display": "standalone",
   "background_color": "#f8fafb",

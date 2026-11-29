@@ -8,7 +8,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# Cabinet Dentaire Pro — agent guide (Claude and Codex)
+# Cuspide — agent guide (Claude and Codex)
 
 Multi-tenant dental clinic platform (FR default, EN, AR/RTL; DZD; Africa/Algiers).
 Two agents alternate on this repo. The user resumes work by saying **"continue"**.

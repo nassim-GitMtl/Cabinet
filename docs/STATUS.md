@@ -4,7 +4,19 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-11-29 by Codex (session 74 — public booking design pass).
+Last updated: 2026-11-29 by Codex (session 75 — Cuspide brand adoption).
+
+Session 75 (Codex): **Cuspide brand adoption from the user-approved shared logo.** The exact transparent PNG wordmark
+is now a local, offline-safe asset rendered through one shared `BrandLogo` in the authenticated shell, authentication,
+public booking, public clinic and patient portal headers. A matching compact gradient C/tooth mark replaces the old
+PWA/mobile icon; the logo and icon are public proxy resources, and the service-worker cache was versioned so clinic
+computers receive them. The user-facing product name is now Cuspide in FR/EN/AR metadata, titles, emails, trial and
+referral messages, MFA issuer, manifest, installers and current Markdown guides; clinic names and internal deployment
+identifiers remain unchanged. The first browser render caught and fixed an auth-proxy redirect on the new asset.
+Browser-checked the final Arabic RTL authenticated shell; logo, icon and manifest return 200 locally. Verification:
+283/283 tests, typecheck and repository-wide lint pass; the supported Webpack production build is green for all 55
+pages. The required Turbopack command still reaches the documented runner-only `print.css.css` worker-port `EPERM`,
+including after escalation.
 
 Session 74 (Codex): **public booking design pass** in the approved calm clinical direction. `/book/[token]` is now one
 continuous appointment sheet instead of a narrow stack of repeated cards: numbered sections establish the order,

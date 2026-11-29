@@ -1,4 +1,4 @@
-# Architecture — Cabinet Dentaire Pro
+# Architecture — Cuspide
 
 Source brief: the "Complete Dental Clinic Application — Master Build Prompt" (sections referenced as §N).
 This file records decisions that every agent (Claude, Codex) must follow. Update it when a decision changes.
@@ -16,6 +16,9 @@ This file records decisions that every agent (Claude, Codex) must follow. Update
 
 ## Design system (user decision 2026-11-29, unslop pass)
 
+- Brand: the product name is **Cuspide**. The user-approved transparent wordmark is stored at
+  `public/cuspide-logo.png` and rendered through `BrandLogo`; the compact PWA/mobile mark is `public/icon.svg`.
+  Product branding never replaces or prefixes the clinic's own name.
 - Character: calm, exact, quietly warm. Near-neutral warm surfaces; forest green (`--primary`) only for the main
   action and the current selection; colour belongs to content (statuses, money), never to chrome. Tokens live in
   `src/app/globals.css`; light theme only (`dark:` utilities stay inert, toasts forced light) until a dark mode item.

@@ -1,6 +1,6 @@
-# Cabinet Dentaire Pro
+# Cuspide
 
-Multi-tenant dental practice management platform (working name). French by default, English and Arabic (RTL).
+Multi-tenant dental practice management platform. French by default, English and Arabic (RTL).
 
 > Status: **foundation release** — tenancy/RLS, auth, roles, patients, service catalog. See `docs/STATUS.md`
 > for the exact coverage map. Not production-ready.

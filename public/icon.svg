@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#005941"/><path d="M22 14c-6 0-10 5-10 11 0 5 2 9 4 13 2 5 2 12 6 12 3 0 3-6 5-10 1-2 2-3 5-3s4 1 5 3c2 4 2 10 5 10 4 0 4-7 6-12 2-4 4-8 4-13 0-6-4-11-10-11-4 0-6 2-10 2s-6-2-10-2z" fill="#fff"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="brand" x1="12" y1="10" x2="50" y2="54" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#35d6b3"/>
+      <stop offset="1" stop-color="#007f7c"/>
+    </linearGradient>
+    <mask id="tooth-cutout">
+      <rect width="64" height="64" fill="white"/>
+      <path d="M25 22c-4.8 0-8 3.7-8 8.4 0 3.9 1.6 7 3.1 10.1 1.6 3.9 1.6 9.5 4.8 9.5 2.4 0 2.4-4.8 4-7.9.8-1.6 1.6-2.4 4-2.4s3.2.8 4 2.4c1.6 3.1 1.6 7.9 4 7.9 3.2 0 3.2-5.6 4.8-9.5 1.5-3.1 3.1-6.2 3.1-10.1 0-4.7-3.2-8.4-8-8.4-3.2 0-4.8 1.6-8 1.6s-4.8-1.6-8-1.6z" fill="black"/>
+    </mask>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#fff"/>
+  <path d="M47.5 17.5a22 22 0 1 0 0 29" fill="none" stroke="url(#brand)" stroke-width="13" stroke-linecap="round" mask="url(#tooth-cutout)"/>
+</svg>

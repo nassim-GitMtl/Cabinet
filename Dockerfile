@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-# Cabinet Dentaire Pro — standalone application and migration images.
+# Cuspide — standalone application and migration images.
 # Used by the offline clinic server and the Neon deployment. See
 # docs/INSTALLATION-CABINET.md and docs/DEPLOYMENT-NEON.md.
 

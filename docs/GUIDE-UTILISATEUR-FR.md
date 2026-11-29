@@ -1,6 +1,6 @@
-# Guide utilisateur complet de Cabinet Dentaire Pro
+# Guide utilisateur complet de Cuspide
 
-Ce guide explique les fonctions actuellement disponibles dans Cabinet Dentaire Pro pour le personnel du cabinet et les patients. L’affichage et les actions visibles dépendent des autorisations attribuées à chaque membre. Les données d’un cabinet restent séparées de celles des autres cabinets.
+Ce guide explique les fonctions actuellement disponibles dans Cuspide pour le personnel du cabinet et les patients. L’affichage et les actions visibles dépendent des autorisations attribuées à chaque membre. Les données d’un cabinet restent séparées de celles des autres cabinets.
 
 Le logiciel fonctionne en français, en anglais et en arabe avec une mise en page de droite à gauche. Les montants sont enregistrés dans la devise du cabinet et les dates suivent son fuseau horaire.
 

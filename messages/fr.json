@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Cabinet Dentaire Pro",
+    "appName": "Cuspide",
     "save": "Enregistrer",
     "saving": "Enregistrement…",
     "cancel": "Annuler",
@@ -1645,7 +1645,7 @@
   },
   "booking": {
     "title": "Prendre rendez-vous",
-    "poweredBy": "Cabinet Dentaire Pro",
+    "poweredBy": "Cuspide",
     "intro": "Choisissez un motif et un créneau. Votre demande sera confirmée par le cabinet.",
     "stepType": "Motif de la visite",
     "stepDay": "Jour",
@@ -2982,7 +2982,7 @@
     "forgotByEmail": "Saisissez votre adresse : si un compte existe, vous recevrez un lien valable une heure.",
     "forgotNoEmail": "Ce serveur n'envoie pas d'e-mails. Un nouveau mot de passe se demande au cabinet.",
     "email": {
-      "subject": "Nouveau mot de passe — Cabinet Dentaire Pro",
+      "subject": "Nouveau mot de passe — Cuspide",
       "body": "Bonjour {name},\n\nPour choisir un nouveau mot de passe, ouvrez ce lien (valable {minutes} minutes, une seule fois) :\n{link}\n\nSi vous n'avez rien demandé, ignorez ce message : votre mot de passe actuel reste valable."
     },
     "emailLabel": "Adresse e-mail",
@@ -3033,7 +3033,7 @@
     "sterilizationPending": "{count, plural, =1 {# cycle de stérilisation à libérer} other {# cycles de stérilisation à libérer}}"
   },
   "platform": {
-    "brand": "Cabinet Dentaire Pro · Plateforme",
+    "brand": "Cuspide · Plateforme",
     "title": "Super administration",
     "subtitle": "Créez des cabinets et attribuez uniquement les modules achetés. Cet espace ne donne aucun accès aux dossiers patients.",
     "backToClinic": "Retour au cabinet",
@@ -3121,7 +3121,7 @@
         "statusSaved": "Demande mise à jour",
         "statusFailed": "Impossible de modifier cette demande",
         "sendWhatsApp": "Envoyer par WhatsApp",
-        "activationMessage": "Bonjour {name}, votre cabinet d'essai Cabinet Dentaire Pro est prêt. Choisissez votre mot de passe ici (lien valable 7 jours) : {link}",
+        "activationMessage": "Bonjour {name}, votre cabinet d'essai Cuspide est prêt. Choisissez votre mot de passe ici (lien valable 7 jours) : {link}",
         "source": "Source : {source}",
         "referredBy": "Recommandé par {clinic}"
       },
@@ -3329,7 +3329,7 @@
     }
   },
   "trial": {
-    "title": "Essayez Cabinet Dentaire Pro pendant {days} jours",
+    "title": "Essayez Cuspide pendant {days} jours",
     "subtitle": "Laissez vos coordonnées : nous créons votre cabinet, vous montrons le logiciel et vous accompagnons pendant tout l'essai. Sans engagement ni paiement.",
     "detailsTitle": "Parlez-nous de votre cabinet",
     "detailsHint": "Ces informations nous permettent de préparer un espace adapté à votre équipe.",
@@ -3385,7 +3385,7 @@
       "request": "Demander plus de temps",
       "requestAgain": "Faire une nouvelle demande",
       "title": "Demander une prolongation d'essai",
-      "description": "Votre demande arrive directement dans la console de l'équipe Cabinet Dentaire Pro. N'indiquez aucune information sur un patient.",
+      "description": "Votre demande arrive directement dans la console de l'équipe Cuspide. N'indiquez aucune information sur un patient.",
       "noteLabel": "Message",
       "noteHint": "Facultatif · expliquez simplement le temps nécessaire ou votre besoin.",
       "submit": "Envoyer la demande",
@@ -3402,7 +3402,7 @@
     "copy": "Copier le lien",
     "copied": "Lien copié",
     "share": "Partager sur WhatsApp",
-    "shareMessage": "Bonjour, j'utilise Cabinet Dentaire Pro pour mon cabinet (agenda, dossiers patients, factures, caisse). Vous pouvez l'essayer gratuitement pendant {days} jours : {link}",
+    "shareMessage": "Bonjour, j'utilise Cuspide pour mon cabinet (agenda, dossiers patients, factures, caisse). Vous pouvez l'essayer gratuitement pendant {days} jours : {link}",
     "code": "Code : {code}",
     "how1": "Envoyez le lien à un confrère (WhatsApp, email…).",
     "how2": "Il demande son essai gratuit : la demande vous est attribuée automatiquement.",

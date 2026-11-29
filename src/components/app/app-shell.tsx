@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, type ReactNode } from "react";
@@ -34,10 +35,11 @@ import { logoutAction } from "@/features/auth/actions";
 import { navigationNotificationSummary } from "@/features/notifications/navigation";
 import type { OperationalNotification } from "@/features/notifications/types";
 import { cn } from "@/lib/utils";
+import { BrandLogo } from "./brand-logo";
 import { LanguageSwitcher } from "./language-switcher";
 import { NotificationCenter } from "./notification-center";
 import { SiteSwitcher } from "@/features/sites/components/site-switcher";
-import { ToothIcon, ToothNumberGuide } from "./tooth-number-guide";
+import { ToothNumberGuide } from "./tooth-number-guide";
 
 export type NavKey = "dashboard" | "agenda" | "reception" | "patients" | "followUps" | "invoices" | "honoraria" | "finance" | "reports" | "cash" | "expenses" | "inventory" | "sterilization" | "catalog" | "settings";
 
@@ -78,15 +80,7 @@ type Props = {
 };
 
 function Brand() {
-  const t = useTranslations("common");
-  return (
-    <span className="flex items-center gap-3">
-      <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
-        <ToothIcon className="size-5" />
-      </span>
-      <span className="text-base leading-none font-semibold">{t("appName")}</span>
-    </span>
-  );
+  return <BrandLogo preload />;
 }
 
 function NavigationCountBadge({
@@ -241,9 +235,7 @@ export function AppShell({ clinicName, userName, roleName, nav, canCreatePatient
         {/* Mobile top bar */}
         <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-background px-4 py-2 lg:hidden no-print">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
-              <ToothIcon className="size-5" />
-            </span>
+            <Image src="/icon.svg" alt="" width={32} height={32} className="size-8 shrink-0" />
             <div className="min-w-0">
               <p className="truncate text-sm font-medium" dir="auto">{clinicName}</p>
               {sites.length > 1 ? <SiteSwitcher sites={sites} siteId={siteId} compact /> : <p className="truncate text-xs text-muted-foreground">{userName}</p>}

@@ -1,4 +1,4 @@
-# Déployer Cabinet Dentaire Pro avec Neon
+# Déployer Cuspide avec Neon
 
 Neon héberge la base PostgreSQL. L'application Next.js et les fichiers cliniques privés restent hébergés sur un serveur
 Node/Docker. Le déploiement fourni ici utilise un VPS avec Docker Compose et Caddy : Caddy obtient automatiquement le

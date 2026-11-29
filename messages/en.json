@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Cabinet Dentaire Pro",
+    "appName": "Cuspide",
     "save": "Save",
     "saving": "Saving…",
     "cancel": "Cancel",
@@ -1645,7 +1645,7 @@
   },
   "booking": {
     "title": "Book an appointment",
-    "poweredBy": "Cabinet Dentaire Pro",
+    "poweredBy": "Cuspide",
     "intro": "Choose a reason and a time. The clinic will confirm your request.",
     "stepType": "Reason for visit",
     "stepDay": "Day",
@@ -2975,7 +2975,7 @@
     "forgotByEmail": "Enter your address: if an account exists, you will receive a link valid for one hour.",
     "forgotNoEmail": "This server does not send emails. Ask the clinic for a new password.",
     "email": {
-      "subject": "New password — Cabinet Dentaire Pro",
+      "subject": "New password — Cuspide",
       "body": "Hello {name},\n\nTo choose a new password, open this link (valid for {minutes} minutes, once):\n{link}\n\nIf you did not ask for this, ignore this message: your current password still works."
     },
     "emailLabel": "Email address",
@@ -3026,7 +3026,7 @@
     "sterilizationPending": "{count, plural, =1 {# sterilization cycle awaiting release} other {# sterilization cycles awaiting release}}"
   },
   "platform": {
-    "brand": "Cabinet Dentaire Pro · Platform",
+    "brand": "Cuspide · Platform",
     "title": "Super administration",
     "subtitle": "Create clinics and assign only the modules they purchased. This area never grants access to patient records.",
     "backToClinic": "Back to clinic",
@@ -3114,7 +3114,7 @@
         "statusSaved": "Request updated",
         "statusFailed": "This request could not be changed",
         "sendWhatsApp": "Send by WhatsApp",
-        "activationMessage": "Hello {name}, your Cabinet Dentaire Pro trial clinic is ready. Choose your password here (link valid for 7 days): {link}",
+        "activationMessage": "Hello {name}, your Cuspide trial clinic is ready. Choose your password here (link valid for 7 days): {link}",
         "source": "Source: {source}",
         "referredBy": "Referred by {clinic}"
       },
@@ -3322,7 +3322,7 @@
     }
   },
   "trial": {
-    "title": "Try Cabinet Dentaire Pro for {days} days",
+    "title": "Try Cuspide for {days} days",
     "subtitle": "Leave your details: we set up your clinic, show you the software and support you throughout the trial. No commitment, no payment.",
     "detailsTitle": "Tell us about your clinic",
     "detailsHint": "These details help us prepare a workspace suited to your team.",
@@ -3378,7 +3378,7 @@
       "request": "Request more time",
       "requestAgain": "Send another request",
       "title": "Request a trial extension",
-      "description": "Your request goes directly to the Cabinet Dentaire Pro team console. Do not include any patient information.",
+      "description": "Your request goes directly to the Cuspide team console. Do not include any patient information.",
       "noteLabel": "Message",
       "noteHint": "Optional · briefly explain how much time you need or why.",
       "submit": "Send request",
@@ -3395,7 +3395,7 @@
     "copy": "Copy link",
     "copied": "Link copied",
     "share": "Share on WhatsApp",
-    "shareMessage": "Hello, I use Cabinet Dentaire Pro for my clinic (agenda, patient files, invoices, cash drawer). You can try it free for {days} days: {link}",
+    "shareMessage": "Hello, I use Cuspide for my clinic (agenda, patient files, invoices, cash drawer). You can try it free for {days} days: {link}",
     "code": "Code: {code}",
     "how1": "Send the link to a colleague (WhatsApp, email…).",
     "how2": "They request their free trial: the request is credited to you automatically.",

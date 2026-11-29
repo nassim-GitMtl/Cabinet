@@ -67,6 +67,6 @@ export function verifyTotp(secret: string, code: string, at = Date.now()) {
 export const hashRecoveryCode = (code: string) => createHash("sha256").update(code.replace(/\s|-/g, "").toUpperCase()).digest("hex");
 export const generateRecoveryCodes = () => Array.from({ length: 8 }, () => randomBytes(5).toString("hex").toUpperCase().match(/.{1,5}/g)!.join("-"));
 
-export function totpUri(secret: string, email: string, issuer = "Cabinet Dentaire Pro") {
+export function totpUri(secret: string, email: string, issuer = "Cuspide") {
   return `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(email)}?secret=${secret}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=30`;
 }

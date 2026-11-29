@@ -1,6 +1,6 @@
 # Installation sur un serveur du cabinet (sans internet)
 
-Cabinet Dentaire Pro peut fonctionner **entièrement sur le réseau du cabinet**. Un ordinateur sert de
+Cuspide peut fonctionner **entièrement sur le réseau du cabinet**. Un ordinateur sert de
 serveur ; téléphones, tablettes et PC s'y connectent par le Wi-Fi du cabinet. Une coupure d'internet
 n'interrompt rien : agenda, patients, actes, factures, paiements, caisse et rapports continuent de fonctionner.
 

@@ -1,18 +1,13 @@
-import Image from "next/image";
-import { getTranslations } from "next-intl/server";
+import { BrandLogo } from "@/components/app/brand-logo";
 import { LanguageSwitcher } from "@/components/app/language-switcher";
 
 /** Public patient booking (no account, no access to any record). */
-export default async function BookLayout({ children }: LayoutProps<"/">) {
-  const t = await getTranslations("booking");
+export default function BookLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       <header className="border-b bg-card">
         <div className="mx-auto flex w-full max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
-          <span className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Image src="/icon.svg" alt="" width={24} height={24} />
-            {t("poweredBy")}
-          </span>
+          <BrandLogo className="h-7" preload />
           <LanguageSwitcher compact />
         </div>
       </header>

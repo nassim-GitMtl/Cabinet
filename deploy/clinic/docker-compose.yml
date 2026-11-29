@@ -1,4 +1,4 @@
-# Cabinet Dentaire Pro — clinic server (works without internet on the clinic network).
+# Cuspide — clinic server (works without internet on the clinic network).
 # Usage: see docs/INSTALLATION-CABINET.md. Settings come from ./.env (created by install.sh).
 name: cabinet
 

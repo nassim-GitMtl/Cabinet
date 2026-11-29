@@ -1,12 +1,12 @@
 /*
- * Cabinet Dentaire Pro service worker — offline policy (brief §27):
+ * Cuspide service worker — offline policy (brief §27):
  * - caches ONLY the static app shell (build assets, fonts, icons, the offline page);
  * - NEVER caches pages, API responses or anything containing patient, clinical
  *   or financial data; every page request goes to the clinic server;
  * - when the server is unreachable, navigations show /offline.html.
  */
-const CACHE = "cdp-static-v1";
-const PRECACHE = ["/offline.html", "/icon.svg", "/manifest.webmanifest"];
+const CACHE = "cuspide-static-v2";
+const PRECACHE = ["/offline.html", "/icon.svg", "/cuspide-logo.png", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
