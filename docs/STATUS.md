@@ -4,7 +4,20 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-11-29 by Codex (session 71 — invoice register design pass).
+Last updated: 2026-11-29 by Codex (session 72 — cash closeout design pass).
+
+Session 72 (Codex): **cash closeout design pass** in the approved calm clinical direction. The selected day now reads
+as a controlled closeout sheet: expected cash leads, the opening float and cash movements form an aligned ledger, and
+counted cash reconciles directly against the discrepancy with its reason attached. Open/closed/approved pills became
+restrained semantic status dots, non-cash receipts and manual movements stay in separate documentary sections, and the
+opening/closing/approval events are no longer compressed into one audit sentence. Recent closeouts now align date,
+variance and status; user-entered site and movement/reason text plus dates and monetary figures have bidi isolation.
+Print can be rendered as a secondary shared action, so it no longer competes with the cash workflow. No cash calculation,
+workflow, permission, service or data logic changed. Audited the empty state and browser-checked the populated approved
+day against the fictitious local seed in Arabic RTL and the compact phone shell; the page, health and notification
+endpoints returned 200. 283/283 tests, typecheck and repository-wide lint pass; the supported Webpack production build
+is green. The required Turbopack command still reaches the documented runner-only CSS worker-port `EPERM`, including
+after escalation.
 
 Session 71 (Codex): **invoice register design pass** in the approved calm clinical direction. The ready-to-invoice
 worklist is now a compact ledger queue instead of a tinted promotional card: patient/procedure context stays together,
@@ -64,7 +77,7 @@ header and tooth guide only; pages keep their own classes until their own pass. 
 Verified: 281/281 tests, typecheck, lint, build; browser-checked on the local database in English and Arabic (RTL
 mirror, Plex Latin + Arabic in one line), at phone width with touch emulation (controls 44px, docked bottom bar) and
 the tooth guide with the new chip. Also fixed: the compact language picker in the phone top bar was 44px wide and hid
-its label. Next design passes, one page per run: cash, public pages (colour washes on /essai,
+its label. Next design passes, one page per run: public pages (colour washes on /essai,
 /book, /c, portal).
 
 **Session 65:** `/platform` now has a disabled-by-default switch that lets the platform operator automatically accept
