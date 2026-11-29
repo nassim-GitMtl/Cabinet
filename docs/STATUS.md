@@ -4,7 +4,19 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-11-29 by Codex (session 69 — reception design pass).
+Last updated: 2026-11-29 by Codex (session 70 — patient record design pass).
+
+Session 70 (Codex): **patient record design pass** in the approved calm clinical direction. The persistent identity
+area is now a restrained chart header with clearer name, patient number, age, birth date, practitioner and contact
+hierarchy; user-entered names, email and alert text have explicit bidi isolation. Clinical safety prompts and alerts
+remain immediately visible without decorative badge containers. The seven competing actions are now a compact,
+priority-ordered toolbar, while the record tabs use one quiet documentary rule instead of a second floating card with
+an icon for every label. The overview's three promotional cards became one permission-aware divided instrument for the
+next appointment, active plans and balance, with tabular dates and amounts. No workflow, permission, service or data
+logic changed. Browser-checked the populated record against the fictitious local seed in Arabic RTL; the final route and
+health/notification endpoints returned 200. 283/283 tests, typecheck and repository-wide lint pass; the supported
+Webpack production build is green. The required Turbopack command still reaches the documented runner-only CSS
+worker-port `EPERM`, including after escalation.
 
 Session 69 (Codex): **reception design pass** in the approved calm clinical direction. The three badge counters are
 now one divided operational summary; the waiting, treatment and expected groups use a restrained semantic dot and a
@@ -40,7 +52,7 @@ header and tooth guide only; pages keep their own classes until their own pass. 
 Verified: 281/281 tests, typecheck, lint, build; browser-checked on the local database in English and Arabic (RTL
 mirror, Plex Latin + Arabic in one line), at phone width with touch emulation (controls 44px, docked bottom bar) and
 the tooth guide with the new chip. Also fixed: the compact language picker in the phone top bar was 44px wide and hid
-its label. Next design passes, one page per run: patient file, invoices/cash, public pages (colour washes on /essai,
+its label. Next design passes, one page per run: invoices/cash, public pages (colour washes on /essai,
 /book, /c, portal).
 
 **Session 65:** `/platform` now has a disabled-by-default switch that lets the platform operator automatically accept

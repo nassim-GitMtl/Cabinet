@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { HeartPulseIcon, HistoryIcon, StethoscopeIcon } from "lucide-react";
-import { ArrowLeftIcon, CalendarIcon, ClipboardListIcon, FileTextIcon, InfoIcon, MailIcon, PencilIcon, PhoneIcon, PlusIcon, ShieldAlertIcon, ShieldCheckIcon, TriangleAlertIcon, WalletIcon } from "lucide-react";
+import { ArrowLeftIcon, CalendarIcon, FileTextIcon, InfoIcon, MailIcon, PencilIcon, PhoneIcon, PlusIcon, ShieldAlertIcon, ShieldCheckIcon, TriangleAlertIcon } from "lucide-react";
 import { ForbiddenState } from "@/components/app/page-header";
 import { ButtonLink } from "@/components/button-link";
 import { Badge } from "@/components/ui/badge";
@@ -85,6 +85,13 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
   const consentOverview = can(ctx, "shared_profile.request") ? await getConsentOverview(ctx, p.id) : null;
   const nextAppointment = patientAppointments?.upcoming[0] ?? null;
   const fmt = account || treatmentPlans.length ? await pageFormat(ctx) : null;
+  const overviewCards = (
+    [
+      { label: "patients.overview.nextAppointment", module: "agenda", show: patientAppointments !== null },
+      { label: "patients.overview.outstanding", module: "treatments", show: can(ctx, "treatment_plan.read") },
+      { label: "patients.overview.balance", module: "billing", show: account !== null },
+    ] as const
+  ).filter((card) => card.show);
 
   return (
     <>
@@ -94,113 +101,111 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
       </Link>
 
       {/* Persistent identity header */}
-      <header className={cn("relative mb-5 overflow-hidden rounded-2xl border border-border/80 bg-card/90 p-4 shadow-[0_16px_34px_-30px_rgba(48,39,25,.4)] sm:p-6", criticalCount > 0 && "border-destructive/40")}>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="relative flex min-w-0 items-start gap-3 sm:gap-4">
-            <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary text-lg font-semibold text-primary-foreground shadow-[0_8px_18px_-14px_color-mix(in_oklch,var(--primary),black_38%)] sm:size-14">
-              <span aria-hidden>{p.firstName.slice(0, 1).toUpperCase()}{p.lastName.slice(0, 1).toUpperCase()}</span>
-              <span className="sr-only">{patientDisplayName(p)}</span>
-            </div>
-            <div className="min-w-0">
+      <header className={cn("mb-6 border-b pb-6", criticalCount > 0 && "border-destructive/40")}>
+        <div className="flex min-w-0 items-start gap-3 sm:gap-4">
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl border bg-muted text-base font-medium sm:size-14">
+            <span aria-hidden dir="ltr">{p.firstName.slice(0, 1).toUpperCase()}{p.lastName.slice(0, 1).toUpperCase()}</span>
+            <span className="sr-only">{patientDisplayName(p)}</span>
+          </div>
+          <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{patientDisplayName(p)}</h1>
+              <h1 className="text-2xl font-medium sm:text-3xl"><bdi>{patientDisplayName(p)}</bdi></h1>
               {p.status !== "active" ? <Badge variant="secondary">{t(`patients.status.${p.status}`)}</Badge> : null}
             </div>
-            {arabic ? (
-              <p className="text-base">
-                <bdi lang="ar">{arabic}</bdi>
-              </p>
-            ) : null}
-            <p className="mt-1 text-sm text-muted-foreground tabular">
-              {p.patientNumber}
-              {age ? ` · ${t(age.approximate ? "patients.ageApprox" : "patients.age", { age: age.age })}` : ""}
-              {p.birthDate ? ` · ${formatDateOnly(p.birthDate)}` : ""}
-              {provider ? ` · ${[provider.title, provider.displayName].filter(Boolean).join(" ")}` : ""}
+            {arabic ? <p className="text-base"><bdi lang="ar">{arabic}</bdi></p> : null}
+            <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground tabular-nums">
+              <bdi dir="ltr">{p.patientNumber}</bdi>
+              {age ? <><span aria-hidden>·</span><span>{t(age.approximate ? "patients.ageApprox" : "patients.age", { age: age.age })}</span></> : null}
+              {p.birthDate ? <><span aria-hidden>·</span><bdi dir="ltr">{formatDateOnly(p.birthDate)}</bdi></> : null}
+              {provider ? <><span aria-hidden>·</span><bdi>{[provider.title, provider.displayName].filter(Boolean).join(" ")}</bdi></> : null}
             </p>
-            <div className="mt-2 flex flex-wrap gap-2">
+            {p.phone || p.email ? <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
               {p.phone ? (
-                <a href={`tel:${p.phone}`} className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-sm hover:bg-accent" dir="ltr">
-                  <PhoneIcon className="size-3.5" aria-hidden />
+                <a href={`tel:${p.phone}`} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground" dir="ltr">
+                  <PhoneIcon className="size-4" aria-hidden />
                   {formatPhone(p.phone, country)}
                 </a>
               ) : null}
               {p.email ? (
-                <a href={`mailto:${p.email}`} className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-sm hover:bg-accent">
-                  <MailIcon className="size-3.5" aria-hidden />
-                  {p.email}
+                <a href={`mailto:${p.email}`} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
+                  <MailIcon className="size-4" aria-hidden />
+                  <bdi dir="ltr">{p.email}</bdi>
                 </a>
               ) : null}
-            </div>
-            </div>
-          </div>
-          <div className="relative flex flex-wrap gap-2">
-            {can(ctx, "clinical.read") ? (
-              <ButtonLink href={`/patients/${p.id}/visit`}>
-                <StethoscopeIcon aria-hidden />
-                {t("visitCockpit.open")}
-              </ButtonLink>
-            ) : null}
-            {can(ctx, "clinical.write") && can(ctx, "catalog.read") && p.status !== "archived" && p.status !== "deceased" ? (
-              <ButtonLink href={`/patients/${p.id}/procedures/new`} variant="outline">
-                <PlusIcon aria-hidden />
-                {t("procedures.add")}
-              </ButtonLink>
-            ) : null}
-            {can(ctx, "invoice.create") ? (
-              <ButtonLink href={`/patients/${p.id}/billing/new`} variant="outline">
-                <FileTextIcon aria-hidden />
-                {t("billing.bill")}
-              </ButtonLink>
-            ) : null}
-            {can(ctx, "patient.update") ? (
-              <ButtonLink href={`/patients/${p.id}/edit`} variant="outline">
-                <PencilIcon aria-hidden />
-                {t("common.edit")}
-              </ButtonLink>
-            ) : null}
-            {can(ctx, "sterilization.manage") ? (
-              <ButtonLink href={`/patients/${p.id}/sterilization`} variant="outline">
-                <ShieldCheckIcon aria-hidden />
-                {t("sterilization.patient.shortTitle")}
-              </ButtonLink>
-            ) : null}
-            {can(ctx, "audit.read") ? (
-              <ButtonLink href={`/settings/activity?patient=${p.id}&from=${p.createdAt.toISOString().slice(0, 10)}`} variant="ghost">
-                <HistoryIcon aria-hidden />
-                {t("activity.patientHistory")}
-              </ButtonLink>
-            ) : null}
-            {can(ctx, "patient.archive") ? <ArchiveButton patientId={p.id} archived={p.status === "archived"} /> : null}
+            </div> : null}
           </div>
         </div>
-        {health === "none" || health === "pending_review" ? (
-          <Link href={`/patients/${p.id}?tab=health`} className="mt-3 inline-flex items-center gap-1.5 rounded-md border border-warning/50 bg-warning/10 px-2 py-1 text-xs font-medium text-warning-foreground">
-            <HeartPulseIcon className="size-3.5" aria-hidden />
-            {t(health === "none" ? "health.headerNone" : "health.headerPending")}
-          </Link>
-        ) : null}
-        {alerts.length > 0 ? (
-          <ul aria-label={t("patients.alerts")} className="mt-3 flex flex-wrap gap-1.5 border-t pt-3">
-            {alerts.map((a) => {
-              const Icon = a.severity === "critical" ? ShieldAlertIcon : a.severity === "warning" ? TriangleAlertIcon : InfoIcon;
-              return (
-                <li
-                  key={a.id}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium",
-                    a.severity === "critical" && "border-destructive/40 bg-destructive/10 text-destructive",
-                    a.severity === "warning" && "border-warning/50 bg-warning/10 text-warning-foreground",
-                    a.severity === "info" && "bg-muted",
-                  )}
-                >
-                  <Icon className="size-3.5" aria-hidden />
-                  <span className="sr-only">{t(`patients.severity.${a.severity}`)}: </span>
-                  {a.label}
-                </li>
-              );
-            })}
-          </ul>
-        ) : null}
+
+        <div className="mt-5 flex gap-2 overflow-x-auto border-t pt-4 [scrollbar-width:none] sm:flex-wrap [&::-webkit-scrollbar]:hidden">
+          {can(ctx, "clinical.read") ? (
+            <ButtonLink href={`/patients/${p.id}/visit`} size="sm">
+              <StethoscopeIcon aria-hidden />
+              {t("visitCockpit.open")}
+            </ButtonLink>
+          ) : null}
+          {can(ctx, "clinical.write") && can(ctx, "catalog.read") && p.status !== "archived" && p.status !== "deceased" ? (
+            <ButtonLink href={`/patients/${p.id}/procedures/new`} variant="outline" size="sm">
+              <PlusIcon aria-hidden />
+              {t("procedures.add")}
+            </ButtonLink>
+          ) : null}
+          {can(ctx, "invoice.create") ? (
+            <ButtonLink href={`/patients/${p.id}/billing/new`} variant="outline" size="sm">
+              <FileTextIcon aria-hidden />
+              {t("billing.bill")}
+            </ButtonLink>
+          ) : null}
+          {can(ctx, "patient.update") ? (
+            <ButtonLink href={`/patients/${p.id}/edit`} variant="ghost" size="sm">
+              <PencilIcon aria-hidden />
+              {t("common.edit")}
+            </ButtonLink>
+          ) : null}
+          {can(ctx, "sterilization.manage") ? (
+            <ButtonLink href={`/patients/${p.id}/sterilization`} variant="ghost" size="sm">
+              <ShieldCheckIcon aria-hidden />
+              {t("sterilization.patient.shortTitle")}
+            </ButtonLink>
+          ) : null}
+          {can(ctx, "audit.read") ? (
+            <ButtonLink href={`/settings/activity?patient=${p.id}&from=${p.createdAt.toISOString().slice(0, 10)}`} variant="ghost" size="sm">
+              <HistoryIcon aria-hidden />
+              {t("activity.patientHistory")}
+            </ButtonLink>
+          ) : null}
+          {can(ctx, "patient.archive") ? <ArchiveButton patientId={p.id} archived={p.status === "archived"} compact /> : null}
+        </div>
+
+        {health === "none" || health === "pending_review" || alerts.length > 0 ? <div className="mt-4 space-y-2 border-t pt-4">
+          {health === "none" || health === "pending_review" ? (
+            <Link href={`/patients/${p.id}?tab=health`} className="flex items-center gap-2 text-sm font-medium text-warning-foreground hover:underline">
+              <HeartPulseIcon className="size-4" aria-hidden />
+              {t(health === "none" ? "health.headerNone" : "health.headerPending")}
+            </Link>
+          ) : null}
+          {alerts.length > 0 ? (
+            <ul aria-label={t("patients.alerts")} className="flex flex-wrap gap-x-5 gap-y-2">
+              {alerts.map((a) => {
+                const Icon = a.severity === "critical" ? ShieldAlertIcon : a.severity === "warning" ? TriangleAlertIcon : InfoIcon;
+                return (
+                  <li
+                    key={a.id}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 text-sm font-medium",
+                      a.severity === "critical" && "text-destructive",
+                      a.severity === "warning" && "text-warning-foreground",
+                      a.severity === "info" && "text-muted-foreground",
+                    )}
+                  >
+                    <Icon className="size-4" aria-hidden />
+                    <span className="sr-only">{t(`patients.severity.${a.severity}`)}: </span>
+                    <bdi>{a.label}</bdi>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
+        </div> : null}
       </header>
 
       <PatientTabs patientId={p.id} active={tab} allowed={TABS.filter(tabAllowed) as PatientTab[]} />
@@ -208,23 +213,17 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="min-w-0 space-y-4">
           {tab === "overview" ? (
-            <div className="grid gap-4 sm:grid-cols-3">
-              {(
-                [
-                  { icon: CalendarIcon, label: "patients.overview.nextAppointment", module: "agenda", show: patientAppointments !== null },
-                  { icon: ClipboardListIcon, label: "patients.overview.outstanding", module: "treatments", show: can(ctx, "treatment_plan.read") },
-                  { icon: WalletIcon, label: "patients.overview.balance", module: "billing", show: account !== null },
-                ] as const
-              ).filter((card) => card.show).map((card) => (
-                <div key={card.label} className="group relative overflow-hidden rounded-2xl border border-border/80 bg-card/90 p-4 shadow-[0_10px_26px_-24px_rgba(48,39,25,.4)] transition hover:border-primary/20">
-                  <div className="mb-3 flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground"><card.icon className="size-5" aria-hidden /></div>
-                  <p className="text-sm font-medium">{t(card.label)}</p>
+            <section aria-label={t("patients.tabs.overview")} className="overflow-hidden rounded-xl border bg-card">
+              <div className={cn("grid", overviewCards.length === 1 ? "sm:grid-cols-1" : overviewCards.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3")}>
+                {overviewCards.map((card, index) => (
+                <div key={card.label} className={cn("min-w-0 p-4 sm:p-5", index > 0 && "border-t sm:border-t-0 sm:border-s")}>
+                  <p className="text-xs text-muted-foreground sm:text-sm">{t(card.label)}</p>
                   {card.module === "agenda" ? (nextAppointment ? (
                     <Link
                       href={`/agenda?date=${todayInZone(ctx.organization.timezone, nextAppointment.startsAt)}`}
-                      className="mt-1 block hover:underline"
+                      className="mt-2 block hover:underline"
                     >
-                      <span className="block font-semibold tabular">
+                      <span className="block text-lg font-medium tabular-nums">
                         {formatDateTime(nextAppointment.startsAt, ctx.organization.timezone)}
                       </span>
                       <span className="block truncate text-xs text-muted-foreground">
@@ -233,7 +232,7 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
                     </Link>
                   ) : (
                     <>
-                      <p className="mt-1 text-xs text-muted-foreground">{t("patients.overview.noAppointment")}</p>
+                      <p className="mt-2 text-sm">{t("patients.overview.noAppointment")}</p>
                       {can(ctx, "appointment.manage") && p.status !== "archived" ? (
                         <ButtonLink href={`/agenda?patient=${p.id}`} variant="outline" size="sm" className="mt-2">
                           <CalendarIcon aria-hidden />{t("patients.overview.book")}
@@ -241,26 +240,27 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
                       ) : null}
                     </>
                   )) : card.module === "billing" && account && fmt ? (
-                    <Link href={`/patients/${p.id}?tab=finance`} className="mt-1 block hover:underline">
-                      <span className="block text-lg font-semibold tabular">
+                    <Link href={`/patients/${p.id}?tab=finance`} className="mt-2 block hover:underline">
+                      <span className="block text-2xl font-medium tabular-nums">
                         {fmt.money(account.outstandingMinor, ctx.organization.defaultCurrency)}
                       </span>
                       {account.unappliedMinor > 0 ? (
-                        <span className="block text-xs text-success tabular">
+                        <span className="block text-xs text-success tabular-nums">
                           {t("billing.unappliedShort")} {fmt.money(account.unappliedMinor, ctx.organization.defaultCurrency)}
                         </span>
                       ) : null}
                     </Link>
                   ) : (
-                    <Link href={`/patients/${p.id}?tab=treatments`} className="mt-1 block hover:underline">
-                      <span className="block text-lg font-semibold tabular">
+                    <Link href={`/patients/${p.id}?tab=treatments`} className="mt-2 block hover:underline">
+                      <span className="block text-lg font-medium tabular-nums">
                         {t("treatmentPlans.activeCount", { count: treatmentPlans.filter((plan) => !["completed", "cancelled"].includes(plan.status)).length })}
                       </span>
                     </Link>
                   )}
                 </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            </section>
           ) : tab === "details" ? (
             <div className="space-y-4">
               <section className="rounded-xl border bg-card p-4 sm:p-5">

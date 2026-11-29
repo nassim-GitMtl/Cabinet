@@ -7,13 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { setArchivedAction } from "../actions";
 
-export function ArchiveButton({ patientId, archived }: { patientId: string; archived: boolean }) {
+export function ArchiveButton({ patientId, archived, compact = false }: { patientId: string; archived: boolean; compact?: boolean }) {
   const t = useTranslations();
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
   if (archived) {
     return (
-      <Button variant="outline" disabled={pending} onClick={() => startTransition(() => setArchivedAction(patientId, false))}>
+      <Button variant={compact ? "ghost" : "outline"} size={compact ? "sm" : "default"} disabled={pending} onClick={() => startTransition(() => setArchivedAction(patientId, false))}>
         <ArchiveRestoreIcon aria-hidden />
         {t("patients.restore")}
       </Button>
@@ -21,7 +21,7 @@ export function ArchiveButton({ patientId, archived }: { patientId: string; arch
   }
   return (
     <>
-      <Button variant="outline" onClick={() => setOpen(true)}>
+      <Button variant={compact ? "ghost" : "outline"} size={compact ? "sm" : "default"} onClick={() => setOpen(true)}>
         <ArchiveIcon aria-hidden />
         {t("patients.archive")}
       </Button>
