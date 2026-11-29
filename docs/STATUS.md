@@ -4,7 +4,20 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-11-29 by Codex (session 73 — public trial page design pass).
+Last updated: 2026-11-29 by Codex (session 74 — public booking design pass).
+
+Session 74 (Codex): **public booking design pass** in the approved calm clinical direction. `/book/[token]` is now one
+continuous appointment sheet instead of a narrow stack of repeated cards: numbered sections establish the order,
+appointment reasons separate the visit name from its duration, days remain horizontally browsable, and time slots use
+an aligned monospace grid. The selected appointment is repeated as a restrained documentary summary immediately above
+the contact form. That form now uses the available width on larger screens while remaining single-column on phones;
+phone and email inputs keep LTR entry with locale-aware alignment. The public shell loses its decorative colour wash in
+favour of the neutral background and a hairline identity header. Clinic/provider names remain bidi-isolated and all
+layout borders and alignment use logical directions. No availability, request, approval, validation, anti-spam,
+throttling, service or data logic changed. Browser-checked the complete reason → day → time → contact path against the
+fictitious local seed; every route returned 200. 283/283 tests, typecheck and repository-wide lint pass; the supported
+Webpack production build is green for all 55 pages. The required Turbopack command still reaches the documented
+runner-only `print.css.css` worker-port `EPERM`, including after escalation.
 
 Session 73 (Codex): **public trial page design pass** in the approved calm clinical direction. `/essai` is now a
 purpose-built two-part intake sheet instead of a generic centered form card: the clinic-specific trial promise and the
@@ -90,7 +103,7 @@ header and tooth guide only; pages keep their own classes until their own pass. 
 Verified: 281/281 tests, typecheck, lint, build; browser-checked on the local database in English and Arabic (RTL
 mirror, Plex Latin + Arabic in one line), at phone width with touch emulation (controls 44px, docked bottom bar) and
 the tooth guide with the new chip. Also fixed: the compact language picker in the phone top bar was 44px wide and hid
-its label. Next design passes, one page per run: public pages (next: `/book`, then `/c` and portal).
+its label. Next design passes, one page per run: public pages (next: `/c`, then portal).
 
 **Session 65:** `/platform` now has a disabled-by-default switch that lets the platform operator automatically accept
 new public trial requests. A valid request atomically creates a 30-day clinic, grants the safe trial modules (never the

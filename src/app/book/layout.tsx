@@ -6,15 +6,17 @@ import { LanguageSwitcher } from "@/components/app/language-switcher";
 export default async function BookLayout({ children }: LayoutProps<"/">) {
   const t = await getTranslations("booking");
   return (
-    <div className="flex min-h-dvh flex-col bg-gradient-to-b from-accent/50 to-background">
-      <header className="flex items-center justify-between px-4 py-4 sm:px-8">
-        <span className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-          <Image src="/icon.svg" alt="" width={28} height={28} />
-          {t("poweredBy")}
-        </span>
-        <LanguageSwitcher compact />
+    <div className="flex min-h-dvh flex-col bg-background">
+      <header className="border-b bg-card">
+        <div className="mx-auto flex w-full max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
+          <span className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Image src="/icon.svg" alt="" width={24} height={24} />
+            {t("poweredBy")}
+          </span>
+          <LanguageSwitcher compact />
+        </div>
       </header>
-      <main className="mx-auto w-full max-w-xl flex-1 px-4 pb-16">{children}</main>
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 sm:px-6">{children}</main>
     </div>
   );
 }
