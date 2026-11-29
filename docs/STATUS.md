@@ -4,7 +4,15 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-11-29 by Codex (session 65 — operator-controlled automatic trial acceptance).
+Last updated: 2026-11-29 by Codex (session 68 — dashboard design pass).
+
+Session 68 (Codex): **dashboard design pass** in the approved calm, exact, quietly warm direction. The generic
+"Hello, …" greeting is replaced by the page title and clinic date; today's real activity is grouped into one quiet
+instrument instead of three repeated cards. Recent clinical activity now leads the page while recent patients stays
+secondary, and the clinic overview uses one divided metric row. Decorative heading icons were removed and dates and
+counts use tabular figures. No permissions, server logic or data changed. Browser-checked against the fictitious local
+seed in French and Arabic (mirrored RTL). 283/283 tests, typecheck and lint pass; the supported Webpack production build
+is green. The required Turbopack command still reaches the documented runner-only CSS worker-port `EPERM`.
 
 Session 67 (Claude): **agenda design pass** (user-approved plan). One line per appointment: start time large, end
 time small, patient, type/chair only when set, and one status (`src/features/agenda/status.ts`: visit once the patient
@@ -22,8 +30,8 @@ header and tooth guide only; pages keep their own classes until their own pass. 
 Verified: 281/281 tests, typecheck, lint, build; browser-checked on the local database in English and Arabic (RTL
 mirror, Plex Latin + Arabic in one line), at phone width with touch emulation (controls 44px, docked bottom bar) and
 the tooth guide with the new chip. Also fixed: the compact language picker in the phone top bar was 44px wide and hid
-its label. Next design passes, one page per run: reception, patient file, dashboard (drop the "Hello, …"
-greeting), invoices/cash, public pages (colour washes on /essai, /book, /c, portal).
+its label. Next design passes, one page per run: reception, patient file, invoices/cash, public pages (colour washes on
+/essai, /book, /c, portal).
 
 **Session 65:** `/platform` now has a disabled-by-default switch that lets the platform operator automatically accept
 new public trial requests. A valid request atomically creates a 30-day clinic, grants the safe trial modules (never the

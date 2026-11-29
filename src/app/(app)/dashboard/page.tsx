@@ -2,10 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import {
-  ActivityIcon,
   BookOpenIcon,
   ClipboardCheckIcon,
-  StethoscopeIcon,
   TriangleAlertIcon,
   UserPlusIcon,
   UsersIcon,
@@ -27,19 +25,20 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("dashboard"))("title") };
 }
 
-function Stat({ label, value, href }: { label: string; value: number; href?: string }) {
-  const body = (
-    // Compact on phones: three counters fit on one row so today's work stays on the first screen.
-    <Card size="sm" className="h-full transition-colors hover:bg-accent/40 sm:[--card-spacing:--spacing(4)]">
-      <CardHeader className="pb-0 sm:pb-1">
-        <CardTitle className="text-xs leading-snug font-medium text-muted-foreground sm:text-sm">{label}</CardTitle>
-      </CardHeader>
-      <CardContent className="mt-auto">
-        <p className="text-2xl font-semibold tabular sm:text-3xl">{value}</p>
-      </CardContent>
-    </Card>
-  );
-  return href ? <Link href={href} className="block rounded-xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">{body}</Link> : body;
+type Metric = { label: string; value: number; href?: string };
+
+function MetricRow({ items }: { items: Metric[] }) {
+  return <div className={`grid ${items.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
+    {items.map((item, index) => {
+      const body = <div className={`min-w-0 px-4 py-1 sm:px-5 ${index > 0 ? "border-s border-border" : ""}`}>
+        <p className="text-xs leading-4 text-muted-foreground sm:text-sm sm:leading-5">{item.label}</p>
+        <p className="mt-2 text-2xl font-medium tabular-nums sm:text-3xl">{item.value}</p>
+      </div>;
+      return item.href
+        ? <Link key={item.label} href={item.href} className="rounded-lg transition-colors hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">{body}</Link>
+        : <div key={item.label}>{body}</div>;
+    })}
+  </div>;
 }
 
 export default async function DashboardPage() {
@@ -68,11 +67,24 @@ export default async function DashboardPage() {
     activeLocale === "ar" && (patient.firstNameAr || patient.lastNameAr)
       ? [patient.firstNameAr, patient.lastNameAr].filter(Boolean).join(" ")
       : `${patient.firstName} ${patient.lastName}`;
+  const todayMetrics: Metric[] = stats.clinicalStats ? [
+    { label: t("visitsToday"), value: stats.clinicalStats.visits },
+    { label: t("proceduresToday"), value: stats.clinicalStats.procedures },
+    { label: t("patientsSeenToday"), value: stats.clinicalStats.patients },
+  ] : [];
+  const overviewMetrics: Metric[] = [
+    ...(stats.patientStats ? [
+      { label: t("patientsTotal"), value: stats.patientStats.active, href: "/patients" },
+      { label: t("patientsNew"), value: stats.patientStats.newLast30, href: "/patients" },
+    ] : []),
+    ...(stats.catalogStats ? [{ label: t("servicesActive"), value: stats.catalogStats.active, href: "/catalog" }] : []),
+  ];
+  const hasBothRecentLists = stats.recentProcedures !== null && stats.recentPatients !== null;
 
   return (
     <>
       <PageHeader
-        title={t("greeting", { name: ctx.displayName })}
+        title={t("title")}
         description={t("today", { date })}
         actions={
           can(ctx, "patient.create") ? (
@@ -86,19 +98,12 @@ export default async function DashboardPage() {
 
       {setup ? <SetupChecklist items={setup} /> : null}
 
-      {stats.clinicalStats ? (
-        <section className="mb-6 space-y-3" aria-labelledby="today-activity-heading">
-          <div className="flex items-center gap-2">
-            <ActivityIcon className="size-5 text-primary" aria-hidden />
-            <h2 id="today-activity-heading" className="font-heading text-lg font-semibold">
-              {t("todayActivity")}
-            </h2>
-          </div>
-          <div className="grid grid-cols-3 gap-2 sm:gap-3">
-            <Stat label={t("visitsToday")} value={stats.clinicalStats.visits} />
-            <Stat label={t("proceduresToday")} value={stats.clinicalStats.procedures} />
-            <Stat label={t("patientsSeenToday")} value={stats.clinicalStats.patients} />
-          </div>
+      {todayMetrics.length ? (
+        <section className="mb-8 space-y-3" aria-labelledby="today-activity-heading">
+          <h2 id="today-activity-heading" className="text-lg font-medium">{t("todayActivity")}</h2>
+          <Card className="py-4">
+            <MetricRow items={todayMetrics} />
+          </Card>
         </section>
       ) : null}
 
@@ -116,14 +121,11 @@ export default async function DashboardPage() {
         </Alert>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-5">
         {stats.recentProcedures ? (
-          <Card>
+          <Card className={hasBothRecentLists ? "lg:col-span-3" : "lg:col-span-5"}>
             <CardHeader>
-              <div className="flex items-center gap-2">
-                <StethoscopeIcon className="size-5 text-primary" aria-hidden />
-                <CardTitle>{t("recentClinicalActivity")}</CardTitle>
-              </div>
+              <CardTitle>{t("recentClinicalActivity")}</CardTitle>
               <CardDescription>{t("recentClinicalDescription")}</CardDescription>
             </CardHeader>
             <CardContent>
@@ -149,7 +151,7 @@ export default async function DashboardPage() {
                             <span className="mt-0.5 block truncate text-xs text-muted-foreground">
                               <bdi>{name}</bdi> · <bdi>{procedure.patientNumber}</bdi>
                             </span>
-                            <span className="mt-1 block text-xs text-muted-foreground">
+                            <span className="mt-1 block text-xs text-muted-foreground tabular-nums">
                               {formatDateOnly(procedure.serviceDate)} · {procedure.providerTitle ? <><bdi>{procedure.providerTitle}</bdi>{" "}</> : null}<bdi>{procedure.providerName}</bdi>
                             </span>
                           </span>
@@ -175,12 +177,9 @@ export default async function DashboardPage() {
         ) : null}
 
         {stats.recentPatients ? (
-          <Card>
+          <Card className={hasBothRecentLists ? "lg:col-span-2" : "lg:col-span-5"}>
             <CardHeader>
-              <div className="flex items-center gap-2">
-                <UsersIcon className="size-5 text-primary" aria-hidden />
-                <CardTitle>{t("recentPatients")}</CardTitle>
-              </div>
+              <CardTitle>{t("recentPatients")}</CardTitle>
               <CardDescription>{t("recentPatientsDescription")}</CardDescription>
             </CardHeader>
             <CardContent>
@@ -198,7 +197,7 @@ export default async function DashboardPage() {
                             <bdi>{patient.patientNumber}</bdi>{patient.phone ? <> · <bdi dir="ltr">{formatPhone(patient.phone, ctx.organization.countryCode)}</bdi></> : null}
                           </span>
                         </span>
-                        <span className="shrink-0 text-xs text-muted-foreground">
+                        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                           {new Intl.DateTimeFormat(INTL_LOCALE[activeLocale], {
                             timeZone: ctx.organization.timezone,
                             day: "2-digit",
@@ -225,20 +224,10 @@ export default async function DashboardPage() {
         ) : null}
       </div>
 
-      <section className="mt-6 space-y-3" aria-labelledby="clinic-overview-heading">
-        <h2 id="clinic-overview-heading" className="font-heading text-lg font-semibold">
-          {t("clinicOverview")}
-        </h2>
-        <div className="grid grid-cols-3 gap-2 sm:gap-4">
-          {stats.patientStats ? (
-            <>
-              <Stat label={t("patientsTotal")} value={stats.patientStats.active} href="/patients" />
-              <Stat label={t("patientsNew")} value={stats.patientStats.newLast30} href="/patients" />
-            </>
-          ) : null}
-          {stats.catalogStats ? <Stat label={t("servicesActive")} value={stats.catalogStats.active} href="/catalog" /> : null}
-        </div>
-      </section>
+      {overviewMetrics.length ? <section className="mt-8 space-y-3" aria-labelledby="clinic-overview-heading">
+        <h2 id="clinic-overview-heading" className="text-lg font-medium">{t("clinicOverview")}</h2>
+        <Card className="py-4"><MetricRow items={overviewMetrics} /></Card>
+      </section> : null}
 
       {stats.patientStats && stats.patientStats.active === 0 && can(ctx, "patient.create") ? (
         <div className="mt-6 flex justify-center">
