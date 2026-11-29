@@ -875,6 +875,9 @@
     "openCatalog": "Ouvrir le catalogue"
   },
   "agenda": {
+    "late": "En retard",
+    "now": "Maintenant · {time}",
+    "count": "{count, plural, =0 {Aucun rendez-vous} one {# rendez-vous} other {# rendez-vous}}",
     "title": "Agenda",
     "receptionTitle": "File de réception",
     "receptionHint": "Arrivées du jour, patients en attente et soins en cours.",

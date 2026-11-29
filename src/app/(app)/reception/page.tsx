@@ -5,7 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/button-link";
 import { AppointmentCard, EmptyAgenda, type AppointmentViewItem, type QueueSetup } from "@/features/agenda/components/agenda-ui";
 import { getQueueSetup, listAppointments } from "@/features/agenda/server";
-import { addDays, timeInZone, todayInZone, zonedToUtc } from "@/lib/dates";
+import { addDays, currentTimeInZone, timeInZone, todayInZone, zonedToUtc } from "@/lib/dates";
+import { isLate } from "@/features/agenda/status";
 import { can, requireClinicContext } from "@/server/auth/context";
 import { MonitorUpIcon } from "lucide-react";
 
@@ -18,6 +19,7 @@ export default async function ReceptionPage() {
   const t = await getTranslations("agenda");
   if (!can(ctx, "appointment.read")) return <ForbiddenState message={(await getTranslations("errors"))("forbiddenPage")} />;
   const date = todayInZone(ctx.organization.timezone);
+  const nowTime = currentTimeInZone(ctx.organization.timezone);
   const from = zonedToUtc(date, "00:00", ctx.organization.timezone);
   const to = zonedToUtc(addDays(date, 1), "00:00", ctx.organization.timezone);
   const [rows, rawQueueSetup, locale] = await Promise.all([listAppointments(ctx, from, to), getQueueSetup(ctx), getLocale()]);
@@ -44,7 +46,7 @@ export default async function ReceptionPage() {
     waitingSince: (item.waitingAt ?? item.arrivedAt)?.toISOString() ?? null,
     lastCalledAt: item.lastCalledAt?.toISOString() ?? null,
     callCount: Number(item.callCount),
-  }));
+  })).map((item) => ({ ...item, late: isLate(item, date, nowTime) }));
   const active = items.filter((item) => item.visitStatus !== "completed");
   const queue = active
     .filter((item) => item.visitStatus === "arrived" || item.visitStatus === "waiting")

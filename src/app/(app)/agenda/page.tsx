@@ -6,10 +6,12 @@ import { PageHeader, ForbiddenState } from "@/components/app/page-header";
 import { ButtonLink } from "@/components/button-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { AppointmentCard, EmptyAgenda, NewAppointmentButton, type AppointmentViewItem } from "@/features/agenda/components/agenda-ui";
+import { AppointmentCard, NewAppointmentButton, type AppointmentViewItem } from "@/features/agenda/components/agenda-ui";
+import { appointmentStatus, isLate, TONE_DOT } from "@/features/agenda/status";
 import { getAgendaSetup, getBookingPatient, listAppointments } from "@/features/agenda/server";
 import { countPendingRequests } from "@/features/booking/server";
-import { addDays, isoWeekday, parseDateOnly, timeInZone, todayInZone, zonedToUtc } from "@/lib/dates";
+import { addDays, currentTimeInZone, isoWeekday, parseDateOnly, timeInZone, todayInZone, zonedToUtc } from "@/lib/dates";
+import { cn } from "@/lib/utils";
 import { can, requireClinicContext } from "@/server/auth/context";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -38,6 +40,8 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
   const tb = await getTranslations("booking");
   const ts = await getTranslations("agendaSettings");
   const language = locale === "ar" || locale === "en" ? locale : "fr";
+  const today = todayInZone(ctx.organization.timezone);
+  const nowTime = currentTimeInZone(ctx.organization.timezone);
   const items: AppointmentViewItem[] = rows.map((item) => ({
     ...item,
     patientName: `${item.firstName} ${item.lastName}`,
@@ -51,7 +55,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
     waitingSince: (item.waitingAt ?? item.arrivedAt)?.toISOString() ?? null,
     lastCalledAt: item.lastCalledAt?.toISOString() ?? null,
     callCount: Number(item.callCount),
-  }));
+  })).map((item) => ({ ...item, late: isLate(item, today, nowTime) }));
   const setupView = {
     providers: setup.providers.map((provider) => ({ value: provider.id, label: [provider.title, provider.displayName].filter(Boolean).join(" ") })),
     chairs: setup.chairs.map((chair) => ({ value: chair.id, label: chair.name })),
@@ -63,7 +67,9 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
     view === "week"
       ? `${fmtDay(days[0]!, { day: "numeric", month: "short" })} – ${fmtDay(days[6]!, { day: "numeric", month: "short", year: "numeric" })}`
       : fmtDay(date, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  const today = todayInZone(ctx.organization.timezone);
+  const canManage = can(ctx, "appointment.manage");
+  // One dentist uses the whole width; more share it in up to three columns.
+  const columns = setup.providers.length >= 3 ? "lg:grid-cols-2 xl:grid-cols-3" : setup.providers.length === 2 ? "lg:grid-cols-2" : "";
 
   return (
     <>
@@ -78,13 +84,13 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
             <ButtonLink href="/agenda/requests" variant="outline">
               <InboxIcon aria-hidden />
               {tb("requests")}
-              {pendingRequests ? <span className="rounded-full bg-primary px-1.5 text-xs text-primary-foreground tabular">{pendingRequests}</span> : null}
+              {pendingRequests ? <span className="rounded-full bg-primary/10 px-1.5 text-xs leading-5 text-primary tabular-nums">{pendingRequests}</span> : null}
             </ButtonLink>
-            {can(ctx, "appointment.manage") ? <NewAppointmentButton key={bookingPatient?.id ?? "new"} setup={setupView} date={date} patient={bookingPatient} /> : null}
+            {canManage ? <NewAppointmentButton key={bookingPatient?.id ?? "new"} setup={setupView} date={date} patient={bookingPatient} /> : null}
           </>
         }
       />
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-3 no-print">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 no-print">
         <div className="flex items-center gap-2">
           <ButtonLink href={href(addDays(date, -step))} variant="outline" size="icon" aria-label={t(view === "week" ? "previousWeek" : "previousDay")}>
             <ChevronLeftIcon className="rtl:rotate-180" aria-hidden />
@@ -93,13 +99,13 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
           <ButtonLink href={href(addDays(date, step))} variant="outline" size="icon" aria-label={t(view === "week" ? "nextWeek" : "nextDay")}>
             <ChevronRightIcon className="rtl:rotate-180" aria-hidden />
           </ButtonLink>
-          <nav className="ms-1 inline-flex rounded-lg border p-0.5 text-sm" aria-label={t("viewLabel")}>
+          <nav className="ms-1 inline-flex rounded-lg bg-muted p-0.5 text-sm" aria-label={t("viewLabel")}>
             {(["day", "week"] as const).map((v) => (
               <Link
                 key={v}
                 href={`/agenda?date=${date}${v === "week" ? "&view=week" : ""}`}
                 aria-current={view === v ? "page" : undefined}
-                className={view === v ? "rounded-md bg-primary px-3 py-1.5 font-medium text-primary-foreground" : "rounded-md px-3 py-1.5 font-medium text-muted-foreground"}
+                className={cn("rounded-md px-3 py-1.5 font-medium transition-colors duration-150 pointer-coarse:py-2.5", view === v ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground")}
               >
                 {t(v === "day" ? "dayView" : "weekView")}
               </Link>
@@ -114,49 +120,72 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
       </div>
 
       {view === "week" ? (
-        <div className="grid gap-3 md:grid-cols-7">
+        <div className="overflow-hidden rounded-2xl border bg-card md:grid md:grid-cols-7">
           {days.map((d) => {
             const dayItems = items.filter((item) => item.date === d);
+            const isToday = d === today;
             return (
-              <section key={d} className={d === today ? "min-w-0 rounded-xl border border-primary/50 bg-accent/30 p-2" : "min-w-0 rounded-xl border bg-muted/20 p-2"} aria-label={fmtDay(d, { weekday: "long", day: "numeric", month: "long" })}>
-                <Link href={`/agenda?date=${d}`} className="mb-2 flex items-baseline justify-between gap-1 px-1 hover:underline">
-                  <span className="text-sm font-semibold capitalize">{fmtDay(d, { weekday: "short", day: "numeric" })}</span>
-                  <span className="text-xs text-muted-foreground tabular">{dayItems.length}</span>
+              <section key={d} className="min-w-0 border-b p-2 last:border-b-0 md:border-e md:border-b-0 md:last:border-e-0" aria-label={fmtDay(d, { weekday: "long", day: "numeric", month: "long" })}>
+                <Link href={`/agenda?date=${d}`} className="flex items-center justify-between gap-1 rounded-lg px-2 py-1.5 transition-colors duration-150 hover:bg-muted">
+                  <span className={cn("flex items-center gap-1.5 text-sm font-medium capitalize", isToday && "text-primary")}>
+                    {isToday ? <span className="size-1.5 rounded-full bg-primary" aria-hidden /> : null}
+                    {fmtDay(d, { weekday: "short", day: "numeric" })}
+                  </span>
+                  {dayItems.length ? <span className="text-xs text-muted-foreground tabular-nums">{dayItems.length}</span> : null}
                 </Link>
-                <ul className="space-y-1.5">
-                  {dayItems.map((item) => (
-                    <li key={item.id}>
-                      <Link href={`/agenda?date=${d}`} className="block rounded-lg border bg-card px-2 py-1.5 text-xs hover:border-primary/40">
-                        <span className="block font-semibold tabular" dir="ltr">{item.startTime}</span>
-                        <span className="block truncate"><bdi>{item.patientName}</bdi></span>
-                        {setup.providers.length > 1 ? <span className="block truncate text-muted-foreground"><bdi>{item.providerName}</bdi></span> : null}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+                {dayItems.length ? (
+                  <ul className="mt-1 space-y-0.5">
+                    {dayItems.map((item) => (
+                      <li key={item.id}>
+                        <Link href={`/agenda?date=${d}`} className={cn("flex items-start gap-2 rounded-lg px-2 py-1.5 text-xs transition-colors duration-150 hover:bg-muted", item.visitStatus === "completed" && "opacity-60")}>
+                          <span className={cn("mt-1 size-2 shrink-0 rounded-full", TONE_DOT[appointmentStatus(item).tone])} aria-hidden />
+                          <span className="min-w-0">
+                            <bdi dir="ltr" className="block font-medium tabular-nums">{item.startTime}</bdi>
+                            <span className="block truncate"><bdi>{item.patientName}</bdi></span>
+                            {setup.providers.length > 1 ? <span className="block truncate text-muted-foreground"><bdi>{item.providerName}</bdi></span> : null}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
               </section>
             );
           })}
         </div>
       ) : setup.providers.length ? (
-        <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+        <div className={cn("grid gap-4", columns)}>
           {setup.providers.map((provider) => {
             const providerItems = items.filter((item) => item.providerId === provider.id);
+            // On today, a "now" line sits before the first appointment that has not started yet.
+            const nowIndex = date === today ? (() => { const i = providerItems.findIndex((item) => item.startTime > nowTime); return i === -1 ? providerItems.length : i; })() : -1;
+            const nowLine = (
+              <li key="now" className="flex items-center gap-2 px-3 py-1 text-xs font-medium text-primary">
+                <span className="tabular-nums">{t("now", { time: nowTime })}</span>
+                <span className="h-px flex-1 bg-primary/40" aria-hidden />
+              </li>
+            );
             return (
-              <section key={provider.id} className="min-w-0 rounded-xl border bg-muted/20 p-3" aria-labelledby={`provider-${provider.id}`}>
-                <h2 id={`provider-${provider.id}`} className="mb-3 flex items-center justify-between gap-2 font-semibold">
+              <section key={provider.id} className="min-w-0 overflow-hidden rounded-2xl border bg-card" aria-labelledby={`provider-${provider.id}`}>
+                <h2 id={`provider-${provider.id}`} className="flex items-center justify-between gap-2 border-b px-4 py-3 text-sm font-medium">
                   <bdi>{[provider.title, provider.displayName].filter(Boolean).join(" ")}</bdi>
-                  <span className="rounded-full bg-background px-2 py-0.5 text-xs text-muted-foreground">{providerItems.length}</span>
+                  <span className="text-xs font-normal text-muted-foreground">{t("count", { count: providerItems.length })}</span>
                 </h2>
                 {providerItems.length ? (
-                  <div className="space-y-2">{providerItems.map((item) => <AppointmentCard key={item.id} item={item} canManage={can(ctx, "appointment.manage")} setup={setupView} />)}</div>
-                ) : <EmptyAgenda />}
+                  <ol className="divide-y p-1">
+                    {providerItems.flatMap((item, index) => [
+                      ...(index === nowIndex ? [nowLine] : []),
+                      <li key={item.id}><AppointmentCard item={item} canManage={canManage} setup={setupView} /></li>,
+                    ])}
+                    {nowIndex === providerItems.length ? nowLine : null}
+                  </ol>
+                ) : <p className="px-4 py-8 text-center text-sm text-muted-foreground">{t("emptyDay")}</p>}
               </section>
             );
           })}
         </div>
       ) : (
-        <div className="rounded-xl border border-dashed p-8 text-center text-muted-foreground">{t("noProviders")}</div>
+        <div className="rounded-2xl border border-dashed p-8 text-center text-muted-foreground">{t("noProviders")}</div>
       )}
     </>
   );

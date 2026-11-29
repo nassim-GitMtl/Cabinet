@@ -16,6 +16,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { initialActionState, type ActionState } from "@/lib/action-state";
+import { cn } from "@/lib/utils";
+import { appointmentStatus, TONE_DOT, TONE_TEXT } from "../status";
 import {
   cancelAppointmentAction,
   callQueueAction,
@@ -76,6 +78,8 @@ export type AppointmentViewItem = {
   queueTicketNumber: number | null;
   lastCalledAt: string | null;
   callCount: number;
+  /** Today, not arrived, start time passed (computed by the page from the clinic's clock). */
+  late?: boolean;
 };
 
 /** Picking an appointment type fills in its default duration (still editable). */
@@ -233,6 +237,7 @@ export function AppointmentCard({ item, canManage, reception = false, setup, que
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
   const next = NEXT_VISIT[item.visitStatus];
+  const done = item.visitStatus === "completed";
   const run = (task: () => Promise<ActionState>) => start(async () => {
     const result = await task();
     if (result.error) toast.error(errorText(result.error));
@@ -243,24 +248,33 @@ export function AppointmentCard({ item, canManage, reception = false, setup, que
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="w-full rounded-xl border bg-card p-3 text-start shadow-sm transition hover:border-primary/40 hover:bg-accent/30 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        className={cn(
+          "flex w-full items-start gap-3 p-3 text-start transition-colors duration-150 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+          reception ? "rounded-xl border bg-card" : "rounded-lg",
+        )}
       >
-        <span className="flex items-start justify-between gap-2">
-          <span className="font-semibold tabular" dir="ltr">{item.startTime}–{item.endTime}</span>
-          <Badge variant={item.confirmationStatus === "confirmed" ? "default" : "outline"}>{t(`confirmation.${item.confirmationStatus}`)}</Badge>
+        <span className={cn("w-14 shrink-0 tabular-nums", done && "opacity-60")}>
+          <bdi dir="ltr" className="block text-base leading-6 font-medium">{item.startTime}</bdi>
+          <bdi dir="ltr" className="block text-xs text-muted-foreground">{item.endTime}</bdi>
         </span>
-        <span className="mt-2 block truncate font-medium"><bdi>{item.patientName}</bdi></span>
-        <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-          {item.typeName ? <bdi>{item.typeName}</bdi> : t("noType")}{item.chairName ? <> · <bdi>{item.chairName}</bdi></> : null}
+        <span className={cn("min-w-0 flex-1", done && "opacity-60")}>
+          <span className="block truncate leading-6 font-medium"><bdi>{item.patientName}</bdi></span>
+          {item.typeName || item.chairName ? (
+            <span className="block truncate text-xs text-muted-foreground">
+              {[item.typeName, item.chairName].filter(Boolean).map((part, index) => <span key={index}>{index ? " · " : null}<bdi>{part}</bdi></span>)}
+            </span>
+          ) : null}
+          {item.queueTicketNumber || item.queuePriority === "urgent" ? (
+            <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+              {item.queueTicketNumber ? <Badge variant="outline">{t("queue.ticket", { number: item.queueTicketNumber })}</Badge> : null}
+              {item.queuePriority === "urgent" ? <Badge variant="destructive"><SirenIcon aria-hidden />{t("queue.urgent")}</Badge> : null}
+            </span>
+          ) : null}
         </span>
-        {reception || item.visitStatus !== "not_arrived" ? (
-          <span className="mt-2 flex flex-wrap items-center gap-1.5">
-            <Badge variant="secondary">{t(`visit.${item.visitStatus}`)}</Badge>
-            {item.queueTicketNumber ? <Badge variant="outline">{t("queue.ticket", { number: item.queueTicketNumber })}</Badge> : null}
-            {item.queuePriority === "urgent" ? <Badge variant="destructive"><SirenIcon aria-hidden />{t("queue.urgent")}</Badge> : null}
-            {item.waitingSince && (item.visitStatus === "arrived" || item.visitStatus === "waiting") ? <WaitingElapsed since={item.waitingSince} /> : null}
-          </span>
-        ) : null}
+        <span className="flex shrink-0 flex-col items-end gap-0.5 pt-0.5">
+          <AppointmentStatus item={item} />
+          {item.waitingSince && (item.visitStatus === "arrived" || item.visitStatus === "waiting") ? <WaitingElapsed since={item.waitingSince} /> : null}
+        </span>
       </button>
       {/* Reception desk: the next step in one tap (arrival, waiting room, treatment, done) without opening the card. */}
       {reception && canManage && next ? (
@@ -288,9 +302,9 @@ export function AppointmentCard({ item, canManage, reception = false, setup, que
               </dl>
               {item.notes ? <p className="mt-3 whitespace-pre-line rounded-md bg-muted p-2 text-sm" dir="auto">{item.notes}</p> : null}
             </div>
-            <div className="flex flex-wrap gap-2">
-              <Badge variant="outline">{t(`confirmation.${item.confirmationStatus}`)}</Badge>
-              <Badge variant="secondary">{t(`visit.${item.visitStatus}`)}</Badge>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <AppointmentStatus item={item} />
+              {item.visitStatus !== "not_arrived" ? <span className="text-xs text-muted-foreground">{t(`confirmation.${item.confirmationStatus}`)}</span> : null}
             </div>
             {canManage ? (
               <div className="space-y-3 border-t pt-4">
@@ -339,6 +353,18 @@ export function AppointmentCard({ item, canManage, reception = false, setup, que
   );
 }
 
+/** One coloured dot and one word: what matters about this appointment right now. */
+export function AppointmentStatus({ item }: { item: Pick<AppointmentViewItem, "confirmationStatus" | "visitStatus" | "late"> }) {
+  const t = useTranslations("agenda");
+  const status = appointmentStatus(item);
+  return (
+    <span className={cn("inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap", TONE_TEXT[status.tone])}>
+      <span className={cn("size-2 shrink-0 rounded-full", TONE_DOT[status.tone])} aria-hidden />
+      {t(status.key as never)}
+    </span>
+  );
+}
+
 function WaitingElapsed({ since }: { since: string }) {
   const t = useTranslations("agenda.queue");
   const [now, setNow] = useState(() => Date.now());
@@ -347,7 +373,11 @@ function WaitingElapsed({ since }: { since: string }) {
     return () => window.clearInterval(timer);
   }, []);
   const minutes = Math.max(0, Math.floor((now - new Date(since).getTime()) / 60_000));
-  return <Badge variant={minutes >= 30 ? "destructive" : "outline"}><Clock3Icon aria-hidden />{t("elapsed", { minutes })}</Badge>;
+  return (
+    <span className={cn("inline-flex items-center gap-1 text-xs tabular-nums", minutes >= 30 ? "font-medium text-destructive" : "text-muted-foreground")}>
+      <Clock3Icon className="size-3.5" aria-hidden />{t("elapsed", { minutes })}
+    </span>
+  );
 }
 
 function QueueControls({ item, setup }: { item: AppointmentViewItem; setup: QueueSetup }) {

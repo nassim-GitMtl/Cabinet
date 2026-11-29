@@ -86,6 +86,11 @@ export function timeInZone(value: Date | string, timeZone: string): string {
 }
 
 /** ISO weekday (1 = Monday … 7 = Sunday) of a date-only string. */
+/** The clinic's current time as HH:MM. */
+export function currentTimeInZone(timeZone: string): string {
+  return timeInZone(new Date(), timeZone);
+}
+
 export function isoWeekday(date: string): number {
   const d = new Date(`${date}T12:00:00Z`).getUTCDay();
   return d === 0 ? 7 : d;
