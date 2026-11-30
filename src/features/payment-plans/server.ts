@@ -1,13 +1,18 @@
 import "server-only";
 
+import { createHash } from "node:crypto";
 import { and, desc, eq, sql, type SQL } from "drizzle-orm";
 import { todayInZone } from "@/lib/dates";
 import { FINANCING_LIMITS, financingRuleViolation, normalizeFinancingRules, type FinancingRules } from "@/lib/financing";
+import { documentTranslation } from "@/features/printing/document-translations";
 import { audit } from "@/server/audit";
 import { requirePermission, tenantTx, type ClinicContext } from "@/server/auth/context";
 import type { Tx } from "@/server/db/client";
 import {
   organizations,
+  memberships,
+  patients,
+  paymentScheduleAgreements,
   paymentScheduleInstallments,
   paymentSchedules,
   treatmentPlans,
@@ -15,7 +20,7 @@ import {
 } from "@/server/db/schema";
 
 export class PaymentScheduleError extends Error {
-  constructor(public readonly code: "planUnavailable" | "invalidSchedule" | "cannotReplacePaid" | "depositTooLow" | "tooLong" | "invalidRules") { super(code); }
+  constructor(public readonly code: "planUnavailable" | "invalidSchedule" | "cannotReplacePaid" | "cannotReplaceSigned" | "depositTooLow" | "tooLong" | "invalidRules" | "scheduleUnavailable" | "invalidAgreement" | "alreadySigned") { super(code); }
 }
 
 export type InstallmentInput = { dueDate: string; amountMinor: number };
@@ -64,6 +69,7 @@ export async function createPaymentSchedule(ctx: ClinicContext, planId: string, 
   const sorted = [...installments].sort((a, b) => a.dueDate.localeCompare(b.dueDate));
   if (sorted.some((x, i) => i > 0 && x.dueDate <= sorted[i - 1]!.dueDate)) throw new PaymentScheduleError("invalidSchedule");
   return tenantTx(ctx, async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`payment-schedule-plan:${planId}`}, 0))`);
     const [plan] = await tx.select({ patientId: treatmentPlans.patientId, status: treatmentPlans.status,
       currentVersion: treatmentPlans.currentVersion, versionId: treatmentPlanVersions.id,
       currency: treatmentPlanVersions.currency, totalMinor: treatmentPlanVersions.totalMinor })
@@ -80,8 +86,11 @@ export async function createPaymentSchedule(ctx: ClinicContext, planId: string, 
       .where(and(eq(paymentSchedules.planId, planId), sql`not exists (select 1 from payment_schedules n where n.supersedes_schedule_id = ${paymentSchedules.id})`))
       .orderBy(desc(paymentSchedules.createdAt)).limit(1);
     if (current) {
-      const [used] = await tx.execute<{ used: boolean }>(sql`select exists(select 1 from payment_installment_receipts where schedule_id = ${current.id}) used`);
+      const [used] = await tx.execute<{ used: boolean; signed: boolean }>(sql`
+        select exists(select 1 from payment_installment_receipts where schedule_id = ${current.id}) used,
+               exists(select 1 from payment_schedule_agreements where schedule_id = ${current.id}) signed`);
       if (used?.used) throw new PaymentScheduleError("cannotReplacePaid");
+      if (used?.signed) throw new PaymentScheduleError("cannotReplaceSigned");
     }
     const [schedule] = await tx.insert(paymentSchedules).values({
       organizationId: ctx.organizationId, patientId: plan.patientId, planId, versionId: plan.versionId,
@@ -106,6 +115,117 @@ export async function getPlanPaymentSchedule(ctx: ClinicContext, planId: string)
 export async function listPatientPaymentSchedules(ctx: ClinicContext, patientId: string) {
   requirePermission(ctx, "payment.read");
   return tenantTx(ctx, (tx) => scheduleRows(tx, sql`s.patient_id = ${patientId}`));
+}
+
+export type PaymentScheduleAgreementInput = {
+  language: "fr" | "ar" | "bilingual";
+  signerName: string;
+  signerRelationship?: string | null;
+  witnessName?: string | null;
+};
+
+const cleanOptional = (value: string | null | undefined) => value?.trim() || null;
+
+export async function signPaymentScheduleAgreement(ctx: ClinicContext, scheduleId: string, input: PaymentScheduleAgreementInput) {
+  requirePermission(ctx, "treatment_plan.manage");
+  const signerName = input.signerName.trim();
+  const signerRelationship = cleanOptional(input.signerRelationship);
+  const witnessName = cleanOptional(input.witnessName);
+  if (!(["fr", "ar", "bilingual"] as const).includes(input.language) || signerName.length < 2 || signerName.length > 200
+    || (signerRelationship?.length ?? 0) > 200 || (witnessName?.length ?? 0) > 200) {
+    throw new PaymentScheduleError("invalidAgreement");
+  }
+  return tenantTx(ctx, async (tx) => {
+    let [schedule] = await tx.select().from(paymentSchedules).where(eq(paymentSchedules.id, scheduleId)).limit(1);
+    if (!schedule) throw new PaymentScheduleError("scheduleUnavailable");
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`payment-schedule-plan:${schedule.planId}`}, 0))`);
+    [schedule] = await tx.select().from(paymentSchedules).where(eq(paymentSchedules.id, scheduleId)).limit(1);
+    if (!schedule) throw new PaymentScheduleError("scheduleUnavailable");
+    const [superseding] = await tx.select({ id: paymentSchedules.id }).from(paymentSchedules)
+      .where(eq(paymentSchedules.supersedesScheduleId, schedule.id)).limit(1);
+    if (superseding) throw new PaymentScheduleError("scheduleUnavailable");
+    const [existing] = await tx.select({ id: paymentScheduleAgreements.id }).from(paymentScheduleAgreements)
+      .where(eq(paymentScheduleAgreements.scheduleId, schedule.id)).limit(1);
+    if (existing) throw new PaymentScheduleError("alreadySigned");
+
+    const [detail] = await tx.select({
+      patientFirstName: patients.firstName,
+      patientLastName: patients.lastName,
+      recordedByName: memberships.displayName,
+      planTitle: treatmentPlanVersions.title,
+      versionNumber: treatmentPlanVersions.versionNumber,
+    }).from(treatmentPlans)
+      .innerJoin(treatmentPlanVersions, eq(treatmentPlanVersions.id, schedule.versionId))
+      .innerJoin(patients, eq(patients.id, schedule.patientId))
+      .innerJoin(memberships, and(eq(memberships.organizationId, schedule.organizationId), eq(memberships.userId, ctx.userId)))
+      .where(and(eq(treatmentPlans.id, schedule.planId), eq(treatmentPlans.patientId, schedule.patientId)))
+      .limit(1);
+    const installments = await tx.select({
+      number: paymentScheduleInstallments.installmentNumber,
+      dueDate: paymentScheduleInstallments.dueDate,
+      amountMinor: paymentScheduleInstallments.amountMinor,
+    }).from(paymentScheduleInstallments)
+      .where(eq(paymentScheduleInstallments.scheduleId, schedule.id))
+      .orderBy(paymentScheduleInstallments.installmentNumber);
+    if (!detail || !installments.length) throw new PaymentScheduleError("scheduleUnavailable");
+
+    const snapshot = {
+      clinicName: ctx.organization.name,
+      patientName: `${detail.patientFirstName} ${detail.patientLastName}`.trim(),
+      recordedByName: detail.recordedByName,
+      planTitle: detail.planTitle,
+      versionNumber: detail.versionNumber,
+      currency: schedule.currency,
+      totalMinor: schedule.totalMinor,
+      installments,
+    };
+    const termsSnapshot = {
+      fr: documentTranslation("fr", "paymentPlans.agreement.terms"),
+      ar: documentTranslation("ar", "paymentPlans.agreement.terms"),
+    };
+    const signedAt = new Date();
+    const evidenceHash = createHash("sha256").update(JSON.stringify({
+      scheduleId: schedule.id, patientId: schedule.patientId, planId: schedule.planId, versionId: schedule.versionId,
+      snapshot, termsSnapshot, language: input.language, signerName, signerRelationship, witnessName,
+      recordedByUserId: ctx.userId, signedAt: signedAt.toISOString(),
+    })).digest("hex");
+    const [agreement] = await tx.insert(paymentScheduleAgreements).values({
+      organizationId: ctx.organizationId,
+      scheduleId: schedule.id,
+      patientId: schedule.patientId,
+      planId: schedule.planId,
+      versionId: schedule.versionId,
+      snapshot,
+      termsSnapshot,
+      language: input.language,
+      signerName,
+      signerRelationship,
+      witnessName,
+      evidenceHash,
+      recordedByUserId: ctx.userId,
+      signedAt,
+    }).returning({ id: paymentScheduleAgreements.id });
+    await audit(tx, {
+      organizationId: ctx.organizationId,
+      actorType: "staff",
+      actorUserId: ctx.userId,
+      action: "payment_schedule.agreement_signed",
+      entityType: "payment_schedule_agreement",
+      entityId: agreement!.id,
+      patientId: schedule.patientId,
+      metadata: { scheduleId: schedule.id, planId: schedule.planId, versionId: schedule.versionId, language: input.language, installmentCount: installments.length },
+    });
+    return agreement!.id;
+  });
+}
+
+export async function getPaymentScheduleAgreement(ctx: ClinicContext, scheduleId: string) {
+  requirePermission(ctx, "treatment_plan.read");
+  return tenantTx(ctx, async (tx) => {
+    const [agreement] = await tx.select().from(paymentScheduleAgreements)
+      .where(eq(paymentScheduleAgreements.scheduleId, scheduleId)).limit(1);
+    return agreement ?? null;
+  });
 }
 
 /** The clinic's financing rules (defaults when never set). */

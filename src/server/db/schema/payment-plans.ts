@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
-import { bigint, check, date, index, integer, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
-import { createdAt, id, organizationId } from "./_shared";
+import { bigint, check, date, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { createdAt, id, organizationId, type LocalizedText } from "./_shared";
 import { payments } from "./finance";
 import { patients } from "./patients";
 import { organizations, users } from "./platform";
@@ -66,5 +66,44 @@ export const paymentInstallmentReceipts = pgTable(
   (t) => [
     uniqueIndex("payment_installment_receipts_payment_uq").on(t.paymentId),
     index("payment_installment_receipts_installment_idx").on(t.organizationId, t.installmentId),
+  ],
+);
+
+export type PaymentScheduleAgreementSnapshot = {
+  clinicName: string;
+  patientName: string;
+  recordedByName: string;
+  planTitle: string;
+  versionNumber: number;
+  currency: string;
+  totalMinor: number;
+  installments: Array<{ number: number; dueDate: string; amountMinor: number }>;
+};
+
+/** Immutable patient signature over one exact schedule and its accepted estimate version. */
+export const paymentScheduleAgreements = pgTable(
+  "payment_schedule_agreements",
+  {
+    id: id(),
+    organizationId: organizationId().references(() => organizations.id),
+    scheduleId: uuid("schedule_id").notNull().references(() => paymentSchedules.id),
+    patientId: uuid("patient_id").notNull().references(() => patients.id),
+    planId: uuid("plan_id").notNull().references(() => treatmentPlans.id),
+    versionId: uuid("version_id").notNull().references(() => treatmentPlanVersions.id),
+    snapshot: jsonb("snapshot").$type<PaymentScheduleAgreementSnapshot>().notNull(),
+    termsSnapshot: jsonb("terms_snapshot").$type<LocalizedText>().notNull(),
+    language: text("language").notNull(),
+    signerName: text("signer_name").notNull(),
+    signerRelationship: text("signer_relationship"),
+    witnessName: text("witness_name"),
+    evidenceHash: text("evidence_hash").notNull(),
+    recordedByUserId: uuid("recorded_by_user_id").notNull().references(() => users.id),
+    signedAt: timestamp("signed_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    uniqueIndex("payment_schedule_agreements_schedule_uq").on(t.scheduleId),
+    index("payment_schedule_agreements_patient_idx").on(t.organizationId, t.patientId, t.signedAt),
+    check("payment_schedule_agreements_language_check", sql`${t.language} in ('fr', 'ar', 'bilingual')`),
+    check("payment_schedule_agreements_hash_check", sql`${t.evidenceHash} ~ '^[0-9a-f]{64}$'`),
   ],
 );

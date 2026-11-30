@@ -473,6 +473,20 @@ Pour un devis accepté, créez les échéances dont la somme correspond au total
 
 La fenêtre **Créer un échéancier** propose d’abord les formules du cabinet côte à côte : paiement comptant, ou acompte puis 3, 6, 10, 12, 18 ou 24 mensualités dans la limite des règles du cabinet. Chaque formule indique les montants exacts et la date du dernier paiement ; un clic remplit les échéances, que vous pouvez ensuite ajuster. Aucun frais ni intérêt n’est ajouté : chaque formule totalise exactement le montant du devis.
 
+### Faire signer l’accord de financement
+
+Après avoir vérifié les dates et les montants avec le patient, cliquez sur **Faire signer l’accord** dans le plan de traitement. Choisissez le français, l’arabe ou la version bilingue, puis :
+
+1. laissez le patient ou son représentant relire le texte et toutes les échéances affichées ;
+2. saisissez le nom exact du signataire ;
+3. précisez son lien avec le patient s’il s’agit d’un parent, tuteur ou représentant ;
+4. ajoutez le nom d’un témoin si nécessaire ;
+5. cochez la confirmation de lecture, puis cliquez sur **Signer et figer l’accord**.
+
+La signature fige le cabinet, le patient, la version du devis, le total, chaque date, chaque montant, le texte accepté, la langue et l’identité du membre de l’équipe qui l’a enregistrée. Une empreinte SHA-256 permet de vérifier cette preuve. Utilisez ensuite **Imprimer l’accord** pour remettre une copie papier ou PDF au patient.
+
+Un échéancier signé ne peut plus être remplacé. Les paiements restent des opérations séparées et doivent toujours avoir leur propre reçu. L’accord organise les dates de paiement ; il ne remplace ni le consentement aux soins ni une facture.
+
 ### Règles de financement du cabinet
 
 Dans **Paramètres > Financement des soins**, le propriétaire fixe l’**acompte minimum** (0 à 90 % du devis, quand il est payé en plusieurs fois) et la **durée maximale** (le dernier paiement tombe au plus tard 1 à 24 mois après la date du jour). La page montre un exemple pour un devis de 100 000 DA. Un échéancier qui ne respecte pas ces règles est refusé ; un paiement unique reste toujours possible. Les frais de financement ne sont pas proposés tant que les règles locales n’ont pas été validées.

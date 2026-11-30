@@ -5,12 +5,12 @@ import { getServicePickerData } from "@/features/catalog/server";
 import { composeMessage, resolveTemplates } from "@/features/follow-ups/compose";
 import { getFollowUps, getMessageContext, logPatientContact } from "@/features/follow-ups/server";
 import { createPatient } from "@/features/patients/server";
-import { createPaymentSchedule, getPlanPaymentSchedule, listPatientPaymentSchedules, PaymentScheduleError, updateFinancingRules } from "@/features/payment-plans/server";
+import { createPaymentSchedule, getPaymentScheduleAgreement, getPlanPaymentSchedule, listPatientPaymentSchedules, PaymentScheduleError, signPaymentScheduleAgreement, updateFinancingRules } from "@/features/payment-plans/server";
 import { createTreatmentPlan, decideTreatmentPlan, getTreatmentPlan, proposeTreatmentPlan } from "@/features/treatment-plans/server";
 import { addDays, addMonths, todayInZone } from "@/lib/dates";
 import { financingOptions } from "@/lib/financing";
 import { ForbiddenError } from "@/server/auth/context";
-import { paymentScheduleInstallments } from "@/server/db/schema";
+import { paymentScheduleAgreements, paymentScheduleInstallments } from "@/server/db/schema";
 import { withDbContext } from "@/server/db/tenant";
 import { contextFor, expectDbError, makeClinic } from "../support/factories";
 
@@ -102,6 +102,51 @@ describe("payment schedules for accepted estimates", () => {
     await expect(createPaymentSchedule(other.ctx, proposed.planId, [{ dueDate: other.today, amountMinor: proposed.total }]))
       .rejects.toMatchObject({ code: "planUnavailable" });
     expect(await getPlanPaymentSchedule(other.ctx, proposed.planId)).toBeNull();
+  });
+
+  it("freezes a signed financing agreement and isolates its evidence by clinic", async () => {
+    const f = await setup("Cabinet Accord Financement");
+    const first = Math.floor(f.total / 2);
+    await createPaymentSchedule(f.ctx, f.planId, [
+      { dueDate: f.today, amountMinor: first },
+      { dueDate: addMonths(f.today, 1), amountMinor: f.total - first },
+    ]);
+    const schedule = (await getPlanPaymentSchedule(f.ctx, f.planId))!;
+    await expect(signPaymentScheduleAgreement(contextFor(f.ctx, "receptionist"), schedule.id, { language: "fr", signerName: "Salima Échéance" }))
+      .rejects.toBeInstanceOf(ForbiddenError);
+    await expect(signPaymentScheduleAgreement(f.ctx, schedule.id, { language: "fr", signerName: " " }))
+      .rejects.toMatchObject({ code: "invalidAgreement" });
+
+    await signPaymentScheduleAgreement(f.ctx, schedule.id, {
+      language: "bilingual", signerName: "Salima Échéance", signerRelationship: null, witnessName: "Nadia Témoin",
+    });
+    const agreement = (await getPaymentScheduleAgreement(f.ctx, schedule.id))!;
+    expect(agreement).toMatchObject({
+      scheduleId: schedule.id, patientId: f.patientId, planId: f.planId, language: "bilingual",
+      signerName: "Salima Échéance", witnessName: "Nadia Témoin",
+      snapshot: { clinicName: "Cabinet Accord Financement", patientName: "Salima Échéance", totalMinor: f.total },
+    });
+    expect(agreement.snapshot.installments).toEqual([
+      { number: 1, dueDate: f.today, amountMinor: first },
+      { number: 2, dueDate: addMonths(f.today, 1), amountMinor: f.total - first },
+    ]);
+    expect(agreement.evidenceHash).toMatch(/^[0-9a-f]{64}$/);
+    await expect(signPaymentScheduleAgreement(f.ctx, schedule.id, { language: "fr", signerName: "Salima Échéance" }))
+      .rejects.toMatchObject({ code: "alreadySigned" });
+    await expect(createPaymentSchedule(f.ctx, f.planId, [{ dueDate: f.today, amountMinor: f.total }]))
+      .rejects.toMatchObject({ code: "cannotReplaceSigned" });
+
+    const other = await setup("Cabinet Accord Isolé");
+    expect(await getPaymentScheduleAgreement(other.ctx, schedule.id)).toBeNull();
+    await expect(signPaymentScheduleAgreement(other.ctx, schedule.id, { language: "fr", signerName: "Intrus" }))
+      .rejects.toMatchObject({ code: "scheduleUnavailable" });
+    await expectDbError(withDbContext({ organizationId: other.ctx.organizationId, userId: other.ctx.userId, actorType: "staff" }, (tx) =>
+      tx.insert(paymentScheduleAgreements).values({
+        organizationId: other.ctx.organizationId, scheduleId: schedule.id, patientId: f.patientId, planId: f.planId,
+        versionId: schedule.versionId, snapshot: agreement.snapshot, termsSnapshot: agreement.termsSnapshot,
+        language: "fr", signerName: "Intrus", signerRelationship: null, witnessName: null,
+        evidenceHash: "a".repeat(64), recordedByUserId: other.ctx.userId, signedAt: new Date(),
+      })), /schedule does not match/);
   });
 
   it("lists due and late installments in follow-ups with a ready reminder", async () => {

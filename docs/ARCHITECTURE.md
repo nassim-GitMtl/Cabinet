@@ -463,7 +463,7 @@ never summed. "Paid to date" is as of generation time.
 - Shared addresses use `publicOrigin()`: `PUBLIC_APP_URL` when set, else the current host, flagged "local only" for
   `.local`, private IPs and localhost. QR codes are vector SVG generated server-side (`qrcode`), no external service.
 
-## Payment schedules (`src/features/payment-plans`, migrations 0037–0038)
+## Payment schedules (`src/features/payment-plans`, migrations 0037 and 0068)
 
 - A schedule belongs to one exact accepted estimate version and is append-only; changing it inserts a new schedule that
   supersedes the current one (allowed only before any receipt). Installment amounts must add up to the estimate total
@@ -476,9 +476,18 @@ never summed. "Paid to date" is as of generation time.
   that add up exactly to the estimate; `createPaymentSchedule` re-reads the rules from the database in its transaction
   and refuses a split schedule whose first payment is below the minimum deposit or whose last date is beyond the
   duration (a single payment is always allowed). No fee or interest exists until local rules are validated.
-- Pitfalls met here: in PL/pgSQL never name a variable like a table alias used in the same query; `SELECT … FOR SHARE` needs
-  UPDATE privilege, so append-only tables are serialized with `pg_advisory_xact_lock` instead; Server Components cannot pass
-  functions to client components (wrap `DialogButton` render functions in a client component).
+- A financing agreement belongs one-to-one to the current schedule. It freezes the clinic and patient names, accepted
+  estimate version, currency, total, every installment, exact FR/AR terms, chosen document language, signer,
+  representative relationship, optional witness, recording staff member, signing time and a SHA-256 evidence hash.
+  Agreements are append-only and tenant-scoped. Signing or receiving any installment prevents schedule replacement;
+  the agreement never substitutes for clinical consent, invoices or payment receipts. The print route reads only this
+  frozen snapshot, so later name or estimate edits cannot rewrite what was signed.
+- Schedule creation and signing share a plan-scoped PostgreSQL advisory lock. Database triggers repeat the exact
+  schedule/snapshot and actor checks, so concurrent or direct inserts cannot sign a superseded schedule or replace a
+  signed one.
+- Pitfalls met here: in PL/pgSQL never name a variable like a table alias used in the same query; application-side row
+  locking needs UPDATE privilege, so append-only tables are serialized with `pg_advisory_xact_lock` instead; Server
+  Components cannot pass functions to client components (wrap `DialogButton` render functions in a client component).
 
 ## Clinic identity and issuer details (`src/features/clinic-identity`, migration 0039)
 

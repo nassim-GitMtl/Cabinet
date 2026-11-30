@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { CalendarClockIcon, CheckCircle2Icon, ExternalLinkIcon, MessageCircleIcon, PencilIcon, PrinterIcon } from "lucide-react";
+import { CalendarClockIcon, CheckCircle2Icon, ExternalLinkIcon, FileCheck2Icon, MessageCircleIcon, PencilIcon, PrinterIcon } from "lucide-react";
 import { PageHeader, ForbiddenState } from "@/components/app/page-header";
 import { ButtonLink } from "@/components/button-link";
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +11,8 @@ import { getProcedureEntrySupport } from "@/features/procedures/server";
 import { pageFormat } from "@/features/billing/page-format";
 import { ReceivePaymentButton } from "@/features/billing/components/billing-dialogs";
 import { ScheduleDialog } from "@/features/payment-plans/components/schedule-form";
-import { financingRules, getPlanPaymentSchedule } from "@/features/payment-plans/server";
+import { PaymentAgreementDialog } from "@/features/payment-plans/components/agreement-form";
+import { financingRules, getPaymentScheduleAgreement, getPlanPaymentSchedule } from "@/features/payment-plans/server";
 import { whatsappUrl } from "@/features/follow-ups/messages";
 import { publicOrigin } from "@/features/public-page/origin";
 import { ConvertItemForm, DecisionForms, ProposePlanForm } from "@/features/treatment-plans/components/treatment-plan-actions";
@@ -27,6 +28,7 @@ export default async function TreatmentPlanPage({ params }: { params: Promise<{ 
   const [plan, patient, fmt, originData] = await Promise.all([getTreatmentPlan(ctx, planId), getPatient(ctx, id), pageFormat(ctx), publicOrigin()]);
   if (!plan || !patient || plan.patientId !== id) notFound();
   const schedule = ["accepted", "completed"].includes(plan.status) ? await getPlanPaymentSchedule(ctx, planId) : null;
+  const agreement = schedule ? await getPaymentScheduleAgreement(ctx, schedule.id) : null;
   const canConvert = can(ctx, "treatment_plan.convert") && can(ctx, "clinical.write") && plan.status === "accepted";
   const support = canConvert ? await getProcedureEntrySupport(ctx) : null;
   const providers = support?.providers.map((row) => ({ id: row.id, name: [row.title, row.displayName].filter(Boolean).join(" ") })) ?? [];
@@ -71,9 +73,19 @@ export default async function TreatmentPlanPage({ params }: { params: Promise<{ 
         {plan.status === "proposed" && can(ctx, "treatment_plan.accept") ? <section className="rounded-2xl border bg-card p-4"><h2 className="mb-1 font-semibold">{t("treatmentPlans.recordDecision")}</h2><p className="mb-3 text-sm text-muted-foreground">{t("treatmentPlans.decisionHint")}</p><DecisionForms planId={planId} expectedVersion={plan.version} /></section> : null}
         {["accepted", "completed"].includes(plan.status) ? <section className="rounded-2xl border bg-card p-4 sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="flex items-center gap-2 font-semibold"><CalendarClockIcon className="size-4 text-primary" aria-hidden />{t("paymentPlans.title")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("paymentPlans.description")}</p></div>
-            {can(ctx, "treatment_plan.manage") && (!schedule || schedule.installments.every((x) => x.paidMinor === 0)) ? <ScheduleDialog label={t(schedule ? "paymentPlans.replace" : "paymentPlans.create")} title={t(schedule ? "paymentPlans.replaceTitle" : "paymentPlans.createTitle")} description={t("paymentPlans.formHint")}
-              planId={planId} patientId={id} totalMinor={plan.totalMinor} currency={plan.currency} symbol={fmt.symbol} today={todayInZone(ctx.organization.timezone)} replacing={Boolean(schedule)} rules={financingRules(ctx)} /> : null}
+            <div className="flex flex-wrap gap-2">
+              {can(ctx, "treatment_plan.manage") && (!schedule || (!agreement && schedule.installments.every((x) => x.paidMinor === 0))) ? <ScheduleDialog label={t(schedule ? "paymentPlans.replace" : "paymentPlans.create")} title={t(schedule ? "paymentPlans.replaceTitle" : "paymentPlans.createTitle")} description={t("paymentPlans.formHint")}
+                planId={planId} patientId={id} totalMinor={plan.totalMinor} currency={plan.currency} symbol={fmt.symbol} today={todayInZone(ctx.organization.timezone)} replacing={Boolean(schedule)} rules={financingRules(ctx)} /> : null}
+              {schedule && !agreement && can(ctx, "treatment_plan.manage") ? <PaymentAgreementDialog scheduleId={schedule.id} patientId={id} planId={planId}
+                defaultSignerName={patientDisplayName(patient.patient)} label={t("paymentPlans.agreement.open")}
+                title={t("paymentPlans.agreement.title")} description={t("paymentPlans.agreement.description")} /> : null}
+              {agreement ? <ButtonLink href={`/print/payment-agreements/${schedule!.id}`} target="_blank" variant="outline"><PrinterIcon aria-hidden />{t("paymentPlans.agreement.print")}</ButtonLink> : null}
+            </div>
           </div>
+          {agreement ? <div className="mt-4 flex flex-wrap items-start gap-3 border-y py-3 text-sm">
+            <FileCheck2Icon className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
+            <div className="min-w-0 flex-1"><p className="font-medium">{t("paymentPlans.agreement.signed")}</p><p className="text-muted-foreground">{t("paymentPlans.agreement.signedMeta", { name: agreement.signerName, date: formatDateTime(agreement.signedAt, ctx.organization.timezone), language: t(`paymentPlans.agreement.languages.${agreement.language}`) })}</p></div>
+          </div> : schedule ? <p className="mt-4 border-y py-3 text-sm text-muted-foreground">{t(schedule.installments.some((item) => item.paidMinor > 0) ? "paymentPlans.agreement.unsignedPaidHint" : "paymentPlans.agreement.unsignedHint")}</p> : null}
           {schedule ? <ol className="mt-4 divide-y rounded-xl border">{schedule.installments.map((item) => {
             const paid = item.remainingMinor === 0; const overdue = !paid && item.dueDate < todayInZone(ctx.organization.timezone);
             return <li key={item.id} className="flex flex-wrap items-center gap-3 p-3"><span className="min-w-0 flex-1"><span className="block font-medium">{t("paymentPlans.installment", { number: item.number })}</span><span className="text-xs text-muted-foreground">{formatDateOnly(item.dueDate)}</span></span><span className="text-end"><span className="block font-semibold tabular">{fmt.money(item.amountMinor, schedule.currency)}</span><Badge variant={overdue ? "destructive" : "secondary"}>{t(`paymentPlans.status.${paid ? "paid" : item.paidMinor ? "partial" : overdue ? "overdue" : "upcoming"}`)}</Badge></span>

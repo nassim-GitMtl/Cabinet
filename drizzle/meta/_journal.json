@@ -477,6 +477,13 @@
       "when": 1796049787928,
       "tag": "0067_subscription_control",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1796070481163,
+      "tag": "0068_payment_schedule_agreements",
+      "breakpoints": true
     }
   ]
 }

@@ -4,7 +4,20 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-11-30 by Claude (session 81 — treatment financing: options and clinic rules).
+Last updated: 2026-11-30 by Codex (session 82 — immutable financing agreements).
+
+Session 82 (Codex): continued next step 10, **treatment financing**, with an immutable agreement tied to the exact
+current payment schedule. Staff can review and record the patient or representative's acceptance in French, Arabic or
+bilingual form, including the signer's relationship and an optional witness; the frozen clinic/patient/estimate names,
+version, total, currency, every installment, exact terms, language, staff actor and signing time produce a SHA-256
+evidence hash and a printable patient copy. Signing or receiving any installment now prevents schedule replacement.
+Migration 0068 makes agreements tenant-scoped and append-only, repeats snapshot/actor/current-schedule checks in database
+triggers, and uses a plan-scoped advisory lock to close concurrent replacement/signing races. Cross-clinic access and
+append-only grants are covered. `/unslop` keeps the signing dialog and print page documentary rather than promotional;
+the dialog was browser-checked in French and bilingual mode without signing demo data. Verification: 304/304 tests,
+typecheck, repository-wide lint and schema-drift check pass; the supported Webpack production build is green for all 58
+pages. The required Turbopack build still reaches the documented runner-only `print.css.css` worker-port `EPERM`,
+normally and after escalation.
 
 Session 81 (Claude): first slice of next step 10, **treatment financing**. Clinic rules in Settings → Financement des
 soins (minimum deposit %, longest duration in months; audited `financing.rules_updated`, `org.settings.manage`), a
@@ -1124,9 +1137,10 @@ for it is complete.
    evidence/audit export.
 10. [ ] **Treatment financing.** Existing: accepted estimates, internal installment schedules, deposits and installment
     receipts/reminders, financing options compared side by side within clinic rules (minimum deposit, longest duration;
-    enforced server-side; session 81). Remaining: financing fees only once local rules are validated, financing agreement
-    and consent, plan status and delinquency workflow, patient portal view/payment-provider boundary, and an adapter for
-    external lenders without inventing an approval or exposing clinical data.
+    enforced server-side; session 81), plus an immutable FR/AR/bilingual financing agreement with signer, representative,
+    optional witness, frozen schedule, evidence hash and printable patient copy (session 82). Remaining: plan status and
+    delinquency workflow, patient portal view/payment-provider boundary, financing fees only once local rules are
+    validated, and an adapter for external lenders without inventing an approval or exposing clinical data.
 11. [ ] **Profitability analytics.** Existing: monthly budget versus real net invoices, collections, expenses and
     honoraria, plus an explicitly non-accounting management balance; approved partner distributions are a separate
     immutable workflow. Remaining: contribution-margin reporting from invoice, collection, honorarium, laboratory and
