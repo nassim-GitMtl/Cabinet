@@ -453,6 +453,16 @@
       "patient_journey_access_granted": "تفعيل المسار من طرف المريض",
       "patient_journey_access_revoked": "إخفاء المسار من طرف المريض",
       "patient_journey_file_viewed": "اطلاع المريض على صورة من المسار",
+      "patient_form_template_drafted": "إنشاء إصدار استمارة",
+      "patient_form_template_published": "نشر إصدار استمارة",
+      "patient_form_assigned": "تعيين استمارة للمريض",
+      "patient_form_correction_assigned": "تعيين تصحيح استمارة",
+      "patient_form_assignment_cancelled": "إلغاء تعيين استمارة",
+      "patient_form_tablet_session_created": "إنشاء رابط الجهاز اللوحي للاستمارة",
+      "patient_form_completed": "إكمال استمارة المريض",
+      "patient_form_staff_signed": "توقيع الفريق على الاستمارة",
+      "patient_form_withdrawn": "سحب الموافقة",
+      "patient_form_evidence_viewed": "الاطلاع على دليل الاستمارة",
       "appointment_booked": "حجز موعد",
       "appointment_cancelled": "إلغاء موعد",
       "appointment_confirmation": "تغيير تأكيد الموعد",
@@ -3591,5 +3601,20 @@
     },
     "creditNote": "سيُخصم {days} يومًا من تجديدك القادم.",
     "cloudOnly": "تُدار التوصيات من النسخة الإلكترونية للبرنامج."
+  },
+  "forms": {
+    "title": "استمارات المرضى والموافقات", "shortTitle": "الاستمارات", "subtitle": "أنشئ نماذج متعددة اللغات، وعيّنها لمريض، واحفظ كل توقيع كدليل غير قابل للتعديل.", "back": "الإعدادات",
+    "category": { "label": "النوع", "medical_history": "السوابق الطبية", "intake": "الاستقبال", "clinical": "سريري", "consent": "موافقة" },
+    "values": { "yes": "نعم", "no": "لا", "unknown": "لا أعرف", "declined": "أفضل عدم الإجابة" },
+    "template": { "newVersion": "إصدار جديد", "newVersionHint": "يبقى الإصدار المنشور دون تغيير إلى أن تُنشر هذه الصياغة الجديدة.", "identity": "هوية النموذج", "identityHint": "الفرنسية مطلوبة. تبقى الترجمتان الإنجليزية والعربية مرتبطتين بالإصدار نفسه.", "titleFr": "العنوان بالفرنسية", "titleEn": "العنوان بالإنجليزية", "titleAr": "العنوان بالعربية", "descriptionFr": "السياق بالفرنسية", "descriptionEn": "السياق بالإنجليزية", "descriptionAr": "السياق بالعربية", "consentHeading": "النص الدقيق المعروض قبل التوقيع", "consentFr": "الموافقة بالفرنسية", "consentEn": "الموافقة بالإنجليزية", "consentAr": "الموافقة بالعربية", "fields": "الحقول", "fieldsHint": "يبقى كل معرّف ثابتًا حتى تظل الإجابات قابلة للمقارنة بين الإصدارات.", "addField": "إضافة حقل", "fieldNumber": "الحقل {number}", "removeField": "حذف الحقل", "fieldId": "المعرّف", "fieldType": "الإجابة", "labelFr": "السؤال بالفرنسية", "labelEn": "السؤال بالإنجليزية", "labelAr": "السؤال بالعربية", "detailFr": "التفاصيل عند الإجابة بنعم بالفرنسية", "detailEn": "التفاصيل عند الإجابة بنعم بالإنجليزية", "detailAr": "التفاصيل عند الإجابة بنعم بالعربية", "yesNo": "نعم أو لا", "freeText": "نص حر", "saveHint": "ينشئ الحفظ إصدارًا غير قابل للتعديل. يجب أن ينشره ممارس قبل تعيينه.", "save": "حفظ الإصدار", "saved": "تم حفظ مسودة الإصدار", "publish": "نشر" },
+    "library": { "template": "النموذج", "activity": "الاستخدام", "state": "الحالة", "newVersion": "إصدار جديد", "version": "الإصدار {number}", "counts": "{assigned} قيد الإنجاز · {completed} مكتملة", "published": "منشور", "empty": "لم يُنشأ أي نموذج قابل لإعادة الاستخدام" },
+    "patient": { "title": "الاستمارات", "shortTitle": "الاستمارات", "subtitle": "التعيينات والتوقيعات والأدلة الخاصة بـ {name}", "back": "ملف المريض", "pending": "قيد الإكمال", "pendingHint": "يستخدم كل تعيين إصدارًا محددًا من النموذج", "documents": "الوثائق المكتملة", "documentsHint": "لا تُعدّل الإجابات الموقعة؛ ينشئ كل تصحيح وثيقة جديدة", "assignedBy": "عيّنه {name} في {date}", "due": "يُستكمل قبل {date}", "signatures": "{count, plural, =0 {دون توقيع} =1 {توقيع واحد} other {# توقيعات}}", "noPending": "لا توجد استمارة معلقة", "noDocuments": "لا توجد استمارة مكتملة", "cancelledCount": "{count, plural, =1 {يُحتفظ بتعيين ملغى واحد في السجل} other {يُحتفظ بـ # تعيينات ملغاة في السجل}}" },
+    "assignment": { "heading": "تعيين جديد", "headingHint": "يمكن للمريض الإجابة هنا أو على جهاز لوحي عبر رابط مؤقت", "template": "النموذج المنشور", "chooseTemplate": "اختر نموذجًا", "dueDate": "الأجل", "note": "ملاحظة للفريق", "assign": "تعيين", "saved": "تم تعيين الاستمارة", "noTemplates": "انشر نموذجًا أولًا من الإعدادات ← الاستمارات", "tablet": "رابط الجهاز اللوحي", "openTablet": "فتح الاستمارة", "fillHere": "الإكمال هنا", "cancel": "إلغاء التعيين", "cancelReason": "السبب", "confirmCancel": "تأكيد الإلغاء" },
+    "completion": { "title": "إكمال استمارة", "tabletTitle": "استمارة المريض", "back": "العودة إلى الاستمارات", "consentTitle": "نص الموافقة", "patientSigner": "الاسم الكامل للمريض أو الممثل", "witnessSigner": "الاسم الكامل للشاهد", "typedSignature": "يمثل الاسم المكتوب التوقيع الإلكتروني لهذا الإصدار", "witnessOptional": "اختياري؛ ينشئ دليلًا مستقلًا", "acknowledgement": "أؤكد أنني راجعت الإجابات وفهمت أن الإرسال ينشئ وثيقة غير قابلة للتعديل. يكون أي تغيير لاحق تصحيحًا مستقلًا.", "submit": "التوقيع والحفظ", "saved": "تم حفظ الوثيقة", "savedHint": "تم حفظ الدليل والتوقيعات. يمكنك إغلاق هذه الصفحة.", "privacy": "هذا الرابط مؤقت ويُستخدم مرة واحدة ولا يتيح الوصول إلى أي جزء آخر من ملف المريض." },
+    "source": { "staff_entered": "أُدخل في العيادة", "patient_portal": "بوابة المريض", "patient_tablet": "جهاز المريض اللوحي" },
+    "signatureRole": { "patient": "المريض أو الممثل", "staff": "عضو الفريق", "witness": "الشاهد" },
+    "evidence": { "documentTitle": "وثيقة موقعة", "patient": "المريض", "completedAt": "اكتملت في", "field": "السؤال", "answer": "الإجابة", "unanswered": "دون إجابة", "signatures": "التوقيعات", "noSignatures": "لا يوجد توقيع", "responseHash": "بصمة الوثيقة", "immutableNotice": "تمثل هذه النسخة استجابة غير قابلة للتعديل. تبقى عمليات السحب والتصحيح مرتبطة بالوثيقة الأصلية.", "printPdf": "ملف PDF موقع", "export": "تصدير الدليل", "staffSign": "التوقيع باسم {name}", "signed": "تمت إضافة التوقيع" },
+    "workflow": { "correct": "إنشاء تصحيح", "correctionNote": "السبب أو التوضيح", "startCorrection": "تعيين التصحيح", "correctionPending": "تصحيح لوثيقة سابقة", "withdraw": "سحب الموافقة", "withdrawReason": "سبب السحب", "confirmWithdraw": "تأكيد السحب", "withdrawn": "تم سحب الموافقة", "corrected": "استُبدلت الوثيقة بتصحيح موقع" },
+    "errors": { "invalid": "تحقق من حقول الاستمارة", "fieldId": "استخدم أحرفًا لاتينية صغيرة وأرقامًا وشرطة سفلية", "fieldsRequired": "أضف حقلًا واحدًا على الأقل", "tooManyFields": "لا يمكن أن يتجاوز النموذج 50 حقلًا", "duplicateField": "يجب أن يكون كل معرّف فريدًا", "textDetail": "لا يمكن لحقل نصي أن يحتوي على تفاصيل عند الإجابة بنعم", "consentRequired": "نص الموافقة بالفرنسية مطلوب", "templateNotFound": "النموذج غير موجود", "versionNotDraft": "هذا الإصدار منشور بالفعل", "patientNotFound": "المريض غير موجود", "templateNotPublished": "يجب نشر النموذج", "responseNotFound": "الوثيقة غير موجودة", "alreadyCorrected": "يوجد تصحيح بالفعل", "assignmentNotFound": "التعيين غير موجود", "assignmentClosed": "هذا التعيين مغلق بالفعل", "empty": "أجب عن سؤال واحد على الأقل", "patientSignatureRequired": "توقيع المريض أو الممثل مطلوب", "tabletExpired": "انتهت صلاحية الرابط أو استُخدم من قبل", "staffNameMismatch": "يجب أن يطابق اسم التوقيع الحساب المتصل", "alreadySigned": "هذا التوقيع موجود بالفعل", "eventExists": "سُجل هذا الإجراء من قبل", "acknowledgementRequired": "أكد المراجعة قبل الإرسال" }
   }
 }

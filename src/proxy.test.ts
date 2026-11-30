@@ -12,4 +12,12 @@ describe("public home proxy", () => {
     expect(dashboard.status).toBe(307);
     expect(dashboard.headers.get("location")).toBe("https://cuspide.example/login");
   });
+
+  it("keeps one-time tablet handoffs public", () => {
+    for (const pathname of ["/forms/tablet/form-token", "/health/tablet/health-token"]) {
+      const response = proxy(new NextRequest(`https://cuspide.example${pathname}`));
+      expect(response.status).toBe(200);
+      expect(response.headers.get("x-middleware-next")).toBe("1");
+    }
+  });
 });

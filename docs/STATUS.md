@@ -4,7 +4,23 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-11-30 by Codex (session 77 — public product home).
+Last updated: 2026-11-30 by Codex (session 78 — patient forms and digital consent).
+
+Session 78 (Codex): completed **patient forms and digital consent** end to end. Clinics can create reusable admission,
+clinical and consent templates with exact FR/EN/AR wording, stable field identifiers and immutable version history; a
+separate clinical approval publishes a version before assignment. A patient record now tracks assigned, completed and
+cancelled forms; completion runs at the staff desk or through a hashed, 30-minute, single-use tablet handoff. Consent
+documents require the patient's typed signature and can carry witness and staff signatures, each append-only with its
+statement, time, language and evidence hash. Corrections create a linked replacement instead of rewriting the original,
+withdrawals append a reasoned event, and the same frozen document can be printed/saved as PDF or downloaded as structured
+evidence with content/signature hashes. Migration 0066 adds tenant guards, forward-only assignment workflow, immutable
+responses/signatures/events, RLS, no-delete grants and cross-clinic coverage. `/unslop` keeps the workflow documentary:
+one quiet assignment-to-signature-to-evidence record, exact wording and version numbers instead of generic cards. The
+French guide and architecture invariants are updated. Browser-checked the empty template library and builder in French
+and mirrored Arabic RTL at compact width; the check caught and fixed a Next.js 16 server-action export error before
+release. Verification: 293/293 tests, typecheck and repository-wide lint pass; Drizzle reports no schema drift and the
+supported Webpack production build is green for all 57 pages. The required Turbopack build still reaches the documented
+runner-only `print.css.css` worker-port `EPERM`, normally and after escalation.
 
 Session 77 (Codex): completed the **public Cuspide home page**. `/` is now an unauthenticated, indexable product page
 instead of redirecting directly to the staff application; `/login` and every staff route remain protected, with a unit
@@ -1071,10 +1087,10 @@ for it is complete.
    and slots refilled in reports.
 8. [x] **Public home page.** Features that exist today (no invented claims), a translated privacy-safe product preview
    of the demo agenda and patient record, FAQ, FR/AR/EN and link to `/essai`; replaces landing directly on the login form.
-9. [ ] **Patient forms and digital consent.** Existing: versioned medical questionnaire through staff, tablet and portal;
-   exact patient-controlled inter-clinic sharing consent. Remaining: multilingual form builder, reusable intake/clinical
-   templates, assignment and completion tracking, immutable consent documents, patient/staff/witness signatures,
-   withdrawal/correction workflow, signed PDF and evidence/audit export.
+9. [x] **Patient forms and digital consent.** Versioned medical questionnaires and explicit inter-clinic sharing remain;
+   reusable multilingual admission/clinical/consent templates now add assignment and completion tracking, immutable
+   patient/staff/witness signatures, linked correction and withdrawal events, signed print/PDF output and structured
+   evidence/audit export.
 10. [ ] **Treatment financing.** Existing: accepted estimates, internal installment schedules, deposits and installment
     receipts/reminders. Remaining: compare financing options, configurable deposits/fees within validated local rules,
     financing agreement and consent, plan status and delinquency workflow, patient portal view/payment-provider boundary,

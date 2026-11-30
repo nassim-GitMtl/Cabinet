@@ -349,6 +349,49 @@ Dans l’onglet **Santé** :
 
 Un lien tablette est temporaire, utilisable une seule fois et limité au questionnaire du patient. Les modèles de questionnaire sont gérés dans **Paramètres > Questionnaire médical** et doivent être approuvés avant utilisation.
 
+## Formulaires patient et consentement numérique
+
+Les formulaires généraux complètent le questionnaire médical. Ils servent à préparer une admission, recueillir une
+information clinique structurée ou faire signer un consentement dont le texte doit rester exactement traçable.
+
+### Créer et publier un modèle
+
+1. Ouvrez **Paramètres > Formulaires patient**.
+2. Choisissez **Admission**, **Clinique** ou **Consentement**.
+3. Rédigez le titre, le contexte et chaque champ en français. Ajoutez les versions anglaise et arabe lorsque le cabinet
+   les utilise. Pour un consentement, saisissez aussi le texte exact présenté avant la signature.
+4. Donnez à chaque champ un identifiant stable, puis choisissez une réponse oui/non ou un texte libre.
+5. Enregistrez la version. Elle reste en brouillon et ne peut pas encore être affectée.
+6. Une personne autorisée vérifie le texte puis clique sur **Publier**.
+
+Un modèle publié n’est jamais réécrit. Pour modifier son contenu, utilisez **Nouvelle version** : l’ancienne version reste
+attachée aux documents déjà complétés jusqu’à la publication de la nouvelle rédaction.
+
+### Affecter et faire compléter un formulaire
+
+1. Ouvrez le dossier du patient, puis **Formulaires**.
+2. Choisissez un modèle publié, une échéance facultative et une note interne, puis affectez-le.
+3. Faites-le compléter directement par le personnel, ou créez un lien tablette. Le lien expire après 30 minutes, ne montre
+   que ce formulaire et ne fonctionne qu’une fois.
+4. Pour un consentement, le patient saisit son nom et confirme la déclaration. Le témoin est facultatif. Une personne
+   disposant du droit de signature clinique ajoute ensuite la signature du personnel si le protocole du cabinet l’exige.
+
+Le tableau du patient distingue les formulaires à faire, terminés et annulés. Une affectation encore ouverte peut être
+annulée avec un motif; un document déjà complété ne peut pas être effacé ni remis en brouillon.
+
+### Corriger, retirer et fournir la preuve
+
+- **Corriger** crée une nouvelle affectation reliée au document d’origine. Lorsque la correction est complétée, les deux
+  versions restent visibles avec leur lien; l’original n’est pas modifié.
+- **Retirer** ajoute la date, l’auteur et le motif du retrait. Les signatures et le contenu historique sont conservés.
+- **Imprimer** ouvre le document signé dans une mise en page prévue pour l’impression ou l’enregistrement en PDF.
+- **Exporter la preuve** télécharge le contenu structuré, la version exacte du modèle, les signatures, les événements et
+  les empreintes SHA-256. Utilisez cet export pour un contrôle ou une demande de preuve, sans le modifier.
+
+Les noms saisis constituent une signature électronique simple interne au logiciel; le cabinet doit confirmer que ce mode
+de consentement répond aux règles applicables à l’acte et au pays. Pour une exigence supérieure, conservez aussi la preuve
+d’identité ou la procédure externe imposée par le cabinet.
+
 ## Ajouter un acte réalisé
 
 Depuis le dossier patient, cliquez sur **Ajouter un acte**.
@@ -1098,9 +1141,8 @@ Les fonctions suivantes appartiennent à la feuille de route et ne doivent pas �
 | --- | --- |
 | Accès et portail | Accès Internet au serveur local sans configuration sécurisée, paiement en ligne, accès familial ou tuteur |
 | Communication | Envoi automatique par SMS et campagnes marketing avec gestion du consentement ; les rappels WhatsApp automatiques existent déjà selon module |
-| Clinique | Signature électronique du consentement, dossier parodontal graphique, dents temporaires, annotations et mesures d’images, visualiseur DICOM spécialisé |
+| Clinique | Dossier parodontal graphique, dents temporaires, annotations et mesures d’images, visualiseur DICOM spécialisé ; les formulaires et consentements signés simples sont disponibles |
 | Financement | Demande de financement à un organisme externe et paiement en ligne ; les devis, échéanciers et acomptes internes existent déjà |
-| Formulaires | Créateur général de formulaires patient ; le questionnaire médical versionné existe déjà |
 | Opérations | Suivi complet des travaux de laboratoire, maintenance des équipements, pièces jointes et récurrence des dépenses |
 | Finance avancée | Facturation familiale, facturation à un tiers et analyse détaillée de rentabilité par fauteuil, traitement ou site ; le budget mensuel et les distributions approuvées entre associés sont déjà disponibles |
 | Entreprise | Entités juridiques multiples, consolidation financière inter-cabinets, API publique et intégrations FHIR ; le mode multi-sites opérationnel existe déjà selon module |

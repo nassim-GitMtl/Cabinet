@@ -14,7 +14,7 @@ import { addDays, parseDateOnly, zonedToUtc } from "@/lib/dates";
 export const ACTIVITY_CATEGORIES = {
   patients: ["patient.", "patient_import.", "patient_portal.", "patient_journey.", "shared_profile.", "reminders."],
   agenda: ["appointment.", "appointment_type.", "booking_link.", "booking_request.", "chair.", "time_off.", "working_hours."],
-  clinical: ["clinical_note.", "clinical_file.", "odontogram.", "performed_procedure.", "treatment_plan.", "health_history.", "questionnaire."],
+  clinical: ["clinical_note.", "clinical_file.", "odontogram.", "performed_procedure.", "treatment_plan.", "health_history.", "questionnaire.", "patient_form."],
   billing: ["invoice.", "payment.", "payment_schedule.", "credit_note.", "cash.", "expense.", "honorarium.", "finance.", "report."],
   stock: ["inventory.", "sterilization."],
   settings: ["org.", "organization.", "role.", "staff.", "catalog.", "sync.", "platform.", "site."],

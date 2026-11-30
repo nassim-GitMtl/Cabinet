@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { HeartPulseIcon, HistoryIcon, StethoscopeIcon } from "lucide-react";
-import { ArrowLeftIcon, CalendarIcon, FileTextIcon, InfoIcon, MailIcon, PencilIcon, PhoneIcon, PlusIcon, ShieldAlertIcon, ShieldCheckIcon, TriangleAlertIcon } from "lucide-react";
+import { ArrowLeftIcon, CalendarIcon, ClipboardSignatureIcon, FileTextIcon, InfoIcon, MailIcon, PencilIcon, PhoneIcon, PlusIcon, ShieldAlertIcon, ShieldCheckIcon, TriangleAlertIcon } from "lucide-react";
 import { ForbiddenState } from "@/components/app/page-header";
 import { ButtonLink } from "@/components/button-link";
 import { Badge } from "@/components/ui/badge";
@@ -147,6 +147,12 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
             <ButtonLink href={`/patients/${p.id}/procedures/new`} variant="outline" size="sm">
               <PlusIcon aria-hidden />
               {t("procedures.add")}
+            </ButtonLink>
+          ) : null}
+          {can(ctx, "clinical.read") ? (
+            <ButtonLink href={`/patients/${p.id}/forms`} variant="outline" size="sm">
+              <ClipboardSignatureIcon aria-hidden />
+              {t("forms.patient.shortTitle")}
             </ButtonLink>
           ) : null}
           {can(ctx, "invoice.create") ? (

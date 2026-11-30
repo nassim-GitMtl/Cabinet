@@ -303,6 +303,29 @@ never summed. "Paid to date" is as of generation time.
 - No inference: alerts are created only by a clinician from an answer (`promoteToAlertAction`, label built server-side).
 - The starter questionnaire is generic wording flagged "to be approved by a clinician" until approved.
 
+## Patient forms and digital consent (`src/features/forms`, migration 0066)
+
+- Intake, clinical and consent templates reuse the immutable `questionnaire_versions` model. Each version carries one
+  stable template key, a category, exact FR/EN/AR wording and stable field identifiers. Saving creates a draft; a
+  separate `questionnaire.approve` action publishes it and retires the former current version without changing any
+  historical document.
+- `questionnaire_assignments` is the work queue for one patient and one published version. Its only terminal transitions
+  are `assigned → completed | cancelled`; a correction creates a new assignment linked to the original response. Staff
+  completion requires `clinical.write`. A tablet handoff is a random 256-bit token stored only as a hash, expires after
+  30 minutes and can complete exactly its assigned form once.
+- A completed response freezes the exact answers, language, template version and a SHA-256 content hash. Consent
+  templates require a typed patient signature; optional witness and later staff signatures are append-only records with
+  their exact acknowledgement statement, time, language and independent evidence hash. The database prevents updates or
+  deletes to responses, signatures and response events.
+- Withdrawal never deletes the signed document. It appends a reasoned `withdrawn` event. Correction preserves the old
+  document and appends a `corrected` event only when its replacement is completed. The printable document and JSON
+  evidence export are therefore projections of the same versioned response, signatures, events and hashes—not mutable
+  copies.
+- All staff reads and writes run through tenant context and explicit permission keys (`questionnaire.manage`,
+  `questionnaire.approve`, `clinical.read`, `clinical.write`, `clinical.sign`). Same-tenant triggers guard patient,
+  version, assignment and response references; RLS and integration tests reject cross-clinic access. The public tablet
+  lookup is the only narrow `SECURITY DEFINER` boundary and returns no unrelated patient or clinic data.
+
 ## Inventory (`src/features/inventory`, migrations 0024–0028)
 
 - `inventory_items` is the tenant catalog; stock is never stored as a mutable total. The balance is always derived from
