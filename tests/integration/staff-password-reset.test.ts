@@ -96,7 +96,7 @@ describe("staff password reset", () => {
 
     const third = await createStaffPasswordReset(owner, staff.membershipId, { resetMfa: false });
     const roleId = (await getAccessSettings(owner)).staff.find((s) => s.userId === staff.userId)!.roleId;
-    await updateMembership(owner, staff.membershipId, roleId, "deactivated");
+    await updateMembership(owner, staff.membershipId, [roleId], "deactivated");
     await expect(resetStaffPassword(third.token, "third-password-000")).rejects.toThrow("resetUnavailable");
     await expect(createStaffPasswordReset(owner, staff.membershipId, { resetMfa: false })).rejects.toMatchObject({ code: "memberUnavailable" });
 

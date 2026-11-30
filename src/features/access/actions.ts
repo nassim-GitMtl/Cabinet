@@ -46,9 +46,12 @@ export async function updateRoleAction(roleId: string, _state: ActionState, form
 
 export async function updateMembershipAction(membershipId: string, _state: ActionState, formData: FormData): Promise<ActionState> {
   const ctx = await requireClinicContext(); const values = formValues(formData);
-  const parsed = z.object({ roleId: z.uuid(), status: z.enum(["active", "deactivated"]) }).safeParse(values);
-  if (!parsed.success) return { error: "fixErrors", fieldErrors: fieldErrorsOf(parsed.error), values };
-  try { await updateMembership(ctx, membershipId, parsed.data.roleId, parsed.data.status); revalidatePath("/settings/team"); return { ok: true }; } catch (error) { return mapped(error, values); }
+  const parsed = z.object({ roleIds: z.array(z.uuid()).min(1), status: z.enum(["active", "deactivated"]) }).safeParse({
+    roleIds: formData.getAll("roleIds"),
+    status: formData.get("status"),
+  });
+  if (!parsed.success) return { error: "roleRequired", values };
+  try { await updateMembership(ctx, membershipId, parsed.data.roleIds, parsed.data.status); revalidatePath("/settings/team"); return { ok: true }; } catch (error) { return mapped(error, values); }
 }
 
 export async function acceptStaffInvitationAction(token: string, _state: ActionState, formData: FormData): Promise<ActionState> {

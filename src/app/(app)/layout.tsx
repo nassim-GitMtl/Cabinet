@@ -18,7 +18,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     return [];
   });
   const t = await getTranslations("roles");
-  const roleName = t.has(ctx.roleKey as never) ? t(ctx.roleKey as never) : ctx.roleName;
+  const roleName = ctx.roles
+    .map((role) => t.has(role.key as never) ? t(role.key as never) : role.name)
+    .join(" · ");
 
   const nav: NavKey[] = ["dashboard"];
   if (can(ctx, "appointment.read")) nav.push("agenda", "reception");

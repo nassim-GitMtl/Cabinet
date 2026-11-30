@@ -36,6 +36,7 @@ export function contextFor(
     displayName: "Test",
     roleKey: role,
     roleName: ROLE_TEMPLATES[role].name,
+    roles: [{ key: role, name: ROLE_TEMPLATES[role].name }],
     permissions: ROLE_TEMPLATES[role].permissions,
     readOnlyCopy: false,
     trial: NO_TRIAL,

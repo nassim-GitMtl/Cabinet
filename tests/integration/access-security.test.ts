@@ -7,10 +7,10 @@ import { ForbiddenError } from "@/server/auth/context";
 import { createMfaChallenge, beginMfaEnrollment, confirmMfaEnrollment, verifyMfaChallenge } from "@/server/auth/mfa";
 import { listUserSessions, revokeUserSession } from "@/server/auth/session";
 import { totpCode } from "@/server/auth/totp";
-import { memberships, roles, sessions, staffInvitations, users } from "@/server/db/schema";
+import { membershipRoles, memberships, roles, sessions, staffInvitations, users } from "@/server/db/schema";
 import { withDbContext } from "@/server/db/tenant";
 import { authenticate } from "@/server/services/auth";
-import { contextFor, makeClinic } from "../support/factories";
+import { contextFor, expectDbError, makeClinic } from "../support/factories";
 
 describe("staff access and account security", () => {
   it("invites a new staff member into one tenant with an assigned custom role", async () => {
@@ -38,11 +38,50 @@ describe("staff access and account security", () => {
     const accepted = await acceptStaffInvitation(invite.token, "temporary-password");
     const [membership] = await withDbContext({ organizationId: owner.organizationId, userId: owner.userId, actorType: "staff" }, (tx) => tx.select().from(memberships).where(eq(memberships.userId, accepted.userId)));
     await withDbContext({ organizationId: owner.organizationId, userId: owner.userId, actorType: "staff" }, (tx) => tx.insert(sessions).values({ id: `test-${randomUUID()}`, userId: accepted.userId, activeOrganizationId: owner.organizationId, expiresAt: new Date(Date.now() + 60_000) }));
-    await updateMembership(owner, membership!.id, roleId, "deactivated");
+    await updateMembership(owner, membership!.id, [roleId], "deactivated");
     expect(await listUserSessions(accepted.userId)).toEqual([]);
     const ownerMembership = (await withDbContext({ organizationId: owner.organizationId, userId: owner.userId, actorType: "staff" }, (tx) => tx.select({ id: memberships.id }).from(memberships).innerJoin(roles, eq(roles.id, memberships.roleId)).where(eq(roles.key, "owner"))))[0]!;
-    await expect(updateMembership(owner, ownerMembership.id, roleId, "deactivated")).rejects.toMatchObject({ code: "ownerProtected" });
+    await expect(updateMembership(owner, ownerMembership.id, [roleId], "deactivated")).rejects.toMatchObject({ code: "ownerProtected" });
     await expect(createRole(contextFor(owner, "tech_admin"), { name: "Forbidden", permissions: [] })).rejects.toBeInstanceOf(ForbiddenError);
+  });
+
+  it("combines several roles for one member without an active-role switch", async () => {
+    const owner = await makeClinic("Cabinet Access Roles");
+    const patientRoleId = await createRole(owner, { name: "Dossiers", permissions: ["patient.read"] });
+    const agendaRoleId = await createRole(owner, { name: "Agenda", permissions: ["appointment.read", "appointment.manage"] });
+    const email = `multi-${randomUUID()}@example.test`;
+    const invite = await createStaffInvitation(owner, { email, fullName: "Lina Multi", roleId: patientRoleId, title: null, isProvider: false });
+    const accepted = await acceptStaffInvitation(invite.token, "multi-role-password");
+    const before = await getAccessSettings(owner);
+    const member = before.staff.find((row) => row.userId === accepted.userId)!;
+    expect(member.roles.map((role) => role.id)).toEqual([patientRoleId]);
+
+    await updateMembership(owner, member.id, [patientRoleId, agendaRoleId], "active");
+    const after = await getAccessSettings(owner);
+    const updated = after.staff.find((row) => row.id === member.id)!;
+    expect(updated.roles.map((role) => role.id).sort()).toEqual([agendaRoleId, patientRoleId].sort());
+
+    const assigned = await withDbContext({ organizationId: owner.organizationId, userId: owner.userId, actorType: "staff" }, (tx) =>
+      tx.select({ roleId: membershipRoles.roleId }).from(membershipRoles).where(eq(membershipRoles.membershipId, member.id)));
+    expect(assigned.map((role) => role.roleId).sort()).toEqual([agendaRoleId, patientRoleId].sort());
+
+    const ownerRoleId = after.roles.find((role) => role.key === "owner")!.id;
+    await expect(updateMembership(owner, member.id, [patientRoleId, ownerRoleId], "active")).rejects.toMatchObject({ code: "ownerProtected" });
+  });
+
+  it("keeps role assignments inside their clinic", async () => {
+    const first = await makeClinic("Cabinet Access Tenant A");
+    const second = await makeClinic("Cabinet Access Tenant B");
+    const firstOwner = (await getAccessSettings(first)).staff.find((member) => member.userId === first.userId)!;
+    const secondOwnerRole = (await getAccessSettings(second)).roles.find((role) => role.key === "owner")!;
+
+    await expectDbError(withDbContext({ organizationId: first.organizationId, userId: first.userId, actorType: "staff" }, (tx) =>
+      tx.insert(membershipRoles).values({
+        organizationId: first.organizationId,
+        membershipId: firstOwner.id,
+        roleId: secondOwnerRole.id,
+        assignedByUserId: first.userId,
+      })), /foreign key|violates row-level security/);
   });
 
   it("enables TOTP, requires a short-lived challenge, and supports session revocation", async () => {

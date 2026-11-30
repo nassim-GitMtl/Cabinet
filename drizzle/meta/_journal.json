@@ -442,6 +442,13 @@
       "when": 1795951179705,
       "tag": "0062_auto_trial_acceptance",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1795996337000,
+      "tag": "0063_membership_roles",
+      "breakpoints": true
     }
   ]
 }

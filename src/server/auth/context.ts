@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import type { Tx } from "../db/client";
-import { branches, memberships, organizations, roles, type OrganizationSettings } from "../db/schema";
+import { branches, membershipRoles, memberships, organizations, roles, type OrganizationSettings } from "../db/schema";
 import { SITE_COOKIE } from "../sites";
 import { withDbContext } from "../db/tenant";
 import { hasPermission, type Permission } from "../authz/permissions";
@@ -26,6 +26,8 @@ export type ClinicContext = {
   displayName: string;
   roleKey: string;
   roleName: string;
+  /** Every assigned role. Permissions are the union; no active-role switch exists. */
+  roles: Array<{ key: string; name: string }>;
   permissions: readonly string[];
   /**
    * True on the cloud copy of a clinic whose clinic computer is in charge: `permissions` then only holds view
@@ -98,14 +100,31 @@ export const getClinicContext = cache(async (): Promise<ClinicContext | null> =>
           ),
         )
         .limit(1);
+      if (!rows[0]) return undefined;
+      const assignedRoles = await tx
+        .select({ key: roles.key, name: roles.name, permissions: roles.permissions })
+        .from(membershipRoles)
+        .innerJoin(roles, eq(roles.id, membershipRoles.roleId))
+        .where(eq(membershipRoles.membershipId, rows[0].membershipId))
+        .orderBy(asc(roles.name));
+      // The primary role first, then the other assigned roles; role keys are unique within a clinic.
+      const allRoles = [
+        { key: rows[0].roleKey, name: rows[0].roleName, permissions: rows[0].permissions },
+        ...assignedRoles,
+      ].filter((role, index, values) => values.findIndex((candidate) => candidate.key === role.key) === index);
       const sites = rows[0]
         ? await tx
-            .select({ id: branches.id, name: branches.name })
-            .from(branches)
-            .where(and(eq(branches.isActive, true), rows[0].branchIds ? inArray(branches.id, rows[0].branchIds) : undefined))
-            .orderBy(asc(branches.createdAt), asc(branches.id))
+          .select({ id: branches.id, name: branches.name })
+          .from(branches)
+          .where(and(eq(branches.isActive, true), rows[0].branchIds ? inArray(branches.id, rows[0].branchIds) : undefined))
+          .orderBy(asc(branches.createdAt), asc(branches.id))
         : [];
-      return rows[0] ? { ...rows[0], sites } : undefined;
+      return {
+        ...rows[0],
+        sites,
+        assignedRoles: allRoles,
+        permissions: [...new Set(allRoles.flatMap((role) => role.permissions))],
+      };
     },
   );
   if (!row || row.org.status === "suspended" || row.org.status === "closed") return null;
@@ -127,6 +146,7 @@ export const getClinicContext = cache(async (): Promise<ClinicContext | null> =>
     displayName: row.displayName,
     roleKey: row.roleKey,
     roleName: row.roleName,
+    roles: row.assignedRoles.map(({ key, name }) => ({ key, name })),
     permissions,
     readOnlyCopy,
     canManageClinicComputer: hasPermission(row.permissions, "org.settings.manage"),

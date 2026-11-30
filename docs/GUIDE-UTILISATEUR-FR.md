@@ -128,7 +128,7 @@ Le bouton en forme de dent est toujours accessible dans le menu. Il affiche la n
 
 # Profils et autorisations
 
-Les rôles sont des modèles de départ. Le propriétaire peut créer des rôles personnalisés dans **Paramètres > Rôles**. Une personne ne voit que les données et actions autorisées.
+Les rôles sont des ensembles d’autorisations. Le propriétaire peut créer des rôles personnalisés dans **Paramètres > Rôles** et attribuer plusieurs rôles à la même personne dans **Paramètres > Équipe**. Leurs autorisations se cumulent automatiquement : la personne ne change jamais de rôle pendant son travail et ne voit que les données et actions ainsi autorisées.
 
 | Profil courant | Fonctions principales |
 | --- | --- |
@@ -141,7 +141,7 @@ Les rôles sont des modèles de départ. Le propriétaire peut créer des rôles
 | Stock et stérilisation | Inventaire, commandes, consommables et cycles de stérilisation |
 | Administrateur technique | Comptes, paramètres et sécurité sans accès automatique aux données patients ou cliniques |
 
-Les noms de rôles ne donnent pas les droits à eux seuls. Les autorisations réelles du rôle déterminent chaque action.
+Les noms de rôles ne donnent pas les droits à eux seuls. L’union des autorisations de tous les rôles attribués détermine chaque action.
 
 ## Modules inclus dans l’offre du cabinet
 
@@ -836,9 +836,9 @@ Vous pouvez définir jusqu’à deux plages par jour. Les plages ne doivent pas 
 
 Dans **Paramètres > Équipe** :
 
-- invitez un membre avec son rôle exact ;
+- invitez un membre avec son rôle initial ;
 - identifiez les praticiens qui apparaissent dans l’agenda ;
-- modifiez le rôle ;
+- ajoutez ou retirez plusieurs rôles ; leurs autorisations se cumulent sans sélecteur de rôle actif ;
 - désactivez un accès ;
 - créez un lien de réinitialisation de mot de passe pour un collègue admissible.
 

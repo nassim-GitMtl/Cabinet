@@ -159,14 +159,17 @@ tests/                    integration tests + support (global setup resets cabin
   the Next.js process directly and trust caller-supplied `X-Forwarded-For`.
 - Sessions: opaque 32-byte token in httpOnly SameSite=Lax cookie; DB stores SHA-256; 12 h sliding; revocable (`revokeAllSessions`).
 - Staff invitations are tenant-owned, single-use SHA-256 token links with a seven-day expiry. Acceptance creates one
-  membership for the invitation's exact role; existing global accounts prove their password and new accounts set one.
+  membership with its initial role; existing global accounts prove their password and new accounts set one.
   No session is issued by acceptance, so the normal password + MFA login path always runs afterward.
 - Staff TOTP secrets are AES-256-GCM protected at rest. Production requires a dedicated `MFA_ENCRYPTION_KEY`; local
   development derives a stable key from its database URL. Login uses a five-minute, five-attempt password-first
   challenge. Recovery codes are shown once, stored only as SHA-256 hashes, and consumed once.
-- Owners can create tenant custom roles from exact permission keys. The owner role is immutable, users cannot change
-  or deactivate themselves, and staff deactivation revokes every active session immediately. Session revocation is
-  user-scoped and audited in the active clinic.
+- Owners can create tenant custom roles from exact permission keys. A membership may hold several roles through
+  `membership_roles`; its effective permissions are the union, filtered once by module/trial/read-only rules, so there
+  is no active-role switch. `memberships.role_id` remains the primary/display role for rolling compatibility. Role
+  assignments are tenant-bound by composite foreign keys. The owner role is immutable, users cannot change or deactivate
+  themselves, and staff deactivation revokes every active session immediately.
+  Session revocation is user-scoped and audited in the active clinic.
 - Audit: `audit_events` is INSERT/SELECT-only for the app role. Never put clinical content or secrets in metadata.
 - Security headers in `next.config.ts`. Platform operator role grants no patient-data access.
 - The platform console is a separate authorization plane: `users.platform_role = operator` may call only narrow

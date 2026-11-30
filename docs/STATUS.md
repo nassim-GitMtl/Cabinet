@@ -4,7 +4,18 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-11-29 by Codex (session 75 — Cuspide brand adoption).
+Last updated: 2026-11-29 by Claude (session 68 — several roles per team member, finishing Codex's work).
+
+Session 68 (Claude): finished Codex's **several roles per team member** (user request: permissions add up, no role
+switch), left uncommitted when Codex hit its usage limit. Migration 0063 (`membership_roles`, tenant-bound composite
+foreign keys, backfill from `memberships.role_id`, trigger keeping the primary role assigned for older instances);
+effective permissions are the union of every assigned role (`getClinicContext`), owner role never assignable or
+removable here, invitation sets an initial role. Claude added the missing Drizzle snapshot for 0063 (schema names
+aligned with the hand-written SQL, `db:generate` reports no changes; the journal keeps Codex's timestamp so local
+databases that already ran it are not re-run), tidied the role loading and remounted the role form after a save
+(Base UI uncontrolled-checkbox warning). 285/285 tests, typecheck, lint, build. Browser-checked on the local
+database: Nadia (accountant) given Receptionist too → her menu showed both sets and "Accountant · Receptionist";
+then restored. AGENTS.md now asks every UI change to go through the unslop skill (user instruction to Codex).
 
 Session 75 (Codex): **Cuspide brand adoption from the user-approved shared logo.** The exact transparent PNG wordmark
 is now a local, offline-safe asset rendered through one shared `BrandLogo` in the authenticated shell, authentication,

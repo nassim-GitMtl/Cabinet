@@ -25,6 +25,7 @@ export async function contextFromIds(userId: string, organizationId: string): Pr
       displayName: row.m.displayName,
       roleKey: row.r.key,
       roleName: row.r.name,
+      roles: [{ key: row.r.key, name: row.r.name }],
       permissions: row.r.permissions,
       readOnlyCopy: false,
       trial: NO_TRIAL,

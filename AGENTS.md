@@ -52,6 +52,8 @@ Two agents alternate on this repo. The user resumes work by saying **"continue"*
   Production); Vercel's build (`scripts/check-schema.ts`) refuses to go live until the database has them. Never push
   code that needs a migration without the migration file.
 - Links styled as buttons: `ButtonLink`. Base UI `Button` never renders `<a>`.
+- Every UI change uses the installed `unslop` skill: audit the real screen, preserve the calm Cuspide clinical direction,
+  verify FR/EN/AR and RTL, and browser-check the result. Functional work must not reintroduce generic AI-looking UI.
 
 ## Commands
 `npm run db:up` · `npm run db:migrate` · `npm run db:seed` · `npm run db:generate` · `npm test` ·

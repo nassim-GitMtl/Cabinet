@@ -1,11 +1,11 @@
 import "server-only";
 
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { audit } from "@/server/audit";
 import { requirePermission, tenantTx, type ClinicContext } from "@/server/auth/context";
 import { type Permission, ASSIGNABLE_PERMISSIONS } from "@/server/authz/permissions";
-import { memberships, roles, sessions, staffInvitations, users } from "@/server/db/schema";
+import { membershipRoles, memberships, roles, sessions, staffInvitations, users } from "@/server/db/schema";
 import type { z } from "zod";
 import type { roleSchema, staffInvitationSchema } from "./schemas";
 
@@ -15,13 +15,22 @@ export class AccessError extends Error { constructor(public readonly code: "role
 export async function getAccessSettings(ctx: ClinicContext) {
   requirePermission(ctx, "org.staff.manage");
   return tenantTx(ctx, async (tx) => {
-    const [staff, roleRows, invitations] = await Promise.all([
+    const [staffRows, roleRows, assignedRoleRows, invitations] = await Promise.all([
       tx.select({ id: memberships.id, userId: memberships.userId, displayName: memberships.displayName, title: memberships.title, isProvider: memberships.isProvider, status: memberships.status, roleId: roles.id, roleName: roles.name, roleKey: roles.key, email: users.email })
         .from(memberships).innerJoin(roles, eq(roles.id, memberships.roleId)).innerJoin(users, eq(users.id, memberships.userId)).orderBy(asc(memberships.displayName)),
       tx.select().from(roles).orderBy(asc(roles.name)),
+      tx.select({ membershipId: membershipRoles.membershipId, id: roles.id, name: roles.name, key: roles.key })
+        .from(membershipRoles).innerJoin(roles, eq(roles.id, membershipRoles.roleId)).orderBy(asc(roles.name)),
       tx.select({ id: staffInvitations.id, email: staffInvitations.email, fullName: staffInvitations.fullName, expiresAt: staffInvitations.expiresAt, acceptedAt: staffInvitations.acceptedAt, createdAt: staffInvitations.createdAt, roleName: roles.name, roleKey: roles.key })
         .from(staffInvitations).innerJoin(roles, eq(roles.id, staffInvitations.roleId)).orderBy(desc(staffInvitations.createdAt)).limit(20),
     ]);
+    const staff = staffRows.map((member) => {
+      const assigned = assignedRoleRows.filter((role) => role.membershipId === member.id);
+      return {
+        ...member,
+        roles: assigned.length ? assigned : [{ id: member.roleId, name: member.roleName, key: member.roleKey }],
+      };
+    });
     return { staff, roles: roleRows, invitations };
   });
 }
@@ -73,17 +82,28 @@ export async function updateRole(ctx: ClinicContext, roleId: string, input: z.in
   });
 }
 
-export async function updateMembership(ctx: ClinicContext, membershipId: string, roleId: string, status: "active" | "deactivated") {
+export async function updateMembership(ctx: ClinicContext, membershipId: string, roleIds: string[], status: "active" | "deactivated") {
   requirePermission(ctx, "org.staff.manage");
   return tenantTx(ctx, async (tx) => {
+    const uniqueRoleIds = [...new Set(roleIds)];
+    if (!uniqueRoleIds.length) throw new AccessError("roleUnavailable");
     const [member] = await tx.select({ membership: memberships, roleKey: roles.key }).from(memberships).innerJoin(roles, eq(roles.id, memberships.roleId)).where(eq(memberships.id, membershipId)).for("update").limit(1);
     if (!member) throw new AccessError("memberUnavailable");
     if (member.roleKey === "owner") throw new AccessError("ownerProtected");
     if (member.membership.userId === ctx.userId) throw new AccessError("selfProtected");
-    const [role] = await tx.select({ id: roles.id }).from(roles).where(eq(roles.id, roleId)).limit(1);
-    if (!role) throw new AccessError("roleUnavailable");
-    await tx.update(memberships).set({ roleId, status, deactivatedAt: status === "deactivated" ? new Date() : null }).where(eq(memberships.id, membershipId));
+    const selectedRoles = await tx.select({ id: roles.id, key: roles.key }).from(roles).where(inArray(roles.id, uniqueRoleIds));
+    if (selectedRoles.length !== uniqueRoleIds.length) throw new AccessError("roleUnavailable");
+    if (selectedRoles.some((role) => role.key === "owner")) throw new AccessError("ownerProtected");
+
+    await tx.delete(membershipRoles).where(eq(membershipRoles.membershipId, membershipId));
+    await tx.update(memberships).set({ roleId: uniqueRoleIds[0]!, status, deactivatedAt: status === "deactivated" ? new Date() : null }).where(eq(memberships.id, membershipId));
+    await tx.insert(membershipRoles).values(uniqueRoleIds.map((roleId) => ({
+      organizationId: ctx.organizationId,
+      membershipId,
+      roleId,
+      assignedByUserId: ctx.userId,
+    }))).onConflictDoNothing();
     if (status === "deactivated") await tx.update(sessions).set({ revokedAt: new Date() }).where(and(eq(sessions.userId, member.membership.userId), isNull(sessions.revokedAt)));
-    await audit(tx, { organizationId: ctx.organizationId, actorType: "staff", actorUserId: ctx.userId, action: `staff.${status}`, entityType: "membership", entityId: membershipId, metadata: { roleId } });
+    await audit(tx, { organizationId: ctx.organizationId, actorType: "staff", actorUserId: ctx.userId, action: `staff.${status}`, entityType: "membership", entityId: membershipId, metadata: { roleIds: uniqueRoleIds } });
   });
 }

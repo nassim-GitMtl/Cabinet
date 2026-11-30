@@ -3,6 +3,7 @@ import {
   bigint,
   boolean,
   check,
+  foreignKey,
   index,
   integer,
   jsonb,
@@ -11,6 +12,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
@@ -222,7 +224,11 @@ export const roles = pgTable(
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [uniqueIndex("roles_org_key_uq").on(t.organizationId, t.key)],
+  (t) => [
+    uniqueIndex("roles_org_key_uq").on(t.organizationId, t.key),
+    // Target of tenant-bound composite foreign keys (membership_roles).
+    unique("roles_id_org_uq").on(t.id, t.organizationId),
+  ],
 );
 
 export const membershipStatus = pgEnum("membership_status", [
@@ -259,7 +265,43 @@ export const memberships = pgTable(
   (t) => [
     uniqueIndex("memberships_org_user_uq").on(t.organizationId, t.userId),
     index("memberships_user_idx").on(t.userId),
+    // Target of tenant-bound composite foreign keys (membership_roles).
+    unique("memberships_id_org_uq").on(t.id, t.organizationId),
     check("memberships_default_fee_rate_valid", sql`${t.defaultFeeRateBp} between 0 and 10000`),
+  ],
+);
+
+/**
+ * Roles attached to one clinic membership. `memberships.role_id` remains the
+ * primary/display role for rolling-deployment compatibility; authorization is
+ * the union of every row in this table.
+ */
+export const membershipRoles = pgTable(
+  "membership_roles",
+  {
+    organizationId: organizationId(),
+    membershipId: uuid("membership_id").notNull(),
+    roleId: uuid("role_id").notNull(),
+    assignedByUserId: uuid("assigned_by_user_id"),
+    assignedAt: timestamp("assigned_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    // Names match migration 0063 (written by hand), so the Drizzle snapshot equals the database.
+    primaryKey({ name: "membership_roles_pkey", columns: [t.membershipId, t.roleId] }),
+    foreignKey({ name: "membership_roles_organization_id_fkey", columns: [t.organizationId], foreignColumns: [organizations.id] }),
+    foreignKey({ name: "membership_roles_assigned_by_user_id_fkey", columns: [t.assignedByUserId], foreignColumns: [users.id] }),
+    foreignKey({
+      columns: [t.membershipId, t.organizationId],
+      foreignColumns: [memberships.id, memberships.organizationId],
+      name: "membership_roles_membership_org_fk",
+    }),
+    foreignKey({
+      columns: [t.roleId, t.organizationId],
+      foreignColumns: [roles.id, roles.organizationId],
+      name: "membership_roles_role_org_fk",
+    }),
+    index("membership_roles_org_idx").on(t.organizationId),
+    index("membership_roles_role_idx").on(t.roleId),
   ],
 );
 
