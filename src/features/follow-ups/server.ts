@@ -3,6 +3,7 @@ import "server-only";
 import { and, asc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { safeHttpsUrl } from "@/features/public-page/helpers";
 import { addDays, zonedToUtc } from "@/lib/dates";
+import { dateOnlyDaysBetween } from "@/lib/payment-schedule";
 import { normalizePhone } from "@/lib/phone";
 import { audit } from "@/server/audit";
 import { can, requirePermission, tenantTx, type ClinicContext } from "@/server/auth/context";
@@ -39,7 +40,16 @@ export type PlanRow = FollowUpPatient & { planId: string; since: string; title: 
 export type NoShowRow = FollowUpPatient & { appointmentId: string; branchId: string; date: string; time: string; provider: string };
 export type AfterVisitRow = FollowUpPatient & { visitDate: string; categoryIds: string[] };
 export type ThanksRow = FollowUpPatient & { referredCount: number; latestReferral: string };
-export type InstallmentRow = FollowUpPatient & { installmentId: string; planId: string; number: number; dueDate: string; remainingMinor: number; currency: string };
+export type InstallmentRow = FollowUpPatient & {
+  installmentId: string;
+  planId: string;
+  number: number;
+  dueDate: string;
+  remainingMinor: number;
+  currency: string;
+  daysOverdue: number;
+  commitment: null | { id: string; promisedOn: string; amountMinor: number; note: string | null; missed: boolean };
+};
 
 type RawPatient = {
   patient_id: string; patient_number: string; first_name: string; last_name: string; first_name_ar: string | null;
@@ -177,21 +187,34 @@ export async function getFollowUps(ctx: ClinicContext, opts: { today: string; re
        order by ref.latest desc limit ${LIMIT}`);
 
     // Unpaid installments of current schedules, due within a week or late (amounts need payment.read).
-    const installments = can(ctx, "payment.read") ? await tx.execute<RawPatient & { installment_id: string; plan_id: string; installment_number: number; due_date: string; remaining: string; currency: string }>(sql`
+    const installments = can(ctx, "payment.read") ? await tx.execute<RawPatient & {
+      installment_id: string; plan_id: string; installment_number: number; due_date: string; remaining: string; currency: string;
+      commitment_id: string | null; promised_on: string | null; promised_amount: string | null; commitment_note: string | null;
+    }>(sql`
       select i.id as installment_id, s.plan_id, i.installment_number, to_char(i.due_date, 'YYYY-MM-DD') as due_date,
-             (i.amount_minor - paid.amount)::text as remaining, s.currency, ${patientCols}
+             (i.amount_minor - paid.amount)::text as remaining, s.currency,
+             promise.id commitment_id, promise.promised_on::text, promise.amount_minor::text promised_amount,
+             promise.note commitment_note, ${patientCols}
         from payment_schedule_installments i
         join payment_schedules s on s.id = i.schedule_id
          and not exists (select 1 from payment_schedules n where n.supersedes_schedule_id = s.id)
         cross join lateral (select coalesce(sum(case when pay.status = 'posted' then pay.amount_minor
                  - coalesce((select sum(r.amount_minor) from refunds r where r.payment_id = pay.id), 0) else 0 end), 0) as amount
                from payment_installment_receipts x join payments pay on pay.id = x.payment_id where x.installment_id = i.id) paid
+        left join lateral (
+          select pc.id, pc.promised_on, pc.amount_minor, pc.note
+            from payment_installment_commitments pc
+           where pc.installment_id = i.id and pc.kind = 'promised'
+             and not exists (select 1 from payment_installment_commitments next where next.supersedes_commitment_id = pc.id)
+           limit 1
+        ) promise on true
         join patients p on p.id = i.patient_id
         ${lastContactJoin(tz, "installment_due", sql`c.installment_id = i.id`)}
        where i.due_date <= (${opts.today}::date + ${INSTALLMENT_HORIZON_DAYS}::int)
          and i.amount_minor > paid.amount and p.status in ('active', 'inactive')
-         and ${contactAllowed} and ${notSnoozed(SNOOZE_DAYS.installment_due)}
-       order by i.due_date, p.last_name limit ${LIMIT}`) : [];
+         and ${contactAllowed}
+         and (promise.promised_on < ${opts.today}::date or ${notSnoozed(SNOOZE_DAYS.installment_due)})
+       order by (promise.promised_on < ${opts.today}::date) desc, i.due_date, p.last_name limit ${LIMIT}`) : [];
 
     const planRow = (r: RawPatient & { plan_id: string; since: string; title: string; total_minor: string; currency: string; remaining: number }): PlanRow => ({
       ...mapPatient(r), planId: r.plan_id, since: r.since, remaining: Number(r.remaining), currency: r.currency,
@@ -206,6 +229,14 @@ export async function getFollowUps(ctx: ClinicContext, opts: { today: string; re
       installments: installments.map((r): InstallmentRow => ({
         ...mapPatient(r), installmentId: r.installment_id, planId: r.plan_id, number: Number(r.installment_number),
         dueDate: r.due_date, remainingMinor: Number(r.remaining), currency: r.currency,
+        daysOverdue: Math.max(0, dateOnlyDaysBetween(r.due_date, opts.today)),
+        commitment: r.commitment_id && r.promised_on && r.promised_amount ? {
+          id: r.commitment_id,
+          promisedOn: r.promised_on,
+          amountMinor: Number(r.promised_amount),
+          note: r.commitment_note,
+          missed: r.promised_on < opts.today,
+        } : null,
       })),
       afterVisit: afterVisit.map((r): AfterVisitRow => ({ ...mapPatient(r), visitDate: r.visit_date, categoryIds: r.category_ids ?? [] })),
       thanks: thanks.map((r): ThanksRow => ({ ...mapPatient(r), referredCount: Number(r.referred_count), latestReferral: r.latest_referral })),

@@ -27,6 +27,7 @@ const icons: Record<OperationalNotificationKind, LucideIcon> = {
   bookingRequests: InboxIcon,
   receptionWaiting: ClipboardCheckIcon,
   followUpsDue: BellRingIcon,
+  installmentsOverdue: CalendarClockIcon,
   whatsAppReplies: MessageCircleIcon,
   billingReady: FileTextIcon,
   invoicePaymentsDue: ReceiptIcon,

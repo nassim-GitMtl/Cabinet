@@ -487,6 +487,12 @@ La signature fige le cabinet, le patient, la version du devis, le total, chaque 
 
 Un échéancier signé ne peut plus être remplacé. Les paiements restent des opérations séparées et doivent toujours avoir leur propre reçu. L’accord organise les dates de paiement ; il ne remplace ni le consentement aux soins ni une facture.
 
+### Suivre un échéancier en retard
+
+La fiche du devis affiche l'**état de l'échéancier** : à jour, échéance aujourd'hui, en retard ou soldé, avec le montant encaissé, le reste à payer et, en cas de retard, le montant en retard et le nombre de jours. Le bouton **Suivre le retard dans les relances** ouvre l'onglet **Échéances** des relances, qui liste les échéances en retard avec leurs jours de retard ; une notification signale aussi les échéances en retard.
+
+Depuis la carte d'une échéance, **Noter une promesse** enregistre la date et le montant promis par le patient, avec une note administrative ; le contact est noté en même temps. Une promesse ne vaut jamais paiement : seul un encaissement réduit le reste dû. Si la date promise passe sans paiement, l'échéance revient dans la liste comme **promesse non tenue**. Une promesse peut être modifiée ou retirée avec un motif ; l'historique est conservé.
+
 ### Règles de financement du cabinet
 
 Dans **Paramètres > Financement des soins**, le propriétaire fixe l’**acompte minimum** (0 à 90 % du devis, quand il est payé en plusieurs fois) et la **durée maximale** (le dernier paiement tombe au plus tard 1 à 24 mois après la date du jour). La page montre un exemple pour un devis de 100 000 DA. Un échéancier qui ne respecte pas ces règles est refusé ; un paiement unique reste toujours possible. Les frais de financement ne sont pas proposés tant que les règles locales n’ont pas été validées.

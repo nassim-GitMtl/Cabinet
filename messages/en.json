@@ -442,6 +442,9 @@
     "patientHistory": "History",
     "actions": {
       "financing_rules_updated": "Financing rules changed",
+      "payment_installment_commitment_withdrawn": "Payment promise withdrawn",
+      "payment_installment_commitment_replaced": "Payment promise changed",
+      "payment_installment_commitment_recorded": "Payment promise recorded",
       "site_created": "Site added",
       "site_updated": "Site updated",
       "site_activated": "Site reopened",
@@ -2635,6 +2638,23 @@
     }
   },
   "followUps": {
+    "daysLate": "{count, plural, =1 {# day late} other {# days late}}",
+    "commitment": {
+      "none": "No payment promise.",
+      "record": "Record a promise",
+      "current": "Payment promise",
+      "missed": "Promise not kept",
+      "summary": "{amount} promised for {date}",
+      "update": "Change",
+      "withdraw": "Withdraw",
+      "date": "Promised date",
+      "amount": "Promised amount",
+      "note": "Note (optional, administrative)",
+      "save": "Save promise",
+      "cancel": "Cancel",
+      "withdrawReason": "Reason for withdrawal",
+      "confirmWithdraw": "Withdraw promise"
+    },
     "whatsappReplies": "WhatsApp replies",
     "autoWhatsApp": {"queued": "Automatic WhatsApp: waiting", "sent": "Automatic WhatsApp: sent", "delivered": "Automatic WhatsApp: received", "read": "Automatic WhatsApp: read", "failed": "Automatic WhatsApp: failed"},
     "title": "Patient follow-ups",
@@ -2925,6 +2945,23 @@
     "exampleHint": "These are the plans offered in the schedule of an accepted estimate. The clinic can then adjust dates and amounts within its rules."
   },
   "paymentPlans": {
+    "summary": {
+      "state": "Status",
+      "paid": "Received",
+      "remaining": "Left to pay",
+      "overdue": "Overdue",
+      "next": "Next installment",
+      "none": "None"
+    },
+    "scheduleStatus": {
+      "settled": "Settled",
+      "overdue": "Overdue",
+      "dueToday": "Due today",
+      "onTrack": "On track"
+    },
+    "manageDelinquency": "Follow up in Follow-ups",
+    "daysLate": "{count, plural, =1 {# day late} other {# days late}}",
+    "commitmentLine": "Promise: {amount} on {date}",
     "rulesHint": "Clinic rules: minimum deposit {percent}%, at most {months, plural, one {# month} other {# months}}.",
     "options": {
       "choose": "Choose a plan",
@@ -2997,6 +3034,9 @@
       "immutableNotice": "This document reproduces the immutable agreement recorded by the clinic. Payments remain evidenced separately by their receipts."
     },
     "errors": {
+      "installmentUnavailable": "This installment is no longer available.",
+      "invalidCommitment": "Invalid promise: a date from today and a positive amount, no more than what is owed.",
+      "commitmentUnavailable": "This promise was already replaced or withdrawn.",
       "depositTooLow": "The first payment must reach the clinic's minimum deposit.",
       "tooLong": "The last payment is later than the clinic's longest duration.",
       "invalidRules": "Choose a deposit from 0 to 90% and a duration from 1 to 24 months.",
@@ -3245,6 +3285,7 @@
     "receptionWaiting": "{count, plural, =1 {# patient arrived or waiting} other {# patients arrived or waiting}}",
     "followUpsDue": "{count, plural, =1 {# appointment to confirm within 7 days} other {# appointments to confirm within 7 days}}",
     "whatsAppReplies": "{count, plural, =1 {# WhatsApp reply to handle} other {# WhatsApp replies to handle}}",
+    "installmentsOverdue": "{count, plural, =1 {# overdue installment} other {# overdue installments}}",
     "billingReady": "{count, plural, =1 {# completed procedure ready to invoice} other {# completed procedures ready to invoice}}",
     "invoicePaymentsDue": "{count, plural, =1 {# overdue invoice to collect} other {# overdue invoices to collect}}",
     "honorariaPayable": "{count, plural, =1 {# practitioner with fees ready to pay} other {# practitioners with fees ready to pay}}",

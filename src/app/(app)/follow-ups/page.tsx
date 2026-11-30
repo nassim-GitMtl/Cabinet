@@ -11,7 +11,7 @@ import { autoReminderStatuses } from "@/features/reminders/server";
 import { asMessageLocale, messageDate, type FollowUpReason } from "@/features/follow-ups/messages";
 import { getFollowUps, getMessageContext, suggestReminderDate, type FollowUpPatient, type LastContact } from "@/features/follow-ups/server";
 import { addDays, formatDateOnly, parseDateOnly, todayInZone } from "@/lib/dates";
-import { formatMoney } from "@/lib/money";
+import { formatMoney, minorToInput } from "@/lib/money";
 import { formatPhone } from "@/lib/phone";
 import { cn } from "@/lib/utils";
 import { can, hasModule, requireClinicContext } from "@/server/auth/context";
@@ -76,6 +76,7 @@ export default async function FollowUpsPage(props: PageProps<"/follow-ups">) {
     planId: null,
     visitDate: null,
     installmentId: null,
+    installment: null,
     confirmation: null,
   });
 
@@ -86,7 +87,17 @@ export default async function FollowUpsPage(props: PageProps<"/follow-ups">) {
           return {
             ...base(REASON.installments, { ...r, date: r.dueDate, amount }, r.installmentId), installmentId: r.installmentId, planId: r.planId,
             details: [t("installmentLine", { number: r.number, date: formatDateOnly(r.dueDate) }), amount],
-            late: r.dueDate < today ? t("late") : null,
+            late: r.daysOverdue ? t("daysLate", { count: r.daysOverdue }) : null,
+            installment: {
+              today,
+              currency: r.currency,
+              remainingInput: minorToInput(r.remainingMinor, r.currency),
+              commitment: r.commitment ? {
+                ...r.commitment,
+                amount: money(r.commitment.amountMinor, r.currency),
+                amountInput: minorToInput(r.commitment.amountMinor, r.currency),
+              } : null,
+            },
           };
         })
     : tab === "afterVisit"

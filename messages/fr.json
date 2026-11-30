@@ -442,6 +442,9 @@
     "patientHistory": "Historique",
     "actions": {
       "financing_rules_updated": "Règles de financement modifiées",
+      "payment_installment_commitment_withdrawn": "Promesse de paiement retirée",
+      "payment_installment_commitment_replaced": "Promesse de paiement modifiée",
+      "payment_installment_commitment_recorded": "Promesse de paiement enregistrée",
       "site_created": "Site ajouté",
       "site_updated": "Site modifié",
       "site_activated": "Site rouvert",
@@ -2642,6 +2645,23 @@
     }
   },
   "followUps": {
+    "daysLate": "{count, plural, =1 {# jour de retard} other {# jours de retard}}",
+    "commitment": {
+      "none": "Aucune promesse de paiement.",
+      "record": "Noter une promesse",
+      "current": "Promesse de paiement",
+      "missed": "Promesse non tenue",
+      "summary": "{amount} promis pour le {date}",
+      "update": "Modifier",
+      "withdraw": "Retirer",
+      "date": "Date promise",
+      "amount": "Montant promis",
+      "note": "Note (facultatif, administrative)",
+      "save": "Enregistrer la promesse",
+      "cancel": "Annuler",
+      "withdrawReason": "Motif du retrait",
+      "confirmWithdraw": "Retirer la promesse"
+    },
     "whatsappReplies": "Réponses WhatsApp",
     "autoWhatsApp": {"queued": "WhatsApp automatique : en attente", "sent": "WhatsApp automatique : envoyé", "delivered": "WhatsApp automatique : reçu", "read": "WhatsApp automatique : lu", "failed": "WhatsApp automatique : échec"},
     "title": "Relances patients",
@@ -2932,6 +2952,23 @@
     "exampleHint": "Ce sont les formules proposées dans l'échéancier d'un devis accepté. Le cabinet peut ensuite ajuster dates et montants dans les limites de ses règles."
   },
   "paymentPlans": {
+    "summary": {
+      "state": "État",
+      "paid": "Encaissé",
+      "remaining": "Reste à payer",
+      "overdue": "En retard",
+      "next": "Prochaine échéance",
+      "none": "Aucune"
+    },
+    "scheduleStatus": {
+      "settled": "Soldé",
+      "overdue": "En retard",
+      "dueToday": "Échéance aujourd'hui",
+      "onTrack": "À jour"
+    },
+    "manageDelinquency": "Suivre le retard dans les relances",
+    "daysLate": "{count, plural, =1 {# jour de retard} other {# jours de retard}}",
+    "commitmentLine": "Promesse : {amount} le {date}",
     "rulesHint": "Règles du cabinet : acompte minimum {percent} %, au plus {months} mois.",
     "options": {
       "choose": "Choisir une formule",
@@ -3004,6 +3041,9 @@
       "immutableNotice": "Ce document reproduit l’accord immuable enregistré par le cabinet. Les paiements restent prouvés séparément par leurs reçus."
     },
     "errors": {
+      "installmentUnavailable": "Cette échéance n'est plus disponible.",
+      "invalidCommitment": "Promesse invalide : date à partir d'aujourd'hui et montant positif, sans dépasser le reste dû.",
+      "commitmentUnavailable": "Cette promesse a déjà été remplacée ou retirée.",
       "depositTooLow": "Le premier paiement doit atteindre l'acompte minimum fixé par le cabinet.",
       "tooLong": "Le dernier paiement dépasse la durée maximale fixée par le cabinet.",
       "invalidRules": "Choisissez un acompte de 0 à 90 % et une durée de 1 à 24 mois.",
@@ -3252,6 +3292,7 @@
     "receptionWaiting": "{count, plural, =1 {# patient arrivé ou en salle d’attente} other {# patients arrivés ou en salle d’attente}}",
     "followUpsDue": "{count, plural, =1 {# rendez-vous à confirmer sous 7 jours} other {# rendez-vous à confirmer sous 7 jours}}",
     "whatsAppReplies": "{count, plural, =1 {# réponse WhatsApp à traiter} other {# réponses WhatsApp à traiter}}",
+    "installmentsOverdue": "{count, plural, =1 {# échéance en retard} other {# échéances en retard}}",
     "billingReady": "{count, plural, =1 {# acte réalisé prêt à facturer} other {# actes réalisés prêts à facturer}}",
     "invoicePaymentsDue": "{count, plural, =1 {# facture échue à encaisser} other {# factures échues à encaisser}}",
     "honorariaPayable": "{count, plural, =1 {# praticien avec des honoraires à verser} other {# praticiens avec des honoraires à verser}}",

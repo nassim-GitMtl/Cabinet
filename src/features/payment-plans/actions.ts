@@ -5,7 +5,14 @@ import { formValues, type ActionState } from "@/lib/action-state";
 import { parseDateOnly } from "@/lib/dates";
 import { parseMoneyInput } from "@/lib/money";
 import { ForbiddenError, requireClinicContext } from "@/server/auth/context";
-import { createPaymentSchedule, PaymentScheduleError, signPaymentScheduleAgreement, updateFinancingRules } from "./server";
+import {
+  createPaymentSchedule,
+  PaymentScheduleError,
+  recordPaymentInstallmentCommitment,
+  signPaymentScheduleAgreement,
+  updateFinancingRules,
+  withdrawPaymentInstallmentCommitment,
+} from "./server";
 
 export async function createPaymentScheduleAction(planId: string, patientId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
   const ctx = await requireClinicContext();
@@ -71,5 +78,58 @@ export async function signPaymentScheduleAgreementAction(scheduleId: string, pat
   }
   revalidatePath(`/patients/${patientId}`);
   revalidatePath(`/patients/${patientId}/treatment-plans/${planId}`);
+  return { ok: true };
+}
+
+export async function recordPaymentInstallmentCommitmentAction(input: {
+  installmentId: string;
+  patientId: string;
+  planId: string;
+  promisedOn: string;
+  amount: string;
+  channel: string;
+  note?: string;
+}): Promise<ActionState> {
+  const ctx = await requireClinicContext();
+  const promisedOn = parseDateOnly(input.promisedOn);
+  const amountMinor = parseMoneyInput(input.amount, ctx.organization.defaultCurrency);
+  if (!promisedOn || amountMinor === null || amountMinor <= 0) return { error: "paymentPlans.errors.invalidCommitment" };
+  try {
+    if (!["whatsapp", "sms", "phone", "in_person"].includes(input.channel)) return { error: "paymentPlans.errors.invalidCommitment" };
+    await recordPaymentInstallmentCommitment(ctx, input.installmentId, {
+      promisedOn,
+      amountMinor,
+      channel: input.channel as "whatsapp" | "sms" | "phone" | "in_person",
+      note: input.note,
+    });
+  } catch (error) {
+    if (error instanceof ForbiddenError) return { error: "forbidden" };
+    if (error instanceof PaymentScheduleError) return { error: `paymentPlans.errors.${error.code}` };
+    throw error;
+  }
+  revalidatePath("/follow-ups");
+  revalidatePath(`/patients/${input.patientId}`);
+  revalidatePath(`/patients/${input.patientId}/treatment-plans/${input.planId}`);
+  return { ok: true };
+}
+
+export async function withdrawPaymentInstallmentCommitmentAction(input: {
+  commitmentId: string;
+  patientId: string;
+  planId: string;
+  reason: string;
+}): Promise<ActionState> {
+  const ctx = await requireClinicContext();
+  if (input.reason.trim().length < 2) return { error: "paymentPlans.errors.invalidCommitment" };
+  try {
+    await withdrawPaymentInstallmentCommitment(ctx, input.commitmentId, input.reason);
+  } catch (error) {
+    if (error instanceof ForbiddenError) return { error: "forbidden" };
+    if (error instanceof PaymentScheduleError) return { error: `paymentPlans.errors.${error.code}` };
+    throw error;
+  }
+  revalidatePath("/follow-ups");
+  revalidatePath(`/patients/${input.patientId}`);
+  revalidatePath(`/patients/${input.patientId}/treatment-plans/${input.planId}`);
   return { ok: true };
 }

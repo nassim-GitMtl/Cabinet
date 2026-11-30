@@ -471,6 +471,10 @@ never summed. "Paid to date" is as of generation time.
 - Money stays in the payment ledger: receiving on an installment records a normal `advance_deposit` payment (unapplied
   credit used later for invoices) plus an append-only receipt row classifying it to the installment. Paid = posted payments
   minus refunds of those receipts; a receipt can never exceed what is left on the installment.
+- Plan status (`src/lib/payment-schedule.ts`) is derived from installments and posted receipts minus refunds, never
+  stored. Payment promises (`payment_installment_commitments`, 0069) are append-only events per installment: a new
+  promise or a withdrawal (reason required) supersedes the current one through `supersedes_commitment_id` (unique);
+  a trigger checks installment/schedule/patient/clinic consistency. A promise never records money; only receipts do.
 - Financing rules (`organizations.settings.financing`, `src/lib/financing.ts`): minimum deposit (0–90 %) and longest
   duration (1–24 months). `financingOptions` builds pay-in-full and deposit + N monthly options in whole currency units
   that add up exactly to the estimate; `createPaymentSchedule` re-reads the rules from the database in its transaction

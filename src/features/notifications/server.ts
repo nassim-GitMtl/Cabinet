@@ -68,6 +68,25 @@ export async function getOperationalNotifications(ctx: ClinicContext): Promise<O
           ))
       : Promise.resolve([]);
 
+    const overdueInstallmentsPromise = can(ctx, "patient.followup") && can(ctx, "payment.read")
+      ? tx.execute<{ count: number }>(sql`
+          select count(*)::int as count
+            from payment_schedule_installments i
+            join payment_schedules s on s.id = i.schedule_id
+             and not exists (select 1 from payment_schedules next where next.supersedes_schedule_id = s.id)
+           where i.organization_id = ${ctx.organizationId}::uuid
+             and i.due_date < ${today}::date
+             and i.amount_minor > coalesce((
+               select sum(case when p.status = 'posted' then p.amount_minor
+                 - coalesce((select sum(r.amount_minor) from refunds r where r.payment_id = p.id), 0)
+                 else 0 end)
+                 from payment_installment_receipts x
+                 join payments p on p.id = x.payment_id
+                where x.installment_id = i.id
+             ), 0)
+        `)
+      : Promise.resolve([]);
+
     const replyPromise = can(ctx, "patient.followup")
       ? tx.select({ count: count() }).from(whatsappReplies).where(isNull(whatsappReplies.handledAt))
       : Promise.resolve([]);
@@ -186,6 +205,7 @@ export async function getOperationalNotifications(ctx: ClinicContext): Promise<O
       bookingRows,
       receptionRows,
       followUpRows,
+      overdueInstallmentRows,
       replyRows,
       waitlistRows,
       billingReadyRows,
@@ -197,6 +217,7 @@ export async function getOperationalNotifications(ctx: ClinicContext): Promise<O
       bookingPromise,
       receptionPromise,
       followUpPromise,
+      overdueInstallmentsPromise,
       replyPromise,
       waitlistPromise,
       billingReadyPromise,
@@ -214,6 +235,7 @@ export async function getOperationalNotifications(ctx: ClinicContext): Promise<O
     add("bookingRequests", Number(bookingRows[0]?.count ?? 0), "/agenda/requests");
     add("receptionWaiting", Number(receptionRows[0]?.count ?? 0), "/reception");
     add("followUpsDue", Number(followUpRows[0]?.count ?? 0), "/follow-ups?tab=reminders");
+    add("installmentsOverdue", Number(overdueInstallmentRows[0]?.count ?? 0), "/follow-ups?tab=installments", "urgent");
     add("whatsAppReplies", Number(replyRows[0]?.count ?? 0), "/follow-ups/replies", "urgent");
     add("waitlistMatches", Number(waitlistRows[0]?.count ?? 0), "/agenda/waitlist", "urgent");
     add("billingReady", Number(billingReadyRows[0]?.count ?? 0), "/invoices");

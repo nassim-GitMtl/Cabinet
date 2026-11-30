@@ -18,6 +18,7 @@ import { publicOrigin } from "@/features/public-page/origin";
 import { ConvertItemForm, DecisionForms, ProposePlanForm } from "@/features/treatment-plans/components/treatment-plan-actions";
 import { getTreatmentPlan } from "@/features/treatment-plans/server";
 import { formatDateOnly, formatDateTime, todayInZone } from "@/lib/dates";
+import { dateOnlyDaysBetween, summarizePaymentSchedule } from "@/lib/payment-schedule";
 import { can, requireClinicContext } from "@/server/auth/context";
 
 export default async function TreatmentPlanPage({ params }: { params: Promise<{ id: string; planId: string }> }) {
@@ -29,6 +30,8 @@ export default async function TreatmentPlanPage({ params }: { params: Promise<{ 
   if (!plan || !patient || plan.patientId !== id) notFound();
   const schedule = ["accepted", "completed"].includes(plan.status) ? await getPlanPaymentSchedule(ctx, planId) : null;
   const agreement = schedule ? await getPaymentScheduleAgreement(ctx, schedule.id) : null;
+  const today = todayInZone(ctx.organization.timezone);
+  const scheduleSummary = schedule ? summarizePaymentSchedule(schedule.installments, today) : null;
   const canConvert = can(ctx, "treatment_plan.convert") && can(ctx, "clinical.write") && plan.status === "accepted";
   const support = canConvert ? await getProcedureEntrySupport(ctx) : null;
   const providers = support?.providers.map((row) => ({ id: row.id, name: [row.title, row.displayName].filter(Boolean).join(" ") })) ?? [];
@@ -75,7 +78,7 @@ export default async function TreatmentPlanPage({ params }: { params: Promise<{ 
           <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="flex items-center gap-2 font-semibold"><CalendarClockIcon className="size-4 text-primary" aria-hidden />{t("paymentPlans.title")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("paymentPlans.description")}</p></div>
             <div className="flex flex-wrap gap-2">
               {can(ctx, "treatment_plan.manage") && (!schedule || (!agreement && schedule.installments.every((x) => x.paidMinor === 0))) ? <ScheduleDialog label={t(schedule ? "paymentPlans.replace" : "paymentPlans.create")} title={t(schedule ? "paymentPlans.replaceTitle" : "paymentPlans.createTitle")} description={t("paymentPlans.formHint")}
-                planId={planId} patientId={id} totalMinor={plan.totalMinor} currency={plan.currency} symbol={fmt.symbol} today={todayInZone(ctx.organization.timezone)} replacing={Boolean(schedule)} rules={financingRules(ctx)} /> : null}
+                planId={planId} patientId={id} totalMinor={plan.totalMinor} currency={plan.currency} symbol={fmt.symbol} today={today} replacing={Boolean(schedule)} rules={financingRules(ctx)} /> : null}
               {schedule && !agreement && can(ctx, "treatment_plan.manage") ? <PaymentAgreementDialog scheduleId={schedule.id} patientId={id} planId={planId}
                 defaultSignerName={patientDisplayName(patient.patient)} label={t("paymentPlans.agreement.open")}
                 title={t("paymentPlans.agreement.title")} description={t("paymentPlans.agreement.description")} /> : null}
@@ -86,10 +89,41 @@ export default async function TreatmentPlanPage({ params }: { params: Promise<{ 
             <FileCheck2Icon className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
             <div className="min-w-0 flex-1"><p className="font-medium">{t("paymentPlans.agreement.signed")}</p><p className="text-muted-foreground">{t("paymentPlans.agreement.signedMeta", { name: agreement.signerName, date: formatDateTime(agreement.signedAt, ctx.organization.timezone), language: t(`paymentPlans.agreement.languages.${agreement.language}`) })}</p></div>
           </div> : schedule ? <p className="mt-4 border-y py-3 text-sm text-muted-foreground">{t(schedule.installments.some((item) => item.paidMinor > 0) ? "paymentPlans.agreement.unsignedPaidHint" : "paymentPlans.agreement.unsignedHint")}</p> : null}
+          {schedule && scheduleSummary ? <div className="@container mt-4"><div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border @lg:grid-cols-4">
+            <div className="bg-card p-3">
+              <p className="text-xs text-muted-foreground">{t("paymentPlans.summary.state")}</p>
+              <p className="mt-1 flex items-center gap-2 font-medium">
+                <span className={`size-2 shrink-0 rounded-full ${scheduleSummary.status === "overdue" ? "bg-destructive" : scheduleSummary.status === "dueToday" ? "bg-warning" : scheduleSummary.status === "settled" ? "bg-muted-foreground/50" : "bg-primary"}`} aria-hidden />
+                {t(("paymentPlans.scheduleStatus." + scheduleSummary.status) as never)}
+              </p>
+            </div>
+            <div className="bg-card p-3">
+              <p className="text-xs text-muted-foreground">{t("paymentPlans.summary.paid")}</p>
+              <p className="mt-1 font-medium tabular-nums">{fmt.money(scheduleSummary.paidMinor, schedule.currency)}</p>
+            </div>
+            <div className="bg-card p-3">
+              <p className="text-xs text-muted-foreground">{t("paymentPlans.summary.remaining")}</p>
+              <p className="mt-1 font-medium tabular-nums">{fmt.money(scheduleSummary.remainingMinor, schedule.currency)}</p>
+            </div>
+            <div className="bg-card p-3">
+              <p className="text-xs text-muted-foreground">{scheduleSummary.overdueCount ? t("paymentPlans.summary.overdue") : t("paymentPlans.summary.next")}</p>
+              {scheduleSummary.overdueCount ? <>
+                <p className="mt-1 font-medium text-destructive tabular-nums">{fmt.money(scheduleSummary.overdueMinor, schedule.currency)}</p>
+                <p className="text-xs text-destructive">{t("paymentPlans.daysLate", { count: scheduleSummary.oldestDaysOverdue })}</p>
+              </> : <p className="mt-1 font-medium tabular-nums">{scheduleSummary.nextDueDate ? formatDateOnly(scheduleSummary.nextDueDate) : t("paymentPlans.summary.none")}</p>}
+            </div>
+          </div></div> : null}
+          {scheduleSummary?.overdueCount && can(ctx, "patient.followup") && can(ctx, "payment.read") ? <div className="mt-3 flex justify-end">
+            <ButtonLink href="/follow-ups?tab=installments" variant="outline">{t("paymentPlans.manageDelinquency")}</ButtonLink>
+          </div> : null}
           {schedule ? <ol className="mt-4 divide-y rounded-xl border">{schedule.installments.map((item) => {
-            const paid = item.remainingMinor === 0; const overdue = !paid && item.dueDate < todayInZone(ctx.organization.timezone);
-            return <li key={item.id} className="flex flex-wrap items-center gap-3 p-3"><span className="min-w-0 flex-1"><span className="block font-medium">{t("paymentPlans.installment", { number: item.number })}</span><span className="text-xs text-muted-foreground">{formatDateOnly(item.dueDate)}</span></span><span className="text-end"><span className="block font-semibold tabular">{fmt.money(item.amountMinor, schedule.currency)}</span><Badge variant={overdue ? "destructive" : "secondary"}>{t(`paymentPlans.status.${paid ? "paid" : item.paidMinor ? "partial" : overdue ? "overdue" : "upcoming"}`)}</Badge></span>
-              {can(ctx, "payment.receive") && item.remainingMinor > 0 ? <ReceivePaymentButton patientId={id} allocateTo={null} installmentId={item.id} defaultAmountMinor={item.remainingMinor} currency={schedule.currency} symbol={fmt.symbol} today={todayInZone(ctx.organization.timezone)} label={t("paymentPlans.recordPayment")} variant="outline" /> : null}
+            const paid = item.remainingMinor === 0; const overdue = !paid && item.dueDate < today;
+            const daysLate = overdue ? dateOnlyDaysBetween(item.dueDate, today) : 0;
+            const installmentState = paid ? "paid" : item.paidMinor ? "partial" : overdue ? "overdue" : "upcoming";
+            return <li key={item.id} className="flex flex-wrap items-center gap-3 p-3"><span className="min-w-0 flex-1"><span className="block font-medium">{t("paymentPlans.installment", { number: item.number })}</span><span className="text-xs text-muted-foreground">{formatDateOnly(item.dueDate)}{daysLate ? " · " + t("paymentPlans.daysLate", { count: daysLate }) : ""}</span>
+              {item.commitment ? <span className="mt-1 block text-xs text-muted-foreground">{t("paymentPlans.commitmentLine", { date: formatDateOnly(item.commitment.promisedOn), amount: fmt.money(item.commitment.amountMinor, schedule.currency) })}</span> : null}
+            </span><span className="text-end"><span className="block font-medium tabular-nums">{fmt.money(item.amountMinor, schedule.currency)}</span><span className={overdue ? "text-xs font-medium text-destructive" : "text-xs text-muted-foreground"}>{t(("paymentPlans.status." + installmentState) as never)}</span></span>
+              {can(ctx, "payment.receive") && item.remainingMinor > 0 ? <ReceivePaymentButton patientId={id} allocateTo={null} installmentId={item.id} defaultAmountMinor={item.remainingMinor} currency={schedule.currency} symbol={fmt.symbol} today={today} label={t("paymentPlans.recordPayment")} variant="outline" /> : null}
             </li>;
           })}</ol> : <p className="mt-4 rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">{t("paymentPlans.empty")}</p>}
         </section> : null}

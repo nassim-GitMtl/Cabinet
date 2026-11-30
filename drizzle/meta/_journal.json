@@ -484,6 +484,13 @@
       "when": 1796070481163,
       "tag": "0068_payment_schedule_agreements",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1796075073516,
+      "tag": "0069_payment_installment_commitments",
+      "breakpoints": true
     }
   ]
 }

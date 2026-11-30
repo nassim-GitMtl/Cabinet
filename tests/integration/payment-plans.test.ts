@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { BillingError, recordPayment } from "@/features/billing/server";
@@ -5,12 +6,16 @@ import { getServicePickerData } from "@/features/catalog/server";
 import { composeMessage, resolveTemplates } from "@/features/follow-ups/compose";
 import { getFollowUps, getMessageContext, logPatientContact } from "@/features/follow-ups/server";
 import { createPatient } from "@/features/patients/server";
-import { createPaymentSchedule, getPaymentScheduleAgreement, getPlanPaymentSchedule, listPatientPaymentSchedules, PaymentScheduleError, signPaymentScheduleAgreement, updateFinancingRules } from "@/features/payment-plans/server";
+import {
+  createPaymentSchedule, getPaymentScheduleAgreement, getPlanPaymentSchedule, listPatientPaymentSchedules, PaymentScheduleError,
+  recordPaymentInstallmentCommitment, signPaymentScheduleAgreement, updateFinancingRules, withdrawPaymentInstallmentCommitment,
+} from "@/features/payment-plans/server";
 import { createTreatmentPlan, decideTreatmentPlan, getTreatmentPlan, proposeTreatmentPlan } from "@/features/treatment-plans/server";
 import { addDays, addMonths, todayInZone } from "@/lib/dates";
 import { financingOptions } from "@/lib/financing";
+import { summarizePaymentSchedule } from "@/lib/payment-schedule";
 import { ForbiddenError } from "@/server/auth/context";
-import { paymentScheduleAgreements, paymentScheduleInstallments } from "@/server/db/schema";
+import { patientContacts, paymentInstallmentCommitments, paymentScheduleAgreements, paymentScheduleInstallments } from "@/server/db/schema";
 import { withDbContext } from "@/server/db/tenant";
 import { contextFor, expectDbError, makeClinic } from "../support/factories";
 
@@ -147,6 +152,54 @@ describe("payment schedules for accepted estimates", () => {
         language: "fr", signerName: "Intrus", signerRelationship: null, witnessName: null,
         evidenceHash: "a".repeat(64), recordedByUserId: other.ctx.userId, signedAt: new Date(),
       })), /schedule does not match/);
+  });
+
+  it("records, replaces and withdraws payment promises on a late installment, append-only and per clinic", async () => {
+    const f = await setup("Cabinet Promesses");
+    const first = Math.floor(f.total / 2);
+    await createPaymentSchedule(f.ctx, f.planId, [
+      { dueDate: addDays(f.today, -5), amountMinor: first }, { dueDate: addMonths(f.today, 1), amountMinor: f.total - first },
+    ]);
+    let schedule = (await getPlanPaymentSchedule(f.ctx, f.planId))!;
+    expect(summarizePaymentSchedule(schedule.installments, f.today)).toMatchObject({ status: "overdue", overdueMinor: first, overdueCount: 1, oldestDaysOverdue: 5 });
+    const late = schedule.installments[0]!;
+    const promise = { promisedOn: addDays(f.today, 7), amountMinor: first, channel: "phone" as const, note: "Rappeler après 17 h" };
+
+    // Validation and permissions: a past date or more than what is owed is refused; amounts need payment.read.
+    await expect(recordPaymentInstallmentCommitment(f.ctx, late.id, { ...promise, promisedOn: addDays(f.today, -1) })).rejects.toMatchObject({ code: "invalidCommitment" });
+    await expect(recordPaymentInstallmentCommitment(f.ctx, late.id, { ...promise, amountMinor: first + 1 })).rejects.toMatchObject({ code: "invalidCommitment" });
+    await expect(recordPaymentInstallmentCommitment(contextFor(f.ctx, "assistant"), late.id, promise)).rejects.toBeInstanceOf(ForbiddenError);
+
+    const firstPromise = await recordPaymentInstallmentCommitment(f.ctx, late.id, promise);
+    schedule = (await getPlanPaymentSchedule(f.ctx, f.planId))!;
+    expect(schedule.installments[0]!.commitment).toMatchObject({ id: firstPromise, promisedOn: promise.promisedOn, amountMinor: first });
+    // The promise also logs the contact; money is still owed until a real receipt.
+    const contacts = await withDbContext({ organizationId: f.ctx.organizationId, actorType: "system" }, (tx) =>
+      tx.select().from(patientContacts).where(eq(patientContacts.installmentId, late.id)));
+    expect(contacts).toMatchObject([{ reason: "installment_due", channel: "phone", outcome: "reached" }]);
+    expect(schedule.installments[0]!.remainingMinor).toBe(first);
+
+    // Once the promised date has passed unpaid, Relances lists it again as a promise not kept.
+    const after = await getFollowUps(f.ctx, { today: addDays(f.today, 8), reminderDate: addDays(f.today, 8) });
+    expect(after.installments.find((row) => row.installmentId === late.id)).toMatchObject({ commitment: { id: firstPromise, missed: true }, daysOverdue: 13 });
+
+    // Replacing keeps the history; withdrawing needs a reason and only applies to the current promise.
+    const replaced = await recordPaymentInstallmentCommitment(f.ctx, late.id, { ...promise, promisedOn: addDays(f.today, 10), amountMinor: 1000 });
+    await expect(withdrawPaymentInstallmentCommitment(f.ctx, firstPromise, "Erreur de saisie")).rejects.toMatchObject({ code: "commitmentUnavailable" });
+    await expect(withdrawPaymentInstallmentCommitment(f.ctx, replaced, " ")).rejects.toMatchObject({ code: "invalidCommitment" });
+    await withdrawPaymentInstallmentCommitment(f.ctx, replaced, "Le patient a changé d'avis");
+    expect((await getPlanPaymentSchedule(f.ctx, f.planId))!.installments[0]!.commitment).toBeNull();
+    const events = await withDbContext({ organizationId: f.ctx.organizationId, actorType: "system" }, (tx) =>
+      tx.select({ kind: paymentInstallmentCommitments.kind }).from(paymentInstallmentCommitments).where(eq(paymentInstallmentCommitments.installmentId, late.id)));
+    expect(events.map((event) => event.kind).sort()).toEqual(["promised", "promised", "withdrawn"]);
+
+    // Append-only for the application, and invisible to another clinic.
+    const staffTx = <T>(ctx: typeof f.ctx, fn: Parameters<typeof withDbContext<T>>[1]) => withDbContext({ organizationId: ctx.organizationId, userId: ctx.userId, actorType: "staff" }, fn);
+    await expectDbError(staffTx(f.ctx, (tx) => tx.update(paymentInstallmentCommitments).set({ note: "x" }).where(eq(paymentInstallmentCommitments.id, firstPromise))), /permission denied/);
+    await expectDbError(staffTx(f.ctx, (tx) => tx.delete(paymentInstallmentCommitments).where(eq(paymentInstallmentCommitments.id, firstPromise))), /permission denied/);
+    const other = await makeClinic("Cabinet Promesses Autre");
+    expect(await staffTx(other, (tx) => tx.select().from(paymentInstallmentCommitments))).toEqual([]);
+    await expect(recordPaymentInstallmentCommitment(other, late.id, promise)).rejects.toMatchObject({ code: "installmentUnavailable" });
   });
 
   it("lists due and late installments in follow-ups with a ready reminder", async () => {

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { bigint, check, date, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { bigint, check, date, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid, type AnyPgColumn } from "drizzle-orm/pg-core";
 import { createdAt, id, organizationId, type LocalizedText } from "./_shared";
 import { payments } from "./finance";
 import { patients } from "./patients";
@@ -66,6 +66,41 @@ export const paymentInstallmentReceipts = pgTable(
   (t) => [
     uniqueIndex("payment_installment_receipts_payment_uq").on(t.paymentId),
     index("payment_installment_receipts_installment_idx").on(t.organizationId, t.installmentId),
+  ],
+);
+
+/**
+ * Append-only administrative events for a patient's promise to pay one
+ * installment. A new promise or a withdrawal supersedes the current event;
+ * receipts remain the only proof that money was actually received.
+ */
+export const paymentInstallmentCommitments = pgTable(
+  "payment_installment_commitments",
+  {
+    id: id(),
+    organizationId: organizationId().references(() => organizations.id),
+    scheduleId: uuid("schedule_id").notNull().references(() => paymentSchedules.id),
+    installmentId: uuid("installment_id").notNull().references(() => paymentScheduleInstallments.id),
+    patientId: uuid("patient_id").notNull().references(() => patients.id),
+    kind: text("kind").$type<"promised" | "withdrawn">().notNull(),
+    promisedOn: date("promised_on", { mode: "string" }),
+    amountMinor: bigint("amount_minor", { mode: "number" }),
+    /** Administrative only; never clinical content. Required for withdrawal. */
+    note: text("note"),
+    supersedesCommitmentId: uuid("supersedes_commitment_id").references((): AnyPgColumn => paymentInstallmentCommitments.id),
+    createdByUserId: uuid("created_by_user_id").notNull().references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    check("payment_installment_commitments_kind_check", sql`${t.kind} in ('promised', 'withdrawn')`),
+    check("payment_installment_commitments_note_length", sql`${t.note} is null or char_length(${t.note}) <= 300`),
+    check(
+      "payment_installment_commitments_shape_check",
+      sql`(${t.kind} = 'promised' and ${t.promisedOn} is not null and ${t.amountMinor} > 0)
+       or (${t.kind} = 'withdrawn' and ${t.promisedOn} is null and ${t.amountMinor} is null and nullif(btrim(${t.note}), '') is not null)`,
+    ),
+    uniqueIndex("payment_installment_commitments_supersedes_uq").on(t.supersedesCommitmentId),
+    index("payment_installment_commitments_installment_idx").on(t.organizationId, t.installmentId, t.createdAt),
   ],
 );
 

@@ -4,7 +4,19 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-11-30 by Codex (session 82 — immutable financing agreements).
+Last updated: 2026-11-30 by Claude (session 83 — payment plan status and promises, finishing Codex's work).
+
+Session 83 (Claude): finished Codex's **plan status and late-payment workflow** (Codex stopped at its usage limit
+before the migration, strings and tests). `src/lib/payment-schedule.ts` derives each schedule's status (settled,
+overdue, due today, on track), paid/remaining/overdue amounts and oldest days late from real receipts (never stored).
+Migration 0069: append-only `payment_installment_commitments` (promise to pay one installment: date, amount, note;
+a new promise or a reasoned withdrawal supersedes the current one; insert guard keeps installment, schedule, patient
+and clinic consistent). Recording a promise also logs the contact (`patient.followup` + `payment.read`); Relances lists
+late installments with days late and the promise, and brings back a promise not kept. Estimate page: status summary;
+notification "installments overdue". Claude also fixed the redefined append-only list, which had dropped
+`payment_schedule_agreements` from 0068 (signed agreements would have become editable; local database repaired).
+307/307 tests (+1 integration), typecheck, lint, build; browser-checked the estimate summary (real overdue case) and
+the Relances card with its promise form in English and Arabic (nothing recorded).
 
 Session 82 (Codex): continued next step 10, **treatment financing**, with an immutable agreement tied to the exact
 current payment schedule. Staff can review and record the patient or representative's acceptance in French, Arabic or
@@ -1138,9 +1150,10 @@ for it is complete.
 10. [ ] **Treatment financing.** Existing: accepted estimates, internal installment schedules, deposits and installment
     receipts/reminders, financing options compared side by side within clinic rules (minimum deposit, longest duration;
     enforced server-side; session 81), plus an immutable FR/AR/bilingual financing agreement with signer, representative,
-    optional witness, frozen schedule, evidence hash and printable patient copy (session 82). Remaining: plan status and
-    delinquency workflow, patient portal view/payment-provider boundary, financing fees only once local rules are
-    validated, and an adapter for external lenders without inventing an approval or exposing clinical data.
+    optional witness, frozen schedule, evidence hash and printable patient copy (session 82), plus plan status, days late,
+    overdue notification and append-only payment promises in Relances (session 83). Remaining: patient portal
+    view/payment-provider boundary, financing fees only once local rules are validated, and an adapter for external
+    lenders without inventing an approval or exposing clinical data.
 11. [ ] **Profitability analytics.** Existing: monthly budget versus real net invoices, collections, expenses and
     honoraria, plus an explicitly non-accounting management balance; approved partner distributions are a separate
     immutable workflow. Remaining: contribution-margin reporting from invoice, collection, honorarium, laboratory and
