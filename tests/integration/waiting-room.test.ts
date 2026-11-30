@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   AgendaError,
   assignQueueChair,
-  callQueueTicket,
+  callWaitingPatient,
   createAppointment,
   getAgendaSetup,
   getQueueSetup,
@@ -17,7 +17,7 @@ import { createPatient } from "@/features/patients/server";
 import { createSite } from "@/features/sites/server";
 import { addDays, todayInZone } from "@/lib/dates";
 import { ForbiddenError, type ClinicContext } from "@/server/auth/context";
-import { appointmentQueueEvents } from "@/server/db/schema";
+import { appointmentQueueEvents, appointments } from "@/server/db/schema";
 import { withDbContext } from "@/server/db/tenant";
 import { contextFor, expectDbError, makeClinic } from "../support/factories";
 
@@ -50,22 +50,26 @@ async function setup(name: string) {
 }
 
 describe("waiting-room queue", () => {
-  it("tracks wait, reasoned priority, assignment, call/recall and a privacy-safe board", async () => {
+  it("tracks wait, reasoned priority, assignment, call/recall and a name-based board", async () => {
     const f = await setup("Queue Complete");
     await setVisitStatus(f.owner, f.appointmentId, "arrived");
     await setVisitStatus(f.owner, f.appointmentId, "waiting");
+    const [appointment] = await withDbContext({ organizationId: f.owner.organizationId, actorType: "system" }, (tx) =>
+      tx.select({ ticketDate: appointments.queueTicketDate, ticketNumber: appointments.queueTicketNumber }).from(appointments).where(eq(appointments.id, f.appointmentId)),
+    );
+    expect(appointment).toEqual({ ticketDate: null, ticketNumber: null });
     await setQueuePriority(f.owner, f.appointmentId, "urgent", "Mobilité réduite");
     await expect(setQueuePriority(f.owner, f.appointmentId, "standard", "x")).rejects.toMatchObject({ code: "queueReasonRequired" });
 
     await assignQueueChair(f.owner, f.appointmentId, f.agenda.chairs[0]!.id);
-    expect(await callQueueTicket(f.owner, f.appointmentId)).toBe("called");
-    expect(await callQueueTicket(f.owner, f.appointmentId)).toBe("recalled");
+    expect(await callWaitingPatient(f.owner, f.appointmentId)).toBe("called");
+    expect(await callWaitingPatient(f.owner, f.appointmentId)).toBe("recalled");
 
     const board = await getWaitingRoomBoard(f.owner);
-    expect(board.waitingTickets).toHaveLength(1);
-    expect(board.calls[0]).toMatchObject({ ticketNumber: board.waitingTickets[0], destination: f.agenda.chairs[0]!.name });
+    expect(board.waitingPatients).toEqual([{ appointmentId: f.appointmentId, patientName: "Nadia File" }]);
+    expect(board.calls[0]).toMatchObject({ appointmentId: f.appointmentId, patientName: "Nadia File", destination: f.agenda.chairs[0]!.name });
     const serialized = JSON.stringify(board);
-    expect(serialized).not.toContain("Nadia");
+    expect(serialized).toContain("Nadia File");
     expect(serialized).not.toContain("+213550000000");
     expect(serialized).not.toContain("Mobilité réduite");
 
@@ -99,9 +103,9 @@ describe("waiting-room queue", () => {
       chairId: chairB.id,
       reason: "Répartition de charge",
     });
-    expect((await getWaitingRoomBoard(at(siteA))).waitingTickets).toEqual([]);
+    expect((await getWaitingRoomBoard(at(siteA))).waitingPatients).toEqual([]);
     const boardB = await getWaitingRoomBoard(at(siteB));
-    expect(boardB.waitingTickets).toHaveLength(1);
+    expect(boardB.waitingPatients).toEqual([{ appointmentId: f.appointmentId, patientName: "Nadia File" }]);
     await expect(transferQueueAppointment({ ...at(siteA), sites: [{ id: siteA, name: "Site A" }] }, f.appointmentId, {
       branchId: siteB,
       providerId: f.agenda.providers[0]!.id,
@@ -118,6 +122,6 @@ describe("waiting-room queue", () => {
 
     const other = await setup("Queue Other");
     await expect(assignQueueChair(f.owner, f.appointmentId, other.agenda.chairs[0]!.id)).rejects.toBeInstanceOf(AgendaError);
-    expect((await getWaitingRoomBoard(other.owner)).waitingTickets).toEqual([]);
+    expect((await getWaitingRoomBoard(other.owner)).waitingPatients).toEqual([]);
   });
 });

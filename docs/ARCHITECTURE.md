@@ -107,10 +107,15 @@ tests/                    integration tests + support (global setup resets cabin
 - Clinic-local date/time input is converted once with `zonedToUtc`; agenda display converts timestamps with the organization timezone. Date-only navigation never passes through the browser timezone.
 - Working hours are provider-specific recurring intervals; time off can be provider-specific or clinic-wide. Outside-hours booking requires an explicit override stored on the appointment and in audit metadata.
 - Reception visit states are forward-only: `not_arrived → arrived → waiting → in_treatment → completed`. They do not imply that clinical procedures were recorded or the account was paid.
-- The first arrival transition allocates an immutable clinic/day queue ticket and records `waiting_at`; transfers keep the same ticket and elapsed-wait origin. A manual urgent priority is allowed only with a staff-only reason and never appears on the public display.
+- The first arrival transition records `arrived_at`; entering the waiting room records `waiting_at`. The clinic identifies
+  and calls patients by name, so new arrivals do not receive or allocate queue tickets. Legacy ticket columns remain only
+  for backward-compatible database rollout and are not read or presented. Transfers preserve the elapsed-wait origin. A
+  manual urgent priority is allowed only with a staff-only reason and never appears on the room display.
 - The operational queue chair is separate from the scheduled chair. Call, recall, chair assignment, priority change and transfer events are append-only; destination labels are frozen on call events so the waiting-room history cannot be rewritten by later chair edits.
 - Queue transfers accept only active providers, sites and chairs visible to the staff member, then rely on the same PostgreSQL overlap constraints as ordinary scheduling. Cross-site transfers clear an incompatible scheduled chair while retaining the explicit operational destination.
-- `/waiting-room` is an authenticated privacy display: it returns only clinic/site labels, anonymous ticket numbers and call destinations. Patient identity, contact details, appointment type, priority reasons and clinical data are deliberately absent from its service result.
+- `/waiting-room` is an authenticated clinic display: it returns only the names of today's waiting/called patients and
+  frozen call destinations. Phone, email, patient number, appointment type, notes, priority reasons and clinical data are
+  deliberately absent from its service result. Names use bidi isolation in FR/EN/AR.
 - Appointment notes are administrative only. Clinical findings belong in signed clinical records.
 - A cancellation, future no-show, move or accepted WhatsApp cancellation records the exact released capacity in
   `waitlist_slots` inside the appointment transaction. A waitlist entry is patient-specific and may constrain provider,

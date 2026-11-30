@@ -8,7 +8,7 @@ import { searchPatients } from "@/features/patients/server";
 import {
   AgendaError,
   assignQueueChair,
-  callQueueTicket,
+  callWaitingPatient,
   cancelAppointment,
   createAppointment,
   rescheduleAppointment,
@@ -177,7 +177,7 @@ export async function queueChairAction(appointmentId: string, chairId: string | 
 export async function callQueueAction(appointmentId: string): Promise<ActionState> {
   const ctx = await requireClinicContext();
   try {
-    await callQueueTicket(ctx, appointmentId);
+    await callWaitingPatient(ctx, appointmentId);
   } catch (err) {
     return fail(err);
   }

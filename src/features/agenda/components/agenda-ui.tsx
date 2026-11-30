@@ -75,7 +75,6 @@ export type AppointmentViewItem = {
   queuePriorityReason: string | null;
   queueChairId: string | null;
   queueChairName: string | null;
-  queueTicketNumber: number | null;
   lastCalledAt: string | null;
   callCount: number;
   /** Today, not arrived, start time passed (computed by the page from the clinic's clock). */
@@ -265,9 +264,8 @@ export function AppointmentCard({ item, canManage, reception = false, setup, que
                 {[item.typeName, item.chairName].filter(Boolean).map((part, index) => <span key={index}>{index ? " · " : null}<bdi>{part}</bdi></span>)}
               </span>
             ) : null}
-            {item.queueTicketNumber || item.queuePriority === "urgent" ? (
+            {item.queuePriority === "urgent" ? (
               <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                {item.queueTicketNumber ? <Badge variant="outline">{t("queue.ticket", { number: item.queueTicketNumber })}</Badge> : null}
                 {item.queuePriority === "urgent" ? <Badge variant="destructive"><SirenIcon aria-hidden />{t("queue.urgent")}</Badge> : null}
               </span>
             ) : null}

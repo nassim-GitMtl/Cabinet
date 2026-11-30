@@ -4,7 +4,18 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-11-30 by Codex (session 78 — patient forms and digital consent).
+Last updated: 2026-11-30 by Codex (session 79 — name-based waiting room).
+
+Session 79 (Codex): aligned **Reception and the waiting-room display with the clinic's real name-based workflow**.
+New arrivals no longer allocate or show a ticket; reception calls a patient directly, and the authenticated room screen
+shows only today's waiting/called names plus the frozen chair or room destination. Phone, patient number, appointment
+type, notes, priority reason and clinical information remain excluded. Legacy ticket columns are retained but unused for
+backward-compatible rollout. `/unslop` replaced the decorative display gradients, oversized ticket cards and pill-like
+name chips with one restrained name-to-destination ledger that mirrors in Arabic. Browser-checked `/reception` and the
+empty waiting-room display in French and Arabic RTL; neither reproduced the captured error. Verification: 293/293 tests,
+typecheck and repository-wide lint pass; the supported Webpack production build is green for all 57 pages. The required
+Turbopack build still reaches the documented runner-only `print.css.css` worker-port `EPERM`, normally and after
+escalation.
 
 Session 78 (Codex): completed **patient forms and digital consent** end to end. Clinics can create reusable admission,
 clinical and consent templates with exact FR/EN/AR wording, stable field identifiers and immutable version history; a
@@ -1018,7 +1029,7 @@ Legend: ✅ implemented and verified · 🟡 implemented, awaiting validation ·
 | i18n FR/EN/AR + RTL (§2, §5) | ✅ | Key parity test; invoices, receipts, estimates and statements print in Arabic RTL or bilingual FR/AR ✅ |
 | Responsive/mobile shell, PWA manifest (§5, §27) | 🟡 | Modern desktop sidebar, floating mobile bottom nav, FAB, sticky form actions, always-available FR/EN/AR FDI tooth-number guide, a permission-filtered global operational notification center, and live per-module task counters on desktop/mobile navigation. Service worker/offline policy ⏳ (no patient data offline by design) |
 | Scheduler & booking (§9, §9A) | ✅ | Clinic public page `/c/[slug]` + QR poster ✅. Agenda: clinician day view (phone list), patient search, book/move (version-checked)/cancel/no-show/confirm, working hours + time off with explicit override, PostgreSQL EXCLUDE constraints prevent overlaps per clinician/chair/patient (concurrency-tested). Online booking: `/book/[token]` public page with real free slots (hours − booked − time off, min notice, horizon), pending requests only, secret status page; staff `/agenda/requests` edit a pending type/clinician/date/time/duration (version + availability checked), approve (duplicate-checked patient creation or existing pick, locked single approval, taken slot stays pending) / decline with patient-safe reason; link create/copy/deactivate; limits 3/phone/day, 10/IP/hour, honeypot; public org resolution only via SECURITY DEFINER functions. Settings at `/settings/agenda`: chairs (add/deactivate), appointment types (FR/EN/AR names, default duration, online-bookable, active), weekly working hours per clinician (two ranges/day, overlap-validated), time off (clinician or whole clinic; leave/holiday/blocked) that blocks staff + online booking and reports overlapping appointments. Week view (Sun–Sat). Drag-and-drop, recurring, curated offers, propose-alternative acceptance, SMS/WhatsApp notifications ⏳ 🔌 |
-| Reception/queue (§10) | ✅ | Forward-only arrival → waiting → in treatment → completed workflow; immutable daily tickets, live wait, reasoned priority, operational chair, call/recall, safe provider/site transfer and privacy-safe waiting-room display |
+| Reception/queue (§10) | ✅ | Forward-only arrival → waiting → in treatment → completed workflow; name-based waiting room without issued tickets, live wait, reasoned priority, operational chair, call/recall, safe provider/site transfer and authenticated display without contact or clinical data |
 | Visits & fast procedure entry "Ajouter un acte" (§14) | ✅ | Guided chairside cockpit (alerts, accepted work, odontogram, procedures, notes, consumables, files, sterilization and aftercare) plus completed encounter/procedure snapshots, FDI anatomy, controlled overrides and correction history |
 | Treatment plans/estimates/consents (§12A, §13) | 🟡 | Treatment plans ✅: immutable versioned estimates with catalog/anatomy/price snapshots, exact-version proposal + acceptance/refusal, full revision history, and one-time accepted-item conversion to completed procedures. Printable estimate, portal view, payment schedules with per-installment receipts and reminders ✅. Consent capture/signatures ⏳. |
 | Odontogram, perio chart, notes, signing (§12) | 🟡 | Permanent FDI chart ✅: append-only findings/surfaces, resolution/correction history and treatment links. Structured draft notes, review, signing, amendments and hash-chain integrity ✅. Primary visual chart and periodontal chart ⏳. |
@@ -1058,9 +1069,9 @@ waitlist, added by the user the same day after step 5). Each `continue` takes th
 finishes one safe, testable vertical slice end to end; an item stays unchecked until every remaining deliverable listed
 for it is complete.
 
-1. [x] **Waiting-room queue enhancement.** Forward-only visit states, daily anonymous ticket, live elapsed wait,
-   mandatory-reason priority, operational chair assignment, call/recall, safe provider/site transfer and a privacy-safe
-   waiting-room display are implemented and integration-tested.
+1. [x] **Waiting-room queue enhancement.** Forward-only visit states, live elapsed wait, mandatory-reason priority,
+   operational chair assignment, call/recall by patient name, safe provider/site transfer and an authenticated name-based
+   waiting-room display are implemented and integration-tested. The clinic does not issue tickets.
 2. [x] **Trial getting-started checklist.** Each trial clinic now has a real-data checklist for prices reviewed, staff
    invited, first appointment, first issued invoice and patients imported. `/platform` shows the 0–5 activation score and
    missing steps through aggregate booleans only, without patient content.

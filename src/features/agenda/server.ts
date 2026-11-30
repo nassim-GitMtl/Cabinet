@@ -5,7 +5,6 @@ import { requirePermission, tenantTx, type ClinicContext } from "@/server/auth/c
 import type { Tx } from "@/server/db/client";
 import { appointmentQueueEvents, appointments, appointmentTypes, branches, chairs, memberships, patients, timeOff, workingHours } from "@/server/db/schema";
 import { currentSiteId } from "@/server/sites";
-import { nextCounter } from "@/server/db/tenant";
 import { isoWeekday, timeInZone, todayInZone, zonedToUtc } from "@/lib/dates";
 import { recordFreedWaitlistSlot } from "@/features/waitlist/slots";
 
@@ -211,8 +210,6 @@ export async function setVisitStatus(ctx: ClinicContext, id: string, next: Visit
     if (a.schedulingStatus !== "booked") throw new AgendaError("invalidState");
     if (VISIT_FLOW.indexOf(next) <= VISIT_FLOW.indexOf(a.visitStatus)) throw new AgendaError("invalidState");
     const now = new Date();
-    const ticketDate = a.queueTicketDate ?? todayInZone(ctx.organization.timezone, now);
-    const ticketNumber = a.queueTicketNumber ?? await nextCounter(tx, ctx.organizationId, `waiting-room:${ticketDate}`);
     await tx
       .update(appointments)
       .set({
@@ -222,8 +219,6 @@ export async function setVisitStatus(ctx: ClinicContext, id: string, next: Visit
         treatmentStartedAt: next === "in_treatment" || next === "completed" ? (a.treatmentStartedAt ?? now) : a.treatmentStartedAt,
         completedAt: next === "completed" ? now : a.completedAt,
         queueChairId: a.queueChairId ?? a.chairId,
-        queueTicketDate: ticketDate,
-        queueTicketNumber: ticketNumber,
         updatedAt: now,
         version: sql`${appointments.version} + 1`,
       })
@@ -249,7 +244,6 @@ const listSelect = {
   queuePriorityReason: appointments.queuePriorityReason,
   queueChairId: appointments.queueChairId,
   queueChairName: sql<string | null>`(select qc.name from chairs qc where qc.id = appointments.queue_chair_id)`,
-  queueTicketNumber: appointments.queueTicketNumber,
   lastCalledAt: sql<Date | null>`(
     select max(qe.created_at) from appointment_queue_events qe
      where qe.appointment_id = appointments.id and qe.kind in ('called', 'recalled')
@@ -369,13 +363,13 @@ export async function assignQueueChair(ctx: ClinicContext, id: string, chairId: 
   });
 }
 
-/** Calls a waiting ticket; subsequent calls are recorded as recalls. */
-export async function callQueueTicket(ctx: ClinicContext, id: string) {
+/** Calls a waiting patient by name; subsequent calls are recorded as recalls. */
+export async function callWaitingPatient(ctx: ClinicContext, id: string) {
   requirePermission(ctx, "appointment.manage");
   return tenantTx(ctx, async (tx) => {
     const [a] = await tx.select().from(appointments).where(eq(appointments.id, id)).for("update");
     if (!a) throw new AgendaError("notFound");
-    if (a.schedulingStatus !== "booked" || a.visitStatus !== "waiting" || !a.queueTicketNumber) throw new AgendaError("queueInactive");
+    if (a.schedulingStatus !== "booked" || a.visitStatus !== "waiting") throw new AgendaError("queueInactive");
     if (!a.queueChairId) throw new AgendaError("queueChairRequired");
     const [chair] = await tx.select({ id: chairs.id, name: chairs.name }).from(chairs)
       .where(and(eq(chairs.id, a.queueChairId), eq(chairs.branchId, a.branchId), eq(chairs.isActive, true))).limit(1);
@@ -478,39 +472,46 @@ export async function getQueueSetup(ctx: ClinicContext) {
   });
 }
 
-/** Privacy-safe display: tickets and destinations only, never patient, phone, notes, priority or reasons. */
+/** Authenticated waiting-room display: patient names and destinations only, never contact, notes, priority or reasons. */
 export async function getWaitingRoomBoard(ctx: ClinicContext) {
   requirePermission(ctx, "appointment.read");
   return tenantTx(ctx, async (tx) => {
     const branchId = await currentSiteId(tx, ctx);
     const date = todayInZone(ctx.organization.timezone);
     const [site] = await tx.select({ name: branches.name }).from(branches).where(eq(branches.id, branchId)).limit(1);
-    const waiting = await tx.select({ ticketNumber: appointments.queueTicketNumber }).from(appointments)
+    const waiting = await tx.select({
+      appointmentId: appointments.id,
+      firstName: patients.firstName,
+      lastName: patients.lastName,
+    }).from(appointments)
+      .innerJoin(patients, eq(patients.id, appointments.patientId))
       .where(and(
         eq(appointments.branchId, branchId),
-        eq(appointments.queueTicketDate, date),
         inArray(appointments.visitStatus, ["arrived", "waiting"]),
         eq(appointments.schedulingStatus, "booked"),
-      )).orderBy(asc(appointments.queueTicketNumber));
+        sql`date(${appointments.arrivedAt} at time zone ${ctx.organization.timezone}) = ${date}::date`,
+      )).orderBy(sql`coalesce(${appointments.waitingAt}, ${appointments.arrivedAt}, ${appointments.startsAt}) asc`, asc(patients.lastName), asc(patients.firstName));
     const recent = await tx.select({
       appointmentId: appointmentQueueEvents.appointmentId,
-      ticketNumber: appointments.queueTicketNumber,
+      firstName: patients.firstName,
+      lastName: patients.lastName,
       destination: appointmentQueueEvents.destinationLabel,
       calledAt: appointmentQueueEvents.createdAt,
     }).from(appointmentQueueEvents)
       .innerJoin(appointments, eq(appointments.id, appointmentQueueEvents.appointmentId))
+      .innerJoin(patients, eq(patients.id, appointments.patientId))
       .where(and(
         eq(appointmentQueueEvents.branchId, branchId),
         inArray(appointmentQueueEvents.kind, ["called", "recalled"]),
         gt(appointmentQueueEvents.createdAt, new Date(Date.now() - 10 * 60_000)),
       )).orderBy(desc(appointmentQueueEvents.createdAt)).limit(20);
     const seen = new Set<string>();
-    const calls = recent.filter((row) => row.ticketNumber && row.destination && !seen.has(row.appointmentId) && seen.add(row.appointmentId)).slice(0, 6);
+    const calls = recent.filter((row) => row.destination && !seen.has(row.appointmentId) && seen.add(row.appointmentId)).slice(0, 6);
     return {
       clinicName: ctx.organization.name,
       siteName: site?.name ?? ctx.organization.name,
-      waitingTickets: waiting.flatMap((row) => row.ticketNumber ? [row.ticketNumber] : []),
-      calls: calls.map(({ ticketNumber, destination, calledAt }) => ({ ticketNumber: ticketNumber!, destination: destination!, calledAt })),
+      waitingPatients: waiting.map((row) => ({ appointmentId: row.appointmentId, patientName: `${row.firstName} ${row.lastName}` })),
+      calls: calls.map(({ appointmentId, firstName, lastName, destination, calledAt }) => ({ appointmentId, patientName: `${firstName} ${lastName}`, destination: destination!, calledAt })),
     };
   });
 }

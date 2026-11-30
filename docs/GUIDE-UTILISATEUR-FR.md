@@ -262,6 +262,11 @@ La réception affiche la file du jour et son état opérationnel. Le parcours av
 
 À chaque étape, utilisez l’action correspondante. Depuis un rendez-vous en soins ou terminé, les raccourcis permettent d’ajouter un acte ou de préparer la facturation. Une erreur de statut ne doit pas être corrigée en inventant un nouveau rendez-vous ; signalez-la à un responsable autorisé.
 
+Le cabinet appelle les patients par leur nom : aucun ticket n’est créé ni remis à l’arrivée. L’écran **Salle d’attente**
+affiche uniquement les noms des patients attendus aujourd’hui et, après l’appel, le fauteuil ou la salle de destination.
+Il ne montre ni téléphone, ni numéro patient, ni motif de priorité, ni information clinique. L’écran reste protégé par la
+connexion du cabinet et ne doit pas être diffusé sur Internet.
+
 # Patients
 
 ## Rechercher un patient
