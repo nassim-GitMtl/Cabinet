@@ -449,6 +449,20 @@
       "when": 1795996337000,
       "tag": "0063_membership_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1795999359096,
+      "tag": "0064_waitlist",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1796000366911,
+      "tag": "0065_waitlist_guards",
+      "breakpoints": true
     }
   ]
 }

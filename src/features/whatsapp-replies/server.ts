@@ -5,6 +5,7 @@ import { requireModule, requirePermission, tenantTx, type ClinicContext } from "
 import { appointments, organizations, outboundMessages, patients, whatsappReplies, whatsappStaffMessages } from "@/server/db/schema";
 import { withDbContext } from "@/server/db/tenant";
 import { sendWhatsAppText, whatsAppConfig, type SendResult, type WhatsAppConfig, type WhatsAppReplyEvent } from "@/server/whatsapp";
+import { recordFreedWaitlistSlot } from "@/features/waitlist/slots";
 
 export class WhatsAppReplyError extends Error {
   constructor(public readonly code: "notConfigured" | "expired" | "alreadyHandled" | "manualOnly" | "unavailable" | "sendFailed") {
@@ -38,7 +39,11 @@ export async function applyWhatsAppReplies(events: WhatsAppReplyEvent[]) {
         } else if (event.kind === "cancel") {
           if (appointment.schedulingStatus === "cancelled") outcome = "already";
           else if (appointment.schedulingStatus !== "booked" || appointment.visitStatus !== "not_arrived" || appointment.startsAt <= new Date()) outcome = "not_applicable";
-          else { await tx.update(appointments).set({ schedulingStatus: "cancelled", confirmationStatus: "declined", cancellationReason: "WhatsApp", cancelledAt: new Date(), updatedAt: new Date(), version: sql`${appointments.version} + 1` }).where(eq(appointments.id, appointment.id)); outcome = "applied"; }
+          else {
+            await recordFreedWaitlistSlot(tx, appointment, "whatsapp_cancel", null);
+            await tx.update(appointments).set({ schedulingStatus: "cancelled", confirmationStatus: "declined", cancellationReason: "WhatsApp", cancelledAt: new Date(), updatedAt: new Date(), version: sql`${appointments.version} + 1` }).where(eq(appointments.id, appointment.id));
+            outcome = "applied";
+          }
         } else if (event.kind === "change") {
           if (appointment.confirmationStatus === "reschedule_requested") outcome = "already";
           else if (appointment.schedulingStatus !== "booked" || appointment.visitStatus !== "not_arrived" || appointment.startsAt <= new Date()) outcome = "not_applicable";

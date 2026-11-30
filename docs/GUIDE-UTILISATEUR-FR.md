@@ -208,6 +208,25 @@ Ouvrez le rendez-vous pour :
 
 Un déplacement vérifie de nouveau la disponibilité et remet la confirmation à l’état approprié.
 
+## Remplir un créneau annulé avec la liste d’attente
+
+Ouvrez **Agenda > Liste d’attente**. Cette page réunit les patients qui souhaitent venir plus tôt et les créneaux
+réellement libérés par une annulation, un déplacement, une absence future ou une annulation WhatsApp.
+
+1. Dans **Ajouter une demande**, choisissez le patient puis indiquez ses préférences réelles : praticien, site, type de
+   rendez-vous, jours, plage horaire, durée et priorité. Une préférence laissée vide accepte toutes les possibilités.
+2. Lorsqu’un créneau se libère, le compteur de l’Agenda et les notifications signalent uniquement les créneaux qui ont
+   au moins un patient correspondant. Le logiciel ne contourne jamais une préférence enregistrée.
+3. Dans le créneau, choisissez le patient puis **WhatsApp** ou **SMS** et la durée de validité. Créez l’offre, copiez le
+   lien ou ouvrez directement l’application de messagerie pour l’envoyer.
+4. Le patient ouvre le lien privé et accepte. Le premier à accepter obtient immédiatement un rendez-vous confirmé ; les
+   autres voient que le créneau a déjà été pris. Les contraintes de l’agenda empêchent deux réservations concurrentes.
+5. Retirez une demande si le patient ne souhaite plus attendre. Une demande acceptée ou retirée reste dans la
+   traçabilité ; elle n’est pas supprimée.
+
+Le rapport d’activité affiche la taille active de la liste, les offres créées, les offres acceptées et les créneaux
+réattribués pour la période. Un lien expiré ne réserve aucun créneau et peut être remplacé par une nouvelle offre.
+
 ## Traiter les demandes en ligne
 
 Ouvrez **Agenda > Demandes** pour voir les demandes reçues depuis un lien de réservation.

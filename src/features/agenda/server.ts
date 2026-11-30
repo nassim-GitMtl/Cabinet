@@ -7,6 +7,7 @@ import { appointmentQueueEvents, appointments, appointmentTypes, branches, chair
 import { currentSiteId } from "@/server/sites";
 import { nextCounter } from "@/server/db/tenant";
 import { isoWeekday, timeInZone, todayInZone, zonedToUtc } from "@/lib/dates";
+import { recordFreedWaitlistSlot } from "@/features/waitlist/slots";
 
 export class AgendaError extends Error {
   constructor(public readonly code: string) {
@@ -134,6 +135,10 @@ export async function rescheduleAppointment(ctx: ClinicContext, id: string, inpu
       if (!current) throw new AgendaError("notFound");
       if (current.schedulingStatus !== "booked" || current.visitStatus !== "not_arrived") throw new AgendaError("invalidState");
       await validateAppointmentSlot(tx, ctx, input, startsAt, endsAt);
+      const oldCapacityFullyReleased = current.providerId !== input.providerId || endsAt <= current.startsAt || startsAt >= current.endsAt;
+      if (oldCapacityFullyReleased) {
+        await recordFreedWaitlistSlot(tx, current, "rescheduled", ctx.userId);
+      }
       const updated = await tx
         .update(appointments)
         .set({
@@ -172,6 +177,7 @@ export async function cancelAppointment(ctx: ClinicContext, id: string, reason: 
     const [a] = await tx.select().from(appointments).where(eq(appointments.id, id)).for("update");
     if (!a) throw new AgendaError("notFound");
     if (a.schedulingStatus !== "booked" || a.visitStatus === "in_treatment" || a.visitStatus === "completed") throw new AgendaError("invalidState");
+    await recordFreedWaitlistSlot(tx, a, kind, ctx.userId);
     await tx
       .update(appointments)
       .set({ schedulingStatus: kind, cancellationReason: reason.trim() || null, cancelledAt: new Date(), updatedAt: new Date(), version: sql`${appointments.version} + 1` })

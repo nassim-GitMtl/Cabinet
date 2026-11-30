@@ -339,6 +339,10 @@
       "appointment_visit_status": "Visit step changed",
       "appointment_type_created": "Appointment type created",
       "appointment_type_updated": "Appointment type updated",
+      "waitlist_entry_created": "Request added to the cancellation waitlist",
+      "waitlist_entry_withdrawn": "Request removed from the cancellation waitlist",
+      "waitlist_offer_created": "Released slot offered to a patient",
+      "waitlist_offer_accepted": "Released slot accepted from the waitlist",
       "auth_login_failed": "Failed sign-in",
       "auth_login_succeeded": "Signed in",
       "auth_mfa_disabled": "Two-step sign-in turned off",
@@ -880,6 +884,7 @@
     "now": "Now · {time}",
     "count": "{count, plural, =0 {No appointments} one {# appointment} other {# appointments}}",
     "title": "Schedule",
+    "waitlist": "Cancellation waitlist",
     "receptionTitle": "Reception queue",
     "receptionHint": "Today's arrivals, waiting patients and treatments in progress.",
     "new": "New appointment",
@@ -1525,6 +1530,7 @@
       "deposits": "of which deposits"
     },
     "whatsapp": { "title": "WhatsApp reminder responses", "sent": "Reminders sent", "responseRate": "Response rate", "confirmationRate": "Confirmation rate", "cancellationRate": "Cancellation rate", "changeRequests": "Change requests", "basis": "Latest reminder sent for each appointment in the period.", "countOfSent": "{count} of {sent} reminders sent.", "rate": "Rate", "exportSheet": "WhatsApp" },
+    "waitlist": { "title": "Cancellation waitlist", "requests": "Patients waiting", "requestsBasis": "Active size when the report was generated.", "offers": "Offers created", "offersBasis": "Offer links created during the period.", "accepted": "Offers accepted", "acceptedBasis": "Acceptances recorded during the period.", "refilled": "Slots refilled", "refilledBasis": "Released slots booked through the waitlist.", "exportSheet": "Waitlist" },
     "reversedNote": "{count, plural, =0 {No reversed procedures} one {# reversed or erroneous procedure excluded} other {# reversed or erroneous procedures excluded}}.",
     "groupedTitle": "Procedures grouped by invoice",
     "unbilledGroup": "Not billed",
@@ -3029,7 +3035,8 @@
     "inventoryLow": "{count, plural, =1 {# item below its stock threshold} other {# items below their stock threshold}}",
     "inventoryExpiring": "{count, plural, =1 {# lot approaching expiry} other {# lots approaching expiry}}",
     "inventoryExpired": "{count, plural, =1 {# expired lot in stock} other {# expired lots in stock}}",
-    "sterilizationPending": "{count, plural, =1 {# sterilization cycle awaiting release} other {# sterilization cycles awaiting release}}"
+    "sterilizationPending": "{count, plural, =1 {# sterilization cycle awaiting release} other {# sterilization cycles awaiting release}}",
+    "waitlistMatches": "{count, plural, =1 {# released slot with matching patients} other {# released slots with matching patients}}"
   },
   "platform": {
     "brand": "Cuspide · Platform",
@@ -3392,6 +3399,51 @@
       "approved": "Extension approved: +{days} days",
       "declined": "Extension not approved",
       "errors": { "noteTooLong": "The message cannot exceed 1,000 characters.", "notOnTrial": "This clinic is not currently on a trial." }
+    }
+  },
+  "waitlist": {
+    "title": "Cancellation waitlist",
+    "subtitle": "Match released appointments with patients who want to come sooner. The first patient to accept gets the slot.",
+    "back": "Back to schedule",
+    "newTitle": "Add a request",
+    "newHint": "Record the patient's real availability. A blank preference means any option is acceptable.",
+    "patient": "Patient", "choosePatient": "Choose a patient", "type": "Appointment type", "anyType": "Any type",
+    "provider": "Preferred clinician", "anyProvider": "Any clinician", "site": "Preferred site", "anySite": "Any site",
+    "days": "Available days", "daysHint": "No day selected means every day.",
+    "weekdays": { "1": "Mon", "2": "Tue", "3": "Wed", "4": "Thu", "5": "Fri", "6": "Sat", "7": "Sun" },
+    "from": "From", "to": "Until", "duration": "Duration (min)", "priorityLabel": "Priority",
+    "priority": { "low": "Flexible", "standard": "Standard", "high": "Priority" },
+    "expiresOn": "Valid until", "note": "Administrative note", "add": "Add to waitlist", "created": "Request added to the waitlist",
+    "freedSlots": "Released slots", "freedSlotsHint": "Future slots only. Matches respect site, clinician, day, time and duration.",
+    "slotCount": "{count, plural, =0 {No slots} one {# slot} other {# slots}}", "noSlots": "No released slot needs attention.",
+    "activeRequests": "Active requests", "activeHint": "Requests stay active until accepted, withdrawn or expired.",
+    "requestCount": "{count, plural, =0 {No requests} one {# request} other {# requests}}", "noRequests": "No patient is waiting for an earlier appointment.",
+    "minutes": "{count} min",
+    "slotReason": { "cancelled": "Cancelled by clinic", "no_show": "Patient no-show", "rescheduled": "Appointment moved", "whatsapp_cancel": "WhatsApp cancellation" },
+    "matchingPatients": "{count, plural, =0 {No matching patients} one {# matching patient} other {# matching patients}}",
+    "noMatch": "No active request exactly matches this slot.", "offerActive": "Offer pending", "channel": "Channel", "validFor": "Validity",
+    "hours": "{count, plural, one {# hr} other {# hrs}}", "createOffer": "Create offer",
+    "offerMessage": "{clinic}: an earlier appointment is available. Review and accept it here: {url}",
+    "copied": "Link copied", "copyLink": "Copy link", "send": { "whatsapp": "Open WhatsApp", "sms": "Open SMS" },
+    "until": "until {date}", "withdraw": "Withdraw", "withdrawn": "Request withdrawn",
+    "errors": {
+      "invalidDuration": "Duration must be between 5 and 480 minutes.", "invalidWindow": "End time must be after start time.",
+      "invalidWeekdays": "The selected days are invalid.", "invalidExpiry": "The expiry date is invalid.", "noteTooLong": "The note cannot exceed 500 characters.",
+      "patientUnavailable": "This patient is no longer available.", "preferenceUnavailable": "A selected clinician, site or type is no longer available.",
+      "entryUnavailable": "This request is no longer active.", "invalidOfferExpiry": "Choose a validity between 1 and 72 hours.",
+      "matchUnavailable": "This match is no longer available.", "offerAlreadyActive": "An offer is already pending for this patient and slot.",
+      "offerInvalid": "This offer is invalid.", "offerExpired": "This offer has expired.", "offerTaken": "This slot has just been taken or is no longer available.",
+      "offerAlreadyAccepted": "This offer has already been accepted."
+    },
+    "public": {
+      "title": "An earlier appointment is available", "subtitle": "Check the appointment below. It is reserved only for the first patient who accepts it.",
+      "date": "Date and time", "provider": "Clinician", "site": "Site", "visit": "Visit", "appointment": "Dental appointment",
+      "accept": "Accept this appointment", "booking": "Booking…", "acceptHint": "When you accept, the appointment is created and confirmed immediately.",
+      "expires": "Offer valid until {date, date, medium} at {date, time, short}.", "acceptedTitle": "Appointment confirmed",
+      "acceptedText": "The appointment is booked with {clinic}. You may close this page.", "expiredTitle": "Offer expired",
+      "expiredText": "This offer is no longer available. Contact {clinic} if you want to remain on the waitlist.", "takenTitle": "Slot already taken",
+      "takenText": "Another patient accepted this slot first. Your clinic can offer you the next matching appointment.",
+      "invalidTitle": "Link unavailable", "invalidText": "This link is invalid or no longer available. Contact the clinic that sent it."
     }
   },
   "referral": {

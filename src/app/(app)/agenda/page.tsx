@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { CalendarDaysIcon, ChevronLeftIcon, ChevronRightIcon, InboxIcon, Settings2Icon } from "lucide-react";
+import { CalendarDaysIcon, ChevronLeftIcon, ChevronRightIcon, InboxIcon, ListRestartIcon, Settings2Icon } from "lucide-react";
 import { PageHeader, ForbiddenState } from "@/components/app/page-header";
 import { ButtonLink } from "@/components/button-link";
 import { Button } from "@/components/ui/button";
@@ -86,6 +86,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
               {tb("requests")}
               {pendingRequests ? <span className="rounded-full bg-primary/10 px-1.5 text-xs leading-5 text-primary tabular-nums">{pendingRequests}</span> : null}
             </ButtonLink>
+            {canManage ? <ButtonLink href="/agenda/waitlist" variant="outline"><ListRestartIcon aria-hidden />{t("waitlist")}</ButtonLink> : null}
             {canManage ? <NewAppointmentButton key={bookingPatient?.id ?? "new"} setup={setupView} date={date} patient={bookingPatient} /> : null}
           </>
         }

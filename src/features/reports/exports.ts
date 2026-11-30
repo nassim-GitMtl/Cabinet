@@ -52,6 +52,21 @@ export function reportSheets(report: Report, t: T, label: (n: LocalizedText) => 
       ],
     });
   }
+  if (report.waitlist) {
+    sheets.push({
+      name: t("reports.waitlist.exportSheet"),
+      columns: [
+        { header: t("reports.export.metric"), kind: "text" },
+        { header: t("reports.count"), kind: "number" },
+      ],
+      rows: [
+        [t("reports.waitlist.requests"), report.waitlist.active],
+        [t("reports.waitlist.offers"), report.waitlist.offers],
+        [t("reports.waitlist.accepted"), report.waitlist.accepted],
+        [t("reports.waitlist.refilled"), report.waitlist.refilled],
+      ],
+    });
+  }
   sheets.push({
     name: t("reports.export.procedures"),
     moneyExponent: exp,

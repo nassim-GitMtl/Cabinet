@@ -16,6 +16,7 @@ const notificationPermissions = [
   "inventory.manage",
   "sterilization.manage",
   "sterilization.release",
+  "appointment.manage",
 ] as const satisfies readonly Permission[];
 
 /**
@@ -69,6 +70,35 @@ export async function getOperationalNotifications(ctx: ClinicContext): Promise<O
 
     const replyPromise = can(ctx, "patient.followup")
       ? tx.select({ count: count() }).from(whatsappReplies).where(isNull(whatsappReplies.handledAt))
+      : Promise.resolve([]);
+
+    const waitlistPromise = can(ctx, "appointment.manage")
+      ? tx.execute<{ count: number }>(sql`
+          select count(*)::int as count
+            from waitlist_slots s
+           where s.organization_id = ${ctx.organizationId}::uuid
+             and s.status = 'open'
+             and s.starts_at > now()
+             and exists (
+               select 1
+                 from waitlist_entries e
+                where e.organization_id = s.organization_id
+                  and e.status = 'active'
+                  and (e.expires_on is null or e.expires_on >= (s.starts_at at time zone ${ctx.organization.timezone})::date)
+                  and (e.preferred_provider_id is null or e.preferred_provider_id = s.provider_id)
+                  and (e.preferred_branch_id is null or e.preferred_branch_id = s.branch_id)
+                  and (e.appointment_type_id is null or e.appointment_type_id = s.appointment_type_id)
+                  and (cardinality(e.preferred_weekdays) = 0 or extract(isodow from s.starts_at at time zone ${ctx.organization.timezone})::int = any(e.preferred_weekdays))
+                  and (s.starts_at at time zone ${ctx.organization.timezone})::time >= e.window_start
+                  and (s.starts_at at time zone ${ctx.organization.timezone})::time < e.window_end
+                  and extract(epoch from (s.ends_at - s.starts_at)) / 60 >= e.duration_min
+                  and not exists (
+                    select 1 from waitlist_offers o
+                     where o.entry_id = e.id and o.slot_id = s.id
+                       and (o.status = 'accepted' or (o.status = 'offered' and o.expires_at > now()))
+                  )
+             )
+        `)
       : Promise.resolve([]);
 
     const billingReadyPromise = can(ctx, "invoice.create")
@@ -157,6 +187,7 @@ export async function getOperationalNotifications(ctx: ClinicContext): Promise<O
       receptionRows,
       followUpRows,
       replyRows,
+      waitlistRows,
       billingReadyRows,
       invoicePaymentsRows,
       honorariaRows,
@@ -167,6 +198,7 @@ export async function getOperationalNotifications(ctx: ClinicContext): Promise<O
       receptionPromise,
       followUpPromise,
       replyPromise,
+      waitlistPromise,
       billingReadyPromise,
       invoicePaymentsPromise,
       honorariaPromise,
@@ -183,6 +215,7 @@ export async function getOperationalNotifications(ctx: ClinicContext): Promise<O
     add("receptionWaiting", Number(receptionRows[0]?.count ?? 0), "/reception");
     add("followUpsDue", Number(followUpRows[0]?.count ?? 0), "/follow-ups?tab=reminders");
     add("whatsAppReplies", Number(replyRows[0]?.count ?? 0), "/follow-ups/replies", "urgent");
+    add("waitlistMatches", Number(waitlistRows[0]?.count ?? 0), "/agenda/waitlist", "urgent");
     add("billingReady", Number(billingReadyRows[0]?.count ?? 0), "/invoices");
     add("invoicePaymentsDue", Number(invoicePaymentsRows[0]?.count ?? 0), "/invoices?state=open", "urgent");
     add("honorariaPayable", Number(honorariaRows[0]?.count ?? 0), "/honoraires");

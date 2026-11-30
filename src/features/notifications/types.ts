@@ -9,7 +9,8 @@ export type OperationalNotificationKind =
   | "inventoryLow"
   | "inventoryExpiring"
   | "inventoryExpired"
-  | "sterilizationPending";
+  | "sterilizationPending"
+  | "waitlistMatches";
 
 export type OperationalNotification = {
   kind: OperationalNotificationKind;

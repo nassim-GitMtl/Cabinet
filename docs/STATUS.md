@@ -4,7 +4,22 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-11-29 by Claude (session 68 — several roles per team member, finishing Codex's work).
+Last updated: 2026-11-30 by Codex (session 76 — cancellation waitlist).
+
+Session 76 (Codex): completed the **cancellation waitlist** end to end. Reception can register a patient's exact
+provider, site, appointment type, weekday, time-window, duration and priority preferences; cancellations, no-shows,
+safe moves and valid WhatsApp cancellations preserve the released future capacity as a matching slot. The agenda
+waitlist board shows only exact eligible matches and creates an expiring, single-use WhatsApp or SMS link without
+storing its raw token. Public acceptance runs in one tenant-scoped transaction, locks the shared slot before the offer,
+creates the confirmed appointment and tells competing recipients that the slot has gone; a two-patient concurrency test
+proves there is exactly one winner. New tenant tables have reference guards, forward-only status guards, RLS, audited
+mutations, a cross-tenant test and no-delete registration. Matching work is counted globally in notifications, while
+reports and CSV/XLS exports include active demand, offers, accepted offers and refilled slots. The French guide and
+architecture invariants are updated, all UI/copy exists in FR/EN/AR, and the restrained ledger-style board was
+browser-checked in French and mirrored Arabic RTL. Verification: 288/288 tests, typecheck and repository-wide lint pass;
+Drizzle reports no schema drift and the supported Webpack production build is green for all 56 pages. The required
+Turbopack command still reaches the documented runner-only `print.css.css` worker-port `EPERM`, including after
+escalation.
 
 Session 68 (Claude): finished Codex's **several roles per team member** (user request: permissions add up, no role
 switch), left uncommitted when Codex hit its usage limit. Migration 0063 (`membership_roles`, tenant-bound composite
@@ -1035,7 +1050,7 @@ for it is complete.
    for responses, confirmations, cancellations and change requests are implemented and tested (sessions 63–64).
    **External activation prerequisite:** the user must get the three-button template approved by Meta; the operator then
    enables `WHATSAPP_REMINDER_BUTTONS=on`, sets the provider credentials and validates one real-number round trip.
-7. [ ] **Cancellation waitlist.** Patients waiting for an earlier slot, with preferred provider, site, days, time
+7. [x] **Cancellation waitlist.** Patients waiting for an earlier slot, with preferred provider, site, days, time
    windows, duration and priority. When a slot frees up (cancellation, no-show, move, WhatsApp "Cancel"), reception sees
    the matching patients; an offer goes by WhatsApp or SMS link with a single-use, expiring booking link, first to accept
    gets the slot (existing overlap constraints decide races), others are told it is taken. Audited; waitlist size, offers

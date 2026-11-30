@@ -142,6 +142,15 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
         </div>
       </Section> : null}
 
+      {report.waitlist ? <Section title={t("reports.waitlist.title")}>
+        <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4 print:grid-cols-4">
+          <Kpi label={t("reports.waitlist.requests")} value={String(report.waitlist.active)} basis={t("reports.waitlist.requestsBasis")} />
+          <Kpi label={t("reports.waitlist.offers")} value={String(report.waitlist.offers)} basis={t("reports.waitlist.offersBasis")} />
+          <Kpi label={t("reports.waitlist.accepted")} value={String(report.waitlist.accepted)} basis={t("reports.waitlist.acceptedBasis")} />
+          <Kpi label={t("reports.waitlist.refilled")} value={String(report.waitlist.refilled)} basis={t("reports.waitlist.refilledBasis")} />
+        </div>
+      </Section> : null}
+
       {view === "daily" ? <DailySections report={report} m={m} label={fmt.label} t={t} /> : <MonthlySections report={report} m={m} label={fmt.label} t={t} />}
 
       {f ? (

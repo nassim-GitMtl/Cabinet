@@ -12,6 +12,7 @@ import {
   HandCoinsIcon,
   InboxIcon,
   MessageCircleIcon,
+  ListRestartIcon,
   PackageSearchIcon,
   ReceiptIcon,
   ShieldCheckIcon,
@@ -34,6 +35,7 @@ const icons: Record<OperationalNotificationKind, LucideIcon> = {
   inventoryExpiring: CalendarClockIcon,
   inventoryExpired: AlertTriangleIcon,
   sterilizationPending: ShieldCheckIcon,
+  waitlistMatches: ListRestartIcon,
 };
 
 export function NotificationCenter({ notifications, className }: { notifications: OperationalNotification[]; className?: string }) {

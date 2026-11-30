@@ -112,6 +112,15 @@ tests/                    integration tests + support (global setup resets cabin
 - Queue transfers accept only active providers, sites and chairs visible to the staff member, then rely on the same PostgreSQL overlap constraints as ordinary scheduling. Cross-site transfers clear an incompatible scheduled chair while retaining the explicit operational destination.
 - `/waiting-room` is an authenticated privacy display: it returns only clinic/site labels, anonymous ticket numbers and call destinations. Patient identity, contact details, appointment type, priority reasons and clinical data are deliberately absent from its service result.
 - Appointment notes are administrative only. Clinical findings belong in signed clinical records.
+- A cancellation, future no-show, move or accepted WhatsApp cancellation records the exact released capacity in
+  `waitlist_slots` inside the appointment transaction. A waitlist entry is patient-specific and may constrain provider,
+  site, appointment type, ISO weekdays, local time window, duration and priority; matching never relaxes a stated
+  preference. Staff see only future exact matches.
+- Waitlist offers store only a SHA-256 token, have an explicit WhatsApp/SMS channel and expiry, and resolve through a
+  narrow `SECURITY DEFINER` identifier boundary. Public reads then run in the resolved tenant context. Acceptance locks
+  the shared slot before the individual offer, creates one confirmed appointment, fulfils the winning entry and marks
+  competing offers taken in one transaction. PostgreSQL appointment overlap constraints remain the final race guard;
+  there is no temporary reservation and no patient data is exposed on the public page.
 
 ## Treatment plans and estimates (§13)
 

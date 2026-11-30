@@ -2,7 +2,7 @@ import type { OperationalNotification, OperationalNotificationKind } from "./typ
 
 /** One notification kind belongs to one navigation destination, so totals are never double-counted. */
 const KINDS_BY_NAV: Readonly<Record<string, readonly OperationalNotificationKind[]>> = {
-  agenda: ["bookingRequests"],
+  agenda: ["bookingRequests", "waitlistMatches"],
   reception: ["receptionWaiting"],
   followUps: ["followUpsDue", "whatsAppReplies"],
   invoices: ["billingReady", "invoicePaymentsDue"],

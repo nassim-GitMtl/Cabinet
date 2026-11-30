@@ -25,3 +25,4 @@ export * from "./sync";
 export * from "./journey";
 export * from "./messaging";
 export * from "./financial-planning";
+export * from "./waitlist";

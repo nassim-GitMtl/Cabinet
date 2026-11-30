@@ -16,6 +16,7 @@ import {
 } from "@/server/db/schema";
 import type { LocalizedText } from "@/server/db/schema/_shared";
 import { invoiceCreditedSql, invoicePaidSql } from "@/features/billing/sql";
+import { getWaitlistReport } from "@/features/waitlist/server";
 
 /**
  * Report definitions (§18). Every figure is computed from ledger rows:
@@ -230,6 +231,7 @@ export async function getReport(ctx: ClinicContext, period: Period) {
   const currency = ctx.organization.defaultCurrency;
   const { procedures, reversedCount } = await loadProcedures(ctx, period);
   const whatsapp = ctx.organization.enabledModules.includes("whatsapp_reminders") ? await loadWhatsAppStats(ctx, period) : null;
+  const waitlist = can(ctx, "report.operational") ? await getWaitlistReport(ctx, period) : null;
   const showFinance = can(ctx, "report.financial");
   const fin = showFinance ? await loadFinance(ctx, period) : null;
   const inCurrency = <T extends { currency: string }>(rows: T[]) => rows.filter((r) => r.currency === currency);
@@ -351,6 +353,7 @@ export async function getReport(ctx: ClinicContext, period: Period) {
     byProvider: [...byProvider.values()].sort((a, b) => b.amountMinor - a.amountMinor),
     days: [...days.values()].sort((a, b) => a.date.localeCompare(b.date)),
     whatsapp,
+    waitlist,
     finance,
   };
 }
