@@ -244,10 +244,12 @@ const listSelect = {
   queuePriorityReason: appointments.queuePriorityReason,
   queueChairId: appointments.queueChairId,
   queueChairName: sql<string | null>`(select qc.name from chairs qc where qc.id = appointments.queue_chair_id)`,
+  // A raw subquery comes back from the driver as text: map it with the column's own decoder so callers get a Date
+  // (Agenda and Reception crashed on `.toISOString()` once a patient had been called).
   lastCalledAt: sql<Date | null>`(
     select max(qe.created_at) from appointment_queue_events qe
      where qe.appointment_id = appointments.id and qe.kind in ('called', 'recalled')
-  )`,
+  )`.mapWith(appointmentQueueEvents.createdAt),
   callCount: sql<number>`(
     select count(*)::int from appointment_queue_events qe
      where qe.appointment_id = appointments.id and qe.kind in ('called', 'recalled')

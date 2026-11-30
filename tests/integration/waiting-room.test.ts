@@ -4,6 +4,7 @@ import {
   AgendaError,
   assignQueueChair,
   callWaitingPatient,
+  listAppointments,
   createAppointment,
   getAgendaSetup,
   getQueueSetup,
@@ -15,7 +16,7 @@ import {
 import { createChair } from "@/features/agenda/settings";
 import { createPatient } from "@/features/patients/server";
 import { createSite } from "@/features/sites/server";
-import { addDays, todayInZone } from "@/lib/dates";
+import { addDays, todayInZone, zonedToUtc } from "@/lib/dates";
 import { ForbiddenError, type ClinicContext } from "@/server/auth/context";
 import { appointmentQueueEvents, appointments } from "@/server/db/schema";
 import { withDbContext } from "@/server/db/tenant";
@@ -64,6 +65,15 @@ describe("waiting-room queue", () => {
     await assignQueueChair(f.owner, f.appointmentId, f.agenda.chairs[0]!.id);
     expect(await callWaitingPatient(f.owner, f.appointmentId)).toBe("called");
     expect(await callWaitingPatient(f.owner, f.appointmentId)).toBe("recalled");
+
+    // Regression (production, 2026-11-30): Agenda and Reception crashed once a patient had been called, because the
+    // last call time came back from the database as text instead of a date.
+    const tz = f.owner.organization.timezone;
+    const day = addDays(todayInZone(tz), 1); // the fixture books tomorrow
+    const listed = (await listAppointments(f.owner, zonedToUtc(day, "00:00", tz), zonedToUtc(addDays(day, 1), "00:00", tz)))
+      .find((row) => row.id === f.appointmentId)!;
+    expect(listed.lastCalledAt).toBeInstanceOf(Date);
+    expect(listed.callCount).toBe(2);
 
     const board = await getWaitingRoomBoard(f.owner);
     expect(board.waitingPatients).toEqual([{ appointmentId: f.appointmentId, patientName: "Nadia File" }]);
