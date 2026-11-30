@@ -4,7 +4,7 @@ Ce guide explique les fonctions actuellement disponibles dans Cuspide pour le pe
 
 Le logiciel fonctionne en français, en anglais et en arabe avec une mise en page de droite à gauche. Les montants sont enregistrés dans la devise du cabinet et les dates suivent son fuseau horaire.
 
-Fonctions vérifiées dans la version du 28 novembre 2026. Les fonctions marquées **Selon module** ne sont visibles que si elles sont incluses dans l’abonnement du cabinet et autorisées pour votre rôle.
+Fonctions vérifiées dans la version du 30 novembre 2026. Les fonctions marquées **Selon module** ne sont visibles que si elles sont incluses dans l’abonnement du cabinet et autorisées pour votre rôle.
 
 ## Utiliser ce guide efficacement
 
@@ -53,6 +53,12 @@ Les mots **Disponible** et **Selon module** décrivent l’état réel du logici
 27. [Résolution des problèmes courants](#résolution-des-problèmes-courants)
 
 # Premiers pas
+
+## Découvrir Cuspide et demander un essai
+
+L’adresse principale de Cuspide ouvre une présentation publique des fonctions disponibles, du fonctionnement hors connexion et des langues prises en charge. L’aperçu du produit est composé de données fictives et ne montre aucun patient réel. Utilisez **Demander un essai** pour transmettre les informations de votre cabinet ou **Se connecter** si votre espace existe déjà.
+
+La demande d’essai ne crée pas toujours le cabinet immédiatement : selon la configuration de la plateforme, elle arrive dans la console Cuspide pour validation ou déclenche la création automatique autorisée par le responsable de la plateforme. Le lien personnel reçu ensuite sert à choisir le mot de passe du propriétaire.
 
 ## Créer le premier cabinet
 

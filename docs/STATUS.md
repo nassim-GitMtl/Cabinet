@@ -4,7 +4,21 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-11-30 by Codex (session 76 — cancellation waitlist).
+Last updated: 2026-11-30 by Codex (session 77 — public product home).
+
+Session 77 (Codex): completed the **public Cuspide home page**. `/` is now an unauthenticated, indexable product page
+instead of redirecting directly to the staff application; `/login` and every staff route remain protected, with a unit
+test covering that exact proxy boundary. The page names only shipped functions and provides a direct trial request,
+sign-in, concrete clinic workflow, offline/online installation explanation and five-question FAQ in FR/EN/AR. Its
+primary visual is a responsive composition of the real agenda and patient-record vocabulary, explicitly labelled as
+fictitious and containing no patient identity or financial total; unlike a raster demo screenshot, it stays translated,
+mirrors in Arabic and cannot expose seed data. The `/unslop` direction is calm, exact and quietly warm: asymmetric hero,
+one forest-green product moment, quiet hairlines, no claims, gradients, glows or repeated promotional cards, with FDI
+numbers as the product-specific signature. Architecture and the French user guide document the public/private boundary
+and trial entry. Browser-checked the complete page, product preview and expanded FAQ in French and Arabic RTL at the
+compact viewport. Verification: 289/289 tests, typecheck and repository-wide lint pass; the supported Webpack build is
+green for all 56 pages. The required Turbopack build still reaches the documented runner-only `print.css.css` worker-port
+`EPERM`, normally and after escalation.
 
 Session 76 (Codex): completed the **cancellation waitlist** end to end. Reception can register a patient's exact
 provider, site, appointment type, weekday, time-window, duration and priority preferences; cancellations, no-shows,
@@ -1055,8 +1069,8 @@ for it is complete.
    the matching patients; an offer goes by WhatsApp or SMS link with a single-use, expiring booking link, first to accept
    gets the slot (existing overlap constraints decide races), others are told it is taken. Audited; waitlist size, offers
    and slots refilled in reports.
-8. [ ] **Public home page.** Features that exist today (no invented claims), screenshots of the demo clinic, FAQ,
-   FR/AR/EN, link to `/essai`; replaces landing directly on the login form.
+8. [x] **Public home page.** Features that exist today (no invented claims), a translated privacy-safe product preview
+   of the demo agenda and patient record, FAQ, FR/AR/EN and link to `/essai`; replaces landing directly on the login form.
 9. [ ] **Patient forms and digital consent.** Existing: versioned medical questionnaire through staff, tablet and portal;
    exact patient-controlled inter-clinic sharing consent. Remaining: multilingual form builder, reusable intake/clinical
    templates, assignment and completion tracking, immutable consent documents, patient/staff/witness signatures,

@@ -401,6 +401,18 @@ never summed. "Paid to date" is as of generation time.
 - The report counts patients by `created_at` in the clinic time zone over whole months; production is the value of all
   completed procedures of those patients (§18 production basis) and is hidden without `report.financial`.
 
+## Public product home (`/`)
+
+- `/` is an unauthenticated, indexable product page; staff work starts at `/login` or `/dashboard`. `src/proxy.ts` must
+  keep the exact root public without making every route public (never add `"/"` to the `startsWith` prefix list).
+- Marketing copy names only functions that exist in the application. It must not claim regulatory certification,
+  automatic SMS, online card payment, external lender approval or another unfinished integration.
+- The product visual is a translated, responsive composition of the real agenda and patient-record vocabulary. It is
+  explicitly labelled as fictitious and contains no patient identity, financial total or tenant query. This is preferred
+  to a raster screenshot: it remains current, mirrors in Arabic and cannot accidentally publish demo patient data.
+- The global application metadata remains `noindex`; the root page overrides robots to `index, follow`. FR/EN/AR copy
+  lives under `landing` and must keep key parity like every other user-facing surface.
+
 ## Clinic public page (`src/features/public-page`, `/c/[slug]`, migration 0035)
 
 - Public, unauthenticated route (listed in `src/proxy.ts`). Resolution goes only through

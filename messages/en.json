@@ -23,6 +23,133 @@
     "comingSoon": "Coming soon",
     "loading": "Loading…"
   },
+  "landing": {
+    "metaTitle": "Dental clinic software",
+    "metaDescription": "Cuspide brings together scheduling, patient records, treatment, billing and dental clinic operations in one workspace.",
+    "nav": {
+      "home": "Cuspide home",
+      "label": "Website navigation",
+      "features": "Functions",
+      "workflow": "Workflow",
+      "deployment": "Setup",
+      "faq": "Questions",
+      "signIn": "Sign in",
+      "trial": "Request a trial"
+    },
+    "hero": {
+      "kicker": "For dental clinics",
+      "title": "The clinic, from appointment to payment",
+      "description": "Cuspide connects scheduling, reception, clinical records, treatment plans, billing and finances without scattering the team’s work.",
+      "primary": "Try Cuspide",
+      "secondary": "Open my clinic",
+      "note": "A supported {days}-day trial with no commitment or payment"
+    },
+    "preview": {
+      "caption": "Product preview",
+      "fictional": "Fictitious data",
+      "alt": "Illustrated preview of the Cuspide schedule and patient record",
+      "nav": {
+        "dashboard": "Dashboard",
+        "agenda": "Schedule",
+        "patients": "Patients",
+        "invoices": "Invoices"
+      },
+      "agenda": "Clinic schedule",
+      "today": "Today · one practitioner",
+      "newAppointment": "New appointment",
+      "time": "Time",
+      "care": "Appointment",
+      "patientRecord": "Patient record",
+      "treatmentPlan": "Treatment plan and clinical follow-up",
+      "balance": "Patient balance",
+      "statusLabel": "Next appointment",
+      "statusValue": "Confirmed"
+    },
+    "features": {
+      "kicker": "One workspace",
+      "title": "Functions follow the clinic’s real work",
+      "description": "Every module uses the same patients, appointments and documents. Permissions add up according to each team member’s responsibilities.",
+      "reception": {
+        "title": "Scheduling and reception",
+        "body": "Appointments, online requests, the cancellation waitlist, waiting-room queue and WhatsApp confirmations stay connected to one schedule."
+      },
+      "clinical": {
+        "title": "Clinical record",
+        "body": "FDI dental charting, signed notes, images, medical questionnaire, treatment plans and instrument traceability accompany the visit."
+      },
+      "billing": {
+        "title": "Billing and finances",
+        "body": "Completed treatments, invoices, payments, cash drawer, expenses, practitioner fees, budgets and partners reconcile without changing issued documents."
+      },
+      "patients": {
+        "title": "Patient experience",
+        "body": "Public booking, the portal, treatment journey, reminders and shared consent remain separate from the clinic’s internal access."
+      }
+    },
+    "workflow": {
+      "kicker": "One continuous workflow",
+      "title": "Enter information once and use it through payment",
+      "description": "The appointment, visit and payment are not three separate records. Cuspide keeps the context and responsibility at every stage.",
+      "request": {
+        "title": "Before the visit",
+        "body": "The clinic receives the request, checks availability, confirms the appointment and prepares the patient questionnaire."
+      },
+      "visit": {
+        "title": "During treatment",
+        "body": "The team follows arrival, chair, notes, involved teeth, completed treatments and treatment-plan items."
+      },
+      "invoice": {
+        "title": "After the appointment",
+        "body": "Treatments ready to bill enter a dedicated queue, then feed payments, fees, the cash drawer and reports."
+      }
+    },
+    "deployment": {
+      "kicker": "In the clinic and away",
+      "title": "Work continues with the setup you choose",
+      "description": "Cuspide can run online or with one main clinic computer and a synchronized online copy.",
+      "offline": {
+        "title": "Offline clinic mode",
+        "body": "The team continues on the local network when the Internet goes down. Changes reach the online copy when the connection returns."
+      },
+      "languages": {
+        "title": "French, Arabic and English",
+        "body": "The interface truly mirrors in Arabic. Patient documents can use the chosen language, with formats suited to the clinic."
+      }
+    },
+    "faq": {
+      "kicker": "Common questions",
+      "title": "Before you start",
+      "included": {
+        "question": "Which functions are already available?",
+        "answer": "Patients, scheduling, reception, treatment plans, clinical notes, images, invoices, payments, cash drawer, practitioner fees, expenses, reports, inventory, sterilization, patient portal and online booking are already integrated."
+      },
+      "offline": {
+        "question": "Can the clinic work without Internet?",
+        "answer": "Yes. The clinic-computer setup keeps the application and database on site. The local network keeps working, and synchronization resumes when the Internet returns."
+      },
+      "languages": {
+        "question": "Is Arabic only a translation?",
+        "answer": "No. The layout is designed right to left, with a dedicated Arabic typeface and correct isolation for names, numbers, amounts and addresses."
+      },
+      "data": {
+        "question": "Are several clinics’ records mixed together?",
+        "answer": "No. Each clinic has an isolated workspace, members, permissions and activity logs. Sharing between clinics requires explicit patient consent."
+      },
+      "trial": {
+        "question": "How does the trial work?",
+        "answer": "You send a request, then the Cuspide team prepares a {days}-day clinic and helps with prices, staff and the first appointments. No payment is requested for the trial."
+      }
+    },
+    "closing": {
+      "title": "Prepare Cuspide for your clinic",
+      "body": "Tell us about your team and organization. We will create a suitable trial workspace and show you the complete workflow with fictitious data.",
+      "primary": "Request my trial",
+      "secondary": "Sign in"
+    },
+    "footer": {
+      "tagline": "Daily, clinical and financial management for dental clinics"
+    }
+  },
   "printDocuments": {
     "language": "Document language",
     "fr": "French",

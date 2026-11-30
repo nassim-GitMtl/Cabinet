@@ -23,6 +23,133 @@
     "comingSoon": "Bientôt disponible",
     "loading": "Chargement…"
   },
+  "landing": {
+    "metaTitle": "Logiciel pour cabinet dentaire",
+    "metaDescription": "Cuspide réunit l’agenda, le dossier patient, les soins, la facturation et le suivi du cabinet dentaire dans un même espace.",
+    "nav": {
+      "home": "Accueil Cuspide",
+      "label": "Navigation du site",
+      "features": "Fonctions",
+      "workflow": "Parcours",
+      "deployment": "Installation",
+      "faq": "Questions",
+      "signIn": "Se connecter",
+      "trial": "Demander un essai"
+    },
+    "hero": {
+      "kicker": "Pour les cabinets dentaires",
+      "title": "Le cabinet, du rendez-vous au règlement",
+      "description": "Cuspide relie l’agenda, la réception, le dossier clinique, les plans de traitement, la facturation et les finances sans disperser le travail de l’équipe.",
+      "primary": "Essayer Cuspide",
+      "secondary": "Ouvrir mon cabinet",
+      "note": "Essai accompagné de {days} jours, sans engagement ni paiement"
+    },
+    "preview": {
+      "caption": "Aperçu du produit",
+      "fictional": "Données fictives",
+      "alt": "Aperçu illustratif de l’agenda et du dossier patient Cuspide",
+      "nav": {
+        "dashboard": "Tableau de bord",
+        "agenda": "Agenda",
+        "patients": "Patients",
+        "invoices": "Factures"
+      },
+      "agenda": "Agenda du cabinet",
+      "today": "Aujourd’hui · un praticien",
+      "newAppointment": "Nouveau rendez-vous",
+      "time": "Heure",
+      "care": "Rendez-vous",
+      "patientRecord": "Dossier patient",
+      "treatmentPlan": "Plan de traitement et suivi clinique",
+      "balance": "Solde du patient",
+      "statusLabel": "Rendez-vous suivant",
+      "statusValue": "Confirmé"
+    },
+    "features": {
+      "kicker": "Un seul espace de travail",
+      "title": "Les fonctions suivent le travail réel du cabinet",
+      "description": "Chaque module s’appuie sur les mêmes patients, rendez-vous et documents. Les droits s’additionnent selon les responsabilités de chaque membre de l’équipe.",
+      "reception": {
+        "title": "Agenda et réception",
+        "body": "Prise de rendez-vous, demandes en ligne, liste d’attente après annulation, file de salle d’attente et confirmations WhatsApp restent reliées au même agenda."
+      },
+      "clinical": {
+        "title": "Dossier clinique",
+        "body": "Schéma dentaire FDI, notes signées, images, questionnaire médical, plans de traitement et traçabilité des instruments accompagnent la visite."
+      },
+      "billing": {
+        "title": "Facturation et finances",
+        "body": "Actes réalisés, factures, paiements, caisse, dépenses, honoraires des praticiens, budget et associés se réconcilient sans modifier les documents émis."
+      },
+      "patients": {
+        "title": "Expérience patient",
+        "body": "Réservation publique, portail, parcours de traitement, rappels et consentements partagés restent séparés des accès internes du cabinet."
+      }
+    },
+    "workflow": {
+      "kicker": "Un parcours continu",
+      "title": "Une information saisie une fois, utile jusqu’au paiement",
+      "description": "Le rendez-vous, la visite et le règlement ne sont pas trois dossiers séparés. Cuspide conserve le contexte et les responsabilités à chaque étape.",
+      "request": {
+        "title": "Avant la visite",
+        "body": "Le cabinet reçoit la demande, vérifie la disponibilité, confirme le rendez-vous et prépare le questionnaire du patient."
+      },
+      "visit": {
+        "title": "Pendant les soins",
+        "body": "L’équipe suit l’arrivée, le fauteuil, les notes, les dents concernées, les actes et les éléments du plan de traitement."
+      },
+      "invoice": {
+        "title": "Après le rendez-vous",
+        "body": "Les actes prêts à facturer arrivent dans une file dédiée, puis alimentent paiements, honoraires, caisse et rapports."
+      }
+    },
+    "deployment": {
+      "kicker": "Au cabinet et en déplacement",
+      "title": "Le travail continue selon votre installation",
+      "description": "Cuspide peut fonctionner en ligne ou avec un ordinateur principal au cabinet et une copie en ligne synchronisée.",
+      "offline": {
+        "title": "Mode cabinet hors connexion",
+        "body": "L’équipe continue sur le réseau local quand Internet tombe. Les changements rejoignent la copie en ligne au retour de la connexion."
+      },
+      "languages": {
+        "title": "Français, arabe et anglais",
+        "body": "L’interface se retourne réellement en arabe. Les documents patients peuvent utiliser la langue choisie, avec des formats adaptés au cabinet."
+      }
+    },
+    "faq": {
+      "kicker": "Questions fréquentes",
+      "title": "Avant de commencer",
+      "included": {
+        "question": "Quelles fonctions sont déjà disponibles ?",
+        "answer": "Patients, agenda, réception, plans de traitement, notes cliniques, images, factures, paiements, caisse, honoraires, dépenses, rapports, inventaire, stérilisation, portail patient et prise de rendez-vous en ligne sont déjà intégrés."
+      },
+      "offline": {
+        "question": "Le cabinet peut-il travailler sans Internet ?",
+        "answer": "Oui. L’installation « ordinateur du cabinet » garde l’application et la base de données sur place. Le réseau local continue de fonctionner et la synchronisation reprend quand Internet revient."
+      },
+      "languages": {
+        "question": "L’arabe est-il seulement traduit ?",
+        "answer": "Non. La mise en page est conçue en sens droite-vers-gauche, avec une police arabe dédiée et l’isolation correcte des noms, numéros, montants et adresses."
+      },
+      "data": {
+        "question": "Les données de plusieurs cabinets sont-elles mélangées ?",
+        "answer": "Non. Chaque cabinet possède son espace isolé, ses membres, ses permissions et ses journaux d’activité. Les échanges entre cabinets exigent un consentement patient explicite."
+      },
+      "trial": {
+        "question": "Comment se déroule l’essai ?",
+        "answer": "Vous envoyez une demande, puis l’équipe Cuspide prépare un cabinet de {days} jours et vous accompagne pour les prix, l’équipe et les premiers rendez-vous. Aucun paiement n’est demandé pour l’essai."
+      }
+    },
+    "closing": {
+      "title": "Préparez Cuspide pour votre cabinet",
+      "body": "Décrivez votre équipe et votre organisation. Nous créons un espace d’essai adapté et vous montrons le parcours complet avec des données fictives.",
+      "primary": "Demander mon essai",
+      "secondary": "Se connecter"
+    },
+    "footer": {
+      "tagline": "Gestion quotidienne, clinique et financière du cabinet dentaire"
+    }
+  },
   "printDocuments": {
     "language": "Langue du document",
     "fr": "Français",

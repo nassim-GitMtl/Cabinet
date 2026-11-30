@@ -7,7 +7,7 @@ const PUBLIC_PREFIXES = ["/login", "/register", "/essai", "/book/", "/c/", "/por
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (PUBLIC_PREFIXES.some((p) => pathname.startsWith(p))) return NextResponse.next();
+  if (pathname === "/" || PUBLIC_PREFIXES.some((p) => pathname.startsWith(p))) return NextResponse.next();
   if (!request.cookies.has("cdp_session")) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
