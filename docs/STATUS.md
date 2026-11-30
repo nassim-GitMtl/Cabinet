@@ -4,7 +4,19 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-11-30 by Codex (session 79 — name-based waiting room).
+Last updated: 2026-11-30 by Claude (session 80 — subscription control, finishing Codex's work).
+
+Session 80 (Claude): committed Codex's **subscription control** (user request: "more control on subscription, by dates,
+and I can revoke"), left uncommitted when Codex hit its usage limit during the docs. Migration 0067: per-clinic
+`subscription_starts_on` / inclusive `subscription_paid_until` (date-only) and `subscription_access`
+(active / suspended / revoked, with reason and time); platform-only, append-only `subscription_payments` (CCP,
+BaridiMob, transfer, cash, other) and `subscription_events`; a guard so only the operator functions change these
+columns; `platform_list_organizations_v3` (v2 kept for rolling deploys). Past due or suspended = view, reports and
+export only, no public booking or automatic reminders; revoked = the clinic cannot be opened. Recording a payment
+restores access; every correction or access change needs a reason. The clinic banner warns 15 days before the end,
+urgently in the last 3. Console: renewal and suspended/revoked counters, "Record payment", period correction,
+Suspend/Revoke and history per clinic. Claude verified: snapshot/journal consistent (no drift), 297/297 tests,
+typecheck, lint, build, console and payment form checked in the browser (Codex had checked FR and Arabic).
 
 Session 79 (Codex): aligned **Reception and the waiting-room display with the clinic's real name-based workflow**.
 New arrivals no longer allocate or show a ticket; reception calls a patient directly, and the authenticated room screen
@@ -1127,12 +1139,11 @@ for it is complete.
     currency boundaries.
 16. [ ] **SaaS subscription control.** Existing: operator-only clinic provisioning, enforced module entitlements, trial
     requests, operator-controlled automatic 30-day acceptance with immediate owner activation, trial periods/extension/
-    paid conversion, expiry read-only mode and metadata-only usage counts. Remaining:
-    plan/pricing catalogue, subscription lifecycle, explicit usage limits, provider checkout/customer portal, idempotent
-    signed billing webhooks, invoice/payment/dunning state, suspension/reactivation and commercial reporting.
-    First slice (user, 2026-11-28): a "paid until" date per clinic (today "paid" never ends), renewal reminders 15 and
-    3 days before, manually recorded payments (CCP, BaridiMob, bank transfer) and the trial's read-only mode when a
-    clinic does not renew.
+    paid conversion, expiry read-only mode and metadata-only usage counts. First slice done (session 80, migration
+    0067): dated paid periods, 15/3-day renewal banner, manually recorded payments (CCP, BaridiMob, transfer, cash),
+    read-only when not renewed, suspend/revoke/reactivate with a reason, append-only payment and decision history.
+    Remaining: plan/pricing catalogue, explicit usage limits, provider checkout/customer portal, idempotent signed
+    billing webhooks, subscription invoices/receipts for the clinic, dunning and commercial reporting.
 17. [ ] **Core commercial hardening.** Patients, agenda, reception, invoices, payments and reports are implemented.
     Complete production onboarding, empty/demo-state separation, accessibility and cross-device E2E coverage, performance
     budgets, observability/alerts, backup/restore drills, migration/rollback rehearsal, data export/retention controls and

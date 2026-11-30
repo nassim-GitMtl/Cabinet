@@ -638,6 +638,11 @@
         "platform_trial_started": "بدء التجربة المجانية",
         "platform_trial_extended": "تمديد التجربة المجانية",
         "platform_trial_converted": "تحويل العيادة إلى اشتراك مدفوع",
+        "platform_subscription_payment_recorded": "تسجيل دفعة الاشتراك",
+        "platform_subscription_period_adjusted": "تصحيح فترة الاشتراك",
+        "platform_subscription_reactivated": "إعادة تفعيل الاشتراك",
+        "platform_subscription_suspended": "تعليق الاشتراك",
+        "platform_subscription_revoked": "سحب الوصول إلى الاشتراك",
         "platform_referral_rewarded": "مكافأة التوصية",
         "trial_extension_requested": "طلب تمديد التجربة",
         "platform_trial_extension_approved": "الموافقة على تمديد التجربة",
@@ -943,6 +948,8 @@
     "required": "حقل إلزامي",
     "invalidEmail": "بريد إلكتروني غير صالح",
     "invalidDate": "تاريخ غير صالح (يوم/شهر/سنة)",
+    "invalidPeriod": "الفترة غير صالحة",
+    "invalidCurrency": "العملة غير صالحة",
     "futureDate": "لا يمكن أن يكون التاريخ في المستقبل",
     "invalidPhone": "رقم هاتف غير صالح",
     "invalidAmount": "مبلغ غير صالح",
@@ -3241,8 +3248,10 @@
         "extensionRequests": "تمديدات تنتظر المعالجة",
         "onTrial": "في فترة تجريبية",
         "endingSoon": "تنتهي تجربتها خلال 7 أيام",
+        "renewingSoon": "تجديد خلال 15 يومًا",
         "expired": "انتهت التجربة",
-        "paid": "مشتركة"
+        "paid": "مشتركة",
+        "suspended": "موقوفة أو مسحوبة"
       },
       "requests": {
         "title": "طلبات التجربة",
@@ -3302,6 +3311,46 @@
         "convertHint": "لن يكون لـ {clinic} تاريخ نهاية بعد الآن. افعل ذلك بعد دفع الاشتراك.",
         "convertConfirm": "تأكيد التحويل إلى اشتراك مدفوع"
       },
+      "subscription": {
+        "title": "الاشتراك",
+        "period": "الفترة المدفوعة من {from} إلى {to}",
+        "unbounded": "اشتراك قديم دون تاريخ نهاية محدد",
+        "expired": "انتهت المهلة · قراءة فقط",
+        "daysLeft": "{days, plural, =0 {آخر يوم مدفوع} one {يوم واحد قبل التجديد} two {يومان قبل التجديد} few {# أيام قبل التجديد} many {# يومًا قبل التجديد} other {# يوم قبل التجديد}}",
+        "reviewDates": "يجب مراجعة التواريخ",
+        "historyCount": "{count, plural, =0 {لا أحداث} one {حدث واحد} two {حدثان} few {# أحداث} many {# حدثًا} other {# حدث}}",
+        "recordPayment": "تسجيل دفعة",
+        "paymentHint": "تُحفظ دفعة {clinic} كوصل تجاري غير قابل للتعديل. تصبح الفترة المدخلة هي الفترة النشطة.",
+        "amount": "المبلغ المستلم",
+        "currency": "العملة",
+        "method": "طريقة الدفع",
+        "receivedOn": "تاريخ الاستلام",
+        "startsOn": "بداية الفترة",
+        "paidUntil": "مدفوع إلى غاية",
+        "reference": "المرجع",
+        "note": "ملاحظة داخلية",
+        "savePayment": "تسجيل الدفعة والتفعيل",
+        "paymentSaved": "تم تسجيل الدفعة وتفعيل الاشتراك",
+        "adjustPeriod": "تصحيح التواريخ",
+        "periodHint": "لا ينشئ هذا التصحيح دفعة. يبقى السبب والتواريخ السابقة في السجل.",
+        "reason": "السبب إلزامي",
+        "savePeriod": "حفظ التصحيح",
+        "periodSaved": "تم تصحيح فترة الاشتراك",
+        "history": "السجل",
+        "historyHint": "القرارات التجارية غير القابلة للتعديل الخاصة بـ {clinic}",
+        "accessSaved": "تم تحديث الوصول إلى الاشتراك",
+        "reactivate": "إعادة التفعيل",
+        "suspend": "تعليق",
+        "revoke": "سحب الوصول",
+        "access": { "active": "الوصول نشط", "suspended": "موقوف · قراءة فقط", "revoked": "الوصول مسحوب" },
+        "methods": { "ccp": "CCP", "baridimob": "بريدي موب", "bank_transfer": "تحويل بنكي", "cash": "نقدًا", "other": "أخرى" },
+        "events": { "payment_recorded": "تم تسجيل دفعة", "period_adjusted": "تم تصحيح الفترة", "access_changed": "تم تغيير الوصول" },
+        "dialog": {
+          "active": { "title": "إعادة تفعيل الوصول", "hint": "تسترجع {clinic} الصلاحيات حسب الفترة المدفوعة. تبقى الفترة المنتهية للقراءة فقط.", "confirm": "إعادة تفعيل الوصول" },
+          "suspended": { "title": "تعليق الاشتراك", "hint": "يمكن لـ {clinic} عرض البيانات وتصديرها دون تعديلها.", "confirm": "تعليقها للقراءة فقط" },
+          "revoked": { "title": "سحب الوصول", "hint": "لن تتمكن {clinic} من فتح هذه العيادة. تبقى البيانات والسجل محفوظين.", "confirm": "سحب الوصول" }
+        }
+      },
       "usage": {
         "line": "{patients} مريض · {appointments} موعد أُنشئ و{invoices} فاتورة صدرت خلال 30 يومًا",
         "lastActivity": "آخر إجراء للفريق {when}",
@@ -3335,7 +3384,7 @@
       "patient_engagement": { "name": "علاقة المريض", "hint": "المتابعات والمشاركة بين العيادات بموافقة." },
       "laboratory": { "name": "المخبر", "hint": "متابعة أعمال المخبر." }
     },
-    "errors": { "emailTaken": "هذا العنوان مرتبط بحساب موجود. استعمل عنوانًا آخر لهذا المالك الجديد.", "clinicUnavailable": "هذه العيادة لم تعد متاحة.", "invalidTrialDays": "اختر مدة تجربة بين 1 و120 يومًا.", "requestUnavailable": "طلب التجربة هذا لم يعد موجودًا.", "alreadyRewarded": "سبقت مكافأة العيادة الموصية عن هذه العيادة.", "referralUnavailable": "لم تأتِ هذه العيادة عبر رابط توصية.", "extensionUnavailable": "تمت معالجة طلب التمديد هذا أو لم يعد متاحًا." }
+    "errors": { "emailTaken": "هذا العنوان مرتبط بحساب موجود. استعمل عنوانًا آخر لهذا المالك الجديد.", "clinicUnavailable": "هذه العيادة لم تعد متاحة.", "invalidTrialDays": "اختر مدة تجربة بين 1 و120 يومًا.", "requestUnavailable": "طلب التجربة هذا لم يعد موجودًا.", "alreadyRewarded": "سبقت مكافأة العيادة الموصية عن هذه العيادة.", "referralUnavailable": "لم تأتِ هذه العيادة عبر رابط توصية.", "extensionUnavailable": "تمت معالجة طلب التمديد هذا أو لم يعد متاحًا.", "invalidSubscriptionPeriod": "فترة الاشتراك غير صالحة.", "invalidPayment": "الدفعة غير صالحة.", "reasonRequired": "السبب إلزامي.", "accessUnavailable": "حالة الوصول هذه غير متاحة." }
   },
   "visitCockpit": {
     "title": "جلسة العلاج",
@@ -3520,7 +3569,14 @@
       "endsOn": "تنتهي في {date}.",
       "whatsApp": "راسلنا على واتساب",
       "expiredTitle": "انتهت تجربتك المجانية.",
-      "expiredBody": "بياناتك محفوظة ويمكن الاطلاع عليها (الملفات، التقارير، التصدير). لمواصلة العمل، تواصل معنا لتفعيل اشتراكك."
+      "expiredBody": "بياناتك محفوظة ويمكن الاطلاع عليها (الملفات، التقارير، التصدير). لمواصلة العمل، تواصل معنا لتفعيل اشتراكك.",
+      "renewalSoon": "التجديد بعد {days} يومًا",
+      "renewalUrgent": "يجب معالجة التجديد خلال {days} يومًا",
+      "paidUntil": "مدفوع إلى غاية {date}",
+      "subscriptionExpiredTitle": "انتهت مدة اشتراكك",
+      "subscriptionExpiredBody": "انتهت الفترة المدفوعة في {date}. تبقى البيانات متاحة للعرض والتصدير؛ تواصل معنا لإعادة تفعيل التعديلات.",
+      "subscriptionSuspendedTitle": "اشتراكك معلّق",
+      "subscriptionSuspendedBody": "تبقى العيادة متاحة للعرض والتصدير. تواصل معنا لإعادة تفعيل التعديلات."
     },
     "extension": {
       "request": "طلب وقت إضافي",

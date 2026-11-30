@@ -199,6 +199,17 @@ tests/                    integration tests + support (global setup resets cabin
   has passed, `sessionPermissions()` keeps view/report/export keys only (`trialExpiredPermissions`), public booking and
   automatic reminders stop; nothing is deleted. Trial requests from the public `/essai` page are platform data
   (`trial_requests`, no `organization_id`, no direct app access) read and handled only through `app_private.platform_*`.
+- Paid subscription control (0067) is date-bounded and separate from the clinic's operational status:
+  `subscription_starts_on` and inclusive `subscription_paid_until` use date-only values, while `subscription_access`
+  is `active`, `suspended` or `revoked`. A past-due or suspended clinic retains view/report/export permissions, but
+  tenant mutations, public booking and automatic reminders stop; a revoked clinic cannot resolve a clinic context.
+  Manual CCP, BaridiMob, transfer, cash and other receipts live in platform-only `subscription_payments`; each receipt,
+  period correction and access decision also appends `subscription_events`. Both tables have RLS, no direct runtime
+  grants and append-only triggers. Every correction and access change requires a reason, recording a payment restores
+  active access, and reactivation never bypasses an expired paid-through date. The clinic shell derives persistent
+  reminders at 15 days and an urgent state at 3 days from the live date rather than a mutable notification flag.
+  Rolling deployments keep `platform_list_organizations_v2()` while the console uses v3. Platform operators receive
+  commercial metadata only and never tenant records.
 - Automatic trial acceptance (0062) is an operator-authorized, disabled-by-default singleton setting. Enabling it records
   the active operator in an append-only platform audit table. After the public form passes validation, honeypot and IP
   throttling, one transaction creates a 30-day clinic with the safe trial module set, a seven-day password-activation

@@ -3,6 +3,7 @@ import {
   bigint,
   boolean,
   check,
+  date,
   foreignKey,
   index,
   integer,
@@ -128,6 +129,18 @@ export const verificationStatus = pgEnum("verification_status", [
   "verified",
   "rejected",
 ]);
+export const subscriptionAccessStatus = pgEnum("subscription_access_status", [
+  "active",
+  "suspended",
+  "revoked",
+]);
+export const subscriptionPaymentMethod = pgEnum("subscription_payment_method", [
+  "ccp",
+  "baridimob",
+  "bank_transfer",
+  "cash",
+  "other",
+]);
 
 export type OrganizationSettings = {
   /** Display symbol for the default currency, e.g. "DA" for DZD. */
@@ -173,6 +186,13 @@ export const organizations = pgTable("organizations", {
     .default(sql`ARRAY['core']::text[]`),
   /** Free trial end, set by the platform operator; null = not on trial (paid). After it the clinic is read-only. */
   trialEndsAt: timestamp("trial_ends_at", { withTimezone: true }),
+  /** Inclusive paid subscription period. Null dates preserve older unlimited paid clinics until the operator reviews them. */
+  subscriptionStartsOn: date("subscription_starts_on"),
+  subscriptionPaidUntil: date("subscription_paid_until"),
+  /** Commercial access is independent from the clinic's operational onboarding/status lifecycle. */
+  subscriptionAccess: subscriptionAccessStatus("subscription_access").notNull().default("active"),
+  subscriptionAccessReason: text("subscription_access_reason"),
+  subscriptionAccessChangedAt: timestamp("subscription_access_changed_at", { withTimezone: true }),
   settings: jsonb("settings").$type<OrganizationSettings>().notNull().default({}),
   /**
    * Which copy is in charge of this clinic's data: "cloud" (the hosted copy is the only one) or "clinic"
@@ -183,6 +203,60 @@ export const organizations = pgTable("organizations", {
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
+
+/** Platform-only subscription receipts. They contain commercial metadata, never clinic, patient, or clinical data. */
+export const subscriptionPayments = pgTable(
+  "subscription_payments",
+  {
+    id: id(),
+    clinicId: uuid("clinic_id").notNull().references(() => organizations.id),
+    amountMinor: bigint("amount_minor", { mode: "number" }).notNull(),
+    currency: text("currency").notNull(),
+    method: subscriptionPaymentMethod("method").notNull(),
+    reference: text("reference"),
+    receivedOn: date("received_on").notNull(),
+    periodStartsOn: date("period_starts_on").notNull(),
+    periodEndsOn: date("period_ends_on").notNull(),
+    note: text("note"),
+    actorUserId: uuid("actor_user_id").notNull().references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("subscription_payments_clinic_date_idx").on(t.clinicId, t.receivedOn),
+    check("subscription_payments_amount_ck", sql`${t.amountMinor} > 0`),
+    check("subscription_payments_currency_ck", sql`${t.currency} ~ '^[A-Z]{3}$'`),
+    check("subscription_payments_period_ck", sql`${t.periodEndsOn} >= ${t.periodStartsOn}`),
+    check("subscription_payments_text_ck", sql`
+      (${t.reference} is null or length(trim(${t.reference})) between 1 and 160)
+      and (${t.note} is null or length(${t.note}) <= 1000)
+    `),
+  ],
+);
+
+/** Append-only commercial decisions. This is the operator-visible source of truth for access and date changes. */
+export const subscriptionEvents = pgTable(
+  "subscription_events",
+  {
+    id: id(),
+    clinicId: uuid("clinic_id").notNull().references(() => organizations.id),
+    action: text("action").notNull(),
+    paymentId: uuid("payment_id").references(() => subscriptionPayments.id),
+    previousAccess: subscriptionAccessStatus("previous_access"),
+    newAccess: subscriptionAccessStatus("new_access").notNull(),
+    previousStartsOn: date("previous_starts_on"),
+    newStartsOn: date("new_starts_on"),
+    previousPaidUntil: date("previous_paid_until"),
+    newPaidUntil: date("new_paid_until"),
+    reason: text("reason"),
+    actorUserId: uuid("actor_user_id").notNull().references(() => users.id),
+    occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("subscription_events_clinic_time_idx").on(t.clinicId, t.occurredAt),
+    check("subscription_events_action_ck", sql`${t.action} in ('payment_recorded', 'period_adjusted', 'access_changed')`),
+    check("subscription_events_reason_ck", sql`${t.reason} is null or length(trim(${t.reason})) between 1 and 1000`),
+  ],
+);
 
 export const legalEntities = pgTable("legal_entities", {
   id: id(),

@@ -4,8 +4,9 @@ import { describe, expect, it } from "vitest";
 import { createBookingLink, getPublicBookingInfo } from "@/features/booking/server";
 import { createPatient } from "@/features/patients/server";
 import {
-  convertPlatformClinicToPaid, extendPlatformTrial, getTrialAutomationSettings, listPlatformClinics, listTrialRequests,
-  provisionPlatformClinic, setAutoAcceptTrials, setPlatformClinicModules, setTrialRequestStatus,
+  adjustSubscriptionPeriod, convertPlatformClinicToPaid, extendPlatformTrial, getTrialAutomationSettings,
+  listPlatformClinics, listSubscriptionHistory, listTrialRequests, provisionPlatformClinic, recordSubscriptionPayment,
+  setAutoAcceptTrials, setPlatformClinicModules, setSubscriptionAccess, setTrialRequestStatus,
 } from "@/features/platform/server";
 import { getProcedureEntrySupport } from "@/features/procedures/server";
 import { runAutoReminders, setAutoReminders } from "@/features/reminders/server";
@@ -14,7 +15,7 @@ import { addDays, todayInZone, zonedToUtc } from "@/lib/dates";
 import { BILLABLE_MODULES } from "@/server/authz/modules";
 import { getStaffPasswordReset } from "@/server/auth/password-reset";
 import { db } from "@/server/db/client";
-import { appointments, branches, organizations, platformSettingEvents, platformSettings, trialRequests, users } from "@/server/db/schema";
+import { appointments, branches, organizations, platformSettingEvents, platformSettings, subscriptionEvents, subscriptionPayments, trialRequests, users } from "@/server/db/schema";
 import { withDbContext } from "@/server/db/tenant";
 import type { SendResult, WhatsAppConfig } from "@/server/whatsapp";
 import { contextFor, expectDbError, makeClinic } from "../support/factories";
@@ -42,6 +43,51 @@ const setTrialEnd = (organizationId: string, trialEndsAt: Date | null) =>
   withDbContext({ organizationId, actorType: "system" }, (tx) => tx.update(organizations).set({ trialEndsAt }).where(eq(organizations.id, organizationId)));
 
 describe("free trials", () => {
+  it("controls paid periods, manual receipts, suspension, revocation, and immutable history", async () => {
+    const op = await operator();
+    const clinic = await makeClinic("Abonnement Contrôlé");
+    const link = await createBookingLink(clinic, "Site abonnement");
+    const startsOn = todayInZone(clinic.organization.timezone);
+    const paidUntil = addDays(startsOn, 29);
+
+    const receipt = await recordSubscriptionPayment(op, clinic.organizationId, {
+      amountMinor: 120_000, currency: "DZD", method: "baridimob", reference: "BM-2026-0042",
+      receivedOn: startsOn, startsOn, paidUntil, note: "Renouvellement mensuel",
+    });
+    expect(receipt).toMatchObject({ id: expect.any(String), paidUntil });
+    let listed = (await listPlatformClinics(op)).find((row) => row.id === clinic.organizationId)!;
+    expect(listed.subscription).toMatchObject({ startsOn, paidUntil, access: "active" });
+    expect(await getPublicBookingInfo(link)).not.toBeNull();
+
+    await setSubscriptionAccess(op, clinic.organizationId, "suspended", "Règlement à vérifier");
+    listed = (await listPlatformClinics(op)).find((row) => row.id === clinic.organizationId)!;
+    expect(listed.subscription).toMatchObject({ access: "suspended", accessReason: "Règlement à vérifier" });
+    expect(await getPublicBookingInfo(link)).toBeNull();
+
+    await setSubscriptionAccess(op, clinic.organizationId, "active", "Règlement vérifié");
+    expect(await getPublicBookingInfo(link)).not.toBeNull();
+    const correctedEnd = addDays(paidUntil, 2);
+    await adjustSubscriptionPeriod(op, clinic.organizationId, { startsOn, paidUntil: correctedEnd, reason: "Deux jours offerts" });
+    expect((await listPlatformClinics(op)).find((row) => row.id === clinic.organizationId)!.subscription.paidUntil).toBe(correctedEnd);
+
+    await setSubscriptionAccess(op, clinic.organizationId, "revoked", "Contrat résilié");
+    expect(await getPublicBookingInfo(link)).toBeNull();
+    const history = (await listSubscriptionHistory(op)).filter((event) => event.clinicId === clinic.organizationId);
+    expect(history.map((event) => event.action)).toEqual(["access_changed", "period_adjusted", "access_changed", "access_changed", "payment_recorded"]);
+    expect(history.find((event) => event.paymentId === receipt.id)?.payment).toMatchObject({ amountMinor: 120_000, currency: "DZD", method: "baridimob" });
+
+    const ordinary = { userId: clinic.userId, fullName: "Owner", email: clinic.user.email };
+    await expect(listSubscriptionHistory(ordinary)).rejects.toThrow();
+    await expect(recordSubscriptionPayment(ordinary, clinic.organizationId, {
+      amountMinor: 1, currency: "DZD", method: "cash", reference: null,
+      receivedOn: startsOn, startsOn, paidUntil, note: null,
+    })).rejects.toThrow();
+    await expectDbError(db.select().from(subscriptionPayments), /permission denied/);
+    await expectDbError(db.select().from(subscriptionEvents), /permission denied/);
+    await expectDbError(withDbContext({ organizationId: clinic.organizationId, userId: clinic.userId, actorType: "system" }, (tx) =>
+      tx.update(organizations).set({ subscriptionPaidUntil: addDays(correctedEnd, 1) }).where(eq(organizations.id, clinic.organizationId))), /platform-controlled/);
+  });
+
   it("turns a trial request into a trial clinic, then extends it and converts it to paid", async () => {
     const ctx = await operator();
     const now = new Date();

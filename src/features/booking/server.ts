@@ -24,7 +24,7 @@ import { normalizePhone } from "@/lib/phone";
 import { AgendaError, bookInTx, conflictFrom, validateAppointmentSlot } from "@/features/agenda/server";
 import { dateRange, freeSlots, type Interval } from "./slots";
 import type { LocalizedText } from "@/server/db/schema/_shared";
-import { trialState } from "@/lib/trial";
+import { subscriptionState } from "@/lib/subscription";
 
 export class BookingError extends Error {
   constructor(public readonly code: string) {
@@ -51,15 +51,27 @@ function publicTx<T>(organizationId: string, fn: (tx: Tx) => Promise<T>) {
   return withDbContext({ organizationId, actorType: "system" }, fn);
 }
 
-/** Online booking is sold as a module (an empty list = a clinic from before modules) and stops when a trial is over. */
-function bookingOpen(org: { enabledModules: string[]; trialEndsAt: Date | null }) {
+/** Online booking stops when the commercial period is read-only, suspended, or revoked. */
+function bookingOpen(org: {
+  enabledModules: string[]; trialEndsAt: Date | null; subscriptionStartsOn: string | null;
+  subscriptionPaidUntil: string | null; subscriptionAccess: "active" | "suspended" | "revoked"; timezone: string;
+}) {
   const sold = org.enabledModules.includes("online_booking") || org.enabledModules.length === 0;
-  return sold && !trialState(org.trialEndsAt).expired;
+  const subscription = subscriptionState({
+    access: org.subscriptionAccess, startsOn: org.subscriptionStartsOn, paidUntil: org.subscriptionPaidUntil,
+    trialEndsAt: org.trialEndsAt, timeZone: org.timezone,
+  });
+  return sold && !subscription.readOnly && !subscription.revoked;
 }
 
 async function loadLinkData(tx: Tx, linkId: string) {
   const [link] = await tx.select().from(bookingLinks).where(eq(bookingLinks.id, linkId));
-  const [org] = await tx.select({ name: organizations.name, timezone: organizations.timezone, locale: organizations.defaultLocale, enabledModules: organizations.enabledModules, trialEndsAt: organizations.trialEndsAt }).from(organizations);
+  const [org] = await tx.select({
+    name: organizations.name, timezone: organizations.timezone, locale: organizations.defaultLocale,
+    enabledModules: organizations.enabledModules, trialEndsAt: organizations.trialEndsAt,
+    subscriptionStartsOn: organizations.subscriptionStartsOn, subscriptionPaidUntil: organizations.subscriptionPaidUntil,
+    subscriptionAccess: organizations.subscriptionAccess,
+  }).from(organizations);
   const types = await tx
     .select({ id: appointmentTypes.id, name: appointmentTypes.name, durationMin: appointmentTypes.defaultDurationMin })
     .from(appointmentTypes)

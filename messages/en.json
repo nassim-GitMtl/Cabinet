@@ -638,6 +638,11 @@
         "platform_trial_started": "Free trial started",
         "platform_trial_extended": "Free trial extended",
         "platform_trial_converted": "Clinic switched to paying",
+        "platform_subscription_payment_recorded": "Subscription payment recorded",
+        "platform_subscription_period_adjusted": "Subscription period corrected",
+        "platform_subscription_reactivated": "Subscription reactivated",
+        "platform_subscription_suspended": "Subscription suspended",
+        "platform_subscription_revoked": "Subscription access revoked",
         "platform_referral_rewarded": "Referral rewarded",
         "trial_extension_requested": "Trial extension requested",
         "platform_trial_extension_approved": "Trial extension approved",
@@ -943,6 +948,8 @@
     "required": "Required",
     "invalidEmail": "Invalid email address",
     "invalidDate": "Invalid date (DD/MM/YYYY)",
+    "invalidPeriod": "Invalid period",
+    "invalidCurrency": "Invalid currency",
     "futureDate": "Date cannot be in the future",
     "invalidPhone": "Invalid phone number",
     "invalidAmount": "Invalid amount",
@@ -3241,8 +3248,10 @@
         "extensionRequests": "Extensions to review",
         "onTrial": "On trial",
         "endingSoon": "Trial ending within 7 days",
+        "renewingSoon": "Renewing within 15 days",
         "expired": "Trial over",
-        "paid": "Paying"
+        "paid": "Paying",
+        "suspended": "Suspended or revoked"
       },
       "requests": {
         "title": "Trial requests",
@@ -3302,6 +3311,46 @@
         "convertHint": "{clinic} will no longer have an end date. Do this once the subscription is paid.",
         "convertConfirm": "Confirm switch to paying"
       },
+      "subscription": {
+        "title": "Subscription",
+        "period": "Paid period from {from} to {to}",
+        "unbounded": "Legacy subscription with no end date",
+        "expired": "Past due · read only",
+        "daysLeft": "{days, plural, =0 {Last paid day} one {# day until renewal} other {# days until renewal}}",
+        "reviewDates": "Dates need review",
+        "historyCount": "{count, plural, =0 {No events} one {# event} other {# events}}",
+        "recordPayment": "Record payment",
+        "paymentHint": "The payment for {clinic} is kept as an immutable commercial receipt. The entered period becomes active.",
+        "amount": "Amount received",
+        "currency": "Currency",
+        "method": "Payment method",
+        "receivedOn": "Received on",
+        "startsOn": "Period starts",
+        "paidUntil": "Paid through",
+        "reference": "Reference",
+        "note": "Internal note",
+        "savePayment": "Record payment and activate",
+        "paymentSaved": "Payment recorded and subscription activated",
+        "adjustPeriod": "Correct dates",
+        "periodHint": "This correction does not create a payment. The reason and previous dates remain in history.",
+        "reason": "Required reason",
+        "savePeriod": "Save correction",
+        "periodSaved": "Subscription period corrected",
+        "history": "History",
+        "historyHint": "Immutable commercial decisions for {clinic}",
+        "accessSaved": "Subscription access updated",
+        "reactivate": "Reactivate",
+        "suspend": "Suspend",
+        "revoke": "Revoke",
+        "access": { "active": "Active access", "suspended": "Suspended · read only", "revoked": "Access revoked" },
+        "methods": { "ccp": "CCP", "baridimob": "BaridiMob", "bank_transfer": "Bank transfer", "cash": "Cash", "other": "Other" },
+        "events": { "payment_recorded": "Payment recorded", "period_adjusted": "Period corrected", "access_changed": "Access changed" },
+        "dialog": {
+          "active": { "title": "Reactivate access", "hint": "{clinic} will regain rights according to the paid period. A past-due period remains read only.", "confirm": "Reactivate access" },
+          "suspended": { "title": "Suspend subscription", "hint": "{clinic} may view and export its data, but cannot change it.", "confirm": "Suspend as read only" },
+          "revoked": { "title": "Revoke access", "hint": "{clinic} will no longer be able to open this clinic. Data and history are retained.", "confirm": "Revoke access" }
+        }
+      },
       "usage": {
         "line": "{patients} patients · {appointments} appointments created and {invoices} invoices issued in 30 days",
         "lastActivity": "Last team action {when}",
@@ -3335,7 +3384,7 @@
       "patient_engagement": { "name": "Patient engagement", "hint": "Follow-ups and consented cross-clinic sharing." },
       "laboratory": { "name": "Laboratory", "hint": "Laboratory work tracking." }
     },
-    "errors": { "emailTaken": "This address already belongs to an account. Use another address for this new owner.", "clinicUnavailable": "This clinic is no longer available.", "invalidTrialDays": "Choose a trial length between 1 and 120 days.", "requestUnavailable": "This trial request no longer exists.", "alreadyRewarded": "The referring clinic was already rewarded for this clinic.", "referralUnavailable": "This clinic did not come through a referral link.", "extensionUnavailable": "This extension request was already handled or is no longer available." }
+    "errors": { "emailTaken": "This address already belongs to an account. Use another address for this new owner.", "clinicUnavailable": "This clinic is no longer available.", "invalidTrialDays": "Choose a trial length between 1 and 120 days.", "requestUnavailable": "This trial request no longer exists.", "alreadyRewarded": "The referring clinic was already rewarded for this clinic.", "referralUnavailable": "This clinic did not come through a referral link.", "extensionUnavailable": "This extension request was already handled or is no longer available.", "invalidSubscriptionPeriod": "The subscription period is invalid.", "invalidPayment": "The payment is invalid.", "reasonRequired": "A reason is required.", "accessUnavailable": "This access state is unavailable." }
   },
   "visitCockpit": {
     "title": "Clinical visit",
@@ -3520,7 +3569,14 @@
       "endsOn": "Ends on {date}.",
       "whatsApp": "Message us on WhatsApp",
       "expiredTitle": "Your free trial is over.",
-      "expiredBody": "Your data is kept and can still be viewed (records, reports, exports). To keep working, contact us to activate your subscription."
+      "expiredBody": "Your data is kept and can still be viewed (records, reports, exports). To keep working, contact us to activate your subscription.",
+      "renewalSoon": "Renewal in {days} days",
+      "renewalUrgent": "Renewal due in {days} days",
+      "paidUntil": "Paid through {date}",
+      "subscriptionExpiredTitle": "Your subscription is past due",
+      "subscriptionExpiredBody": "The paid period ended on {date}. Your data remains viewable and exportable; contact us to restore changes.",
+      "subscriptionSuspendedTitle": "Your subscription is suspended",
+      "subscriptionSuspendedBody": "The clinic remains available for viewing and export. Contact us to restore changes."
     },
     "extension": {
       "request": "Request more time",

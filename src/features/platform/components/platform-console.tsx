@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionState, useState, useTransition, type ReactNode } from "react";
-import { BadgeCheckIcon, BotIcon, CalendarPlus2Icon, CheckCircle2Icon, GiftIcon, CheckIcon, CircleIcon, CopyIcon, HourglassIcon, InboxIcon, MailIcon, MessageCircleIcon, PhoneIcon, PlusIcon, Settings2Icon, XCircleIcon } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { BadgeCheckIcon, BanknoteIcon, BotIcon, CalendarClockIcon, CalendarPlus2Icon, CheckCircle2Icon, GiftIcon, CheckIcon, CircleIcon, CopyIcon, HistoryIcon, HourglassIcon, InboxIcon, MailIcon, MessageCircleIcon, PauseCircleIcon, PhoneIcon, PlayCircleIcon, PlusIcon, Settings2Icon, ShieldXIcon, XCircleIcon } from "lucide-react";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { FormError, SelectField, SubmitButton, TextField } from "@/components/form";
 import { Badge } from "@/components/ui/badge";
@@ -10,10 +10,13 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { initialActionState, type ActionState } from "@/lib/action-state";
 import { REFERRAL_REWARD_DAYS } from "@/lib/clinic-acquisition";
+import { addDays, todayInZone } from "@/lib/dates";
+import { formatMoney } from "@/lib/money";
+import { renewalNoticeLevel, subscriptionState } from "@/lib/subscription";
 import { DEFAULT_TRIAL_DAYS, trialState, trialUrgent } from "@/lib/trial";
 import { BILLABLE_MODULES } from "@/server/authz/modules";
-import { convertToPaidAction, decideTrialExtensionAction, extendTrialAction, provisionClinicAction, rewardReferrerAction, setAutoAcceptTrialsAction, setTrialRequestStatusAction, updateClinicModulesAction } from "../actions";
-import type { PlatformClinic, PlatformReferral, PlatformTrialExtensionRequest, TrialAutomationSettings, TrialRequest, TrialRequestStatus } from "../server";
+import { adjustSubscriptionPeriodAction, decideTrialExtensionAction, extendTrialAction, provisionClinicAction, recordSubscriptionPaymentAction, rewardReferrerAction, setAutoAcceptTrialsAction, setSubscriptionAccessAction, setTrialRequestStatusAction, updateClinicModulesAction } from "../actions";
+import type { PlatformClinic, PlatformReferral, PlatformTrialExtensionRequest, SubscriptionHistoryItem, TrialAutomationSettings, TrialRequest, TrialRequestStatus } from "../server";
 
 const EXTEND_CHOICES = [7, 14, 30, 60] as const;
 /** A trial shows the whole product, except per-message WhatsApp (a cost to the platform) and the unbuilt laboratory. */
@@ -53,30 +56,36 @@ function referralIndex(referrals: PlatformReferral[]) {
   return index;
 }
 
-export function PlatformConsole({ clinics, requests, extensionRequests, referrals, automation, now, funnel }: { clinics: PlatformClinic[]; requests: TrialRequest[]; extensionRequests: PlatformTrialExtensionRequest[]; referrals: PlatformReferral[]; automation: TrialAutomationSettings; now: string; funnel?: ReactNode }) {
+export function PlatformConsole({ clinics, requests, extensionRequests, referrals, subscriptionHistory, automation, now, funnel }: { clinics: PlatformClinic[]; requests: TrialRequest[]; extensionRequests: PlatformTrialExtensionRequest[]; referrals: PlatformReferral[]; subscriptionHistory: SubscriptionHistoryItem[]; automation: TrialAutomationSettings; now: string; funnel?: ReactNode }) {
   const t = useTranslations("platform");
   const at = new Date(now);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [formKey, setFormKey] = useState(0);
   const openCreate = (value: Draft) => { setFormKey((k) => k + 1); setDraft(value); };
   const states = clinics.map((c) => trialState(c.trialEndsAt, at));
+  const subscriptions = clinics.map((c) => subscriptionState({
+    access: c.subscription.access, startsOn: c.subscription.startsOn, paidUntil: c.subscription.paidUntil,
+    trialEndsAt: c.trialEndsAt, timeZone: c.timezone, now: at,
+  }));
   const byClinic = referralIndex(referrals);
   const summary = {
     onTrial: states.filter((s) => s.onTrial && !s.expired).length,
     endingSoon: states.filter((s) => s.onTrial && !s.expired && trialUrgent(s)).length,
-    expired: states.filter((s) => s.expired).length,
-    paid: states.filter((s) => !s.onTrial).length,
+    expired: subscriptions.filter((s) => s.expired || s.trial.expired).length,
+    paid: subscriptions.filter((s) => s.paid && !s.expired).length,
+    renewingSoon: subscriptions.filter((s) => ["upcoming", "urgent"].includes(renewalNoticeLevel(s))).length,
+    suspended: subscriptions.filter((s) => s.access === "suspended" || s.access === "revoked").length,
     newRequests: requests.filter((r) => r.status === "new").length,
     extensionRequests: extensionRequests.filter((r) => r.status === "pending").length,
   };
   return <>
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div><h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1><p className="mt-1 text-muted-foreground">{t("subtitle")}</p></div>
+      <div><h1 className="text-3xl font-medium">{t("title")}</h1><p className="mt-1 text-muted-foreground">{t("subtitle")}</p></div>
       <Button onClick={() => openCreate({})}><PlusIcon aria-hidden />{t("createClinic")}</Button>
     </div>
-    <dl className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-      {(["newRequests", "extensionRequests", "onTrial", "endingSoon", "expired", "paid"] as const).map((key) => <div key={key} className="rounded-xl border bg-card p-3">
-        <dt className="text-xs text-muted-foreground">{t(`summary.${key}`)}</dt><dd className="text-2xl font-semibold tabular-nums">{summary[key]}</dd>
+    <dl className="mb-8 grid grid-cols-2 overflow-hidden rounded-xl border bg-card sm:grid-cols-4 xl:grid-cols-8">
+      {(["newRequests", "extensionRequests", "onTrial", "endingSoon", "renewingSoon", "expired", "paid", "suspended"] as const).map((key) => <div key={key} className="border-b border-e p-3 even:border-e-0 [&:nth-last-child(-n+2)]:border-b-0 sm:even:border-e sm:[&:nth-child(4n)]:border-e-0 sm:[&:nth-last-child(-n+4)]:border-b-0 xl:border-b-0 xl:border-e xl:last:border-e-0">
+        <dt className="text-xs text-muted-foreground">{t(`summary.${key}`)}</dt><dd className="mt-1 text-2xl font-medium tabular-nums">{summary[key]}</dd>
       </div>)}
     </dl>
 
@@ -103,7 +112,7 @@ export function PlatformConsole({ clinics, requests, extensionRequests, referral
     <section aria-labelledby="clinics">
       <h2 id="clinics" className="mb-3 text-lg font-semibold">{t("clinicsTitle")}</h2>
       <div className="grid gap-4 xl:grid-cols-2">
-        {clinics.map((clinic, i) => <ClinicCard key={clinic.id} clinic={clinic} state={states[i]!} now={at} referral={byClinic.get(clinic.id) ?? null} />)}
+        {clinics.map((clinic, i) => <ClinicCard key={clinic.id} clinic={clinic} state={states[i]!} subscription={subscriptions[i]!} history={subscriptionHistory.filter((event) => event.clinicId === clinic.id)} now={at} referral={byClinic.get(clinic.id) ?? null} />)}
         {!clinics.length ? <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">{t("empty")}</p> : null}
       </div>
     </section>
@@ -180,6 +189,7 @@ function CreateClinicForm({ draft }: { draft: Draft }) {
   const activationPath = (state.data as { activationPath?: string } | undefined)?.activationPath;
   if (activationPath) return <ActivationLink path={activationPath} draft={draft} />;
   const v = { ...draft, ...state.values };
+  const paidStartsOn = todayInZone("Africa/Algiers");
   return <form action={action} className="grid gap-4 sm:grid-cols-2" noValidate>
     <div className="sm:col-span-2"><FormError error={state.error} /></div>
     {draft.requestId ? <input type="hidden" name="requestId" value={draft.requestId} /> : null}
@@ -192,7 +202,10 @@ function CreateClinicForm({ draft }: { draft: Draft }) {
     <SelectField label={t("trial.plan")} name="plan" value={plan} onChange={(e) => setPlan(e.target.value)} options={[{ value: "trial", label: t("trial.planTrial") }, { value: "paid", label: t("trial.planPaid") }]} />
     {plan === "trial"
       ? <TextField label={t("trial.days")} name="trialDays" type="number" min={1} max={120} required defaultValue={state.values?.trialDays ?? String(DEFAULT_TRIAL_DAYS)} hint={t("trial.daysHint")} />
-      : <div />}
+      : <>
+        <TextField label={t("subscription.startsOn")} name="paidStartsOn" type="date" required defaultValue={state.values?.paidStartsOn ?? paidStartsOn} error={state.fieldErrors?.paidStartsOn} />
+        <TextField label={t("subscription.paidUntil")} name="paidUntil" type="date" required defaultValue={state.values?.paidUntil ?? addDays(paidStartsOn, 29)} error={state.fieldErrors?.paidUntil} />
+      </>}
     <div className="sm:col-span-2"><ModuleChoices selected={TRIAL_DEFAULT_MODULES} /></div>
     <SubmitButton className="sm:col-span-2">{t("provision")}</SubmitButton>
   </form>;
@@ -301,23 +314,64 @@ function ReferralFacts({ clinicId, referral }: { clinicId: string; referral: Cli
   </div>;
 }
 
-function ClinicCard({ clinic, state, now, referral }: { clinic: PlatformClinic; state: ReturnType<typeof trialState>; now: Date; referral: ClinicReferral | null }) {
+function ClinicCard({ clinic, state, subscription, history, now, referral }: {
+  clinic: PlatformClinic;
+  state: ReturnType<typeof trialState>;
+  subscription: ReturnType<typeof subscriptionState>;
+  history: SubscriptionHistoryItem[];
+  now: Date;
+  referral: ClinicReferral | null;
+}) {
   const t = useTranslations("platform");
   const format = useFormatter();
-  const [dialog, setDialog] = useState<null | "modules" | "extend" | "paid">(null);
+  const locale = useLocale();
+  const [dialog, setDialog] = useState<null | "modules" | "extend" | "payment" | "period" | "history" | "active" | "suspended" | "revoked">(null);
   const close = (message: string) => (result: ActionState) => { if (result.ok) { setDialog(null); toast.success(message); } return result; };
   const [modulesState, modulesAction] = useActionState(async (previous: ActionState, formData: FormData) =>
     close(t("modulesUpdated"))(await updateClinicModulesAction(clinic.id, previous, formData)), initialActionState);
   const [extendState, extendAction] = useActionState(async (previous: ActionState, formData: FormData) =>
     close(t("trial.extended"))(await extendTrialAction(clinic.id, previous, formData)), initialActionState);
-  const [paidState, paidAction] = useActionState(async () => close(t("trial.convertedToast"))(await convertToPaidAction(clinic.id)), initialActionState);
+  const [paymentState, paymentAction] = useActionState(async (previous: ActionState, formData: FormData) =>
+    close(t("subscription.paymentSaved"))(await recordSubscriptionPaymentAction(clinic.id, previous, formData)), initialActionState);
+  const [periodState, periodAction] = useActionState(async (previous: ActionState, formData: FormData) =>
+    close(t("subscription.periodSaved"))(await adjustSubscriptionPeriodAction(clinic.id, previous, formData)), initialActionState);
+  const [activeState, activeAction] = useActionState(async (previous: ActionState, formData: FormData) =>
+    close(t("subscription.accessSaved"))(await setSubscriptionAccessAction(clinic.id, "active", previous, formData)), initialActionState);
+  const [suspendedState, suspendedAction] = useActionState(async (previous: ActionState, formData: FormData) =>
+    close(t("subscription.accessSaved"))(await setSubscriptionAccessAction(clinic.id, "suspended", previous, formData)), initialActionState);
+  const [revokedState, revokedAction] = useActionState(async (previous: ActionState, formData: FormData) =>
+    close(t("subscription.accessSaved"))(await setSubscriptionAccessAction(clinic.id, "revoked", previous, formData)), initialActionState);
   const u = clinic.usage;
+  const date = (value: string) => format.dateTime(new Date(`${value}T12:00:00Z`), { dateStyle: "medium", timeZone: "UTC" });
+  const today = todayInZone(clinic.timezone, now);
+  const renewalStartsOn = clinic.subscription.paidUntil && clinic.subscription.paidUntil >= today ? addDays(clinic.subscription.paidUntil, 1) : today;
+  const renewalPaidUntil = addDays(renewalStartsOn, 29);
+  const accessTone = clinic.subscription.access === "active" ? "bg-success" : clinic.subscription.access === "suspended" ? "bg-warning" : "bg-destructive";
   return <article className="rounded-xl border bg-card p-5">
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0"><h3 className="font-semibold" dir="auto">{clinic.name}</h3><p className="text-sm text-muted-foreground"><bdi>{clinic.ownerName}</bdi> · <bdi>{clinic.ownerEmail}</bdi></p></div>
       <div className="flex flex-col items-end gap-1"><PlanBadge state={state} />{clinic.status !== "active" ? <Badge variant="outline">{t(`statuses.${clinic.status}`)}</Badge> : null}</div>
     </div>
     {state.onTrial && state.endsAt ? <p className="mt-2 text-xs text-muted-foreground">{t("trial.endsOn", { date: format.dateTime(state.endsAt, { dateStyle: "medium" }) })}</p> : null}
+    {!state.onTrial ? <section className="mt-4 border-y py-3" aria-label={t("subscription.title")}>
+      <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-start">
+        <div>
+          <p className="flex items-center gap-2 text-sm font-medium"><span className={`size-2 rounded-full ${accessTone}`} aria-hidden />{t(`subscription.access.${clinic.subscription.access}`)}</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {clinic.subscription.startsOn && clinic.subscription.paidUntil
+              ? t("subscription.period", { from: date(clinic.subscription.startsOn), to: date(clinic.subscription.paidUntil) })
+              : t("subscription.unbounded")}
+          </p>
+          {clinic.subscription.accessReason ? <p className="mt-1 text-xs text-muted-foreground" dir="auto">{clinic.subscription.accessReason}</p> : null}
+        </div>
+        <div className="text-start sm:text-end">
+          {subscription.expired ? <p className="text-sm font-medium text-destructive">{t("subscription.expired")}</p>
+            : subscription.daysLeft !== null ? <p className="text-sm tabular-nums">{t("subscription.daysLeft", { days: subscription.daysLeft })}</p>
+              : <p className="text-sm text-muted-foreground">{t("subscription.reviewDates")}</p>}
+          <p className="mt-1 text-xs text-muted-foreground">{t("subscription.historyCount", { count: history.length })}</p>
+        </div>
+      </div>
+    </section> : null}
     <p className="mt-3 text-sm">{t("usage.line", { patients: u.patients, appointments: u.appointments30d, invoices: u.invoices30d })}</p>
     <p className="text-xs text-muted-foreground">{u.lastActivityAt ? t("usage.lastActivity", { when: format.relativeTime(u.lastActivityAt, now) }) : t("usage.noActivity")}</p>
     {referral ? <ReferralFacts clinicId={clinic.id} referral={referral} /> : null}
@@ -326,7 +380,12 @@ function ClinicCard({ clinic, state, now, referral }: { clinic: PlatformClinic; 
     <div className="mt-4 flex flex-wrap gap-2">
       <Button variant="outline" size="sm" onClick={() => setDialog("modules")}><Settings2Icon />{t("manageModules")}</Button>
       <Button variant="outline" size="sm" onClick={() => setDialog("extend")}><HourglassIcon />{state.onTrial ? t("trial.extend") : t("trial.start")}</Button>
-      {state.onTrial ? <Button size="sm" onClick={() => setDialog("paid")}><BadgeCheckIcon />{t("trial.convert")}</Button> : null}
+      <Button size="sm" onClick={() => setDialog("payment")}><BanknoteIcon />{t("subscription.recordPayment")}</Button>
+      {!state.onTrial ? <Button variant="outline" size="sm" onClick={() => setDialog("period")}><CalendarClockIcon />{t("subscription.adjustPeriod")}</Button> : null}
+      {history.length ? <Button variant="ghost" size="sm" onClick={() => setDialog("history")}><HistoryIcon />{t("subscription.history")}</Button> : null}
+      {clinic.subscription.access !== "active" ? <Button variant="outline" size="sm" onClick={() => setDialog("active")}><PlayCircleIcon />{t("subscription.reactivate")}</Button> : null}
+      {clinic.subscription.access === "active" ? <Button variant="outline" size="sm" onClick={() => setDialog("suspended")}><PauseCircleIcon />{t("subscription.suspend")}</Button> : null}
+      {clinic.subscription.access !== "revoked" ? <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={() => setDialog("revoked")}><ShieldXIcon />{t("subscription.revoke")}</Button> : null}
     </div>
     <Dialog open={dialog !== null} onOpenChange={(open) => { if (!open) setDialog(null); }}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
@@ -341,9 +400,50 @@ function ClinicCard({ clinic, state, now, referral }: { clinic: PlatformClinic; 
             <SubmitButton className="w-full">{t("trial.save")}</SubmitButton>
           </form>
         </> : null}
-        {dialog === "paid" ? <>
-          <DialogHeader><DialogTitle>{t("trial.convert")}</DialogTitle><DialogDescription>{t("trial.convertHint", { clinic: clinic.name })}</DialogDescription></DialogHeader>
-          <form action={paidAction} className="space-y-4"><FormError error={paidState.error} /><SubmitButton className="w-full">{t("trial.convertConfirm")}</SubmitButton></form>
+        {dialog === "payment" ? <>
+          <DialogHeader><DialogTitle>{t("subscription.recordPayment")}</DialogTitle><DialogDescription>{t("subscription.paymentHint", { clinic: clinic.name })}</DialogDescription></DialogHeader>
+          <form action={paymentAction} className="grid gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2"><FormError error={paymentState.error} /></div>
+            <TextField label={t("subscription.amount")} name="amount" inputMode="decimal" required defaultValue={paymentState.values?.amount} error={paymentState.fieldErrors?.amount} />
+            <TextField label={t("subscription.currency")} name="currency" dir="ltr" required defaultValue={paymentState.values?.currency ?? "DZD"} error={paymentState.fieldErrors?.currency} />
+            <SelectField label={t("subscription.method")} name="method" defaultValue={paymentState.values?.method ?? "ccp"} options={["ccp", "baridimob", "bank_transfer", "cash", "other"].map((value) => ({ value, label: t(`subscription.methods.${value}`) }))} />
+            <TextField label={t("subscription.receivedOn")} name="receivedOn" type="date" required defaultValue={paymentState.values?.receivedOn ?? today} error={paymentState.fieldErrors?.receivedOn} />
+            <TextField label={t("subscription.startsOn")} name="startsOn" type="date" required defaultValue={paymentState.values?.startsOn ?? renewalStartsOn} error={paymentState.fieldErrors?.startsOn} />
+            <TextField label={t("subscription.paidUntil")} name="paidUntil" type="date" required defaultValue={paymentState.values?.paidUntil ?? renewalPaidUntil} error={paymentState.fieldErrors?.paidUntil} />
+            <TextField label={t("subscription.reference")} name="reference" defaultValue={paymentState.values?.reference} />
+            <TextField label={t("subscription.note")} name="note" defaultValue={paymentState.values?.note} />
+            <SubmitButton className="sm:col-span-2">{t("subscription.savePayment")}</SubmitButton>
+          </form>
+        </> : null}
+        {dialog === "period" ? <>
+          <DialogHeader><DialogTitle>{t("subscription.adjustPeriod")}</DialogTitle><DialogDescription>{t("subscription.periodHint")}</DialogDescription></DialogHeader>
+          <form action={periodAction} className="grid gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2"><FormError error={periodState.error} /></div>
+            <TextField label={t("subscription.startsOn")} name="startsOn" type="date" required defaultValue={periodState.values?.startsOn ?? clinic.subscription.startsOn ?? today} error={periodState.fieldErrors?.startsOn} />
+            <TextField label={t("subscription.paidUntil")} name="paidUntil" type="date" required defaultValue={periodState.values?.paidUntil ?? clinic.subscription.paidUntil ?? addDays(today, 29)} error={periodState.fieldErrors?.paidUntil} />
+            <TextField fieldClassName="sm:col-span-2" label={t("subscription.reason")} name="reason" required defaultValue={periodState.values?.reason} error={periodState.fieldErrors?.reason} />
+            <SubmitButton className="sm:col-span-2">{t("subscription.savePeriod")}</SubmitButton>
+          </form>
+        </> : null}
+        {dialog === "history" ? <>
+          <DialogHeader><DialogTitle>{t("subscription.history")}</DialogTitle><DialogDescription>{t("subscription.historyHint", { clinic: clinic.name })}</DialogDescription></DialogHeader>
+          <ol className="divide-y rounded-xl border">
+            {history.map((event) => <li key={event.id} className="p-4">
+              <div className="flex items-start justify-between gap-3"><p className="font-medium">{t(`subscription.events.${event.action}`)}</p><time className="shrink-0 text-xs tabular-nums text-muted-foreground">{format.dateTime(event.occurredAt, { dateStyle: "medium", timeStyle: "short" })}</time></div>
+              {event.payment ? <p className="mt-1 text-sm">{formatMoney(event.payment.amountMinor, event.payment.currency, locale)} · {t(`subscription.methods.${event.payment.method}`)}{event.payment.reference ? <> · <bdi>{event.payment.reference}</bdi></> : null}</p> : null}
+              {event.newStartsOn && event.newPaidUntil ? <p className="mt-1 text-sm text-muted-foreground">{t("subscription.period", { from: date(event.newStartsOn), to: date(event.newPaidUntil) })}</p> : null}
+              {event.reason ? <p className="mt-1 text-sm text-muted-foreground" dir="auto">{event.reason}</p> : null}
+              <p className="mt-1 text-xs text-muted-foreground"><bdi>{event.actorName}</bdi></p>
+            </li>)}
+          </ol>
+        </> : null}
+        {dialog === "active" || dialog === "suspended" || dialog === "revoked" ? <>
+          <DialogHeader><DialogTitle>{t(`subscription.dialog.${dialog}.title`)}</DialogTitle><DialogDescription>{t(`subscription.dialog.${dialog}.hint`, { clinic: clinic.name })}</DialogDescription></DialogHeader>
+          <form action={dialog === "active" ? activeAction : dialog === "suspended" ? suspendedAction : revokedAction} className="space-y-4">
+            <FormError error={(dialog === "active" ? activeState : dialog === "suspended" ? suspendedState : revokedState).error} />
+            <TextField label={t("subscription.reason")} name="reason" required error={(dialog === "active" ? activeState : dialog === "suspended" ? suspendedState : revokedState).fieldErrors?.reason} />
+            <SubmitButton variant={dialog === "revoked" ? "destructive" : "default"} className="w-full">{t(`subscription.dialog.${dialog}.confirm`)}</SubmitButton>
+          </form>
         </> : null}
       </DialogContent>
     </Dialog>

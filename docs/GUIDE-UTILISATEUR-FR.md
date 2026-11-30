@@ -947,7 +947,7 @@ Cette partie concerne uniquement le propriétaire de la plateforme qui vend et a
 2. Cliquez sur **Créer un cabinet**.
 3. Saisissez le nom du cabinet, le type, la langue initiale, le nom et l’adresse courriel du propriétaire.
 4. Indiquez si le propriétaire est praticien.
-5. Choisissez une période d’essai ou le statut payant selon l’accord commercial.
+5. Choisissez une période d’essai ou, pour un cabinet payant, les dates exactes de début et de fin.
 6. Cochez uniquement les modules achetés ou inclus dans l’essai.
 7. Créez le cabinet, puis copiez le lien d’activation unique.
 8. Envoyez le lien au propriétaire par un canal sûr. Il expire après sept jours et lui permet de choisir lui-même son mot de passe.
@@ -969,7 +969,7 @@ La page publique **Demander un essai** recueille le cabinet, le contact, le tél
 3. vérifiez les données préremplies, la durée et les modules inclus ;
 4. créez le cabinet puis transmettez le lien d’activation au propriétaire.
 
-La carte d’un cabinet indique son offre, la fin de l’essai et des compteurs d’utilisation sans contenu patient. L’opérateur peut prolonger ou démarrer un essai et convertir le cabinet en offre payante.
+La carte d’un cabinet indique son offre, la fin de l’essai et des compteurs d’utilisation sans contenu patient. L’opérateur peut prolonger ou démarrer un essai. Le passage en offre payante se fait désormais en enregistrant une période payée datée, et non en créant un abonnement sans fin.
 
 ### Accepter automatiquement les nouveaux essais
 
@@ -1002,6 +1002,29 @@ La demande apparaît dans la console, section **Demandes de prolongation**, avec
 La console affiche aussi un **Entonnoir de conversion** sur les 12 derniers mois : demandes d’essai reçues, cabinets créés à partir de ces demandes, cabinets **actifs** (le personnel a travaillé dans le logiciel au moins 3 jours différents ; les simples connexions ne comptent pas) et cabinets **payants** (qui ne sont plus en essai). Chaque demande est comptée dans le mois où elle est arrivée, avec le taux de passage d’une étape à l’autre.
 
 Le tableau **Par source** reprend la réponse « Comment nous avez-vous connu ? ». La ligne **Sans demande (créé directement)** compte les cabinets créés sans demande d’essai ; vos propres cabinets n’y figurent pas. L’entonnoir ne montre que des nombres, jamais le contenu d’un cabinet.
+
+## Contrôler les abonnements payants
+
+Chaque cabinet payant affiche une ligne commerciale distincte : état de l’accès, début de période, date **Payé jusqu’au**, nombre de jours avant renouvellement et nombre d’événements conservés. Les anciens cabinets payants sans date sont clairement signalés **Dates à régulariser** ; utilisez **Corriger les dates** avec un motif.
+
+### Enregistrer un règlement
+
+1. Sur la carte du cabinet, choisissez **Enregistrer un règlement**.
+2. Saisissez le montant reçu en unités monétaires, la devise et le moyen : CCP, BaridiMob, virement bancaire, espèces ou autre.
+3. Indiquez la date de réception, le début de la période et la date inclusive **Payé jusqu’au**.
+4. Ajoutez une référence traçable si elle existe, puis enregistrez.
+
+Le règlement devient un reçu commercial immuable. Il convertit un essai en abonnement payant, active l’accès et applique exactement la période saisie. Une erreur ne se corrige pas en réécrivant ce reçu : utilisez **Corriger les dates** avec le motif approprié ; les anciennes et nouvelles dates restent dans l’historique.
+
+### Échéance, suspension et révocation
+
+- Quinze jours avant l’échéance, le cabinet voit un rappel persistant sur toutes les pages ; les trois derniers jours utilisent un niveau urgent.
+- La date **Payé jusqu’au** est inclusive. Le lendemain, le cabinet passe en lecture seule : consultation, rapports et exports restent disponibles, mais les modifications, la réservation publique et les rappels automatiques s’arrêtent.
+- **Suspendre** applique immédiatement le même mode lecture seule, avec un motif obligatoire. Utilisez-le pour une vérification ou un litige temporaire.
+- **Révoquer** retire entièrement l’accès au cabinet sans effacer ses données. Utilisez-le seulement pour une résiliation ou une décision explicite.
+- **Réactiver** enlève une suspension ou une révocation. Si la période payée est déjà terminée, le cabinet reste en lecture seule jusqu’à la correction de la période ou l’enregistrement d’un nouveau règlement.
+
+Le bouton **Historique** montre l’opérateur, l’heure, les anciennes et nouvelles dates, les changements d’accès et les références de règlement. Ces événements ne sont ni modifiables ni supprimables. Ils ne contiennent aucune donnée patient, clinique ou facture du cabinet.
 
 ## Limites de la super administration
 
@@ -1151,7 +1174,7 @@ Les fonctions suivantes appartiennent à la feuille de route et ne doivent pas �
 | Opérations | Suivi complet des travaux de laboratoire, maintenance des équipements, pièces jointes et récurrence des dépenses |
 | Finance avancée | Facturation familiale, facturation à un tiers et analyse détaillée de rentabilité par fauteuil, traitement ou site ; le budget mensuel et les distributions approuvées entre associés sont déjà disponibles |
 | Entreprise | Entités juridiques multiples, consolidation financière inter-cabinets, API publique et intégrations FHIR ; le mode multi-sites opérationnel existe déjà selon module |
-| Plateforme SaaS | Plans tarifaires, limites d’usage, facturation récurrente, paiement du client et webhooks ; les demandes d’essai, périodes d’essai, modules et créations de cabinets existent déjà |
+| Plateforme SaaS | Plans tarifaires, limites d’usage, paiement en ligne du client et webhooks ; les demandes d’essai, modules, créations de cabinets, périodes payées, règlements manuels, suspension, révocation et historique commercial existent déjà |
 
 La file de salle d’attente, les compteurs de tâches, les permissions personnalisées et le choix commercial des modules sont déjà disponibles ; ils ne font plus partie de cette liste.
 

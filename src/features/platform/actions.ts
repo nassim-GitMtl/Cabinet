@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { formValues, type ActionState } from "@/lib/action-state";
 import { requirePlatformOperator } from "@/server/auth/platform";
 import { DEFAULT_TRIAL_DAYS } from "@/lib/trial";
-import { convertPlatformClinicToPaid, decideTrialExtensionRequest, extendPlatformTrial, PlatformError, provisionPlatformClinic, rewardReferrer, setAutoAcceptTrials, setPlatformClinicModules, setTrialRequestStatus, TRIAL_REQUEST_STATUSES, type TrialRequestStatus } from "./server";
+import { parseDateOnly } from "@/lib/dates";
+import { parseMoneyInput } from "@/lib/money";
+import { adjustSubscriptionPeriod, convertPlatformClinicToPaid, decideTrialExtensionRequest, extendPlatformTrial, PlatformError, provisionPlatformClinic, recordSubscriptionPayment, rewardReferrer, setAutoAcceptTrials, setPlatformClinicModules, setSubscriptionAccess, setTrialRequestStatus, TRIAL_REQUEST_STATUSES, type TrialRequestStatus } from "./server";
 
 const fail = (error: unknown, values?: Record<string, string>): ActionState => {
   if (error instanceof PlatformError) return { error: `platform.errors.${error.code}`, values };
@@ -17,6 +19,10 @@ export async function provisionClinicAction(_previous: ActionState, formData: Fo
   const required = ["clinicName", "ownerFullName", "email", "kind", "locale"] as const;
   const fieldErrors: Record<string, string> = Object.fromEntries(required.filter((key) => !values[key]?.trim()).map((key) => [key, "required"]));
   if (values.email && !/^\S+@\S+\.\S+$/.test(values.email)) fieldErrors.email = "invalidEmail";
+  const paidStartsOn = values.plan === "paid" ? parseDateOnly(values.paidStartsOn ?? "") : null;
+  const paidUntil = values.plan === "paid" ? parseDateOnly(values.paidUntil ?? "") : null;
+  if (values.plan === "paid" && !paidStartsOn) fieldErrors.paidStartsOn = "invalidDate";
+  if (values.plan === "paid" && (!paidUntil || (paidStartsOn && paidUntil < paidStartsOn))) fieldErrors.paidUntil = "invalidPeriod";
   if (Object.keys(fieldErrors).length) return { fieldErrors, values };
   try {
     const result = await provisionPlatformClinic(ctx, {
@@ -25,6 +31,7 @@ export async function provisionClinicAction(_previous: ActionState, formData: Fo
       locale: values.locale as "fr" | "en" | "ar", ownerIsDentist: values.ownerIsDentist === "on",
       modules: formData.getAll("modules").map(String),
       trialDays: values.plan === "paid" ? null : Number(values.trialDays || DEFAULT_TRIAL_DAYS),
+      paidStartsOn, paidUntil,
       requestId: values.requestId || null,
     });
     revalidatePath("/platform");
@@ -64,6 +71,65 @@ export async function convertToPaidAction(organizationId: string): Promise<Actio
     return { ok: true };
   } catch (error) {
     return fail(error);
+  }
+}
+
+export async function recordSubscriptionPaymentAction(organizationId: string, _previous: ActionState, formData: FormData): Promise<ActionState> {
+  const ctx = await requirePlatformOperator();
+  const values = formValues(formData);
+  const currency = (values.currency || "DZD").trim().toUpperCase();
+  const amountMinor = parseMoneyInput(values.amount ?? "", currency);
+  const receivedOn = parseDateOnly(values.receivedOn ?? "");
+  const startsOn = parseDateOnly(values.startsOn ?? "");
+  const paidUntil = parseDateOnly(values.paidUntil ?? "");
+  const fieldErrors: Record<string, string> = {};
+  if (amountMinor === null || amountMinor <= 0) fieldErrors.amount = "invalidAmount";
+  if (!/^[A-Z]{3}$/.test(currency)) fieldErrors.currency = "invalidCurrency";
+  if (!receivedOn) fieldErrors.receivedOn = "invalidDate";
+  if (!startsOn) fieldErrors.startsOn = "invalidDate";
+  if (!paidUntil || (startsOn && paidUntil < startsOn)) fieldErrors.paidUntil = "invalidPeriod";
+  if (Object.keys(fieldErrors).length) return { fieldErrors, values };
+  try {
+    await recordSubscriptionPayment(ctx, organizationId, {
+      amountMinor: amountMinor!, currency, method: values.method as "ccp" | "baridimob" | "bank_transfer" | "cash" | "other",
+      reference: values.reference || null, receivedOn: receivedOn!, startsOn: startsOn!, paidUntil: paidUntil!, note: values.note || null,
+    });
+    revalidatePath("/platform");
+    return { ok: true };
+  } catch (error) {
+    return fail(error, values);
+  }
+}
+
+export async function adjustSubscriptionPeriodAction(organizationId: string, _previous: ActionState, formData: FormData): Promise<ActionState> {
+  const ctx = await requirePlatformOperator();
+  const values = formValues(formData);
+  const startsOn = parseDateOnly(values.startsOn ?? "");
+  const paidUntil = parseDateOnly(values.paidUntil ?? "");
+  const fieldErrors: Record<string, string> = {};
+  if (!startsOn) fieldErrors.startsOn = "invalidDate";
+  if (!paidUntil || (startsOn && paidUntil < startsOn)) fieldErrors.paidUntil = "invalidPeriod";
+  if (!values.reason?.trim()) fieldErrors.reason = "required";
+  if (Object.keys(fieldErrors).length) return { fieldErrors, values };
+  try {
+    await adjustSubscriptionPeriod(ctx, organizationId, { startsOn: startsOn!, paidUntil: paidUntil!, reason: values.reason! });
+    revalidatePath("/platform");
+    return { ok: true };
+  } catch (error) {
+    return fail(error, values);
+  }
+}
+
+export async function setSubscriptionAccessAction(organizationId: string, access: "active" | "suspended" | "revoked", _previous: ActionState, formData: FormData): Promise<ActionState> {
+  const ctx = await requirePlatformOperator();
+  const values = formValues(formData);
+  if (!values.reason?.trim()) return { fieldErrors: { reason: "required" }, values };
+  try {
+    await setSubscriptionAccess(ctx, organizationId, access, values.reason);
+    revalidatePath("/platform");
+    return { ok: true };
+  } catch (error) {
+    return fail(error, values);
   }
 }
 

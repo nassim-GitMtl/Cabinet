@@ -7,7 +7,7 @@ import { normalizeModules, type ProductModule } from "@/server/authz/modules";
 import { db, type Tx } from "@/server/db/client";
 import { organizations, staffPasswordResets } from "@/server/db/schema";
 import { isClinicSource, REFERRAL_REWARD_DAYS, type ClinicSource } from "@/lib/clinic-acquisition";
-import { todayInZone } from "@/lib/dates";
+import { addDays, parseDateOnly, todayInZone } from "@/lib/dates";
 import { extendedTrialEnd, MAX_TRIAL_DAYS } from "@/lib/trial";
 import { withDbContext } from "@/server/db/tenant";
 import { EmailTakenError, registerClinic } from "@/server/services/onboarding";
@@ -18,7 +18,7 @@ import {
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 
 export class PlatformError extends Error {
-  constructor(public readonly code: "emailTaken" | "clinicUnavailable" | "invalidTrialDays" | "requestUnavailable" | "referralUnavailable" | "alreadyRewarded" | "extensionUnavailable") { super(code); }
+  constructor(public readonly code: "emailTaken" | "clinicUnavailable" | "invalidTrialDays" | "requestUnavailable" | "referralUnavailable" | "alreadyRewarded" | "extensionUnavailable" | "invalidSubscriptionPeriod" | "invalidPayment" | "reasonRequired" | "accessUnavailable") { super(code); }
 }
 
 export type PlatformClinic = {
@@ -29,9 +29,17 @@ export type PlatformClinic = {
   ownerName: string;
   ownerEmail: string;
   enabledModules: ProductModule[];
+  timezone: string;
   createdAt: Date;
   /** null = paid (or never on trial). */
   trialEndsAt: Date | null;
+  subscription: {
+    startsOn: string | null;
+    paidUntil: string | null;
+    access: "active" | "suspended" | "revoked";
+    accessReason: string | null;
+    accessChangedAt: Date | null;
+  };
   /** Counts only: how much the clinic really uses the software (no patient or clinical content). */
   usage: { patients: number; appointments30d: number; invoices30d: number; lastActivityAt: Date | null };
   /** Aggregate onboarding facts only; no patient, appointment or invoice content crosses the platform boundary. */
@@ -41,6 +49,29 @@ export type PlatformClinic = {
     firstAppointment: boolean;
     firstInvoice: boolean;
     patientsImported: boolean;
+  };
+};
+
+export type SubscriptionHistoryItem = {
+  id: string;
+  clinicId: string;
+  action: "payment_recorded" | "period_adjusted" | "access_changed";
+  paymentId: string | null;
+  previousAccess: "active" | "suspended" | "revoked" | null;
+  newAccess: "active" | "suspended" | "revoked";
+  previousStartsOn: string | null;
+  newStartsOn: string | null;
+  previousPaidUntil: string | null;
+  newPaidUntil: string | null;
+  reason: string | null;
+  actorName: string;
+  occurredAt: Date;
+  payment: null | {
+    amountMinor: number;
+    currency: string;
+    method: "ccp" | "baridimob" | "bank_transfer" | "cash" | "other";
+    reference: string | null;
+    receivedOn: string;
   };
 };
 
@@ -125,11 +156,22 @@ export async function listPlatformClinics(ctx: PlatformContext): Promise<Platfor
       trial_ends_at: Date | null; patients: number; appointments_30d: number; invoices_30d: number; last_activity_at: Date | null;
       activation_prices_reviewed: boolean; activation_staff_invited: boolean; activation_first_appointment: boolean;
       activation_first_invoice: boolean; activation_patients_imported: boolean;
-    }>(sql`select * from app_private.platform_list_organizations_v2()`);
+      timezone: string; subscription_starts_on: string | null; subscription_paid_until: string | null;
+      subscription_access: "active" | "suspended" | "revoked"; subscription_access_reason: string | null;
+      subscription_access_changed_at: Date | null;
+    }>(sql`select * from app_private.platform_list_organizations_v3()`);
     return rows.map((row) => ({
       id: row.id, name: row.name, kind: row.kind, status: row.status, ownerName: row.owner_name, ownerEmail: row.owner_email,
       enabledModules: normalizeModules(row.enabled_modules), createdAt: new Date(row.created_at),
+      timezone: row.timezone,
       trialEndsAt: row.trial_ends_at ? new Date(row.trial_ends_at) : null,
+      subscription: {
+        startsOn: row.subscription_starts_on,
+        paidUntil: row.subscription_paid_until,
+        access: row.subscription_access,
+        accessReason: row.subscription_access_reason,
+        accessChangedAt: row.subscription_access_changed_at ? new Date(row.subscription_access_changed_at) : null,
+      },
       usage: {
         patients: Number(row.patients), appointments30d: Number(row.appointments_30d), invoices30d: Number(row.invoices_30d),
         lastActivityAt: row.last_activity_at ? new Date(row.last_activity_at) : null,
@@ -185,11 +227,120 @@ export async function extendPlatformTrial(ctx: PlatformContext, organizationId: 
   });
 }
 
-/** The clinic subscribed: no end date any more. */
-export async function convertPlatformClinicToPaid(ctx: PlatformContext, organizationId: string) {
-  await asOperatorOn(ctx, organizationId, async (tx) => {
-    await setTrialEnd(tx, organizationId, null);
-    await audit(tx, { organizationId, actorType: "platform", actorUserId: ctx.userId, action: "platform.trial.converted", entityType: "organization", entityId: organizationId, metadata: {} });
+/** Compatibility entry point: conversion now always creates a bounded 30-day period instead of an endless paid state. */
+export async function convertPlatformClinicToPaid(ctx: PlatformContext, organizationId: string, now = new Date()) {
+  const startsOn = todayInZone("Africa/Algiers", now);
+  return adjustSubscriptionPeriod(ctx, organizationId, { startsOn, paidUntil: addDays(startsOn, 29), reason: "Initial paid period" });
+}
+
+const SUBSCRIPTION_METHODS = ["ccp", "baridimob", "bank_transfer", "cash", "other"] as const;
+type SubscriptionPaymentMethod = (typeof SUBSCRIPTION_METHODS)[number];
+type SubscriptionAccess = "active" | "suspended" | "revoked";
+
+function validSubscriptionPeriod(startsOn: string, paidUntil: string) {
+  if (!parseDateOnly(startsOn) || !parseDateOnly(paidUntil) || paidUntil < startsOn) {
+    throw new PlatformError("invalidSubscriptionPeriod");
+  }
+}
+
+/** Immutable manual receipt plus the exact paid period. Recording it converts trials and restores active access. */
+export async function recordSubscriptionPayment(ctx: PlatformContext, organizationId: string, input: {
+  amountMinor: number;
+  currency: string;
+  method: SubscriptionPaymentMethod;
+  reference: string | null;
+  receivedOn: string;
+  startsOn: string;
+  paidUntil: string;
+  note: string | null;
+}) {
+  validSubscriptionPeriod(input.startsOn, input.paidUntil);
+  if (!Number.isSafeInteger(input.amountMinor) || input.amountMinor <= 0 || !/^[A-Z]{3}$/.test(input.currency)
+      || !SUBSCRIPTION_METHODS.includes(input.method) || !parseDateOnly(input.receivedOn)
+      || (input.reference?.trim().length ?? 0) > 160 || (input.note?.length ?? 0) > 1000) {
+    throw new PlatformError("invalidPayment");
+  }
+  return asOperatorOn(ctx, organizationId, async (tx) => {
+    const [row] = await tx.execute<{ payment_id: string; paid_until: string }>(sql`
+      select * from app_private.platform_record_subscription_payment(
+        ${organizationId}::uuid, ${input.amountMinor}::bigint, ${input.currency}, ${input.method},
+        ${input.reference?.trim() || null}, ${input.receivedOn}::date, ${input.startsOn}::date,
+        ${input.paidUntil}::date, ${input.note?.trim() || null}
+      )`);
+    if (!row?.payment_id) throw new PlatformError("clinicUnavailable");
+    await audit(tx, {
+      organizationId, actorType: "platform", actorUserId: ctx.userId,
+      action: "platform.subscription.payment_recorded", entityType: "subscription_payment", entityId: row.payment_id,
+      metadata: { startsOn: input.startsOn, paidUntil: input.paidUntil, method: input.method },
+    });
+    return { id: row.payment_id, paidUntil: row.paid_until };
+  });
+}
+
+/** Corrects the commercial dates without inventing a receipt; the reason and old/new values remain in history. */
+export async function adjustSubscriptionPeriod(ctx: PlatformContext, organizationId: string, input: {
+  startsOn: string;
+  paidUntil: string;
+  reason: string;
+}) {
+  validSubscriptionPeriod(input.startsOn, input.paidUntil);
+  const reason = input.reason.trim();
+  if (!reason || reason.length > 1000) throw new PlatformError("reasonRequired");
+  return asOperatorOn(ctx, organizationId, async (tx) => {
+    const [row] = await tx.execute<{ organization_id: string; paid_until: string }>(sql`
+      select * from app_private.platform_adjust_subscription_period(
+        ${organizationId}::uuid, ${input.startsOn}::date, ${input.paidUntil}::date, ${reason}
+      )`);
+    if (!row?.organization_id) throw new PlatformError("clinicUnavailable");
+    await audit(tx, {
+      organizationId, actorType: "platform", actorUserId: ctx.userId,
+      action: "platform.subscription.period_adjusted", entityType: "organization", entityId: organizationId,
+      metadata: { startsOn: input.startsOn, paidUntil: input.paidUntil },
+    });
+    return row.paid_until;
+  });
+}
+
+/** Suspended clinics stay view/export-only; revoked clinics cannot resolve a clinic context. */
+export async function setSubscriptionAccess(ctx: PlatformContext, organizationId: string, access: SubscriptionAccess, reason: string) {
+  const normalized = reason.trim();
+  if (!(["active", "suspended", "revoked"] as const).includes(access)) throw new PlatformError("accessUnavailable");
+  if (!normalized || normalized.length > 1000) throw new PlatformError("reasonRequired");
+  return asOperatorOn(ctx, organizationId, async (tx) => {
+    const [row] = await tx.execute<{ organization_id: string; access: SubscriptionAccess }>(sql`
+      select * from app_private.platform_set_subscription_access(${organizationId}::uuid, ${access}, ${normalized})`);
+    if (!row?.organization_id) throw new PlatformError("clinicUnavailable");
+    await audit(tx, {
+      organizationId, actorType: "platform", actorUserId: ctx.userId,
+      action: access === "active" ? "platform.subscription.reactivated" : access === "suspended" ? "platform.subscription.suspended" : "platform.subscription.revoked",
+      entityType: "organization", entityId: organizationId, metadata: { access },
+    });
+    return row.access;
+  });
+}
+
+/** Metadata-only commercial history for the operator console. */
+export async function listSubscriptionHistory(ctx: PlatformContext): Promise<SubscriptionHistoryItem[]> {
+  return withDbContext({ userId: ctx.userId, actorType: "staff" }, async (tx) => {
+    const rows = await tx.execute<{
+      id: string; clinic_id: string; action: SubscriptionHistoryItem["action"]; payment_id: string | null;
+      previous_access: SubscriptionHistoryItem["previousAccess"]; new_access: SubscriptionHistoryItem["newAccess"];
+      previous_starts_on: string | null; new_starts_on: string | null;
+      previous_paid_until: string | null; new_paid_until: string | null; reason: string | null;
+      actor_name: string; occurred_at: Date; amount_minor: number | null; currency: string | null;
+      method: SubscriptionPaymentMethod | null; reference: string | null; received_on: string | null;
+    }>(sql`select * from app_private.platform_list_subscription_history()`);
+    return rows.map((row) => ({
+      id: row.id, clinicId: row.clinic_id, action: row.action, paymentId: row.payment_id,
+      previousAccess: row.previous_access, newAccess: row.new_access,
+      previousStartsOn: row.previous_starts_on, newStartsOn: row.new_starts_on,
+      previousPaidUntil: row.previous_paid_until, newPaidUntil: row.new_paid_until,
+      reason: row.reason, actorName: row.actor_name, occurredAt: new Date(row.occurred_at),
+      payment: row.payment_id && row.amount_minor !== null && row.currency && row.method && row.received_on ? {
+        amountMinor: Number(row.amount_minor), currency: row.currency, method: row.method,
+        reference: row.reference, receivedOn: row.received_on,
+      } : null,
+    }));
   });
 }
 
@@ -331,6 +482,9 @@ export async function provisionPlatformClinic(ctx: PlatformContext, input: {
   trialDays?: number | null;
   /** Trial request this clinic answers (marked converted). */
   requestId?: string | null;
+  /** Explicit paid period. Older callers receive a bounded 30-day period rather than an unlimited subscription. */
+  paidStartsOn?: string | null;
+  paidUntil?: string | null;
 }, now = new Date()) {
   await assertPlatformOperator(ctx);
   const modules = normalizeModules(input.modules);
@@ -352,6 +506,10 @@ export async function provisionPlatformClinic(ctx: PlatformContext, input: {
         await setTrialEnd(tx, created.organizationId, trialEndsAt);
         await audit(tx, { organizationId: created.organizationId, actorType: "platform", actorUserId: ctx.userId, action: "platform.trial.started", entityType: "organization", entityId: created.organizationId, metadata: { days: input.trialDays, trialEndsAt: trialEndsAt.toISOString() } });
       });
+    } else {
+      const startsOn = input.paidStartsOn ?? todayInZone("Africa/Algiers", now);
+      const paidUntil = input.paidUntil ?? addDays(startsOn, 29);
+      await adjustSubscriptionPeriod(ctx, created.organizationId, { startsOn, paidUntil, reason: "Initial paid period" });
     }
     // The clinic exists by now: a request that vanished meanwhile must not hide its activation link.
     if (input.requestId) {

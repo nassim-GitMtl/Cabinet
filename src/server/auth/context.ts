@@ -8,7 +8,8 @@ import { branches, membershipRoles, memberships, organizations, roles, type Orga
 import { SITE_COOKIE } from "../sites";
 import { withDbContext } from "../db/tenant";
 import { hasPermission, type Permission } from "../authz/permissions";
-import { trialState, type TrialState } from "@/lib/trial";
+import type { TrialState } from "@/lib/trial";
+import { subscriptionState, type SubscriptionState } from "@/lib/subscription";
 import { moduleEnabled, sessionPermissions, type ProductModule } from "../authz/modules";
 import { nodeRole } from "../sync/node";
 import { readSession, type SessionRecord } from "./session";
@@ -38,6 +39,8 @@ export type ClinicContext = {
   canManageClinicComputer: boolean;
   /** Free trial. Once expired, `permissions` only holds view, report and export keys (see trialExpiredPermissions). */
   trial: TrialState;
+  /** Commercial period and operator access decision. Expiry/suspension are read-only; revocation removes access. */
+  subscription: SubscriptionState;
   organization: {
     id: string;
     name: string;
@@ -48,6 +51,8 @@ export type ClinicContext = {
     verificationStatus: string;
     enabledModules: string[];
     settings: OrganizationSettings;
+    subscriptionStartsOn: string | null;
+    subscriptionPaidUntil: string | null;
   };
 };
 
@@ -131,9 +136,18 @@ export const getClinicContext = cache(async (): Promise<ClinicContext | null> =>
   const picked = (await cookies()).get(SITE_COOKIE)?.value;
   const readOnlyCopy = row.org.dataHome === "clinic" && (await nodeRole()) === "cloud";
 
-  const trial = trialState(row.org.trialEndsAt);
+  const subscription = subscriptionState({
+    access: row.org.subscriptionAccess,
+    startsOn: row.org.subscriptionStartsOn,
+    paidUntil: row.org.subscriptionPaidUntil,
+    trialEndsAt: row.org.trialEndsAt,
+    timeZone: row.org.timezone,
+  });
+  if (subscription.revoked) return null;
+  const trial = subscription.trial;
   const permissions = sessionPermissions({
-    roleKey: row.roleKey, rolePermissions: row.permissions, enabledModules: row.org.enabledModules, readOnlyCopy, trialExpired: trial.expired,
+    roleKey: row.roleKey, rolePermissions: row.permissions, enabledModules: row.org.enabledModules,
+    readOnlyCopy, trialExpired: subscription.readOnly,
   });
   return {
     sessionId: session.sessionId,
@@ -151,6 +165,7 @@ export const getClinicContext = cache(async (): Promise<ClinicContext | null> =>
     readOnlyCopy,
     canManageClinicComputer: hasPermission(row.permissions, "org.settings.manage"),
     trial,
+    subscription,
     organization: {
       id: row.org.id,
       name: row.org.name,
@@ -161,6 +176,8 @@ export const getClinicContext = cache(async (): Promise<ClinicContext | null> =>
       verificationStatus: row.org.verificationStatus,
       enabledModules: row.org.enabledModules,
       settings: row.org.settings,
+      subscriptionStartsOn: row.org.subscriptionStartsOn,
+      subscriptionPaidUntil: row.org.subscriptionPaidUntil,
     },
   };
 });

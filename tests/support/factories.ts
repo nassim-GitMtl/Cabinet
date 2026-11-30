@@ -4,6 +4,7 @@ import { ROLE_TEMPLATES, type RoleTemplateKey } from "@/server/authz/permissions
 import { PRODUCT_MODULES } from "@/server/authz/modules";
 import { registerClinic } from "@/server/services/onboarding";
 import { NO_TRIAL } from "@/lib/trial";
+import { subscriptionState } from "@/lib/subscription";
 
 /** Creates an isolated clinic tenant and returns a staff context for it. */
 export async function makeClinic(name = "Cabinet Test", role: RoleTemplateKey = "owner"): Promise<ClinicContext> {
@@ -40,6 +41,7 @@ export function contextFor(
     permissions: ROLE_TEMPLATES[role].permissions,
     readOnlyCopy: false,
     trial: NO_TRIAL,
+    subscription: subscriptionState({ timeZone: "Africa/Algiers" }),
     canManageClinicComputer: ROLE_TEMPLATES[role].permissions.includes("org.settings.manage"),
     organization: {
       id: base.organizationId,
@@ -51,6 +53,8 @@ export function contextFor(
       verificationStatus: "unverified",
       enabledModules: [...PRODUCT_MODULES],
       settings: {},
+      subscriptionStartsOn: null,
+      subscriptionPaidUntil: null,
     },
   };
 }

@@ -638,6 +638,11 @@
         "platform_trial_started": "Essai gratuit démarré",
         "platform_trial_extended": "Essai gratuit prolongé",
         "platform_trial_converted": "Cabinet passé en payant",
+        "platform_subscription_payment_recorded": "Règlement d’abonnement enregistré",
+        "platform_subscription_period_adjusted": "Période d’abonnement corrigée",
+        "platform_subscription_reactivated": "Abonnement réactivé",
+        "platform_subscription_suspended": "Abonnement suspendu",
+        "platform_subscription_revoked": "Accès à l’abonnement révoqué",
         "platform_referral_rewarded": "Parrainage récompensé",
         "trial_extension_requested": "Prolongation d'essai demandée",
         "platform_trial_extension_approved": "Prolongation d'essai accordée",
@@ -943,6 +948,8 @@
     "required": "Champ obligatoire",
     "invalidEmail": "Adresse e-mail invalide",
     "invalidDate": "Date invalide (JJ/MM/AAAA)",
+    "invalidPeriod": "Période invalide",
+    "invalidCurrency": "Devise invalide",
     "futureDate": "La date ne peut pas être dans le futur",
     "invalidPhone": "Numéro de téléphone invalide",
     "invalidAmount": "Montant invalide",
@@ -3248,8 +3255,10 @@
         "extensionRequests": "Prolongations à traiter",
         "onTrial": "En essai",
         "endingSoon": "Essai finissant sous 7 jours",
+        "renewingSoon": "Renouvellement sous 15 jours",
         "expired": "Essai terminé",
-        "paid": "Payants"
+        "paid": "Payants",
+        "suspended": "Suspendus ou révoqués"
       },
       "requests": {
         "title": "Demandes d'essai",
@@ -3309,6 +3318,46 @@
         "convertHint": "{clinic} n'aura plus de date de fin. À faire une fois l'abonnement réglé.",
         "convertConfirm": "Confirmer le passage en payant"
       },
+      "subscription": {
+        "title": "Abonnement",
+        "period": "Période payée du {from} au {to}",
+        "unbounded": "Ancien abonnement sans échéance définie",
+        "expired": "Échéance dépassée · lecture seule",
+        "daysLeft": "{days, plural, =0 {Dernier jour payé} one {# jour avant renouvellement} other {# jours avant renouvellement}}",
+        "reviewDates": "Dates à régulariser",
+        "historyCount": "{count, plural, =0 {Aucun événement} one {# événement} other {# événements}}",
+        "recordPayment": "Enregistrer un règlement",
+        "paymentHint": "Le règlement de {clinic} est conservé comme reçu commercial immuable. La période saisie devient la période active.",
+        "amount": "Montant reçu",
+        "currency": "Devise",
+        "method": "Mode de règlement",
+        "receivedOn": "Reçu le",
+        "startsOn": "Début de la période",
+        "paidUntil": "Payé jusqu’au",
+        "reference": "Référence",
+        "note": "Note interne",
+        "savePayment": "Enregistrer le règlement et activer",
+        "paymentSaved": "Règlement enregistré et abonnement activé",
+        "adjustPeriod": "Corriger les dates",
+        "periodHint": "Cette correction ne crée pas de règlement. Le motif et les anciennes dates restent dans l’historique.",
+        "reason": "Motif obligatoire",
+        "savePeriod": "Enregistrer la correction",
+        "periodSaved": "Période d’abonnement corrigée",
+        "history": "Historique",
+        "historyHint": "Décisions commerciales immuables pour {clinic}",
+        "accessSaved": "Accès à l’abonnement mis à jour",
+        "reactivate": "Réactiver",
+        "suspend": "Suspendre",
+        "revoke": "Révoquer",
+        "access": { "active": "Accès actif", "suspended": "Suspendu · lecture seule", "revoked": "Accès révoqué" },
+        "methods": { "ccp": "CCP", "baridimob": "BaridiMob", "bank_transfer": "Virement bancaire", "cash": "Espèces", "other": "Autre" },
+        "events": { "payment_recorded": "Règlement enregistré", "period_adjusted": "Période corrigée", "access_changed": "Accès modifié" },
+        "dialog": {
+          "active": { "title": "Réactiver l’accès", "hint": "{clinic} retrouvera ses droits selon la période payée. Une échéance dépassée reste en lecture seule.", "confirm": "Réactiver l’accès" },
+          "suspended": { "title": "Suspendre l’abonnement", "hint": "{clinic} pourra consulter et exporter ses données, sans les modifier.", "confirm": "Suspendre en lecture seule" },
+          "revoked": { "title": "Révoquer l’accès", "hint": "{clinic} ne pourra plus ouvrir ce cabinet. Les données et l’historique sont conservés.", "confirm": "Révoquer l’accès" }
+        }
+      },
       "usage": {
         "line": "{patients} patients · {appointments} RDV créés et {invoices} factures émises en 30 jours",
         "lastActivity": "Dernière action de l'équipe {when}",
@@ -3342,7 +3391,7 @@
       "patient_engagement": { "name": "Relation patient", "hint": "Relances et partage inter-cabinets consenti." },
       "laboratory": { "name": "Laboratoire", "hint": "Suivi des travaux de laboratoire." }
     },
-    "errors": { "emailTaken": "Cette adresse appartient déjà à un compte. Utilisez une autre adresse pour ce nouveau propriétaire.", "clinicUnavailable": "Ce cabinet n'est plus disponible.", "invalidTrialDays": "Choisissez une durée d'essai entre 1 et 120 jours.", "requestUnavailable": "Cette demande d'essai n'existe plus.", "alreadyRewarded": "Le parrain a déjà été récompensé pour ce cabinet.", "referralUnavailable": "Ce cabinet n'est pas venu par un lien de recommandation.", "extensionUnavailable": "Cette demande de prolongation a déjà été traitée ou n'est plus disponible." }
+    "errors": { "emailTaken": "Cette adresse appartient déjà à un compte. Utilisez une autre adresse pour ce nouveau propriétaire.", "clinicUnavailable": "Ce cabinet n'est plus disponible.", "invalidTrialDays": "Choisissez une durée d'essai entre 1 et 120 jours.", "requestUnavailable": "Cette demande d'essai n'existe plus.", "alreadyRewarded": "Le parrain a déjà été récompensé pour ce cabinet.", "referralUnavailable": "Ce cabinet n'est pas venu par un lien de recommandation.", "extensionUnavailable": "Cette demande de prolongation a déjà été traitée ou n'est plus disponible.", "invalidSubscriptionPeriod": "La période d’abonnement est invalide.", "invalidPayment": "Le règlement est invalide.", "reasonRequired": "Un motif est obligatoire.", "accessUnavailable": "Cet état d’accès n’est pas disponible." }
   },
   "visitCockpit": {
     "title": "Séance clinique",
@@ -3527,7 +3576,14 @@
       "endsOn": "Fin le {date}.",
       "whatsApp": "Nous écrire sur WhatsApp",
       "expiredTitle": "Votre essai gratuit est terminé.",
-      "expiredBody": "Vos données sont conservées et restent consultables (dossiers, rapports, exports). Pour continuer à travailler, contactez-nous pour activer votre abonnement."
+      "expiredBody": "Vos données sont conservées et restent consultables (dossiers, rapports, exports). Pour continuer à travailler, contactez-nous pour activer votre abonnement.",
+      "renewalSoon": "Renouvellement dans {days} jours",
+      "renewalUrgent": "Renouvellement à traiter dans {days} jours",
+      "paidUntil": "Payé jusqu’au {date}",
+      "subscriptionExpiredTitle": "Votre abonnement est arrivé à échéance",
+      "subscriptionExpiredBody": "La période payée s’est terminée le {date}. Vos données restent consultables et exportables; contactez-nous pour réactiver les modifications.",
+      "subscriptionSuspendedTitle": "Votre abonnement est suspendu",
+      "subscriptionSuspendedBody": "Le cabinet reste disponible en consultation et export. Contactez-nous pour rétablir les modifications."
     },
     "extension": {
       "request": "Demander plus de temps",

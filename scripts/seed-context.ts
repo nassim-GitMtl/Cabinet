@@ -3,6 +3,7 @@ import type { ClinicContext } from "@/server/auth/context";
 import { memberships, organizations, roles } from "@/server/db/schema";
 import { withDbContext } from "@/server/db/tenant";
 import { NO_TRIAL } from "@/lib/trial";
+import { subscriptionState } from "@/lib/subscription";
 
 /** Builds a staff context for scripts (no HTTP session). */
 export async function contextFromIds(userId: string, organizationId: string): Promise<ClinicContext> {
@@ -29,6 +30,10 @@ export async function contextFromIds(userId: string, organizationId: string): Pr
       permissions: row.r.permissions,
       readOnlyCopy: false,
       trial: NO_TRIAL,
+      subscription: subscriptionState({
+        access: row.o.subscriptionAccess, startsOn: row.o.subscriptionStartsOn,
+        paidUntil: row.o.subscriptionPaidUntil, trialEndsAt: row.o.trialEndsAt, timeZone: row.o.timezone,
+      }),
       canManageClinicComputer: row.r.permissions.includes("org.settings.manage"),
       organization: {
         id: row.o.id,
@@ -40,6 +45,8 @@ export async function contextFromIds(userId: string, organizationId: string): Pr
         verificationStatus: row.o.verificationStatus,
         enabledModules: row.o.enabledModules,
         settings: row.o.settings,
+        subscriptionStartsOn: row.o.subscriptionStartsOn,
+        subscriptionPaidUntil: row.o.subscriptionPaidUntil,
       },
     };
   });
