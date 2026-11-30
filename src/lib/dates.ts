@@ -86,6 +86,14 @@ export function timeInZone(value: Date | string, timeZone: string): string {
 }
 
 /** ISO weekday (1 = Monday … 7 = Sunday) of a date-only string. */
+/** Same day N months later (clamped to the month's last day), on date-only strings: 2027-01-31 + 1 → 2027-02-28. */
+export function addMonths(date: string, months: number): string {
+  const [y, m, d] = date.split("-").map(Number);
+  const target = new Date(Date.UTC(y!, m! - 1 + months, 1));
+  const last = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+  return `${target.getUTCFullYear()}-${String(target.getUTCMonth() + 1).padStart(2, "0")}-${String(Math.min(d!, last)).padStart(2, "0")}`;
+}
+
 /** The clinic's current time as HH:MM. */
 export function currentTimeInZone(timeZone: string): string {
   return timeInZone(new Date(), timeZone);

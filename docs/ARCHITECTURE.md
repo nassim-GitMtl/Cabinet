@@ -471,6 +471,11 @@ never summed. "Paid to date" is as of generation time.
 - Money stays in the payment ledger: receiving on an installment records a normal `advance_deposit` payment (unapplied
   credit used later for invoices) plus an append-only receipt row classifying it to the installment. Paid = posted payments
   minus refunds of those receipts; a receipt can never exceed what is left on the installment.
+- Financing rules (`organizations.settings.financing`, `src/lib/financing.ts`): minimum deposit (0–90 %) and longest
+  duration (1–24 months). `financingOptions` builds pay-in-full and deposit + N monthly options in whole currency units
+  that add up exactly to the estimate; `createPaymentSchedule` re-reads the rules from the database in its transaction
+  and refuses a split schedule whose first payment is below the minimum deposit or whose last date is beyond the
+  duration (a single payment is always allowed). No fee or interest exists until local rules are validated.
 - Pitfalls met here: in PL/pgSQL never name a variable like a table alias used in the same query; `SELECT … FOR SHARE` needs
   UPDATE privilege, so append-only tables are serialized with `pg_advisory_xact_lock` instead; Server Components cannot pass
   functions to client components (wrap `DialogButton` render functions in a client component).

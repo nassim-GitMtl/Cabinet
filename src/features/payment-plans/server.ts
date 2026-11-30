@@ -1,10 +1,13 @@
 import "server-only";
 
 import { and, desc, eq, sql, type SQL } from "drizzle-orm";
+import { todayInZone } from "@/lib/dates";
+import { FINANCING_LIMITS, financingRuleViolation, normalizeFinancingRules, type FinancingRules } from "@/lib/financing";
 import { audit } from "@/server/audit";
 import { requirePermission, tenantTx, type ClinicContext } from "@/server/auth/context";
 import type { Tx } from "@/server/db/client";
 import {
+  organizations,
   paymentScheduleInstallments,
   paymentSchedules,
   treatmentPlans,
@@ -12,7 +15,7 @@ import {
 } from "@/server/db/schema";
 
 export class PaymentScheduleError extends Error {
-  constructor(public readonly code: "planUnavailable" | "invalidSchedule" | "cannotReplacePaid") { super(code); }
+  constructor(public readonly code: "planUnavailable" | "invalidSchedule" | "cannotReplacePaid" | "depositTooLow" | "tooLong" | "invalidRules") { super(code); }
 }
 
 export type InstallmentInput = { dueDate: string; amountMinor: number };
@@ -68,6 +71,11 @@ export async function createPaymentSchedule(ctx: ClinicContext, planId: string, 
       .where(eq(treatmentPlans.id, planId)).for("update", { of: treatmentPlans }).limit(1);
     if (!plan || !["accepted", "completed"].includes(plan.status)) throw new PaymentScheduleError("planUnavailable");
     if (sorted.reduce((sum, x) => sum + x.amountMinor, 0) !== plan.totalMinor) throw new PaymentScheduleError("invalidSchedule");
+    // The clinic's own financing rules, read now: minimum deposit and longest duration (a single payment is always allowed).
+    const [org] = await tx.select({ settings: organizations.settings }).from(organizations).where(eq(organizations.id, ctx.organizationId)).limit(1);
+    const rules = normalizeFinancingRules(org?.settings.financing);
+    const violation = financingRuleViolation(sorted, plan.totalMinor, rules, todayInZone(ctx.organization.timezone));
+    if (violation) throw new PaymentScheduleError(violation);
     const [current] = await tx.select({ id: paymentSchedules.id }).from(paymentSchedules)
       .where(and(eq(paymentSchedules.planId, planId), sql`not exists (select 1 from payment_schedules n where n.supersedes_schedule_id = ${paymentSchedules.id})`))
       .orderBy(desc(paymentSchedules.createdAt)).limit(1);
@@ -98,4 +106,23 @@ export async function getPlanPaymentSchedule(ctx: ClinicContext, planId: string)
 export async function listPatientPaymentSchedules(ctx: ClinicContext, patientId: string) {
   requirePermission(ctx, "payment.read");
   return tenantTx(ctx, (tx) => scheduleRows(tx, sql`s.patient_id = ${patientId}`));
+}
+
+/** The clinic's financing rules (defaults when never set). */
+export const financingRules = (ctx: ClinicContext): FinancingRules => normalizeFinancingRules(ctx.organization.settings.financing);
+
+export async function updateFinancingRules(ctx: ClinicContext, rules: FinancingRules) {
+  requirePermission(ctx, "org.settings.manage");
+  const { minDepositPercent, maxMonths } = rules;
+  const within = (value: number, range: { min: number; max: number }) => Number.isInteger(value) && value >= range.min && value <= range.max;
+  if (!within(minDepositPercent, FINANCING_LIMITS.minDepositPercent) || !within(maxMonths, FINANCING_LIMITS.maxMonths)) {
+    throw new PaymentScheduleError("invalidRules");
+  }
+  return tenantTx(ctx, async (tx) => {
+    await tx.update(organizations)
+      .set({ settings: sql`${organizations.settings} || ${JSON.stringify({ financing: { minDepositPercent, maxMonths } })}::jsonb` })
+      .where(eq(organizations.id, ctx.organizationId));
+    await audit(tx, { organizationId: ctx.organizationId, actorType: "staff", actorUserId: ctx.userId,
+      action: "financing.rules_updated", entityType: "organization", entityId: ctx.organizationId, metadata: { minDepositPercent, maxMonths } });
+  });
 }

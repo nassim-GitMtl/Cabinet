@@ -5,9 +5,10 @@ import { getServicePickerData } from "@/features/catalog/server";
 import { composeMessage, resolveTemplates } from "@/features/follow-ups/compose";
 import { getFollowUps, getMessageContext, logPatientContact } from "@/features/follow-ups/server";
 import { createPatient } from "@/features/patients/server";
-import { createPaymentSchedule, getPlanPaymentSchedule, listPatientPaymentSchedules, PaymentScheduleError } from "@/features/payment-plans/server";
+import { createPaymentSchedule, getPlanPaymentSchedule, listPatientPaymentSchedules, PaymentScheduleError, updateFinancingRules } from "@/features/payment-plans/server";
 import { createTreatmentPlan, decideTreatmentPlan, getTreatmentPlan, proposeTreatmentPlan } from "@/features/treatment-plans/server";
-import { addDays, todayInZone } from "@/lib/dates";
+import { addDays, addMonths, todayInZone } from "@/lib/dates";
+import { financingOptions } from "@/lib/financing";
 import { ForbiddenError } from "@/server/auth/context";
 import { paymentScheduleInstallments } from "@/server/db/schema";
 import { withDbContext } from "@/server/db/tenant";
@@ -37,6 +38,28 @@ async function setup(name: string, accept = true) {
 }
 
 describe("payment schedules for accepted estimates", () => {
+  it("applies the clinic's financing rules: minimum deposit and longest duration", async () => {
+    const f = await setup("Cabinet Financement Règles");
+    const rules = { minDepositPercent: 30, maxMonths: 6 };
+    await expect(updateFinancingRules(contextFor(f.ctx, "receptionist"), rules)).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(updateFinancingRules(f.ctx, { minDepositPercent: 95, maxMonths: 6 })).rejects.toMatchObject({ code: "invalidRules" });
+    await updateFinancingRules(f.ctx, rules);
+
+    const low = Math.floor(f.total / 5);
+    await expect(createPaymentSchedule(f.ctx, f.planId, [{ dueDate: f.today, amountMinor: low }, { dueDate: addMonths(f.today, 1), amountMinor: f.total - low }]))
+      .rejects.toMatchObject({ code: "depositTooLow" });
+    const deposit = Math.ceil((f.total * 30) / 100);
+    await expect(createPaymentSchedule(f.ctx, f.planId, [{ dueDate: f.today, amountMinor: deposit }, { dueDate: addMonths(f.today, 7), amountMinor: f.total - deposit }]))
+      .rejects.toMatchObject({ code: "tooLong" });
+
+    // Every offered option is accepted as offered, and paying in full stays possible at any date.
+    const longest = financingOptions(f.total, f.ctx.organization.defaultCurrency, rules, f.today).at(-1)!;
+    expect(longest.months).toBe(6);
+    await createPaymentSchedule(f.ctx, f.planId, longest.installments);
+    expect((await getPlanPaymentSchedule(f.ctx, f.planId))!.installments.map((x) => x.amountMinor)).toEqual(longest.installments.map((x) => x.amountMinor));
+    await createPaymentSchedule(f.ctx, f.planId, [{ dueDate: addMonths(f.today, 9), amountMinor: f.total }]);
+  });
+
   it("splits the exact accepted total, records receipts per installment and locks a schedule once paid", async () => {
     const f = await setup("Cabinet Échéancier A");
     const first = Math.floor(f.total / 2);

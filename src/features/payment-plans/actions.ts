@@ -5,7 +5,7 @@ import { formValues, type ActionState } from "@/lib/action-state";
 import { parseDateOnly } from "@/lib/dates";
 import { parseMoneyInput } from "@/lib/money";
 import { ForbiddenError, requireClinicContext } from "@/server/auth/context";
-import { createPaymentSchedule, PaymentScheduleError } from "./server";
+import { createPaymentSchedule, PaymentScheduleError, updateFinancingRules } from "./server";
 
 export async function createPaymentScheduleAction(planId: string, patientId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
   const ctx = await requireClinicContext();
@@ -27,5 +27,21 @@ export async function createPaymentScheduleAction(planId: string, patientId: str
   revalidatePath(`/patients/${patientId}/treatment-plans/${planId}`);
   revalidatePath("/follow-ups");
   revalidatePath("/portal");
+  return { ok: true };
+}
+
+export async function updateFinancingRulesAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const ctx = await requireClinicContext();
+  const values = formValues(formData);
+  const minDepositPercent = Number(values.minDepositPercent);
+  const maxMonths = Number(values.maxMonths);
+  try {
+    await updateFinancingRules(ctx, { minDepositPercent, maxMonths });
+  } catch (error) {
+    if (error instanceof ForbiddenError) return { error: "forbidden", values };
+    if (error instanceof PaymentScheduleError) return { error: `paymentPlans.errors.${error.code}`, values };
+    throw error;
+  }
+  revalidatePath("/settings/financing");
   return { ok: true };
 }

@@ -4,7 +4,15 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-11-30 by Claude (session 80 — subscription control, finishing Codex's work).
+Last updated: 2026-11-30 by Claude (session 81 — treatment financing: options and clinic rules).
+
+Session 81 (Claude): first slice of next step 10, **treatment financing**. Clinic rules in Settings → Financement des
+soins (minimum deposit %, longest duration in months; audited `financing.rules_updated`, `org.settings.manage`), a
+comparison of financing options in the schedule dialog (pay in full, deposit + 3/6/10/12/18/24 monthly payments within
+the rules, exact whole-dinar amounts and last date, one click fills the editable rows) and server-side enforcement
+re-read inside the transaction (`depositTooLow`, `tooLong`). No fees or interest. 303/303 tests (+5 unit, +1
+integration), typecheck, lint, build. Browser-checked the settings page and its live example (English); the schedule
+dialog itself was not checked visually (the browser pane stopped responding; the list component is the same one).
 
 Session 80 (Claude): committed Codex's **subscription control** (user request: "more control on subscription, by dates,
 and I can revoke"), left uncommitted when Codex hit its usage limit during the docs. Migration 0067: per-clinic
@@ -1115,9 +1123,10 @@ for it is complete.
    patient/staff/witness signatures, linked correction and withdrawal events, signed print/PDF output and structured
    evidence/audit export.
 10. [ ] **Treatment financing.** Existing: accepted estimates, internal installment schedules, deposits and installment
-    receipts/reminders. Remaining: compare financing options, configurable deposits/fees within validated local rules,
-    financing agreement and consent, plan status and delinquency workflow, patient portal view/payment-provider boundary,
-    and an adapter for external lenders without inventing an approval or exposing clinical data.
+    receipts/reminders, financing options compared side by side within clinic rules (minimum deposit, longest duration;
+    enforced server-side; session 81). Remaining: financing fees only once local rules are validated, financing agreement
+    and consent, plan status and delinquency workflow, patient portal view/payment-provider boundary, and an adapter for
+    external lenders without inventing an approval or exposing clinical data.
 11. [ ] **Profitability analytics.** Existing: monthly budget versus real net invoices, collections, expenses and
     honoraria, plus an explicitly non-accounting management balance; approved partner distributions are a separate
     immutable workflow. Remaining: contribution-margin reporting from invoice, collection, honorarium, laboratory and

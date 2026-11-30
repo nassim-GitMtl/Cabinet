@@ -441,6 +441,7 @@
     "fields": "Fields:",
     "patientHistory": "History",
     "actions": {
+      "financing_rules_updated": "Financing rules changed",
       "site_created": "Site added",
       "site_updated": "Site updated",
       "site_activated": "Site reopened",
@@ -2909,7 +2910,34 @@
       "defaultDescription": "Book an appointment at {name}."
     }
   },
+  "financing": {
+    "title": "Treatment financing",
+    "subtitle": "The payment plans offered to patients for an accepted estimate.",
+    "rulesTitle": "Clinic rules",
+    "minDeposit": "Minimum deposit (%)",
+    "minDepositHint": "Share of the estimate paid first when it is spread over several payments (0 to 90%).",
+    "maxMonths": "Longest duration (months)",
+    "maxMonthsHint": "The last payment falls at most this many months after today (1 to 24).",
+    "save": "Save rules",
+    "saved": "Rules saved",
+    "example": "Example for a {amount} estimate",
+    "exampleHint": "These are the plans offered in the schedule of an accepted estimate. The clinic can then adjust dates and amounts within its rules."
+  },
   "paymentPlans": {
+    "rulesHint": "Clinic rules: minimum deposit {percent}%, at most {months, plural, one {# month} other {# months}}.",
+    "options": {
+      "choose": "Choose a plan",
+      "full": "Pay in full",
+      "fullDetail": "{amount} today",
+      "months": "Over {months} months",
+      "planDeposit": "Deposit {deposit} today, then {count} × {monthly}",
+      "planDepositUneven": "Deposit {deposit} today, then {first}, then {count} × {monthly}",
+      "planNoDeposit": "{count} × {monthly}, starting today",
+      "planNoDepositUneven": "{first} today, then {count} × {monthly}",
+      "lastPayment": "Last payment {date}",
+      "noFees": "No fees or interest: every plan adds up to exactly the estimate total.",
+      "adjust": "Dates and amounts (editable)"
+    },
     "title": "Payment schedule",
     "description": "Split the accepted estimate into installments. A payment received on an installment stays a patient deposit, used later for their invoices.",
     "create": "Create a schedule",
@@ -2931,6 +2959,9 @@
       "upcoming": "Upcoming"
     },
     "errors": {
+      "depositTooLow": "The first payment must reach the clinic's minimum deposit.",
+      "tooLong": "The last payment is later than the clinic's longest duration.",
+      "invalidRules": "Choose a deposit from 0 to 90% and a duration from 1 to 24 months.",
       "planUnavailable": "This estimate is no longer accepted.",
       "invalidSchedule": "Invalid schedule: increasing dates, positive amounts and a total equal to the estimate.",
       "cannotReplacePaid": "A payment was already received on this schedule: it can no longer be replaced.",

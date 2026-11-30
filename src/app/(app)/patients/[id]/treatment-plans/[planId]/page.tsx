@@ -11,7 +11,7 @@ import { getProcedureEntrySupport } from "@/features/procedures/server";
 import { pageFormat } from "@/features/billing/page-format";
 import { ReceivePaymentButton } from "@/features/billing/components/billing-dialogs";
 import { ScheduleDialog } from "@/features/payment-plans/components/schedule-form";
-import { getPlanPaymentSchedule } from "@/features/payment-plans/server";
+import { financingRules, getPlanPaymentSchedule } from "@/features/payment-plans/server";
 import { whatsappUrl } from "@/features/follow-ups/messages";
 import { publicOrigin } from "@/features/public-page/origin";
 import { ConvertItemForm, DecisionForms, ProposePlanForm } from "@/features/treatment-plans/components/treatment-plan-actions";
@@ -72,7 +72,7 @@ export default async function TreatmentPlanPage({ params }: { params: Promise<{ 
         {["accepted", "completed"].includes(plan.status) ? <section className="rounded-2xl border bg-card p-4 sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="flex items-center gap-2 font-semibold"><CalendarClockIcon className="size-4 text-primary" aria-hidden />{t("paymentPlans.title")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("paymentPlans.description")}</p></div>
             {can(ctx, "treatment_plan.manage") && (!schedule || schedule.installments.every((x) => x.paidMinor === 0)) ? <ScheduleDialog label={t(schedule ? "paymentPlans.replace" : "paymentPlans.create")} title={t(schedule ? "paymentPlans.replaceTitle" : "paymentPlans.createTitle")} description={t("paymentPlans.formHint")}
-              planId={planId} patientId={id} totalMinor={plan.totalMinor} currency={plan.currency} symbol={fmt.symbol} today={todayInZone(ctx.organization.timezone)} replacing={Boolean(schedule)} /> : null}
+              planId={planId} patientId={id} totalMinor={plan.totalMinor} currency={plan.currency} symbol={fmt.symbol} today={todayInZone(ctx.organization.timezone)} replacing={Boolean(schedule)} rules={financingRules(ctx)} /> : null}
           </div>
           {schedule ? <ol className="mt-4 divide-y rounded-xl border">{schedule.installments.map((item) => {
             const paid = item.remainingMinor === 0; const overdue = !paid && item.dueDate < todayInZone(ctx.organization.timezone);

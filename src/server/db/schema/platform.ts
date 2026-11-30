@@ -165,6 +165,8 @@ export type OrganizationSettings = {
     /** Clinic-written care instructions per catalog category id and language (none by default). */
     aftercare?: Record<string, Partial<Record<"fr" | "en" | "ar", string>>>;
   };
+  /** Clinic financing rules for payment schedules (see src/lib/financing.ts); no fee or interest is ever added. */
+  financing?: { minDepositPercent?: number; maxMonths?: number };
 };
 
 export const organizations = pgTable("organizations", {

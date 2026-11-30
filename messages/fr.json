@@ -441,6 +441,7 @@
     "fields": "Champs :",
     "patientHistory": "Historique",
     "actions": {
+      "financing_rules_updated": "Règles de financement modifiées",
       "site_created": "Site ajouté",
       "site_updated": "Site modifié",
       "site_activated": "Site rouvert",
@@ -2916,7 +2917,34 @@
       "defaultDescription": "Prenez rendez-vous au {name}."
     }
   },
+  "financing": {
+    "title": "Financement des soins",
+    "subtitle": "Les formules de paiement proposées aux patients pour un devis accepté.",
+    "rulesTitle": "Règles du cabinet",
+    "minDeposit": "Acompte minimum (%)",
+    "minDepositHint": "Part du devis à payer en premier quand il est réglé en plusieurs fois (0 à 90 %).",
+    "maxMonths": "Durée maximale (mois)",
+    "maxMonthsHint": "Le dernier paiement tombe au plus tard ce nombre de mois après aujourd'hui (1 à 24).",
+    "save": "Enregistrer les règles",
+    "saved": "Règles enregistrées",
+    "example": "Exemple pour un devis de {amount}",
+    "exampleHint": "Ce sont les formules proposées dans l'échéancier d'un devis accepté. Le cabinet peut ensuite ajuster dates et montants dans les limites de ses règles."
+  },
   "paymentPlans": {
+    "rulesHint": "Règles du cabinet : acompte minimum {percent} %, au plus {months} mois.",
+    "options": {
+      "choose": "Choisir une formule",
+      "full": "Paiement comptant",
+      "fullDetail": "{amount} aujourd'hui",
+      "months": "En {months} mois",
+      "planDeposit": "Acompte {deposit} aujourd'hui, puis {count} × {monthly}",
+      "planDepositUneven": "Acompte {deposit} aujourd'hui, puis {first}, puis {count} × {monthly}",
+      "planNoDeposit": "{count} × {monthly}, dès aujourd'hui",
+      "planNoDepositUneven": "{first} aujourd'hui, puis {count} × {monthly}",
+      "lastPayment": "Dernier paiement le {date}",
+      "noFees": "Sans frais ni intérêts : chaque formule totalise exactement le montant du devis.",
+      "adjust": "Dates et montants (modifiables)"
+    },
     "title": "Échéancier de paiement",
     "description": "Répartissez le devis accepté en échéances. Un paiement encaissé sur une échéance reste un acompte du patient, utilisé ensuite pour ses factures.",
     "create": "Créer un échéancier",
@@ -2938,6 +2966,9 @@
       "upcoming": "À venir"
     },
     "errors": {
+      "depositTooLow": "Le premier paiement doit atteindre l'acompte minimum fixé par le cabinet.",
+      "tooLong": "Le dernier paiement dépasse la durée maximale fixée par le cabinet.",
+      "invalidRules": "Choisissez un acompte de 0 à 90 % et une durée de 1 à 24 mois.",
       "planUnavailable": "Ce devis n'est plus accepté.",
       "invalidSchedule": "Échéancier invalide : dates croissantes, montants positifs et total égal au devis.",
       "cannotReplacePaid": "Un paiement a déjà été encaissé sur cet échéancier : il ne peut plus être remplacé.",
