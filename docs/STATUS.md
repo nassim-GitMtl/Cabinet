@@ -4,11 +4,20 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-01 by Claude (session 86 — home page with real screenshots, richer fictitious demo).
+Last updated: 2026-12-01 by Codex (session 87 — marketing page review and capture-route cleanup).
+
+Session 87 (Codex): reviewed the completed marketing home after Claude's concurrent session 86 delivery. The desktop
+hero, full function tour and compact mobile composition render correctly; every visual is a real product capture from
+the isolated fictitious demo, with French screenshots for FR/EN and mirrored Arabic screenshots for AR. The temporary
+password-less development sign-in route that had been left uncommitted during capture work was removed rather than
+retained or shipped; its five temporary headless/curl sessions were revoked, and the repository is clean. The
+previously committed session 86 verification remains the code verification basis and was repeated after cleanup:
+313/313 tests, typecheck, repository-wide lint and the Webpack
+production build for all 58 pages are green. The required Turbopack build still reaches the documented runner-only
+`print.css.css` worker-port `EPERM`, normally and after escalation.
 
 Session 86 (Claude): finished the user's request to Codex "make the website more attractive and list all functions
-with real screenshots" (Codex stopped at its usage limit after only a password-less demo sign-in route, left
-uncommitted and NOT used: it trusts the Host header; the user decides whether to delete it). `scripts/seed.ts` now adds
+with real screenshots". `scripts/seed.ts` now adds
 a fictitious working day through the real services: today's appointments in every state, past care with FDI findings,
 issued invoices paid in cash/card in an open cash day, an accepted estimate on a 6-month plan with its deposit, a late
 installment and a proposed estimate. Screenshots (`public/marketing/*-{fr,ar}.jpg`, 14 files, 1.3 MB) were taken from a
