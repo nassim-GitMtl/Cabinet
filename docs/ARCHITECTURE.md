@@ -211,6 +211,16 @@ tests/                    integration tests + support (global setup resets cabin
   reminders at 15 days and an urgent state at 3 days from the live date rather than a mutable notification flag.
   Rolling deployments keep `platform_list_organizations_v2()` while the console uses v3. Platform operators receive
   commercial metadata only and never tenant records.
+- The commercial catalogue (0070) separates the stable `subscription_plans.code` from immutable, append-only
+  `subscription_plan_versions` (localized names, minor-unit price/currency, billing period, included modules and default
+  limits). Assigning one exact version snapshots its modules and operator-adjusted limits in append-only
+  `subscription_plan_assignments`, then changes the organization through an operator-only SECURITY DEFINER function;
+  archived plans cannot receive new assignments and existing clinics keep their assigned version. The runtime role has
+  no direct catalogue-table grant. Limits are positive integers or absent (`unlimited`) for patients, active staff,
+  active sites and active public booking links. PostgreSQL statement/row triggers take per-clinic advisory locks and
+  enforce them on every insert/reactivation path, including bulk patient imports, so UI checks cannot be bypassed.
+  `platform_list_organizations_v4()` returns only the plan identity, limits and aggregate usage counts. Plan history and
+  assignment reasons contain no tenant clinical or financial content.
 - Automatic trial acceptance (0062) is an operator-authorized, disabled-by-default singleton setting. Enabling it records
   the active operator in an append-only platform audit table. After the public form passes validation, honeypot and IP
   throttling, one transaction creates a 30-day clinic with the safe trial module set, a seven-day password-activation

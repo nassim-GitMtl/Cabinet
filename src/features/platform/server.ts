@@ -8,6 +8,7 @@ import { db, type Tx } from "@/server/db/client";
 import { organizations, staffPasswordResets } from "@/server/db/schema";
 import { isClinicSource, REFERRAL_REWARD_DAYS, type ClinicSource } from "@/lib/clinic-acquisition";
 import { addDays, parseDateOnly, todayInZone } from "@/lib/dates";
+import { normalizeSubscriptionLimits, SUBSCRIPTION_LIMIT_MODULE, type SubscriptionLimitKey, type SubscriptionLimits } from "@/lib/subscription-limits";
 import { extendedTrialEnd, MAX_TRIAL_DAYS } from "@/lib/trial";
 import { withDbContext } from "@/server/db/tenant";
 import { EmailTakenError, registerClinic } from "@/server/services/onboarding";
@@ -18,8 +19,25 @@ import {
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 
 export class PlatformError extends Error {
-  constructor(public readonly code: "emailTaken" | "clinicUnavailable" | "invalidTrialDays" | "requestUnavailable" | "referralUnavailable" | "alreadyRewarded" | "extensionUnavailable" | "invalidSubscriptionPeriod" | "invalidPayment" | "reasonRequired" | "accessUnavailable") { super(code); }
+  constructor(public readonly code: "emailTaken" | "clinicUnavailable" | "invalidTrialDays" | "requestUnavailable" | "referralUnavailable" | "alreadyRewarded" | "extensionUnavailable" | "invalidSubscriptionPeriod" | "invalidPayment" | "reasonRequired" | "accessUnavailable" | "invalidPlan" | "planCodeTaken" | "planUnavailable" | "invalidLimits") { super(code); }
 }
+
+export type SubscriptionPlan = {
+  id: string;
+  code: string;
+  active: boolean;
+  createdAt: Date;
+  versionId: string;
+  version: number;
+  names: { fr: string; en: string; ar: string };
+  priceMinor: number;
+  currency: string;
+  billingPeriodMonths: number;
+  includedModules: ProductModule[];
+  limits: SubscriptionLimits;
+  versionReason: string;
+  versionCreatedAt: Date;
+};
 
 export type PlatformClinic = {
   id: string;
@@ -39,9 +57,11 @@ export type PlatformClinic = {
     access: "active" | "suspended" | "revoked";
     accessReason: string | null;
     accessChangedAt: Date | null;
+    plan: null | { versionId: string; code: string; names: { fr: string; en: string; ar: string } };
+    limits: SubscriptionLimits;
   };
   /** Counts only: how much the clinic really uses the software (no patient or clinical content). */
-  usage: { patients: number; appointments30d: number; invoices30d: number; lastActivityAt: Date | null };
+  usage: { patients: number; staff: number; sites: number; bookingLinks: number; appointments30d: number; invoices30d: number; lastActivityAt: Date | null };
   /** Aggregate onboarding facts only; no patient, appointment or invoice content crosses the platform boundary. */
   activation: {
     pricesReviewed: boolean;
@@ -149,6 +169,94 @@ export async function setAutoAcceptTrials(ctx: PlatformContext, enabled: boolean
   });
 }
 
+export async function listSubscriptionPlans(ctx: PlatformContext): Promise<SubscriptionPlan[]> {
+  return withDbContext({ userId: ctx.userId, actorType: "staff" }, async (tx) => {
+    const rows = await tx.execute<{
+      plan_id: string; code: string; is_active: boolean; created_at: Date;
+      version_id: string; version: number; name_fr: string; name_en: string; name_ar: string;
+      price_minor: number; currency: string; billing_period_months: number; included_modules: string[];
+      limits: unknown; version_reason: string; version_created_at: Date;
+    }>(sql`select * from app_private.platform_list_subscription_plans()`);
+    return rows.map((row) => ({
+      id: row.plan_id, code: row.code, active: row.is_active, createdAt: new Date(row.created_at),
+      versionId: row.version_id, version: Number(row.version),
+      names: { fr: row.name_fr, en: row.name_en, ar: row.name_ar },
+      priceMinor: Number(row.price_minor), currency: row.currency, billingPeriodMonths: Number(row.billing_period_months),
+      includedModules: normalizeModules(row.included_modules), limits: normalizeSubscriptionLimits(row.limits),
+      versionReason: row.version_reason, versionCreatedAt: new Date(row.version_created_at),
+    }));
+  });
+}
+
+type PlanVersionInput = {
+  names: { fr: string; en: string; ar: string };
+  priceMinor: number;
+  currency: string;
+  billingPeriodMonths: number;
+  modules: readonly string[];
+  limits: SubscriptionLimits;
+  reason: string;
+};
+
+function validatedPlanInput(input: PlanVersionInput) {
+  const names = { fr: input.names.fr.trim(), en: input.names.en.trim(), ar: input.names.ar.trim() };
+  const currency = input.currency.trim().toUpperCase();
+  const reason = input.reason.trim();
+  const limits = normalizeSubscriptionLimits(input.limits);
+  const modules = normalizeModules(input.modules);
+  if (Object.values(names).some((name) => !name || name.length > 120)
+      || !Number.isSafeInteger(input.priceMinor) || input.priceMinor < 0
+      || !/^[A-Z]{3}$/.test(currency)
+      || !Number.isInteger(input.billingPeriodMonths) || input.billingPeriodMonths < 1 || input.billingPeriodMonths > 36
+      || !reason || reason.length > 1000
+      || Object.keys(limits).length !== Object.keys(input.limits).length
+      || Object.keys(limits).some((key) => !modules.includes(SUBSCRIPTION_LIMIT_MODULE[key as SubscriptionLimitKey]))) throw new PlatformError("invalidPlan");
+  return { names, currency, reason, limits, modules };
+}
+
+const moduleSql = (modules: readonly string[]) => sql`ARRAY[${sql.join(modules.map((value) => sql`${value}`), sql`, `)}]::text[]`;
+
+export async function createSubscriptionPlan(ctx: PlatformContext, code: string, input: PlanVersionInput) {
+  const plan = validatedPlanInput(input);
+  const normalizedCode = code.trim().toLowerCase();
+  if (!/^[a-z][a-z0-9_-]{1,39}$/.test(normalizedCode)) throw new PlatformError("invalidPlan");
+  try {
+    return await withDbContext({ userId: ctx.userId, actorType: "staff" }, async (tx) => {
+      const [row] = await tx.execute<{ plan_id: string; version_id: string }>(sql`
+        select * from app_private.platform_create_subscription_plan(
+          ${normalizedCode}, ${plan.names.fr}, ${plan.names.en}, ${plan.names.ar}, ${input.priceMinor}::bigint,
+          ${plan.currency}, ${input.billingPeriodMonths}::int, ${moduleSql(plan.modules)}, ${JSON.stringify(plan.limits)}::jsonb, ${plan.reason}
+        )`);
+      if (!row) throw new PlatformError("invalidPlan");
+      return { id: row.plan_id, versionId: row.version_id };
+    });
+  } catch (error) {
+    if (error instanceof PlatformError) throw error;
+    const e = error as { code?: string; cause?: { code?: string } };
+    if ((e.cause?.code ?? e.code) === "23505") throw new PlatformError("planCodeTaken");
+    throw error;
+  }
+}
+
+export async function addSubscriptionPlanVersion(ctx: PlatformContext, planId: string, input: PlanVersionInput) {
+  const plan = validatedPlanInput(input);
+  const [row] = await withDbContext({ userId: ctx.userId, actorType: "staff" }, (tx) => tx.execute<{ version_id: string; version: number }>(sql`
+    select * from app_private.platform_add_subscription_plan_version(
+      ${planId}::uuid, ${plan.names.fr}, ${plan.names.en}, ${plan.names.ar}, ${input.priceMinor}::bigint,
+      ${plan.currency}, ${input.billingPeriodMonths}::int, ${moduleSql(plan.modules)}, ${JSON.stringify(plan.limits)}::jsonb, ${plan.reason}
+    )`));
+  if (!row) throw new PlatformError("planUnavailable");
+  return { id: row.version_id, version: Number(row.version) };
+}
+
+export async function setSubscriptionPlanActive(ctx: PlatformContext, planId: string, active: boolean, reason: string) {
+  const normalized = reason.trim();
+  if (!normalized || normalized.length > 1000) throw new PlatformError("reasonRequired");
+  const [row] = await withDbContext({ userId: ctx.userId, actorType: "staff" }, (tx) => tx.execute<{ changed: boolean }>(sql`
+    select app_private.platform_set_subscription_plan_active(${planId}::uuid, ${active}, ${normalized}) as changed`));
+  if (!row?.changed) throw new PlatformError("planUnavailable");
+}
+
 export async function listPlatformClinics(ctx: PlatformContext): Promise<PlatformClinic[]> {
   return withDbContext({ userId: ctx.userId, actorType: "staff" }, async (tx) => {
     const rows = await tx.execute<{
@@ -158,8 +266,10 @@ export async function listPlatformClinics(ctx: PlatformContext): Promise<Platfor
       activation_first_invoice: boolean; activation_patients_imported: boolean;
       timezone: string; subscription_starts_on: string | null; subscription_paid_until: string | null;
       subscription_access: "active" | "suspended" | "revoked"; subscription_access_reason: string | null;
-      subscription_access_changed_at: Date | null;
-    }>(sql`select * from app_private.platform_list_organizations_v3()`);
+      subscription_access_changed_at: Date | null; subscription_plan_version_id: string | null; subscription_plan_code: string | null;
+      subscription_plan_name_fr: string | null; subscription_plan_name_en: string | null; subscription_plan_name_ar: string | null;
+      subscription_limits: unknown; staff_count: number; site_count: number; booking_link_count: number;
+    }>(sql`select * from app_private.platform_list_organizations_v4()`);
     return rows.map((row) => ({
       id: row.id, name: row.name, kind: row.kind, status: row.status, ownerName: row.owner_name, ownerEmail: row.owner_email,
       enabledModules: normalizeModules(row.enabled_modules), createdAt: new Date(row.created_at),
@@ -171,9 +281,15 @@ export async function listPlatformClinics(ctx: PlatformContext): Promise<Platfor
         access: row.subscription_access,
         accessReason: row.subscription_access_reason,
         accessChangedAt: row.subscription_access_changed_at ? new Date(row.subscription_access_changed_at) : null,
+        plan: row.subscription_plan_version_id && row.subscription_plan_code ? {
+          versionId: row.subscription_plan_version_id, code: row.subscription_plan_code,
+          names: { fr: row.subscription_plan_name_fr ?? row.subscription_plan_code, en: row.subscription_plan_name_en ?? row.subscription_plan_code, ar: row.subscription_plan_name_ar ?? row.subscription_plan_code },
+        } : null,
+        limits: normalizeSubscriptionLimits(row.subscription_limits),
       },
       usage: {
-        patients: Number(row.patients), appointments30d: Number(row.appointments_30d), invoices30d: Number(row.invoices_30d),
+        patients: Number(row.patients), staff: Number(row.staff_count), sites: Number(row.site_count), bookingLinks: Number(row.booking_link_count),
+        appointments30d: Number(row.appointments_30d), invoices30d: Number(row.invoices_30d),
         lastActivityAt: row.last_activity_at ? new Date(row.last_activity_at) : null,
       },
       activation: {
@@ -202,6 +318,39 @@ export async function setPlatformClinicModules(ctx: PlatformContext, organizatio
 /** Operator-only write on one clinic's row. Runs as "system" for the same reason as module changes. */
 function asOperatorOn<T>(ctx: PlatformContext, organizationId: string, fn: (tx: Tx) => Promise<T>) {
   return withDbContext({ organizationId, userId: ctx.userId, actorType: "system" }, fn);
+}
+
+export async function assignSubscriptionPlan(
+  ctx: PlatformContext,
+  organizationId: string,
+  planVersionId: string,
+  limits: SubscriptionLimits,
+  reason: string,
+) {
+  const normalizedLimits = normalizeSubscriptionLimits(limits);
+  const normalizedReason = reason.trim();
+  if (Object.keys(normalizedLimits).length !== Object.keys(limits).length) throw new PlatformError("invalidLimits");
+  if (!normalizedReason || normalizedReason.length > 1000) throw new PlatformError("reasonRequired");
+  try {
+    return await asOperatorOn(ctx, organizationId, async (tx) => {
+      const [row] = await tx.execute<{ organization_id: string; plan_version_id: string }>(sql`
+        select * from app_private.platform_assign_subscription_plan(
+          ${organizationId}::uuid, ${planVersionId}::uuid, ${JSON.stringify(normalizedLimits)}::jsonb, ${normalizedReason}
+        )`);
+      if (!row) throw new PlatformError("planUnavailable");
+      await audit(tx, {
+        organizationId, actorType: "platform", actorUserId: ctx.userId,
+        action: "platform.subscription_plan.assigned", entityType: "organization", entityId: organizationId,
+        metadata: { planVersionId, limits: normalizedLimits },
+      });
+      return row.plan_version_id;
+    });
+  } catch (error) {
+    if (error instanceof PlatformError) throw error;
+    const message = (error as { message?: string; cause?: { message?: string } }).cause?.message ?? (error as Error).message;
+    if (message.includes("invalid subscription plan assignment")) throw new PlatformError("invalidLimits");
+    throw error;
+  }
 }
 
 async function setTrialEnd(tx: Tx, organizationId: string, endsAt: Date | null) {

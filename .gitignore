@@ -23,6 +23,9 @@
 
 # misc
 .DS_Store
+/.graphify_*.json
+/graphify-out/
+/src/features/platform/graphify-out/
 *.pem
 
 # debug

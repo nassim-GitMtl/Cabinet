@@ -103,7 +103,15 @@ describe("free trials", () => {
     let clinic = (await listPlatformClinics(ctx)).find((c) => c.id === created.organizationId)!;
     expect(clinic.enabledModules).toEqual(["core", ...BILLABLE_MODULES]);
     expect(clinic.trialEndsAt!.getTime()).toBe(now.getTime() + 30 * DAY);
-    expect(clinic.usage).toEqual({ patients: 0, appointments30d: 0, invoices30d: 0, lastActivityAt: null });
+    expect(clinic.usage).toEqual({
+      patients: 0,
+      staff: 1,
+      sites: 1,
+      bookingLinks: 0,
+      appointments30d: 0,
+      invoices30d: 0,
+      lastActivityAt: null,
+    });
     expect((await listTrialRequests(ctx)).find((r) => r.id === requestId)).toMatchObject({ status: "converted", convertedOrganizationId: created.organizationId });
 
     // Usage counts follow what the team really does (counts only).

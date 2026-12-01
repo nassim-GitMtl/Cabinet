@@ -4,6 +4,7 @@ import { memberships, organizations, roles } from "@/server/db/schema";
 import { withDbContext } from "@/server/db/tenant";
 import { NO_TRIAL } from "@/lib/trial";
 import { subscriptionState } from "@/lib/subscription";
+import { normalizeSubscriptionLimits } from "@/lib/subscription-limits";
 
 /** Builds a staff context for scripts (no HTTP session). */
 export async function contextFromIds(userId: string, organizationId: string): Promise<ClinicContext> {
@@ -47,6 +48,8 @@ export async function contextFromIds(userId: string, organizationId: string): Pr
         settings: row.o.settings,
         subscriptionStartsOn: row.o.subscriptionStartsOn,
         subscriptionPaidUntil: row.o.subscriptionPaidUntil,
+        subscriptionPlanVersionId: row.o.subscriptionPlanVersionId,
+        subscriptionLimits: normalizeSubscriptionLimits(row.o.subscriptionLimits),
       },
     };
   });

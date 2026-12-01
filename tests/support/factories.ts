@@ -55,6 +55,8 @@ export function contextFor(
       settings: {},
       subscriptionStartsOn: null,
       subscriptionPaidUntil: null,
+      subscriptionPlanVersionId: null,
+      subscriptionLimits: {},
     },
   };
 }

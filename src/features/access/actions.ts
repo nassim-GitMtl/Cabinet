@@ -7,11 +7,14 @@ import { fieldErrorsOf, formValues, type ActionState } from "@/lib/action-state"
 import { requireClinicContext } from "@/server/auth/context";
 import { beginMfaEnrollment, confirmMfaEnrollment, disableMfa } from "@/server/auth/mfa";
 import { listUserSessions, revokeOwnSession } from "@/server/auth/session";
+import { subscriptionLimitErrorKey } from "@/server/subscription-limit-error";
 import { acceptStaffInvitation } from "./invitation";
 import { invitationAcceptSchema, roleSchema, staffInvitationSchema } from "./schemas";
 import { AccessError, createRole, createStaffInvitation, updateMembership, updateRole } from "./server";
 
 function mapped(error: unknown, values: Record<string, string>): ActionState {
+  const limit = subscriptionLimitErrorKey(error);
+  if (limit) return { error: limit, values };
   if (error instanceof AccessError) return { error: error.code, values };
   throw error;
 }
@@ -59,6 +62,8 @@ export async function acceptStaffInvitationAction(token: string, _state: ActionS
   const parsed = invitationAcceptSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: "fixErrors", fieldErrors: fieldErrorsOf(parsed.error), values };
   try { await acceptStaffInvitation(token, parsed.data.password); } catch (error) {
+    const limit = subscriptionLimitErrorKey(error);
+    if (limit) return { error: limit, values };
     const code = error instanceof Error ? error.message : "invitationUnavailable";
     return { error: code === "invalid" ? "auth.invalid" : code.startsWith("password.") ? code.replace("password.", "") : "invitationUnavailable" };
   }

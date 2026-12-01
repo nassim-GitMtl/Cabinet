@@ -3,6 +3,7 @@ import { IMPORT_FIELDS, type ImportMapping } from "@/features/patients/import/ma
 import { ImportParseError, MAX_IMPORT_BYTES } from "@/features/patients/import/parse";
 import { analyzePatientImport, PatientImportError, runPatientImport } from "@/features/patients/import/server";
 import { ForbiddenError, requireClinicContext } from "@/server/auth/context";
+import { subscriptionLimitErrorKey } from "@/server/subscription-limit-error";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +32,8 @@ export async function POST(request: Request) {
     const analysis = await analyzePatientImport(ctx, bytes, mapping);
     return Response.json({ headers: analysis.headers, mapping: analysis.mapping, sample: analysis.sample, counts: analysis.counts, rows: analysis.rows });
   } catch (error) {
+    const limit = subscriptionLimitErrorKey(error);
+    if (limit) return Response.json({ error: limit }, { status: 409 });
     if (error instanceof ForbiddenError) return Response.json({ error: "forbidden" }, { status: 403 });
     if (error instanceof ImportParseError || error instanceof PatientImportError) return Response.json({ error: `patientImport.errors.${error.code}` }, { status: 400 });
     if (error instanceof SyntaxError) return Response.json({ error: "patientImport.errors.invalidMapping" }, { status: 400 });

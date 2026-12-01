@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition, type ReactNode } from "react";
-import { BadgeCheckIcon, BanknoteIcon, BotIcon, CalendarClockIcon, CalendarPlus2Icon, CheckCircle2Icon, GiftIcon, CheckIcon, CircleIcon, CopyIcon, HistoryIcon, HourglassIcon, InboxIcon, MailIcon, MessageCircleIcon, PauseCircleIcon, PhoneIcon, PlayCircleIcon, PlusIcon, Settings2Icon, ShieldXIcon, XCircleIcon } from "lucide-react";
+import { BadgeCheckIcon, BanknoteIcon, BotIcon, CalendarClockIcon, CalendarPlus2Icon, CheckCircle2Icon, GiftIcon, CheckIcon, CircleIcon, CopyIcon, HistoryIcon, HourglassIcon, InboxIcon, Layers3Icon, MailIcon, MessageCircleIcon, PauseCircleIcon, PhoneIcon, PlayCircleIcon, PlusIcon, Settings2Icon, ShieldXIcon, XCircleIcon } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { FormError, SelectField, SubmitButton, TextField } from "@/components/form";
@@ -15,8 +15,10 @@ import { formatMoney } from "@/lib/money";
 import { renewalNoticeLevel, subscriptionState } from "@/lib/subscription";
 import { DEFAULT_TRIAL_DAYS, trialState, trialUrgent } from "@/lib/trial";
 import { BILLABLE_MODULES } from "@/server/authz/modules";
-import { adjustSubscriptionPeriodAction, decideTrialExtensionAction, extendTrialAction, provisionClinicAction, recordSubscriptionPaymentAction, rewardReferrerAction, setAutoAcceptTrialsAction, setSubscriptionAccessAction, setTrialRequestStatusAction, updateClinicModulesAction } from "../actions";
-import type { PlatformClinic, PlatformReferral, PlatformTrialExtensionRequest, SubscriptionHistoryItem, TrialAutomationSettings, TrialRequest, TrialRequestStatus } from "../server";
+import { SUBSCRIPTION_LIMIT_KEYS } from "@/lib/subscription-limits";
+import { adjustSubscriptionPeriodAction, assignSubscriptionPlanAction, decideTrialExtensionAction, extendTrialAction, provisionClinicAction, recordSubscriptionPaymentAction, rewardReferrerAction, setAutoAcceptTrialsAction, setSubscriptionAccessAction, setTrialRequestStatusAction, updateClinicModulesAction } from "../actions";
+import type { PlatformClinic, PlatformReferral, PlatformTrialExtensionRequest, SubscriptionHistoryItem, SubscriptionPlan, TrialAutomationSettings, TrialRequest, TrialRequestStatus } from "../server";
+import { PlanLimitFields, SubscriptionPlanCatalog } from "./subscription-plan-catalog";
 
 const EXTEND_CHOICES = [7, 14, 30, 60] as const;
 /** A trial shows the whole product, except per-message WhatsApp (a cost to the platform) and the unbuilt laboratory. */
@@ -56,7 +58,7 @@ function referralIndex(referrals: PlatformReferral[]) {
   return index;
 }
 
-export function PlatformConsole({ clinics, requests, extensionRequests, referrals, subscriptionHistory, automation, now, funnel }: { clinics: PlatformClinic[]; requests: TrialRequest[]; extensionRequests: PlatformTrialExtensionRequest[]; referrals: PlatformReferral[]; subscriptionHistory: SubscriptionHistoryItem[]; automation: TrialAutomationSettings; now: string; funnel?: ReactNode }) {
+export function PlatformConsole({ clinics, plans, requests, extensionRequests, referrals, subscriptionHistory, automation, now, funnel }: { clinics: PlatformClinic[]; plans: SubscriptionPlan[]; requests: TrialRequest[]; extensionRequests: PlatformTrialExtensionRequest[]; referrals: PlatformReferral[]; subscriptionHistory: SubscriptionHistoryItem[]; automation: TrialAutomationSettings; now: string; funnel?: ReactNode }) {
   const t = useTranslations("platform");
   const at = new Date(now);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -91,6 +93,8 @@ export function PlatformConsole({ clinics, requests, extensionRequests, referral
 
     <TrialAutomationCard automation={automation} />
 
+    <SubscriptionPlanCatalog plans={plans} />
+
     <section aria-labelledby="trial-requests" className="mb-10">
       <h2 id="trial-requests" className="mb-3 flex items-center gap-2 text-lg font-semibold"><InboxIcon className="size-5" aria-hidden />{t("requests.title")}</h2>
       {requests.length ? <div className="grid gap-3 xl:grid-cols-2">
@@ -112,7 +116,7 @@ export function PlatformConsole({ clinics, requests, extensionRequests, referral
     <section aria-labelledby="clinics">
       <h2 id="clinics" className="mb-3 text-lg font-semibold">{t("clinicsTitle")}</h2>
       <div className="grid gap-4 xl:grid-cols-2">
-        {clinics.map((clinic, i) => <ClinicCard key={clinic.id} clinic={clinic} state={states[i]!} subscription={subscriptions[i]!} history={subscriptionHistory.filter((event) => event.clinicId === clinic.id)} now={at} referral={byClinic.get(clinic.id) ?? null} />)}
+        {clinics.map((clinic, i) => <ClinicCard key={clinic.id} clinic={clinic} plans={plans} state={states[i]!} subscription={subscriptions[i]!} history={subscriptionHistory.filter((event) => event.clinicId === clinic.id)} now={at} referral={byClinic.get(clinic.id) ?? null} />)}
         {!clinics.length ? <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">{t("empty")}</p> : null}
       </div>
     </section>
@@ -314,8 +318,9 @@ function ReferralFacts({ clinicId, referral }: { clinicId: string; referral: Cli
   </div>;
 }
 
-function ClinicCard({ clinic, state, subscription, history, now, referral }: {
+function ClinicCard({ clinic, plans, state, subscription, history, now, referral }: {
   clinic: PlatformClinic;
+  plans: SubscriptionPlan[];
   state: ReturnType<typeof trialState>;
   subscription: ReturnType<typeof subscriptionState>;
   history: SubscriptionHistoryItem[];
@@ -325,7 +330,10 @@ function ClinicCard({ clinic, state, subscription, history, now, referral }: {
   const t = useTranslations("platform");
   const format = useFormatter();
   const locale = useLocale();
-  const [dialog, setDialog] = useState<null | "modules" | "extend" | "payment" | "period" | "history" | "active" | "suspended" | "revoked">(null);
+  const activePlans = plans.filter((plan) => plan.active);
+  const [dialog, setDialog] = useState<null | "plan" | "modules" | "extend" | "payment" | "period" | "history" | "active" | "suspended" | "revoked">(null);
+  const [selectedPlanId, setSelectedPlanId] = useState(clinic.subscription.plan?.versionId ?? activePlans[0]?.versionId ?? "");
+  const selectedPlan = activePlans.find((plan) => plan.versionId === selectedPlanId) ?? null;
   const close = (message: string) => (result: ActionState) => { if (result.ok) { setDialog(null); toast.success(message); } return result; };
   const [modulesState, modulesAction] = useActionState(async (previous: ActionState, formData: FormData) =>
     close(t("modulesUpdated"))(await updateClinicModulesAction(clinic.id, previous, formData)), initialActionState);
@@ -341,6 +349,8 @@ function ClinicCard({ clinic, state, subscription, history, now, referral }: {
     close(t("subscription.accessSaved"))(await setSubscriptionAccessAction(clinic.id, "suspended", previous, formData)), initialActionState);
   const [revokedState, revokedAction] = useActionState(async (previous: ActionState, formData: FormData) =>
     close(t("subscription.accessSaved"))(await setSubscriptionAccessAction(clinic.id, "revoked", previous, formData)), initialActionState);
+  const [planState, planAction] = useActionState(async (previous: ActionState, formData: FormData) =>
+    close(t("planCatalog.assigned"))(await assignSubscriptionPlanAction(clinic.id, previous, formData)), initialActionState);
   const u = clinic.usage;
   const date = (value: string) => format.dateTime(new Date(`${value}T12:00:00Z`), { dateStyle: "medium", timeZone: "UTC" });
   const today = todayInZone(clinic.timezone, now);
@@ -371,6 +381,19 @@ function ClinicCard({ clinic, state, subscription, history, now, referral }: {
           <p className="mt-1 text-xs text-muted-foreground">{t("subscription.historyCount", { count: history.length })}</p>
         </div>
       </div>
+      <div className="mt-3 border-t pt-3">
+        <p className="text-sm font-medium">{clinic.subscription.plan ? <bdi>{clinic.subscription.plan.names[(locale === "ar" || locale === "en") ? locale : "fr"]}</bdi> : t("planCatalog.noPlan")}</p>
+        <div className="mt-2 grid gap-x-4 gap-y-1 sm:grid-cols-2">
+          {SUBSCRIPTION_LIMIT_KEYS.map((key) => {
+            const limit = clinic.subscription.limits[key];
+            const used = clinic.usage[key];
+            return <p key={key} className={`flex justify-between gap-3 text-xs ${limit && used >= limit ? "text-warning-foreground" : "text-muted-foreground"}`}>
+              <span>{t(`planCatalog.limits.${key}`)}</span>
+              <span className="tabular-nums"><bdi dir="ltr">{limit ? `${used} / ${limit}` : `${used} / ∞`}</bdi></span>
+            </p>;
+          })}
+        </div>
+      </div>
     </section> : null}
     <p className="mt-3 text-sm">{t("usage.line", { patients: u.patients, appointments: u.appointments30d, invoices: u.invoices30d })}</p>
     <p className="text-xs text-muted-foreground">{u.lastActivityAt ? t("usage.lastActivity", { when: format.relativeTime(u.lastActivityAt, now) }) : t("usage.noActivity")}</p>
@@ -378,6 +401,7 @@ function ClinicCard({ clinic, state, subscription, history, now, referral }: {
     {state.onTrial ? <ActivationProgress clinic={clinic} /> : null}
     <div className="mt-3 flex flex-wrap gap-1.5">{clinic.enabledModules.filter((m) => m !== "core").map((module) => <Badge key={module} variant="secondary">{t(`modules.${module}.name`)}</Badge>)}</div>
     <div className="mt-4 flex flex-wrap gap-2">
+      {activePlans.length ? <Button variant="outline" size="sm" onClick={() => setDialog("plan")}><Layers3Icon />{t("planCatalog.assign")}</Button> : null}
       <Button variant="outline" size="sm" onClick={() => setDialog("modules")}><Settings2Icon />{t("manageModules")}</Button>
       <Button variant="outline" size="sm" onClick={() => setDialog("extend")}><HourglassIcon />{state.onTrial ? t("trial.extend") : t("trial.start")}</Button>
       <Button size="sm" onClick={() => setDialog("payment")}><BanknoteIcon />{t("subscription.recordPayment")}</Button>
@@ -389,6 +413,16 @@ function ClinicCard({ clinic, state, subscription, history, now, referral }: {
     </div>
     <Dialog open={dialog !== null} onOpenChange={(open) => { if (!open) setDialog(null); }}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
+        {dialog === "plan" ? <>
+          <DialogHeader><DialogTitle>{t("planCatalog.assignTitle", { clinic: clinic.name })}</DialogTitle><DialogDescription>{t("planCatalog.assignHint")}</DialogDescription></DialogHeader>
+          <form action={planAction} className="grid gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2"><FormError error={planState.error} /></div>
+            <SelectField fieldClassName="sm:col-span-2" label={t("planCatalog.plan")} name="planVersionId" value={selectedPlanId} onChange={(event) => setSelectedPlanId(event.target.value)} error={planState.fieldErrors?.planVersionId} options={activePlans.map((plan) => ({ value: plan.versionId, label: `${plan.names[(locale === "ar" || locale === "en") ? locale : "fr"]} · v${plan.version}` }))} />
+            <div key={selectedPlanId} className="sm:col-span-2"><PlanLimitFields limits={selectedPlan?.limits ?? {}} state={planState} /></div>
+            <TextField fieldClassName="sm:col-span-2" label={t("planCatalog.reason")} name="reason" required defaultValue={planState.values?.reason} error={planState.fieldErrors?.reason} />
+            <SubmitButton className="sm:col-span-2">{t("planCatalog.confirmAssign")}</SubmitButton>
+          </form>
+        </> : null}
         {dialog === "modules" ? <>
           <DialogHeader><DialogTitle>{t("manageClinic", { clinic: clinic.name })}</DialogTitle><DialogDescription>{t("enforcementHint")}</DialogDescription></DialogHeader>
           <form action={modulesAction} className="space-y-4"><FormError error={modulesState.error} /><ModuleChoices selected={clinic.enabledModules} /><SubmitButton className="w-full">{t("saveModules")}</SubmitButton></form>

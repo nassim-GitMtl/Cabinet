@@ -5,9 +5,12 @@ import { cookies } from "next/headers";
 import { formValues, type ActionState } from "@/lib/action-state";
 import { ForbiddenError, requireClinicContext } from "@/server/auth/context";
 import { SITE_COOKIE } from "@/server/sites";
+import { subscriptionLimitErrorKey } from "@/server/subscription-limit-error";
 import { createSite, setSiteActive, SiteError, updateSite } from "./server";
 
 function fail(error: unknown, values?: Record<string, string>): ActionState {
+  const limit = subscriptionLimitErrorKey(error);
+  if (limit) return { error: limit, values };
   if (error instanceof ForbiddenError) return { error: "forbidden", values };
   if (error instanceof SiteError) return { error: `sites.errors.${error.code}`, values };
   throw error;

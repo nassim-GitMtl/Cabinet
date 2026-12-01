@@ -4,7 +4,25 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-11-30 by Codex (session 84 — patient financing register and provider boundary).
+Last updated: 2026-12-01 by Codex (session 85 — commercial plan catalogue and enforced clinic limits).
+
+Session 85 (Codex): completed the first remaining **SaaS subscription control** slice: the platform operator now owns a
+versioned FR/EN/AR catalogue of stable plan codes, minor-unit prices/currencies, billing periods, included modules and
+default capacity limits. Published prices/content are immutable revisions; archive/reactivate and every exact clinic
+assignment require a reason, and assignment history freezes the selected version, effective modules and effective
+limits. A clinic card shows its plan plus real usage against patient, active-team, active-site and online-booking-link
+limits. Migration 0070 keeps catalogue/history platform-only and makes versions/events/assignments append-only; guarded
+PostgreSQL triggers enforce limits across forms, activation, APIs and bulk patient imports under per-clinic advisory
+locks, while other tenants remain unaffected. Errors are translated in FR/EN/AR. `/unslop` shaped the console as a calm
+tariff/contract ledger rather than promotional pricing cards. Graphify was installed and used on the platform feature;
+its focused graph found the console → actions → server/operator-function paths (the benchmark had no matching nodes for
+its generic sample questions, so it was not treated as a verification result). Verification: migration 0070 applies on
+the isolated test database and the
+configured Neon owner connection; the restricted Neon application role correctly refuses schema changes; schema check,
+312/312 tests, typecheck, repository-wide lint and Drizzle drift check pass. The Webpack production build is green for
+all 58 pages including `/platform`. The required Turbopack build still reaches the known runner-only `print.css.css`
+worker-port `EPERM`, normally and after escalation. The authenticated browser check could not be completed because the
+local demo password differs from the repository default; credentials were deliberately not reset.
 
 Session 84 (Codex): continued **treatment financing** with the patient-facing boundary. The portal now derives an exact
 financing register from the current immutable schedule, posted receipts minus refunds, and current append-only promises:
@@ -1104,7 +1122,7 @@ Legend: ✅ implemented and verified · 🟡 implemented, awaiting validation ·
 | Lab, inventory, sterilization (§22, §23) | 🟡 | Inventory ✅: items, per-branch lots, immutable movement ledger, low/expiry alerts, FEFO usage, supplier purchase orders/receiving, barcode/QR camera and GS1 scan actions. Consumable recipes per procedure (confirm or auto), patient-to-lot recall with export, and explainable reorder suggestions ✅. Sterilization ✅: equipment/sets, immutable cycles and indicators, authorized release/fail/recall, Code 128 pouch labels, patient/procedure linkage and full trace. Lab ⏳ |
 | Imports/FHIR/integrations (§26) | 🟡 | Patient list import (CSV/XLSX, mapping, preview, duplicates, history) ✅. Clinical/financial history import, FHIR and other integrations ⏳ 🔌 |
 | Backups/restore exercise (§27, scenario 32) | 🟡 | Daily dump + clinical-files archive with sha256, `restore.sh` restores both. Timed restore exercise on a real clinic server ⏳ |
-| Platform operations console (§25) | ✅ | Metadata-only `/platform`: operator-gated clinic list, one-time owner activation provisioning, disabled-by-default automatic 30-day trial acceptance with immediate activation link and immutable setting audit, enforced per-clinic modules and aggregate 0–5 trial activation progress. Platform role grants no tenant membership or patient/clinical access; SECURITY DEFINER functions expose only exact commercial metadata. Subscription billing/provider webhooks and plan/pricing UI ⏳ 🔌 |
+| Platform operations console (§25) | ✅ | Metadata-only `/platform`: operator-gated clinic list, owner activation provisioning, automatic-trial control, immutable versioned plan/pricing catalogue, exact per-clinic assignment, enforced modules and patient/staff/site/booking-link limits, live usage counts and aggregate 0–5 trial activation progress. Platform role grants no tenant membership or patient/clinical access; SECURITY DEFINER functions expose only exact commercial metadata. Provider checkout, billing webhooks and subscription invoices ⏳ 🔌 |
 
 ## Product direction (user, 2026-11-19)
 
@@ -1194,7 +1212,9 @@ for it is complete.
     paid conversion, expiry read-only mode and metadata-only usage counts. First slice done (session 80, migration
     0067): dated paid periods, 15/3-day renewal banner, manually recorded payments (CCP, BaridiMob, transfer, cash),
     read-only when not renewed, suspend/revoke/reactivate with a reason, append-only payment and decision history.
-    Remaining: plan/pricing catalogue, explicit usage limits, provider checkout/customer portal, idempotent signed
+    Second slice done (session 85, migration 0070): immutable versioned plan/pricing catalogue, exact plan assignment,
+    and database-enforced per-clinic limits for patients, active staff, active sites and active booking links with live
+    aggregate usage in the console. Remaining: provider checkout/customer portal, idempotent signed
     billing webhooks, subscription invoices/receipts for the clinic, dunning and commercial reporting.
 17. [ ] **Core commercial hardening.** Patients, agenda, reception, invoices, payments and reports are implemented.
     Complete production onboarding, empty/demo-state separation, accessibility and cross-device E2E coverage, performance

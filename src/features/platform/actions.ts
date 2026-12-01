@@ -6,7 +6,8 @@ import { requirePlatformOperator } from "@/server/auth/platform";
 import { DEFAULT_TRIAL_DAYS } from "@/lib/trial";
 import { parseDateOnly } from "@/lib/dates";
 import { parseMoneyInput } from "@/lib/money";
-import { adjustSubscriptionPeriod, convertPlatformClinicToPaid, decideTrialExtensionRequest, extendPlatformTrial, PlatformError, provisionPlatformClinic, recordSubscriptionPayment, rewardReferrer, setAutoAcceptTrials, setPlatformClinicModules, setSubscriptionAccess, setTrialRequestStatus, TRIAL_REQUEST_STATUSES, type TrialRequestStatus } from "./server";
+import { parseSubscriptionLimits } from "@/lib/subscription-limits";
+import { addSubscriptionPlanVersion, adjustSubscriptionPeriod, assignSubscriptionPlan, convertPlatformClinicToPaid, createSubscriptionPlan, decideTrialExtensionRequest, extendPlatformTrial, PlatformError, provisionPlatformClinic, recordSubscriptionPayment, rewardReferrer, setAutoAcceptTrials, setPlatformClinicModules, setSubscriptionAccess, setSubscriptionPlanActive, setTrialRequestStatus, TRIAL_REQUEST_STATUSES, type TrialRequestStatus } from "./server";
 
 const fail = (error: unknown, values?: Record<string, string>): ActionState => {
   if (error instanceof PlatformError) return { error: `platform.errors.${error.code}`, values };
@@ -50,6 +51,79 @@ export async function updateClinicModulesAction(organizationId: string, _previou
   } catch (error) {
     return fail(error);
   }
+}
+
+function planInput(formData: FormData, values: Record<string, string>) {
+  const currency = (values.currency || "DZD").trim().toUpperCase();
+  const priceMinor = parseMoneyInput(values.price ?? "", currency);
+  const billingPeriodMonths = Number(values.billingPeriodMonths);
+  const limits = parseSubscriptionLimits(values);
+  const fieldErrors: Record<string, string> = {};
+  for (const key of ["nameFr", "nameEn", "nameAr", "reason"] as const) if (!values[key]?.trim()) fieldErrors[key] = "required";
+  if (priceMinor === null || priceMinor < 0) fieldErrors.price = "invalidAmount";
+  if (!/^[A-Z]{3}$/.test(currency)) fieldErrors.currency = "invalidCurrency";
+  if (!Number.isInteger(billingPeriodMonths) || billingPeriodMonths < 1 || billingPeriodMonths > 36) fieldErrors.billingPeriodMonths = "invalid";
+  if (!limits) fieldErrors.limits = "platform.errors.invalidLimits";
+  return {
+    fieldErrors,
+    input: {
+      names: { fr: values.nameFr ?? "", en: values.nameEn ?? "", ar: values.nameAr ?? "" },
+      priceMinor: priceMinor ?? -1, currency, billingPeriodMonths,
+      modules: formData.getAll("modules").map(String), limits: limits ?? {}, reason: values.reason ?? "",
+    },
+  };
+}
+
+export async function createSubscriptionPlanAction(_previous: ActionState, formData: FormData): Promise<ActionState> {
+  const ctx = await requirePlatformOperator();
+  const values = formValues(formData);
+  if (!values.code?.trim()) return { fieldErrors: { code: "required" }, values };
+  const parsed = planInput(formData, values);
+  if (Object.keys(parsed.fieldErrors).length) return { fieldErrors: parsed.fieldErrors, values };
+  try {
+    await createSubscriptionPlan(ctx, values.code, parsed.input);
+    revalidatePath("/platform");
+    return { ok: true };
+  } catch (error) { return fail(error, values); }
+}
+
+export async function addSubscriptionPlanVersionAction(planId: string, _previous: ActionState, formData: FormData): Promise<ActionState> {
+  const ctx = await requirePlatformOperator();
+  const values = formValues(formData);
+  const parsed = planInput(formData, values);
+  if (Object.keys(parsed.fieldErrors).length) return { fieldErrors: parsed.fieldErrors, values };
+  try {
+    await addSubscriptionPlanVersion(ctx, planId, parsed.input);
+    revalidatePath("/platform");
+    return { ok: true };
+  } catch (error) { return fail(error, values); }
+}
+
+export async function setSubscriptionPlanActiveAction(planId: string, active: boolean, _previous: ActionState, formData: FormData): Promise<ActionState> {
+  const ctx = await requirePlatformOperator();
+  const values = formValues(formData);
+  if (!values.reason?.trim()) return { fieldErrors: { reason: "required" }, values };
+  try {
+    await setSubscriptionPlanActive(ctx, planId, active, values.reason);
+    revalidatePath("/platform");
+    return { ok: true };
+  } catch (error) { return fail(error, values); }
+}
+
+export async function assignSubscriptionPlanAction(organizationId: string, _previous: ActionState, formData: FormData): Promise<ActionState> {
+  const ctx = await requirePlatformOperator();
+  const values = formValues(formData);
+  const limits = parseSubscriptionLimits(values);
+  const fieldErrors: Record<string, string> = {};
+  if (!values.planVersionId) fieldErrors.planVersionId = "required";
+  if (!values.reason?.trim()) fieldErrors.reason = "required";
+  if (!limits) fieldErrors.limits = "platform.errors.invalidLimits";
+  if (Object.keys(fieldErrors).length) return { fieldErrors, values };
+  try {
+    await assignSubscriptionPlan(ctx, organizationId, values.planVersionId!, limits!, values.reason!);
+    revalidatePath("/platform");
+    return { ok: true };
+  } catch (error) { return fail(error, values); }
 }
 
 export async function extendTrialAction(organizationId: string, _previous: ActionState, formData: FormData): Promise<ActionState> {

@@ -18,6 +18,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { createdAt, id, organizationId, updatedAt } from "./_shared";
+import type { SubscriptionLimits } from "@/lib/subscription-limits";
 
 // ---------------------------------------------------------------------------
 // Platform level (not tenant-scoped). Contains no clinical data.
@@ -82,6 +83,77 @@ export const platformSettingEvents = pgTable(
   (t) => [
     index("platform_setting_events_time_idx").on(t.occurredAt),
     check("platform_setting_events_setting_ck", sql`${t.setting} in ('auto_accept_trials')`),
+  ],
+);
+
+/** Commercial catalogue identity. Prices and included limits live in immutable versions below. */
+export const subscriptionPlans = pgTable(
+  "subscription_plans",
+  {
+    id: id(),
+    code: text("code").notNull(),
+    isActive: boolean("is_active").notNull().default(true),
+    createdByUserId: uuid("created_by_user_id").notNull().references(() => users.id),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("subscription_plans_code_lower_uq").on(sql`lower(${t.code})`),
+    check("subscription_plans_code_ck", sql`${t.code} ~ '^[a-z][a-z0-9_-]{1,39}$'`),
+  ],
+);
+
+/** A price/module/limit change always creates a new immutable version. */
+export const subscriptionPlanVersions = pgTable(
+  "subscription_plan_versions",
+  {
+    id: id(),
+    planId: uuid("plan_id").notNull().references(() => subscriptionPlans.id),
+    version: integer("version").notNull(),
+    nameFr: text("name_fr").notNull(),
+    nameEn: text("name_en").notNull(),
+    nameAr: text("name_ar").notNull(),
+    priceMinor: bigint("price_minor", { mode: "number" }).notNull(),
+    currency: text("currency").notNull(),
+    billingPeriodMonths: integer("billing_period_months").notNull().default(1),
+    includedModules: text("included_modules").array().notNull(),
+    limits: jsonb("limits").$type<SubscriptionLimits>().notNull().default({}),
+    reason: text("reason").notNull(),
+    actorUserId: uuid("actor_user_id").notNull().references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    unique("subscription_plan_versions_plan_version_uq").on(t.planId, t.version),
+    index("subscription_plan_versions_plan_idx").on(t.planId, t.version),
+    check("subscription_plan_versions_version_ck", sql`${t.version} > 0`),
+    check("subscription_plan_versions_price_ck", sql`${t.priceMinor} >= 0`),
+    check("subscription_plan_versions_currency_ck", sql`${t.currency} ~ '^[A-Z]{3}$'`),
+    check("subscription_plan_versions_period_ck", sql`${t.billingPeriodMonths} between 1 and 36`),
+    check("subscription_plan_versions_names_ck", sql`
+      length(trim(${t.nameFr})) between 1 and 120
+      and length(trim(${t.nameEn})) between 1 and 120
+      and length(trim(${t.nameAr})) between 1 and 120
+      and length(trim(${t.reason})) between 1 and 1000
+    `),
+  ],
+);
+
+/** Append-only operator journal for catalogue lifecycle changes. */
+export const subscriptionPlanEvents = pgTable(
+  "subscription_plan_events",
+  {
+    id: id(),
+    planId: uuid("plan_id").notNull().references(() => subscriptionPlans.id),
+    planVersionId: uuid("plan_version_id").references(() => subscriptionPlanVersions.id),
+    action: text("action").notNull(),
+    reason: text("reason").notNull(),
+    actorUserId: uuid("actor_user_id").notNull().references(() => users.id),
+    occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("subscription_plan_events_plan_time_idx").on(t.planId, t.occurredAt),
+    check("subscription_plan_events_action_ck", sql`${t.action} in ('created', 'versioned', 'activated', 'archived')`),
+    check("subscription_plan_events_reason_ck", sql`length(trim(${t.reason})) between 1 and 1000`),
   ],
 );
 
@@ -195,6 +267,10 @@ export const organizations = pgTable("organizations", {
   subscriptionAccess: subscriptionAccessStatus("subscription_access").notNull().default("active"),
   subscriptionAccessReason: text("subscription_access_reason"),
   subscriptionAccessChangedAt: timestamp("subscription_access_changed_at", { withTimezone: true }),
+  /** Current immutable catalogue version, if this clinic has been put on a named plan. */
+  subscriptionPlanVersionId: uuid("subscription_plan_version_id").references(() => subscriptionPlanVersions.id),
+  /** Effective limits for this clinic; absent keys are unlimited. Platform-controlled. */
+  subscriptionLimits: jsonb("subscription_limits").$type<SubscriptionLimits>().notNull().default({}),
   settings: jsonb("settings").$type<OrganizationSettings>().notNull().default({}),
   /**
    * Which copy is in charge of this clinic's data: "cloud" (the hosted copy is the only one) or "clinic"
@@ -205,6 +281,25 @@ export const organizations = pgTable("organizations", {
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
+
+/** Append-only history of plan assignment and exact effective modules/limits. */
+export const subscriptionPlanAssignments = pgTable(
+  "subscription_plan_assignments",
+  {
+    id: id(),
+    clinicId: uuid("clinic_id").notNull().references(() => organizations.id),
+    planVersionId: uuid("plan_version_id").notNull().references(() => subscriptionPlanVersions.id),
+    effectiveModules: text("effective_modules").array().notNull(),
+    effectiveLimits: jsonb("effective_limits").$type<SubscriptionLimits>().notNull(),
+    reason: text("reason").notNull(),
+    actorUserId: uuid("actor_user_id").notNull().references(() => users.id),
+    assignedAt: timestamp("assigned_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("subscription_plan_assignments_clinic_time_idx").on(t.clinicId, t.assignedAt),
+    check("subscription_plan_assignments_reason_ck", sql`length(trim(${t.reason})) between 1 and 1000`),
+  ],
+);
 
 /** Platform-only subscription receipts. They contain commercial metadata, never clinic, patient, or clinical data. */
 export const subscriptionPayments = pgTable(

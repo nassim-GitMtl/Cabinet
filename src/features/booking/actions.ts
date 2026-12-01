@@ -7,6 +7,7 @@ import { getLocale } from "next-intl/server";
 import { formValues, type ActionState } from "@/lib/action-state";
 import { requestMeta } from "@/server/auth/session";
 import { ForbiddenError, requireClinicContext } from "@/server/auth/context";
+import { subscriptionLimitErrorKey } from "@/server/subscription-limit-error";
 import {
   approveBookingRequest,
   BookingError,
@@ -19,6 +20,8 @@ import {
 } from "./server";
 
 function fail(err: unknown, values?: Record<string, string>): ActionState {
+  const limit = subscriptionLimitErrorKey(err);
+  if (limit) return { error: limit, values };
   if (err instanceof ForbiddenError) return { error: "forbidden", values };
   if (err instanceof BookingError) return { error: `booking.errors.${err.code}`, values };
   throw err;

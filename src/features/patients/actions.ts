@@ -6,6 +6,7 @@ import { fieldErrorsOf, formValues, type ActionState } from "@/lib/action-state"
 import { normalizePhone } from "@/lib/phone";
 import { ForbiddenError, requireClinicContext } from "@/server/auth/context";
 import { ConflictError } from "@/server/errors";
+import { subscriptionLimitErrorKey } from "@/server/subscription-limit-error";
 import { alertInputSchema, patientInputSchema } from "./schemas";
 import {
   addPatientAlert,
@@ -29,6 +30,8 @@ async function handle<T>(fn: () => Promise<T>, values?: Record<string, string>):
   try {
     return await fn();
   } catch (err) {
+    const limit = subscriptionLimitErrorKey(err);
+    if (limit) return { error: limit, values };
     if (err instanceof ForbiddenError) return { error: "forbidden", values };
     if (err instanceof ConflictError) return { error: "conflict", values };
     if (err instanceof PatientReferralError) return { error: "fixErrors", fieldErrors: { referredByPatientId: "acquisition.errors.referrerUnavailable" }, values };

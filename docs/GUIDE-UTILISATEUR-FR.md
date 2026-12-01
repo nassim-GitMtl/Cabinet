@@ -989,9 +989,30 @@ Cette partie concerne uniquement le propriétaire de la plateforme qui vend et a
 
 L’opérateur ne choisit pas et ne connaît jamais le mot de passe du client. Si l’adresse courriel appartient déjà à un compte, utilisez le parcours prévu pour ce compte au lieu de créer un doublon.
 
+## Créer le catalogue des forfaits et des prix
+
+La section **Catalogue des forfaits** est la source commerciale des offres vendues. Pour créer un forfait :
+
+1. cliquez sur **Nouveau forfait** et choisissez un code interne stable, par exemple `essentiel` ou `clinique_pro` ;
+2. saisissez son nom en français, anglais et arabe ;
+3. indiquez le prix dans la devise choisie et la durée de facturation en mois ;
+4. cochez les modules inclus ; le socle **Core** reste toujours inclus ;
+5. saisissez, si nécessaire, les plafonds de patients, membres actifs, sites actifs et liens de réservation actifs ; un champ vide signifie **illimité** ;
+6. ajoutez le motif commercial, puis enregistrez.
+
+Un prix ou un contenu déjà publié ne se réécrit pas : **Nouvelle version** crée une version immuable. Les cabinets déjà affectés gardent exactement leur version, leurs modules et leurs limites jusqu’à une nouvelle affectation. **Archiver** retire le forfait des nouvelles affectations sans supprimer son historique ; une réactivation exige également un motif.
+
+### Affecter un forfait et des limites à un cabinet
+
+Sur la carte du cabinet, choisissez **Affecter un forfait**, sélectionnez sa version actuelle et contrôlez les limites. Vous pouvez conserver les limites proposées ou les adapter pour ce contrat précis. L’affectation remplace ensemble les modules vendus et les plafonds, puis conserve le forfait, la version, les valeurs exactes, le motif, l’opérateur et l’heure dans un historique non modifiable.
+
+La carte compare l’utilisation réelle au plafond : patients, membres actifs, sites actifs et liens de réservation actifs. Une fois un plafond atteint, toutes les voies d’écriture concernées — formulaire, import, activation ou API interne — refusent l’élément supplémentaire. Les données existantes restent consultables et rien n’est supprimé. Augmentez la limite ou affectez une autre version pour autoriser une nouvelle création. Chaque limite appartient uniquement au cabinet affecté.
+
 ## Modifier les fonctions vendues
 
 Sur la carte du cabinet, cliquez sur **Gérer les modules**, modifiez la sélection puis enregistrez. Les menus correspondants et les actions serveur sont activés ou retirés ensemble ; masquer seulement un bouton ne suffit pas à contrôler l’accès.
+
+Utilisez cette modification directe pour une exception commerciale ponctuelle. Pour une offre standard avec un prix et des plafonds reproductibles, affectez plutôt un forfait : ses modules et ses limites sont appliqués ensemble et restent rattachés à une version identifiable.
 
 Avant de retirer un module, convenez avec le client du traitement des tâches en cours et des exports nécessaires. Les données historiques ne doivent pas être supprimées pour transformer une offre commerciale.
 

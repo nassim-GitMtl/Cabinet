@@ -10,6 +10,7 @@ import { withDbContext } from "../db/tenant";
 import { hasPermission, type Permission } from "../authz/permissions";
 import type { TrialState } from "@/lib/trial";
 import { subscriptionState, type SubscriptionState } from "@/lib/subscription";
+import { normalizeSubscriptionLimits, type SubscriptionLimits } from "@/lib/subscription-limits";
 import { moduleEnabled, sessionPermissions, type ProductModule } from "../authz/modules";
 import { nodeRole } from "../sync/node";
 import { readSession, type SessionRecord } from "./session";
@@ -53,6 +54,8 @@ export type ClinicContext = {
     settings: OrganizationSettings;
     subscriptionStartsOn: string | null;
     subscriptionPaidUntil: string | null;
+    subscriptionPlanVersionId: string | null;
+    subscriptionLimits: SubscriptionLimits;
   };
 };
 
@@ -178,6 +181,8 @@ export const getClinicContext = cache(async (): Promise<ClinicContext | null> =>
       settings: row.org.settings,
       subscriptionStartsOn: row.org.subscriptionStartsOn,
       subscriptionPaidUntil: row.org.subscriptionPaidUntil,
+      subscriptionPlanVersionId: row.org.subscriptionPlanVersionId,
+      subscriptionLimits: normalizeSubscriptionLimits(row.org.subscriptionLimits),
     },
   };
 });
