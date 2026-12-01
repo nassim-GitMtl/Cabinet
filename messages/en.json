@@ -50,46 +50,81 @@
       "secondary": "Open my clinic",
       "note": "A supported {days}-day trial with no commitment or payment"
     },
-    "preview": {
-      "caption": "Product preview",
-      "fictional": "Fictitious data",
-      "alt": "Illustrated preview of the Cuspide schedule and patient record",
-      "nav": {
-        "dashboard": "Dashboard",
-        "agenda": "Schedule",
-        "patients": "Patients",
-        "invoices": "Invoices"
-      },
-      "agenda": "Clinic schedule",
-      "today": "Today · one practitioner",
-      "newAppointment": "New appointment",
-      "time": "Time",
-      "care": "Appointment",
-      "patientRecord": "Patient record",
-      "treatmentPlan": "Treatment plan and clinical follow-up",
-      "balance": "Patient balance",
-      "statusLabel": "Next appointment",
-      "statusValue": "Confirmed"
-    },
     "features": {
-      "kicker": "One workspace",
-      "title": "Functions follow the clinic’s real work",
-      "description": "Every module uses the same patients, appointments and documents. Permissions add up according to each team member’s responsibilities.",
-      "reception": {
-        "title": "Scheduling and reception",
-        "body": "Appointments, online requests, the cancellation waitlist, waiting-room queue and WhatsApp confirmations stay connected to one schedule."
-      },
-      "clinical": {
-        "title": "Clinical record",
-        "body": "FDI dental charting, signed notes, images, medical questionnaire, treatment plans and instrument traceability accompany the visit."
-      },
-      "billing": {
-        "title": "Billing and finances",
-        "body": "Completed treatments, invoices, payments, cash drawer, expenses, practitioner fees, budgets and partners reconcile without changing issued documents."
-      },
-      "patients": {
-        "title": "Patient experience",
-        "body": "Public booking, the portal, treatment journey, reminders and shared consent remain separate from the clinic’s internal access."
+      "kicker": "Every feature",
+      "title": "The whole clinic in one software",
+      "description": "Real screenshots of the software, on a demonstration clinic: fictitious patients and amounts.",
+      "heroAlt": "Today's schedule in Cuspide, fictitious demonstration clinic",
+      "items": {
+        "agenda": {
+          "title": "Schedule and reception",
+          "body": "Each dentist sees their day; reception sees who is arriving, who is waiting and who is late.",
+          "alt": "Reception queue in Cuspide",
+          "points": {
+            "p1": "Day and week schedule, per dentist and per chair",
+            "p2": "Clear status: confirmed, arrived, waiting, in treatment, late",
+            "p3": "Online booking requests and a cancellation waitlist",
+            "p4": "Patients called by name on the waiting-room screen",
+            "p5": "Automatic WhatsApp reminders and patient replies"
+          }
+        },
+        "patient": {
+          "title": "Patient file",
+          "body": "What matters about the patient on one screen, with alerts always visible.",
+          "alt": "Clinical file with dental chart in Cuspide",
+          "points": {
+            "p1": "FDI dental chart with findings and history",
+            "p2": "Medical alerts (allergies, anticoagulants) visible everywhere",
+            "p3": "Signed clinical notes, traced corrections",
+            "p4": "Medical questionnaire, forms and consents signed on a tablet",
+            "p5": "X-rays, before/after photos and a secure patient portal"
+          }
+        },
+        "estimate": {
+          "title": "Estimates and financing",
+          "body": "An accepted estimate becomes a payment plan the patient can keep to.",
+          "alt": "Payment plan of an accepted estimate in Cuspide",
+          "points": {
+            "p1": "Versioned estimates, printed or sent by WhatsApp",
+            "p2": "Payment plans within your rules: minimum deposit, longest duration",
+            "p3": "Signed financing agreement that cannot be altered",
+            "p4": "Follow-up of late installments and payment promises"
+          }
+        },
+        "billing": {
+          "title": "Invoices and cash drawer",
+          "body": "Every dinar is traced, from the invoice to the cash close-out.",
+          "alt": "Issued and paid invoice in Cuspide",
+          "points": {
+            "p1": "Numbered invoices from completed procedures",
+            "p2": "Deposits, credit notes and refunds",
+            "p3": "Cash, card, transfer and cheque",
+            "p4": "Cash close-out with an explained difference",
+            "p5": "Expenses and dentists' fees"
+          }
+        },
+        "followups": {
+          "title": "Patient follow-ups",
+          "body": "The message is ready in the patient's language; you just send it.",
+          "alt": "Follow-up of a late installment in Cuspide",
+          "points": {
+            "p1": "Appointment reminders and no-shows",
+            "p2": "Periodic check-ups and unfinished treatments",
+            "p3": "Estimates waiting for an answer",
+            "p4": "Upcoming or late installments"
+          }
+        },
+        "reports": {
+          "title": "Clinic management",
+          "body": "Today's and this month's figures, calculated from your real data.",
+          "alt": "Monthly clinic report in Cuspide",
+          "points": {
+            "p1": "Daily and monthly reports, per dentist and per procedure",
+            "p2": "Where patients come from and referrals",
+            "p3": "Budget and partner distributions",
+            "p4": "Team activity log"
+          }
+        }
       }
     },
     "workflow": {

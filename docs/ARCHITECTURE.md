@@ -31,6 +31,13 @@ This file records decisions that every agent (Claude, Codex) must follow. Update
 - Signature: FDI tooth numbers render with `ToothChip` (`src/components/app/tooth-chip.tsx`) wherever a tooth is named.
 - `PageHeader` is a plain title row with a hairline, not a card. Pages are redesigned one at a time on top of this.
 
+## Marketing screenshots
+
+Home page screenshots live in `public/marketing/<screen>-<fr|ar>.jpg` and must show only the fictitious demo from
+`scripts/seed.ts`: seed a separate clean local database, run a production build against it, sign in through the normal
+login form and capture at 1440×900. Never capture the development database (test names, real-looking data) and never add
+a password-less sign-in route for this. `/marketing/` is a public path in `src/proxy.ts`.
+
 ## Code layout
 
 ```

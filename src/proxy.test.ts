@@ -13,6 +13,12 @@ describe("public home proxy", () => {
     expect(dashboard.headers.get("location")).toBe("https://cuspide.example/login");
   });
 
+  it("serves the home page screenshots to visitors", () => {
+    const response = proxy(new NextRequest("https://cuspide.example/marketing/agenda-fr.jpg"));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("x-middleware-next")).toBe("1");
+  });
+
   it("keeps one-time tablet handoffs public", () => {
     for (const pathname of ["/forms/tablet/form-token", "/health/tablet/health-token"]) {
       const response = proxy(new NextRequest(`https://cuspide.example${pathname}`));

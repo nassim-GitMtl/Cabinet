@@ -50,46 +50,81 @@
       "secondary": "Ouvrir mon cabinet",
       "note": "Essai accompagné de {days} jours, sans engagement ni paiement"
     },
-    "preview": {
-      "caption": "Aperçu du produit",
-      "fictional": "Données fictives",
-      "alt": "Aperçu illustratif de l’agenda et du dossier patient Cuspide",
-      "nav": {
-        "dashboard": "Tableau de bord",
-        "agenda": "Agenda",
-        "patients": "Patients",
-        "invoices": "Factures"
-      },
-      "agenda": "Agenda du cabinet",
-      "today": "Aujourd’hui · un praticien",
-      "newAppointment": "Nouveau rendez-vous",
-      "time": "Heure",
-      "care": "Rendez-vous",
-      "patientRecord": "Dossier patient",
-      "treatmentPlan": "Plan de traitement et suivi clinique",
-      "balance": "Solde du patient",
-      "statusLabel": "Rendez-vous suivant",
-      "statusValue": "Confirmé"
-    },
     "features": {
-      "kicker": "Un seul espace de travail",
-      "title": "Les fonctions suivent le travail réel du cabinet",
-      "description": "Chaque module s’appuie sur les mêmes patients, rendez-vous et documents. Les droits s’additionnent selon les responsabilités de chaque membre de l’équipe.",
-      "reception": {
-        "title": "Agenda et réception",
-        "body": "Prise de rendez-vous, demandes en ligne, liste d’attente après annulation, file de salle d’attente et confirmations WhatsApp restent reliées au même agenda."
-      },
-      "clinical": {
-        "title": "Dossier clinique",
-        "body": "Schéma dentaire FDI, notes signées, images, questionnaire médical, plans de traitement et traçabilité des instruments accompagnent la visite."
-      },
-      "billing": {
-        "title": "Facturation et finances",
-        "body": "Actes réalisés, factures, paiements, caisse, dépenses, honoraires des praticiens, budget et associés se réconcilient sans modifier les documents émis."
-      },
-      "patients": {
-        "title": "Expérience patient",
-        "body": "Réservation publique, portail, parcours de traitement, rappels et consentements partagés restent séparés des accès internes du cabinet."
+      "kicker": "Toutes les fonctions",
+      "title": "Tout le cabinet dans un seul logiciel",
+      "description": "Captures réelles du logiciel, sur un cabinet de démonstration : patients et montants fictifs.",
+      "heroAlt": "Agenda du jour dans Cuspide, cabinet de démonstration fictif",
+      "items": {
+        "agenda": {
+          "title": "Agenda et réception",
+          "body": "Chaque praticien voit sa journée ; l'accueil voit qui arrive, qui attend et qui est en retard.",
+          "alt": "File d'attente de la réception dans Cuspide",
+          "points": {
+            "p1": "Agenda jour et semaine, par praticien et par fauteuil",
+            "p2": "Statut clair : confirmé, arrivé, en attente, en soins, en retard",
+            "p3": "Demandes de rendez-vous en ligne et liste d'attente des annulations",
+            "p4": "Appel des patients par leur nom sur l'écran de la salle d'attente",
+            "p5": "Rappels WhatsApp automatiques et réponses des patients"
+          }
+        },
+        "patient": {
+          "title": "Dossier patient",
+          "body": "L'essentiel du patient sur un écran, avec ses alertes toujours visibles.",
+          "alt": "Dossier clinique avec schéma dentaire dans Cuspide",
+          "points": {
+            "p1": "Schéma dentaire FDI avec observations et historique",
+            "p2": "Alertes médicales (allergies, anticoagulants) visibles partout",
+            "p3": "Notes cliniques signées, corrections tracées",
+            "p4": "Questionnaire médical, formulaires et consentements signés sur tablette",
+            "p5": "Radios, photos avant/après et portail patient sécurisé"
+          }
+        },
+        "estimate": {
+          "title": "Devis et financement",
+          "body": "Le devis accepté devient un échéancier que le patient peut tenir.",
+          "alt": "Échéancier de paiement d'un devis accepté dans Cuspide",
+          "points": {
+            "p1": "Devis versionnés, imprimés ou envoyés par WhatsApp",
+            "p2": "Formules de paiement selon vos règles : acompte minimum, durée maximale",
+            "p3": "Accord de financement signé, non modifiable",
+            "p4": "Suivi des échéances en retard et des promesses de paiement"
+          }
+        },
+        "billing": {
+          "title": "Factures et caisse",
+          "body": "Chaque dinar est tracé, de la facture à la clôture de caisse.",
+          "alt": "Facture émise et réglée dans Cuspide",
+          "points": {
+            "p1": "Factures numérotées à partir des actes réalisés",
+            "p2": "Acomptes, avoirs et remboursements",
+            "p3": "Espèces, carte, virement et chèque",
+            "p4": "Clôture de caisse avec écart justifié",
+            "p5": "Dépenses et honoraires des praticiens"
+          }
+        },
+        "followups": {
+          "title": "Relances patients",
+          "body": "Le message est prêt dans la langue du patient ; il reste à l'envoyer.",
+          "alt": "Relance d'une échéance en retard dans Cuspide",
+          "points": {
+            "p1": "Rappels de rendez-vous et patients absents",
+            "p2": "Contrôles périodiques et traitements non terminés",
+            "p3": "Devis en attente de réponse",
+            "p4": "Échéances à venir ou en retard"
+          }
+        },
+        "reports": {
+          "title": "Pilotage du cabinet",
+          "body": "Les chiffres du jour et du mois, calculés sur vos vraies données.",
+          "alt": "Rapport mensuel du cabinet dans Cuspide",
+          "points": {
+            "p1": "Rapports journaliers et mensuels, par praticien et par acte",
+            "p2": "Origine des patients et recommandations",
+            "p3": "Budget et répartition entre associés",
+            "p4": "Journal d'activité de l'équipe"
+          }
+        }
       }
     },
     "workflow": {

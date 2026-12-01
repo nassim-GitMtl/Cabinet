@@ -4,7 +4,20 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-01 by Codex (session 85 — commercial plan catalogue and enforced clinic limits).
+Last updated: 2026-12-01 by Claude (session 86 — home page with real screenshots, richer fictitious demo).
+
+Session 86 (Claude): finished the user's request to Codex "make the website more attractive and list all functions
+with real screenshots" (Codex stopped at its usage limit after only a password-less demo sign-in route, left
+uncommitted and NOT used: it trusts the Host header; the user decides whether to delete it). `scripts/seed.ts` now adds
+a fictitious working day through the real services: today's appointments in every state, past care with FDI findings,
+issued invoices paid in cash/card in an open cash day, an accepted estimate on a 6-month plan with its deposit, a late
+installment and a proposed estimate. Screenshots (`public/marketing/*-{fr,ar}.jpg`, 14 files, 1.3 MB) were taken from a
+separate clean local database seeded only with that demo (production build on port 3011, normal sign-in), never from
+the development database (it holds real-looking test names). Home page: real agenda screenshot in the hero and a
+"Toutes les fonctions" section with six areas (agenda/reception, patient file, estimates/financing, invoices/cash,
+follow-ups, management), each with its screenshot and only existing features (FR/EN/AR; Arabic visitors see Arabic
+screens); the illustrated `ProductPreview` was removed. `/marketing/` added to the public paths (proxy test).
+313/313 tests, typecheck, lint, build; checked in Arabic (RTL) and French at phone width (no sideways scroll).
 
 Session 85 (Codex): completed the first remaining **SaaS subscription control** slice: the platform operator now owns a
 versioned FR/EN/AR catalogue of stable plan codes, minor-unit prices/currencies, billing periods, included modules and

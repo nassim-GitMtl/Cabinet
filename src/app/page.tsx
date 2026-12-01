@@ -1,22 +1,42 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import {
   ArrowRightIcon,
+  BarChart3Icon,
+  BellRingIcon,
   CalendarDaysIcon,
+  CheckIcon,
   FileHeartIcon,
+  HandCoinsIcon,
   LanguagesIcon,
   ReceiptTextIcon,
-  ShieldCheckIcon,
   WifiOffIcon,
 } from "lucide-react";
 import { BrandLogo } from "@/components/app/brand-logo";
 import { LanguageSwitcher } from "@/components/app/language-switcher";
 import { ButtonLink } from "@/components/button-link";
-import { ProductPreview } from "@/features/landing/product-preview";
 import { DEFAULT_TRIAL_DAYS } from "@/lib/trial";
 
-const FEATURE_KEYS = ["reception", "clinical", "billing", "patients"] as const;
+/** Each area with its real screenshot (fictitious demo clinic, see scripts/seed.ts) and how many points it lists. */
+const SHOWCASE = [
+  { key: "agenda", shot: "reception", icon: CalendarDaysIcon, points: 5 },
+  { key: "patient", shot: "patient", icon: FileHeartIcon, points: 5 },
+  { key: "estimate", shot: "estimate", icon: HandCoinsIcon, points: 4 },
+  { key: "billing", shot: "invoice", icon: ReceiptTextIcon, points: 5 },
+  { key: "followups", shot: "followups", icon: BellRingIcon, points: 4 },
+  { key: "reports", shot: "reports", icon: BarChart3Icon, points: 4 },
+] as const;
+
+/** A real screenshot in a quiet frame. */
+function Screenshot({ src, alt, priority = false }: { src: string; alt: string; priority?: boolean }) {
+  return (
+    <div className="overflow-hidden rounded-xl border border-border bg-card shadow-[0_8px_24px_rgb(0_0_0/0.06)]">
+      <Image src={src} alt={alt} width={1440} height={900} sizes="(min-width: 1024px) 50vw, 100vw" priority={priority} className="h-auto w-full" />
+    </div>
+  );
+}
 const STEP_KEYS = ["request", "visit", "invoice"] as const;
 const FAQ_KEYS = ["included", "offline", "languages", "data", "trial"] as const;
 
@@ -31,12 +51,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Home() {
   const t = await getTranslations("landing");
-  const icons = {
-    reception: CalendarDaysIcon,
-    clinical: FileHeartIcon,
-    billing: ReceiptTextIcon,
-    patients: ShieldCheckIcon,
-  };
+  // Arabic visitors see the Arabic screens; French and English visitors the French ones.
+  const screens = (await getLocale()) === "ar" ? "ar" : "fr";
+  const shots: Record<string, string> = Object.fromEntries(["agenda", ...SHOWCASE.map((item) => item.shot)].map((name) => [name, `/marketing/${name}-${screens}.jpg`]));
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -78,31 +95,35 @@ export default async function Home() {
             </div>
             <p className="mt-4 text-sm text-muted-foreground">{t("hero.note", { days: DEFAULT_TRIAL_DAYS })}</p>
           </div>
-          <ProductPreview />
+          <Screenshot src={shots.agenda!} alt={t("features.heroAlt")} priority />
         </section>
 
         <section id="features" className="scroll-mt-20 border-y border-border bg-card">
           <div className="mx-auto max-w-[1240px] px-4 py-20 sm:px-8 lg:px-12 lg:py-28">
-            <div className="grid gap-8 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
-              <div>
-                <p className="text-sm font-medium text-primary">{t("features.kicker")}</p>
-                <h2 className="mt-3 max-w-[13ch] text-3xl font-medium leading-tight text-balance sm:text-4xl">
-                  {t("features.title")}
-                </h2>
-                <p className="mt-5 max-w-md leading-7 text-muted-foreground">{t("features.description")}</p>
-              </div>
-              <div className="divide-y divide-border border-y border-border">
-                {FEATURE_KEYS.map((key) => {
-                  const Icon = icons[key];
-                  return (
-                    <article key={key} className="grid gap-4 py-6 sm:grid-cols-[36px_0.7fr_1.3fr] sm:items-start sm:gap-6">
-                      <Icon className="mt-1 size-5 text-primary" aria-hidden />
-                      <h3 className="text-lg font-medium">{t(`features.${key}.title`)}</h3>
-                      <p className="leading-7 text-muted-foreground">{t(`features.${key}.body`)}</p>
-                    </article>
-                  );
-                })}
-              </div>
+            <div className="max-w-2xl">
+              <p className="text-sm font-medium text-primary">{t("features.kicker")}</p>
+              <h2 className="mt-3 text-3xl font-medium leading-tight text-balance sm:text-4xl">{t("features.title")}</h2>
+              <p className="mt-5 leading-7 text-muted-foreground">{t("features.description")}</p>
+            </div>
+            <div className="mt-16 space-y-20 lg:space-y-28">
+              {SHOWCASE.map(({ key, shot: name, icon: Icon, points }, index) => (
+                <article key={key} className="grid items-center gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14">
+                  <div className={index % 2 ? "lg:order-last" : undefined}>
+                    <Icon className="size-5 text-primary" aria-hidden />
+                    <h3 className="mt-4 text-2xl font-medium">{t(`features.items.${key}.title`)}</h3>
+                    <p className="mt-3 leading-7 text-muted-foreground">{t(`features.items.${key}.body`)}</p>
+                    <ul className="mt-6 space-y-3">
+                      {Array.from({ length: points }, (_, i) => (
+                        <li key={i} className="flex gap-3 leading-6">
+                          <CheckIcon className="mt-1 size-4 shrink-0 text-primary" aria-hidden />
+                          <span>{t(`features.items.${key}.points.p${i + 1}` as never)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <Screenshot src={shots[name]!} alt={t(`features.items.${key}.alt`)} />
+                </article>
+              ))}
             </div>
           </div>
         </section>

@@ -10,6 +10,18 @@ import { hashPassword } from "@/server/auth/password";
 import { registerClinic } from "@/server/services/onboarding";
 import { addPatientAlert, createPatient } from "@/features/patients/server";
 import type { PatientInput } from "@/features/patients/schemas";
+import { randomUUID } from "node:crypto";
+import { createAppointment, getAgendaSetup, setConfirmation, setVisitStatus, type VisitStatus } from "@/features/agenda/server";
+import { createInvoiceFromProcedures, recordPayment } from "@/features/billing/server";
+import { openCashSession } from "@/features/cash/server";
+import { getServicePickerData } from "@/features/catalog/server";
+import { createOdontogramFinding } from "@/features/odontogram/server";
+import { createPaymentSchedule, getPlanPaymentSchedule, updateFinancingRules } from "@/features/payment-plans/server";
+import { getProcedureEntrySupport, recordPerformedProcedure } from "@/features/procedures/server";
+import { createTreatmentPlan, decideTreatmentPlan, getTreatmentPlan, proposeTreatmentPlan } from "@/features/treatment-plans/server";
+import type { ClinicContext } from "@/server/auth/context";
+import { addDays, todayInZone } from "@/lib/dates";
+import { financingOptions } from "@/lib/financing";
 import { contextFromIds } from "./seed-context";
 
 const DEMO_EMAIL = process.env.SEED_DEMO_EMAIL ?? "demo.owner@cabinet.test";
@@ -93,8 +105,91 @@ async function main() {
   await addPatientAlert(ctx, created[0]!, { kind: "allergy", severity: "critical", label: "Allergie à la pénicilline (déclarée par le patient)", details: null });
   await addPatientAlert(ctx, created[4]!, { kind: "medication", severity: "warning", label: "Sous anticoagulant (à confirmer par le praticien)", details: null });
 
-  console.log(`Seeded fictitious demo clinic "${ctx.organization.name}" with ${created.length} patients.`);
+  await seedDemoDay(ctx, created);
+
+  console.log(`Seeded fictitious demo clinic "${ctx.organization.name}" with ${created.length} patients and a working day.`);
   console.log(`Sign in with ${DEMO_EMAIL} (password: SEED_DEMO_PASSWORD or the default in scripts/seed.ts).`);
+}
+
+/**
+ * A fictitious working day, built through the product's own services (so every rule applies): today's appointments
+ * in every state, past care with tooth findings, issued invoices with cash and card payments in an open cash day, an
+ * accepted estimate on a payment plan with its deposit, a late installment and a proposed estimate to follow up.
+ */
+async function seedDemoDay(ctx: ClinicContext, p: string[]) {
+  const today = todayInZone(ctx.organization.timezone);
+  const agenda = await getAgendaSetup(ctx);
+  const support = await getProcedureEntrySupport(ctx);
+  const services = (await getServicePickerData(ctx)).categories.flatMap((c) => c.services);
+  const service = (code: string) => services.find((x) => x.code === code)!;
+  const providerId = support.providers[0]!.id;
+  const branchId = support.branches[0]!.id;
+
+  // Today's agenda (patients 0..8), each moved to its state through the real reception workflow.
+  const FLOW: VisitStatus[] = ["arrived", "waiting", "in_treatment", "completed"];
+  const day: Array<[number, string, number, VisitStatus | null, "confirmed" | "reschedule_requested" | null]> = [
+    [0, "08:30", 30, "completed", "confirmed"], [1, "09:15", 45, "in_treatment", "confirmed"], [2, "10:00", 30, "waiting", "confirmed"],
+    [3, "10:30", 30, "arrived", null], [4, "11:30", 30, null, "confirmed"], [5, "14:00", 60, null, "confirmed"],
+    [6, "15:00", 30, null, "reschedule_requested"], [7, "15:30", 30, null, null], [8, "16:30", 30, null, null],
+  ];
+  for (const [patient, time, durationMin, visit, confirmation] of day) {
+    const id = await createAppointment(ctx, {
+      patientId: p[patient]!, providerId, chairId: agenda.chairs[0]?.id ?? null, appointmentTypeId: agenda.types[0]?.id ?? null,
+      date: today, time, durationMin, notes: null, outsideHoursOverride: true,
+    });
+    if (confirmation) await setConfirmation(ctx, id, confirmation);
+    if (visit) for (const step of FLOW.slice(0, FLOW.indexOf(visit) + 1)) await setVisitStatus(ctx, id, step);
+  }
+
+  // Past care with tooth findings (patient 0), then invoices: one paid in cash today, one partly paid by card.
+  const care = async (patient: number, code: string, date: string, tooth: string | null = null, surfaces: string[] = []) =>
+    (await recordPerformedProcedure(ctx, p[patient]!, {
+      serviceId: service(code).id, branchId, performingProviderId: providerId, serviceDate: date, quantity: 1,
+      unitPriceMinor: service(code).priceMinor, priceOverrideReason: null, toothNumber: tooth,
+      surfaces: surfaces as never, arch: null, quadrant: null,
+    })).id;
+  const lastWeek = addDays(today, -7);
+  const yacine = [await care(0, "CONS-01", lastWeek), await care(0, "RAD-01", lastWeek, "36"), await care(0, "REST-02", lastWeek, "36", ["occlusal", "distal"])];
+  for (const [tooth, kind, surfaces] of [["46", "caries", ["occlusal"]], ["36", "existing_filling", ["occlusal", "distal"]], ["18", "missing", []], ["26", "root_canal", []]] as const) {
+    await createOdontogramFinding(ctx, p[0]!, {
+      toothNumber: tooth, kind, surfaces: [...surfaces], note: null, observedOn: lastWeek, providerId, treatmentPlanItemId: null, performedProcedureId: null,
+    });
+  }
+  const helene = [await care(3, "PREV-01", addDays(today, -3)), await care(3, "PREV-02", addDays(today, -3))];
+  await care(1, "CONS-04", today);
+  await care(1, "PREV-03", today);
+  await openCashSession(ctx, today, 500_000);
+  const yacineInvoice = await createInvoiceFromProcedures(ctx, p[0]!, { procedureIds: yacine, issueNow: true });
+  const heleneInvoice = await createInvoiceFromProcedures(ctx, p[3]!, { procedureIds: helene, issueNow: true });
+  const yacineTotal = ["CONS-01", "RAD-01", "REST-02"].reduce((sum, code) => sum + service(code).priceMinor, 0);
+  await recordPayment(ctx, { patientId: p[0]!, amountMinor: yacineTotal, method: "cash", receivedOn: today, idempotencyKey: randomUUID(), allocateTo: yacineInvoice });
+  await recordPayment(ctx, { patientId: p[3]!, amountMinor: service("PREV-01").priceMinor, method: "card", receivedOn: today, idempotencyKey: randomUUID(), allocateTo: heleneInvoice });
+
+  // Estimates: accepted with a payment plan and its deposit (patient 5), accepted with a late installment (patient 4),
+  // proposed and waiting for the patient's answer (patient 9).
+  await updateFinancingRules(ctx, { minDepositPercent: 30, maxMonths: 12 });
+  const estimate = async (patient: number, title: string, items: Array<[string, string | null, ("maxillary" | "mandibular")?]>, accept: boolean) => {
+    const planId = await createTreatmentPlan(ctx, p[patient]!, {
+      title, notes: null,
+      items: items.map(([code, tooth, arch]) => ({ serviceId: service(code).id, quantity: 1, toothNumber: tooth, surfaces: [], arch: arch ?? null, quadrant: null })),
+    });
+    await proposeTreatmentPlan(ctx, planId, (await getTreatmentPlan(ctx, planId))!.version);
+    if (accept) await decideTreatmentPlan(ctx, planId, { expectedVersion: (await getTreatmentPlan(ctx, planId))!.version, decision: "accepted", method: "signed_in_clinic", note: null });
+    return { planId, total: items.reduce((sum, [code]) => sum + service(code).priceMinor, 0) };
+  };
+  const crown = await estimate(5, "Dent 46 : traitement canalaire et couronne", [["ENDO-03", "46"], ["PROS-05", "46"], ["PROS-02", "46"]], true);
+  const plan = financingOptions(crown.total, ctx.organization.defaultCurrency, { minDepositPercent: 30, maxMonths: 12 }, today).find((o) => o.months === 6)!;
+  await createPaymentSchedule(ctx, crown.planId, plan.installments);
+  const deposit = (await getPlanPaymentSchedule(ctx, crown.planId))!.installments[0]!;
+  await recordPayment(ctx, { patientId: p[5]!, amountMinor: deposit.amountMinor, method: "card", receivedOn: today, idempotencyKey: randomUUID(), allocateTo: null, installmentId: deposit.id });
+  const denture = await estimate(4, "Prothèse partielle amovible", [["PROS-06", null, "mandibular"]], true);
+  const first = Math.ceil((denture.total * 0.4) / 100) * 100;
+  const second = Math.floor((denture.total - first) / 2);
+  await createPaymentSchedule(ctx, denture.planId, [
+    { dueDate: addDays(today, -12), amountMinor: first }, { dueDate: addDays(today, 18), amountMinor: second },
+    { dueDate: addDays(today, 48), amountMinor: denture.total - first - second },
+  ]);
+  await estimate(9, "Blanchiment et contrôle", [["ESTH-01", null], ["CONS-04", null]], false);
 }
 
 main()
