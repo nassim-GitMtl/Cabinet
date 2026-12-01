@@ -3,8 +3,10 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { createConsentRequest, createPortalInvitation, createPortalRecovery, authorizeSharedRecord, getConsentOverview } from "@/features/consent/server";
 import { decideConsentRequest, listPatientConsents, revokeConsentGrant } from "@/features/consent/portal";
-import { listPatientPortalData } from "@/features/consent/portal-data";
+import { getPortalPaymentAgreement, listPatientPortalData } from "@/features/consent/portal-data";
+import { createPaymentSchedule, getPlanPaymentSchedule, recordPaymentInstallmentCommitment, signPaymentScheduleAgreement } from "@/features/payment-plans/server";
 import { createPatient } from "@/features/patients/server";
+import { addDays, todayInZone } from "@/lib/dates";
 import { authenticatePatient, activatePortalAccount, getPortalInvitation, getPortalRecovery, resetPortalPassword } from "@/server/portal/auth";
 import {
   appointmentTypes, appointments, branches, consentGrants, invoices, legalEntities, memberships,
@@ -68,6 +70,7 @@ describe("patient portal consent", () => {
     const f = await setup();
     const otherPatient = await createPatient(f.ctx, { ...patientInput, firstName: "Other", email: null }, { confirmNotDuplicate: true });
     if (otherPatient.status !== "created") throw new Error("patient fixture failed");
+    let portalPlanId = "";
     await withDbContext({ organizationId: f.ctx.organizationId, userId: f.ctx.userId, actorType: "staff" }, async (tx) => {
       const [branch] = await tx.select().from(branches).limit(1);
       const [provider] = await tx.select().from(memberships).where(eq(memberships.isProvider, true)).limit(1);
@@ -79,21 +82,46 @@ describe("patient portal consent", () => {
         { organizationId: f.ctx.organizationId, branchId: branch.id, patientId: otherPatient.id, providerId: provider.id, appointmentTypeId: type.id, startsAt: new Date("2026-12-02T09:00:00Z"), endsAt: new Date("2026-12-02T09:30:00Z"), createdByUserId: f.ctx.userId },
       ]);
       const [plan] = await tx.insert(treatmentPlans).values({ organizationId: f.ctx.organizationId, patientId: f.patientId, status: "accepted", createdByUserId: f.ctx.userId, updatedByUserId: f.ctx.userId }).returning();
+      portalPlanId = plan!.id;
       const [version] = await tx.insert(treatmentPlanVersions).values({ organizationId: f.ctx.organizationId, planId: plan!.id, patientId: f.patientId, versionNumber: 1, title: "Plan portal", currency: "DZD", totalMinor: 250000, createdByUserId: f.ctx.userId }).returning();
       await tx.insert(treatmentPlanDecisions).values({ organizationId: f.ctx.organizationId, planId: plan!.id, versionId: version!.id, patientId: f.patientId, decision: "accepted", method: "signed_in_clinic", decidedAt: new Date("2026-11-01T10:00:00Z"), recordedByUserId: f.ctx.userId });
       await tx.insert(invoices).values({ organizationId: f.ctx.organizationId, legalEntityId: entity.id, patientId: f.patientId, issuerSnapshot: { clinicName: "Cabinet Consent A", legalName: "Cabinet Consent A", address: null, identifiers: {}, phone: null, email: null }, number: "PORTAL-001", status: "issued", documentDate: "2026-11-01", currency: "DZD", totalMinor: 250000, subtotalMinor: 250000, issuedAt: new Date(), issuedByUserId: f.ctx.userId, createdByUserId: f.ctx.userId });
       await tx.insert(payments).values({ organizationId: f.ctx.organizationId, legalEntityId: entity.id, patientId: f.patientId, method: "cash", amountMinor: 100000, currency: "DZD", issuerSnapshot: { clinicName: "Cabinet Consent A", legalName: "Cabinet Consent A", address: null, identifiers: {}, phone: null, email: null }, receivedOn: "2026-11-02", receiptNumber: "RP-PORTAL-001", idempotencyKey: randomUUID(), createdByUserId: f.ctx.userId });
     });
 
+    const today = todayInZone(f.ctx.organization.timezone);
+    await createPaymentSchedule(f.ctx, portalPlanId, [{ dueDate: addDays(today, -4), amountMinor: 250000 }]);
+    const schedule = (await getPlanPaymentSchedule(f.ctx, portalPlanId))!;
+    await signPaymentScheduleAgreement(f.ctx, schedule.id, { language: "bilingual", signerName: "Leila Consent" });
+    await recordPaymentInstallmentCommitment(f.ctx, schedule.installments[0]!.id, {
+      promisedOn: addDays(today, 3), amountMinor: 250000, channel: "phone", note: "Confirmed with the patient",
+    });
+
     const clinics = await listPatientPortalData(f.portalCtx);
     expect(clinics).toHaveLength(1);
     expect(clinics[0]).toMatchObject({
       organizationName: "Cabinet Consent A",
-      estimates: [{ title: "Plan portal", totalMinor: 250000 }],
+      estimates: [{
+        title: "Plan portal", totalMinor: 250000, scheduleId: schedule.id,
+        agreement: { language: "bilingual", signerName: "Leila Consent" },
+        installments: [{
+          dueDate: addDays(today, -4), amountMinor: 250000, paidMinor: 0, remainingMinor: 250000,
+          commitment: { promisedOn: addDays(today, 3), amountMinor: 250000, note: "Confirmed with the patient" },
+        }],
+      }],
       invoices: [{ number: "PORTAL-001", totalMinor: 250000, balanceMinor: 250000 }],
       payments: [{ receiptNumber: "RP-PORTAL-001", amountMinor: 100000 }],
     });
     expect(clinics[0]!.appointments).toHaveLength(1);
+
+    const agreement = await getPortalPaymentAgreement(f.portalCtx, f.ctx.organizationId, schedule.id);
+    expect(agreement).toMatchObject({
+      organizationName: "Cabinet Consent A", scheduleId: schedule.id, language: "bilingual",
+      signerName: "Leila Consent", snapshot: { patientName: "Leila Consent", totalMinor: 250000 },
+    });
+    expect(agreement!.evidenceHash).toMatch(/^[0-9a-f]{64}$/);
+    expect(await getPortalPaymentAgreement({ ...f.portalCtx, networkPatientId: randomUUID() }, f.ctx.organizationId, schedule.id)).toBeNull();
+    expect(await getPortalPaymentAgreement(f.portalCtx, randomUUID(), schedule.id)).toBeNull();
   });
 
   it("requires the patient to approve the exact requested scope and permits later revocation", async () => {

@@ -4,7 +4,22 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-11-30 by Claude (session 83 — payment plan status and promises, finishing Codex's work).
+Last updated: 2026-11-30 by Codex (session 84 — patient financing register and provider boundary).
+
+Session 84 (Codex): continued **treatment financing** with the patient-facing boundary. The portal now derives an exact
+financing register from the current immutable schedule, posted receipts minus refunds, and current append-only promises:
+paid/remaining/overdue amounts, exact days late, upcoming installments and missed commitments remain visibly distinct.
+A patient can open and print the immutable FR/AR/bilingual agreement, but only after `patient_portal_links()` proves the
+network identity and a second tenant transaction filters the exact clinic, local patient and current schedule. Forged
+patient and clinic contexts return no agreement (integration-tested). The page deliberately exposes no checkout: it says
+that only a clinic receipt proves collection, while the documented future adapter requires an idempotent signed webhook,
+tenant re-validation and no clinical data in provider references. `/unslop` removed the portal's decorative background
+wash and makes financing one documentary register rather than another stack of cards. No schema change was needed because
+the slice is a read-only projection of migrations 0037/0068/0069. Verification: 307/307 tests, typecheck, repository-wide
+lint and schema-drift check pass; the Webpack production build is green for all 58 pages including the new patient
+agreement route. The required Turbopack build still reaches the known runner-only `print.css.css` worker-port `EPERM`,
+normally and after escalation. Browser-checked the updated portal login/shell; populated and cross-patient behavior are
+covered by integration tests.
 
 Session 83 (Claude): finished Codex's **plan status and late-payment workflow** (Codex stopped at its usage limit
 before the migration, strings and tests). `src/lib/payment-schedule.ts` derives each schedule's status (settled,
@@ -1151,9 +1166,10 @@ for it is complete.
     receipts/reminders, financing options compared side by side within clinic rules (minimum deposit, longest duration;
     enforced server-side; session 81), plus an immutable FR/AR/bilingual financing agreement with signer, representative,
     optional witness, frozen schedule, evidence hash and printable patient copy (session 82), plus plan status, days late,
-    overdue notification and append-only payment promises in Relances (session 83). Remaining: patient portal
-    view/payment-provider boundary, financing fees only once local rules are validated, and an adapter for external
-    lenders without inventing an approval or exposing clinical data.
+    overdue notification and append-only payment promises in Relances (session 83), plus the exact patient-portal financing
+    register, patient-authenticated agreement copy and explicit no-checkout/provider safety boundary (session 84).
+    Remaining: financing fees only once local rules are validated, and an adapter for external lenders without inventing
+    an approval or exposing clinical data.
 11. [ ] **Profitability analytics.** Existing: monthly budget versus real net invoices, collections, expenses and
     honoraria, plus an explicitly non-accounting management balance; approved partner distributions are a separate
     immutable workflow. Remaining: contribution-margin reporting from invoice, collection, honorarium, laboratory and

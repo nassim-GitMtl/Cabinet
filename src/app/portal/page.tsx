@@ -7,6 +7,7 @@ import { listPatientConsents } from "@/features/consent/portal";
 import { listPatientPortalData } from "@/features/consent/portal-data";
 import { listPortalHealthQuestionnaires } from "@/features/health/patient";
 import { listPortalJourneys } from "@/features/journey/portal";
+import { PortalFinancing } from "@/features/payment-plans/components/portal-financing";
 import { ButtonLink } from "@/components/button-link";
 import { formatDateOnly, formatDateTime } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
@@ -38,7 +39,7 @@ export default async function PortalPage() {
           </CardContent></Card>
 
           <Card><CardHeader><CardTitle className="flex items-center gap-2 text-base"><FileCheckIcon className="size-4 text-primary" />{t("acceptedEstimates")}</CardTitle><CardDescription>{t("acceptedEstimatesDescription")}</CardDescription></CardHeader><CardContent className="space-y-3">
-            {clinic.estimates.map((estimate) => <div key={estimate.id} className="rounded-lg border p-3 text-sm"><div className="flex items-start justify-between gap-2"><bdi className="font-medium">{estimate.title}</bdi><Badge variant="secondary">{t(`estimateStatus.${estimate.status}`)}</Badge></div><ul className="my-2 divide-y border-y">{estimate.items.map((item) => <li key={item.id} className="flex justify-between gap-3 py-1.5 text-xs"><bdi>{localized(item.name, ctx.locale, item.code)}{item.quantity > 1 ? ` × ${item.quantity}` : ""}</bdi><span className="shrink-0">{formatMoney(item.amountMinor, estimate.currency, locale, clinic.currencyDisplay)}</span></li>)}</ul><p className="mt-2 text-lg font-semibold" dir="auto">{formatMoney(Number(estimate.totalMinor), estimate.currency, locale, clinic.currencyDisplay)}</p>{estimate.acceptedAt ? <p className="text-xs text-muted-foreground">{t("acceptedOn", { date: formatDateTime(estimate.acceptedAt, clinic.timezone, locale) })}</p> : null}{estimate.installments.length ? <div className="mt-3 border-t pt-2"><p className="mb-1 text-xs font-semibold">{t("paymentSchedule")}</p>{estimate.installments.map((item) => <p key={item.id} className="flex justify-between gap-2 text-xs"><span>{formatDateOnly(item.dueDate)}</span><span>{formatMoney(item.paidMinor >= item.amountMinor ? item.amountMinor : item.amountMinor - item.paidMinor, estimate.currency, locale, clinic.currencyDisplay)} {item.paidMinor >= item.amountMinor ? t("installmentPaid") : t("installmentDue")}</span></p>)}</div> : null}</div>)}
+            {clinic.estimates.map((estimate) => <div key={estimate.id} className="rounded-lg border p-3 text-sm"><div className="flex items-start justify-between gap-2"><bdi className="font-medium">{estimate.title}</bdi><Badge variant="secondary">{t(`estimateStatus.${estimate.status}`)}</Badge></div><ul className="my-2 divide-y border-y">{estimate.items.map((item) => <li key={item.id} className="flex justify-between gap-3 py-1.5 text-xs"><bdi>{localized(item.name, ctx.locale, item.code)}{item.quantity > 1 ? ` × ${item.quantity}` : ""}</bdi><span className="shrink-0">{formatMoney(item.amountMinor, estimate.currency, locale, clinic.currencyDisplay)}</span></li>)}</ul><p className="mt-2 text-lg font-semibold" dir="auto">{formatMoney(Number(estimate.totalMinor), estimate.currency, locale, clinic.currencyDisplay)}</p>{estimate.acceptedAt ? <p className="text-xs text-muted-foreground">{t("acceptedOn", { date: formatDateTime(estimate.acceptedAt, clinic.timezone, locale) })}</p> : null}</div>)}
             {clinic.estimates.length === 0 ? <p className="text-sm text-muted-foreground">{t("noAcceptedEstimates")}</p> : null}
           </CardContent></Card>
 
@@ -53,6 +54,8 @@ export default async function PortalPage() {
           })()}
           {health.find((item) => item.organizationId === clinic.organizationId) ? <Card><CardHeader><CardTitle className="flex items-center gap-2 text-base"><HeartPulseIcon className="size-4 text-primary" />{t("healthQuestionnaire")}</CardTitle><CardDescription>{t("healthQuestionnaireDescription")}</CardDescription></CardHeader><CardContent><p className="mb-3 text-sm text-muted-foreground">{health.find((item) => item.organizationId === clinic.organizationId)?.latestAt ? t("healthLastUpdated", { date: formatDateTime(health.find((item) => item.organizationId === clinic.organizationId)!.latestAt!, clinic.timezone, locale) }) : t("healthNotCompleted")}</p><ButtonLink href={`/portal/health/${clinic.organizationId}`}>{t("healthComplete")}</ButtonLink></CardContent></Card> : null}
         </div>
+        <PortalFinancing estimates={clinic.estimates} organizationId={clinic.organizationId}
+          timezone={clinic.timezone} currencyDisplay={clinic.currencyDisplay} locale={ctx.locale} />
       </section>;
     })}
     {clinics.length === 0 ? <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">{t("noClinicRecords")}</CardContent></Card> : null}

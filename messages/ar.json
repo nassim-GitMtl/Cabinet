@@ -2170,7 +2170,41 @@
     },
     "paymentSchedule": "جدول الأقساط",
     "installmentPaid": "مسدّد",
-    "installmentDue": "متبقٍّ"
+    "installmentDue": "متبقٍّ",
+    "financing": {
+      "title": "تمويل العلاج",
+      "description": "الجدول المقبول والمدفوعات المستلمة فعلياً والالتزامات التي سجلتها العيادة.",
+      "providerBoundary": "الدفع عبر الإنترنت غير مفعّل. لا يثبت استلام المال إلا إيصال مسجل لدى العيادة.",
+      "acceptedEstimate": "عرض علاج مقبول",
+      "status": {
+        "settled": "تم تسديد الجدول",
+        "overdue": "دفعة متأخرة",
+        "dueToday": "الاستحقاق اليوم",
+        "onTrack": "منتظم"
+      },
+      "paid": "المدفوع",
+      "remaining": "المتبقي",
+      "overdue": "المبلغ المتأخر",
+      "nextDue": "الاستحقاق القادم",
+      "none": "لا يوجد",
+      "installment": "القسط",
+      "date": "تاريخ الاستحقاق",
+      "planned": "المبلغ المقرر",
+      "state": "الحالة",
+      "number": "رقم {number}",
+      "daysLate": "متأخر {count} يوم",
+      "installmentState": {
+        "paid": "مسدّد",
+        "overdue": "متأخر",
+        "upcoming": "قادم"
+      },
+      "promise": "التزام: {amount} في {date}",
+      "promiseMissed": "التزام لم يُنفذ: {amount} في {date}",
+      "agreementSigned": "وقّع {name} الاتفاق في {date}",
+      "agreementNotRecorded": "لا يوجد اتفاق موقّع مسجل لهذا الجدول.",
+      "openAgreement": "عرض الاتفاق الموقّع",
+      "back": "العودة إلى البوابة"
+    }
   },
   "odontogram": {
     "title": "مخطط الأسنان",

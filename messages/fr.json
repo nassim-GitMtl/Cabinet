@@ -2170,7 +2170,41 @@
     },
     "paymentSchedule": "Échéancier",
     "installmentPaid": "réglée",
-    "installmentDue": "restant dû"
+    "installmentDue": "restant dû",
+    "financing": {
+      "title": "Financement des soins",
+      "description": "Échéancier accepté, paiements réellement reçus et engagements enregistrés par le cabinet.",
+      "providerBoundary": "Le paiement en ligne n’est pas activé. Seul un reçu enregistré par le cabinet prouve un encaissement.",
+      "acceptedEstimate": "Devis accepté",
+      "status": {
+        "settled": "Échéancier réglé",
+        "overdue": "Paiement en retard",
+        "dueToday": "Échéance aujourd’hui",
+        "onTrack": "À jour"
+      },
+      "paid": "Déjà réglé",
+      "remaining": "Reste à régler",
+      "overdue": "Montant en retard",
+      "nextDue": "Prochaine échéance",
+      "none": "Aucune",
+      "installment": "Échéance",
+      "date": "Date prévue",
+      "planned": "Montant prévu",
+      "state": "Situation",
+      "number": "N° {number}",
+      "daysLate": "{count, plural, one {# jour de retard} other {# jours de retard}}",
+      "installmentState": {
+        "paid": "Réglée",
+        "overdue": "En retard",
+        "upcoming": "À venir"
+      },
+      "promise": "Engagement : {amount} le {date}",
+      "promiseMissed": "Engagement non tenu : {amount} le {date}",
+      "agreementSigned": "Accord signé par {name} le {date}",
+      "agreementNotRecorded": "Aucun accord signé n’est enregistré pour cet échéancier.",
+      "openAgreement": "Voir l’accord signé",
+      "back": "Retour au portail"
+    }
   },
   "odontogram": {
     "title": "Odontogramme",

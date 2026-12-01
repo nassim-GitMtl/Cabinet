@@ -881,14 +881,23 @@ Le patient choisit son mot de passe sur la page d’activation. Son compte est d
 Après connexion, le patient peut :
 
 - consulter ses prochains rendez-vous ;
-- voir ses devis acceptés et leurs échéances ;
+- voir ses devis acceptés et le détail de leur financement ;
 - consulter ses factures, soldes et paiements ;
+- suivre le montant réglé, le reste dû, les retards et les promesses enregistrées pour chaque échéance ;
+- ouvrir et imprimer son accord de financement signé ;
 - compléter le questionnaire médical de chaque cabinet lié ;
 - accepter ou refuser une demande de partage ;
 - voir les autorisations de partage actives ;
 - révoquer une autorisation active.
 
-Le portail n’accepte pas encore de paiement en ligne et n’affiche pas l’ensemble du dossier clinique.
+Le registre **Financement des soins** est calculé à partir des échéances et des reçus réellement enregistrés. Il distingue
+une échéance à venir, due aujourd’hui, en retard ou réglée et montre une promesse sans la présenter comme un paiement.
+L’accord signé est la copie immuable du texte et du calendrier acceptés ; son empreinte de preuve reste visible à
+l’impression.
+
+Le portail n’accepte pas encore de paiement en ligne et n’affiche aucun bouton qui laisserait croire le contraire.
+Pour payer, le patient contacte le cabinet. Seul le reçu enregistré par le cabinet prouve l’encaissement. Le portail
+n’affiche pas non plus l’ensemble du dossier clinique.
 
 ## Parcours de soins
 

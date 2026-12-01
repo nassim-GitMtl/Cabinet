@@ -2170,7 +2170,41 @@
     },
     "paymentSchedule": "Payment schedule",
     "installmentPaid": "paid",
-    "installmentDue": "left to pay"
+    "installmentDue": "left to pay",
+    "financing": {
+      "title": "Treatment financing",
+      "description": "The accepted schedule, payments actually received, and commitments recorded by the clinic.",
+      "providerBoundary": "Online payment is not enabled. Only a receipt recorded by the clinic proves that money was received.",
+      "acceptedEstimate": "Accepted estimate",
+      "status": {
+        "settled": "Schedule settled",
+        "overdue": "Payment overdue",
+        "dueToday": "Due today",
+        "onTrack": "On track"
+      },
+      "paid": "Paid",
+      "remaining": "Remaining",
+      "overdue": "Overdue amount",
+      "nextDue": "Next due date",
+      "none": "None",
+      "installment": "Installment",
+      "date": "Due date",
+      "planned": "Planned amount",
+      "state": "Status",
+      "number": "No. {number}",
+      "daysLate": "{count, plural, one {# day late} other {# days late}}",
+      "installmentState": {
+        "paid": "Paid",
+        "overdue": "Overdue",
+        "upcoming": "Upcoming"
+      },
+      "promise": "Commitment: {amount} on {date}",
+      "promiseMissed": "Missed commitment: {amount} on {date}",
+      "agreementSigned": "Agreement signed by {name} on {date}",
+      "agreementNotRecorded": "No signed agreement is recorded for this schedule.",
+      "openAgreement": "View signed agreement",
+      "back": "Back to portal"
+    }
   },
   "odontogram": {
     "title": "Odontogram",
