@@ -37,6 +37,7 @@ import { formatDateOnly, formatDateTime, todayInZone } from "@/lib/dates";
 import { formatPhone } from "@/lib/phone";
 import { cn } from "@/lib/utils";
 import { can, requireClinicContext } from "@/server/auth/context";
+import { practisesDentistry } from "@/lib/practice-specialties";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("patients"))("title") };
@@ -73,7 +74,8 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
   const country = ctx.organization.countryCode;
   const criticalCount = alerts.filter((a) => a.severity === "critical").length;
   const procedures = tab === "clinical" ? await listPerformedProcedures(ctx, p.id) : [];
-  const odontogram = tab === "clinical" ? await getOdontogram(ctx, p.id) : null;
+  // The tooth chart is a dental tool (docs/SPECIALTIES.md): only clinics that practise dentistry see it.
+  const odontogram = tab === "clinical" && practisesDentistry(ctx.organization.practiceSpecialties) ? await getOdontogram(ctx, p.id) : null;
   const notes = tab === "clinical" ? await listNotes(ctx, p.id) : [];
   const noteTemplates = tab === "clinical" && can(ctx, "clinical.write") ? await listNoteTemplates(ctx) : [];
   const noteProviders = tab === "clinical" && can(ctx, "clinical.write") ? (await getAgendaSetup(ctx)).providers : [];

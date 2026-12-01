@@ -1,3 +1,4 @@
+import { practisesDentistry, practisesMedicine } from "@/lib/practice-specialties";
 import type { LocalizedText } from "../db/schema/_shared";
 
 /**
@@ -145,3 +146,47 @@ export const STARTER_CATALOG: StarterCategory[] = [
     ],
   },
 ];
+
+/**
+ * Editable starting point for medical specialties (docs/SPECIALTIES.md). Demonstration prices only, never an official
+ * tariff (no NGAP until its source is provided). Codes start with MED so a clinic practising dentistry and medicine
+ * keeps both lists. Specialty lists are not invented: each specialty module adds its own when it is built.
+ */
+export const MEDICAL_STARTER_CATALOG: StarterCategory[] = [
+  {
+    code: "MED-CONS",
+    name: { fr: "Consultations", en: "Consultations", ar: "الاستشارات" },
+    services: [
+      s("MED-CONS-01", "Première consultation", "Initial consultation", "استشارة أولى", 2000, 30),
+      s("MED-CONS-02", "Consultation de suivi", "Follow-up consultation", "استشارة متابعة", 1500, 20),
+      s("MED-CONS-03", "Consultation urgente", "Urgent consultation", "استشارة استعجالية", 2500, 20),
+      s("MED-CONS-04", "Téléconsultation", "Teleconsultation", "استشارة عن بعد", 1500, 20),
+    ],
+  },
+  {
+    code: "MED-CARE",
+    name: { fr: "Actes et soins", en: "Procedures and care", ar: "الإجراءات والرعاية" },
+    services: [
+      s("MED-CARE-01", "Acte au cabinet", "In-clinic procedure", "إجراء في العيادة", 2000, 30),
+      s("MED-CARE-02", "Pansement", "Dressing", "ضماد", 1000, 15),
+      s("MED-CARE-03", "Injection", "Injection", "حقن", 800, 10),
+      s("MED-CARE-04", "Visite à domicile", "Home visit", "زيارة منزلية", 4000, 45),
+    ],
+  },
+  {
+    code: "MED-DOC",
+    name: { fr: "Documents médicaux", en: "Medical documents", ar: "الوثائق الطبية" },
+    services: [
+      s("MED-DOC-01", "Certificat médical", "Medical certificate", "شهادة طبية", 1000, 10),
+      s("MED-DOC-02", "Compte rendu", "Medical report", "تقرير طبي", 1000, 15),
+    ],
+  },
+];
+
+/** Price lists a new clinic starts with: dental, medical or both, from its specialties. */
+export function starterCatalogFor(specialties: readonly string[]): StarterCategory[] {
+  return [
+    ...(practisesDentistry(specialties) ? STARTER_CATALOG : []),
+    ...(practisesMedicine(specialties) ? MEDICAL_STARTER_CATALOG : []),
+  ];
+}

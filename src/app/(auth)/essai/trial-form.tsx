@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { CheckCircle2Icon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { ButtonLink } from "@/components/button-link";
+import { SpecialtyPicker } from "@/components/app/specialty-picker";
 import { FormError, SelectField, SubmitButton, TextAreaField, TextField } from "@/components/form";
 import { submitTrialRequestAction } from "@/features/trials/actions";
 import { initialActionState } from "@/lib/action-state";
@@ -12,6 +13,7 @@ import { CLINIC_SOURCES } from "@/lib/clinic-acquisition";
 /** `referralCode`: from a referral link (/essai?ref=CODE), sent along unseen; an unknown code is simply ignored. */
 export function TrialForm({ referralCode }: { referralCode: string | null }) {
   const t = useTranslations("trial");
+  const tSpecialties = useTranslations("specialties");
   const locale = useLocale();
   const [state, action] = useActionState(submitTrialRequestAction, initialActionState);
   const [source, setSource] = useState(state.values?.source ?? (referralCode ? "colleague" : ""));
@@ -32,6 +34,7 @@ export function TrialForm({ referralCode }: { referralCode: string | null }) {
     {/* Left empty by people; robots fill it in. */}
     <div hidden aria-hidden><label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" /></label></div>
     <TextField fieldClassName="sm:col-span-2" label={t("clinicName")} name="clinicName" required autoComplete="organization" maxLength={160} defaultValue={v.clinicName} error={e.clinicName} />
+    <SpecialtyPicker className="sm:col-span-2" defaultValue={v.practiceSpecialties ?? ["dentistry"]} hint={tSpecialties("hint")} error={e.practiceSpecialties} />
     <TextField label={t("contactName")} name="contactName" required autoComplete="name" maxLength={120} defaultValue={v.contactName} error={e.contactName} />
     <TextField label={t("phone")} name="phone" type="tel" inputMode="tel" required autoComplete="tel" dir="ltr" className="text-start rtl:text-end" placeholder="0550 12 34 56" defaultValue={v.phone} error={e.phone} />
     <TextField label={t("email")} name="email" type="email" inputMode="email" required autoComplete="email" dir="ltr" className="text-start rtl:text-end" maxLength={200} defaultValue={v.email} error={e.email} />

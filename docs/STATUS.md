@@ -4,7 +4,36 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-01 by Codex (session 87 — marketing page review and capture-route cleanup).
+Last updated: 2026-12-01 by Codex (session 89 — specialty platform review and commercial entry-point polish).
+
+Session 89 (Codex): reconciled and independently reviewed Claude's uncommitted specialty-platform slice rather than
+overwriting the concurrent work. Removed a temporary production-launch entry containing local development secrets from
+`.claude/launch.json`; it is not part of the product. The public trial page now describes care rooms and clinical notes
+instead of dental chairs and the odontogram, and its acquisition option says medical supplier, so the commercial entry
+point is coherent for every offered specialty while the existing dental product remains unchanged. Browser-checked the
+styled French `/essai` form: all 14 translated choices render as accessible multi-select controls, dentistry is selected
+by default and the layout remains readable. Migration 0071 applied to the local main database. Verification repeated
+after reconciliation: 125/125 unit tests and 194/194 integration tests (319 total), typecheck, repository-wide lint and
+Drizzle migration/snapshot check pass. The Webpack production build is green for all 58 pages. The required Turbopack
+build still reaches the documented runner-only `print.css.css` worker-port `EPERM`, normally and after escalation.
+
+Session 88 (Claude): the user asked Codex to "start the other doctors specialties from this one"; Codex stopped at its
+usage limit with an uncommitted single-specialty draft. The user then decided (2026-12-01): **several specialties per
+clinic, each a separate module; general medicine first, then the other specialties; brand decided later**. The binding
+design is now `docs/SPECIALTIES.md` (shared core, module contract, every specialty's needs, delivery order) with a summary
+in ARCHITECTURE "Specialty platform". Slice 1 done: migration 0071 adds `organizations.practice_specialties` and
+`trial_requests.practice_specialties` (text arrays, default `{dentistry}`, check constraint on 14 known keys, at least
+one), `submit_trial_request_v3`, `platform_list_trial_requests_v3`, `platform_list_organizations_v5` and the operator-only
+`platform_set_practice_specialties`. A new clinic gets the roles, price list, note templates, appointment types and
+first room of its specialties: dental clinics are unchanged ("Fauteuil 1", dental roles and list); medical clinics get
+`practitioner` and `clinical_assistant` roles (same rights as dentist/assistant), the neutral `MED-*` demo price list
+(consultations, care, medical documents), medical note templates, consultation/care/follow-up/emergency types and
+"Salle 1"; a clinic with both gets both. Sign-up, the public trial form and the console ask for one or more specialties
+(dentistry ticked by default); the console shows them on requests and clinic cards and lets the operator change them:
+an added specialty brings what it needs without touching the clinic's own prices, a removed one only hides its tools.
+Clinics without dentistry no longer see the tooth chart (patient file, visit cockpit) or the FDI guide. FR/EN/AR strings.
+Verification: 319/319 tests (+5: unit normalisation, 4 integration covering seeds per specialty, the database check,
+operator-only change and idempotence, trial form), typecheck, lint, build; browser check in the notes below.
 
 Session 87 (Codex): reviewed the completed marketing home after Claude's concurrent session 86 delivery. The desktop
 hero, full function tour and compact mobile composition render correctly; every visual is a real product capture from
@@ -1163,6 +1192,32 @@ Distinctive product pillars to preserve in future work:
   and balances, while preserving each patient's confidentiality.
 
 ## Next steps (in order)
+
+**Current focus (user, 2026-12-01): the Specialty platform track below comes before item 10.**
+
+### Specialty platform track (design: docs/SPECIALTIES.md §I)
+
+1. [x] **Clinic specialties** (session 88, migration 0071): one or more per clinic, roles/price list/defaults per
+   specialty, chosen at sign-up, trial form and console, operator change, dental tools hidden without dentistry.
+2. [ ] **Module system**: registry and manifest (`src/specialties/<key>/manifest.ts`), boundaries check (specialties never
+   import each other), per-module permission keys, translations, patient extensions and shared alerts; move dentistry to
+   `src/specialties/dental/` with zero behaviour change. Include: server-side refusal of odontogram actions for clinics
+   without dentistry (today only the screens hide them), and resource naming per specialty ("Fauteuil" vs consultation
+   room: about 24 FR strings say "Fauteuil").
+3. [ ] **Staff specialties** and navigation by specialty.
+4. [ ] **Encounter engine + vitals + problem list/diagnoses** (ICD-10 once the user provides the source).
+5. [ ] **Prescriptions** (medicine list source from the user first).
+6. [ ] **Certificates, letters and printing** with verification QR code.
+7. [ ] **Orders/results, referrals and the referring-doctor directory.**
+8. [ ] **General medicine module** (first medical specialty). The starter health questionnaire still asks one dental
+   question (bleeding after an extraction): give medical clinics their own starter questionnaire here.
+9. [ ] Other specialties by demand (paediatrics, gynaecology-obstetrics, radiology after the storage decision, laboratory,
+   rest of the first wave, then the second wave).
+
+Open questions for the user (do not guess): medical brand/domain, price per specialty module, official sources (medicine
+nomenclature, ICD-10 FR/AR labels, national vaccination calendar, NGAP), imaging storage, doctor registration number format.
+
+### Commercial track
 
 Commercial completion order confirmed by the user on 2026-11-28 (items 6–7, two-way WhatsApp and the cancellation
 waitlist, added by the user the same day after step 5). Each `continue` takes the first unchecked item and

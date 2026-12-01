@@ -641,6 +641,7 @@
       "performed_procedure_entered_in_error": "Treatment marked as error",
       "performed_procedure_reversed": "Treatment reversed",
       "platform_modules_updated": "Clinic modules changed",
+      "platform_specialties_updated": "Clinic specialties changed",
       "questionnaire_approved": "Medical questionnaire approved",
       "questionnaire_draft_created": "Questionnaire draft created",
       "questionnaire_tablet_session_created": "Questionnaire opened on tablet",
@@ -983,6 +984,7 @@
     "trialLink": "New clinic? {days}-day free trial"
   },
   "errors": {
+    "specialtyRequired": "Choose at least one specialty.",
     "crashTitle": "Something went wrong",
     "crashBody": "This page could not be displayed. Try again; if the problem continues, give the reference below to support.",
     "retry": "Try again",
@@ -1556,7 +1558,29 @@
     "receptionist": "Receptionist",
     "accountant": "Accountant",
     "inventory_operator": "Inventory / Sterilization",
-    "tech_admin": "Technical administrator"
+    "tech_admin": "Technical administrator",
+    "practitioner": "Practitioner",
+    "clinical_assistant": "Medical assistant"
+  },
+  "specialties": {
+    "label": "Specialties practised",
+    "hint": "Tick every specialty practised in the clinic.",
+    "names": {
+      "dentistry": "Dentistry",
+      "general_medicine": "General medicine",
+      "pediatrics": "Paediatrics",
+      "gynecology_obstetrics": "Gynaecology and obstetrics",
+      "cardiology": "Cardiology",
+      "dermatology": "Dermatology",
+      "ophthalmology": "Ophthalmology",
+      "otolaryngology": "ENT",
+      "endocrinology": "Endocrinology and diabetes",
+      "physiotherapy": "Physiotherapy",
+      "psychiatry": "Psychiatry and psychology",
+      "radiology": "Radiology and imaging",
+      "laboratory": "Medical laboratory",
+      "other": "Other specialty"
+    }
   },
   "billing": {
     "title": "Invoices",
@@ -3400,6 +3424,11 @@
       "failed": "Unable to change trial automation"
     },
     "manageModules": "Manage modules",
+    "manageSpecialties": "Specialties",
+    "specialtiesTitle": "Specialties of {clinic}",
+    "specialtiesHint": "An added specialty brings its roles, services and appointment types. Removing one hides its tools and deletes nothing.",
+    "saveSpecialties": "Save specialties",
+    "specialtiesUpdated": "Clinic specialties changed",
     "manageClinic": "Modules · {clinic}",
     "enforcementHint": "The related screens and server actions become unavailable as soon as you save.",
     "saveModules": "Save modules",
@@ -3628,7 +3657,7 @@
       "patient_engagement": { "name": "Patient engagement", "hint": "Follow-ups and consented cross-clinic sharing." },
       "laboratory": { "name": "Laboratory", "hint": "Laboratory work tracking." }
     },
-    "errors": { "emailTaken": "This address already belongs to an account. Use another address for this new owner.", "clinicUnavailable": "This clinic is no longer available.", "invalidTrialDays": "Choose a trial length between 1 and 120 days.", "requestUnavailable": "This trial request no longer exists.", "alreadyRewarded": "The referring clinic was already rewarded for this clinic.", "referralUnavailable": "This clinic did not come through a referral link.", "extensionUnavailable": "This extension request was already handled or is no longer available.", "invalidSubscriptionPeriod": "The subscription period is invalid.", "invalidPayment": "The payment is invalid.", "reasonRequired": "A reason is required.", "accessUnavailable": "This access state is unavailable.", "invalidPlan": "The plan version is invalid.", "planCodeTaken": "This internal plan code is already used.", "planUnavailable": "This plan is no longer available.", "invalidLimits": "One or more limits are invalid." }
+    "errors": { "specialtyRequired": "Choose at least one specialty.", "emailTaken": "This address already belongs to an account. Use another address for this new owner.", "clinicUnavailable": "This clinic is no longer available.", "invalidTrialDays": "Choose a trial length between 1 and 120 days.", "requestUnavailable": "This trial request no longer exists.", "alreadyRewarded": "The referring clinic was already rewarded for this clinic.", "referralUnavailable": "This clinic did not come through a referral link.", "extensionUnavailable": "This extension request was already handled or is no longer available.", "invalidSubscriptionPeriod": "The subscription period is invalid.", "invalidPayment": "The payment is invalid.", "reasonRequired": "A reason is required.", "accessUnavailable": "This access state is unavailable.", "invalidPlan": "The plan version is invalid.", "planCodeTaken": "This internal plan code is already used.", "planUnavailable": "This plan is no longer available.", "invalidLimits": "One or more limits are invalid." }
   },
   "visitCockpit": {
     "title": "Clinical visit",
@@ -3768,8 +3797,8 @@
     "detailsTitle": "Tell us about your clinic",
     "detailsHint": "These details help us prepare a workspace suited to your team.",
     "points": {
-      "agenda": "Agenda, chairs and online booking",
-      "patients": "Patient file, dental chart and treatment plans",
+      "agenda": "Scheduling, care rooms and online booking",
+      "patients": "Patient file, clinical notes and treatment plans",
       "billing": "Invoices in DZD, daily cash drawer and practitioner fees",
       "languages": "In French, Arabic and English",
       "data": "Your data stays yours: export it any time"
@@ -3790,7 +3819,7 @@
       "colleague": "A colleague",
       "facebook": "Facebook",
       "instagram": "Instagram",
-      "supplier": "A dental supplier or sales rep",
+      "supplier": "A medical supplier or sales rep",
       "event": "Congress, fair or association",
       "search": "Internet search",
       "visit": "A visit from our team",

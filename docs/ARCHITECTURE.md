@@ -31,6 +31,21 @@ This file records decisions that every agent (Claude, Codex) must follow. Update
 - Signature: FDI tooth numbers render with `ToothChip` (`src/components/app/tooth-chip.tsx`) wherever a tooth is named.
 - `PageHeader` is a plain title row with a hairline, not a card. Pages are redesigned one at a time on top of this.
 
+## Specialty platform (binding design: docs/SPECIALTIES.md)
+
+- One codebase, one shared core, one module per specialty. A clinic has one or more specialties
+  (`organizations.practice_specialties`, default `{dentistry}`); dentistry is one specialty among others and dental
+  clinics behave exactly as before. Dental-only tools (tooth chart, FDI guide, dental price list) are shown only to
+  clinics with dentistry.
+- New clinics get the staff role templates and starter price list of their specialties (`src/lib/practice-specialties.ts`,
+  `roleTemplatesForSpecialties`, `starterCatalogFor`). Medical price list codes start with `MED-` so they never clash with
+  dental codes. Only the platform operator changes a clinic's specialties (`platform_set_practice_specialties`); an added
+  specialty brings its missing defaults (`addSpecialtyDefaults`, never overwriting), a removed one only hides its tools.
+- `practitioner` and `clinical_assistant` are the medical counterparts of `dentist` and `assistant` (same permissions). A
+  migration that grants a new permission to existing system roles must grant it to both pairs.
+- Next: a module registry (`src/specialties/<key>/manifest.ts`), specialties never import each other, the core reads them
+  through the registry; patient data shared once, extended per specialty; safety facts published as shared alerts.
+
 ## Marketing screenshots
 
 Home page screenshots live in `public/marketing/<screen>-<fr|ar>.jpg` and must show only the fictitious demo from

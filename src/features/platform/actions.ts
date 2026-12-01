@@ -7,7 +7,8 @@ import { DEFAULT_TRIAL_DAYS } from "@/lib/trial";
 import { parseDateOnly } from "@/lib/dates";
 import { parseMoneyInput } from "@/lib/money";
 import { parseSubscriptionLimits } from "@/lib/subscription-limits";
-import { addSubscriptionPlanVersion, adjustSubscriptionPeriod, assignSubscriptionPlan, convertPlatformClinicToPaid, createSubscriptionPlan, decideTrialExtensionRequest, extendPlatformTrial, PlatformError, provisionPlatformClinic, recordSubscriptionPayment, rewardReferrer, setAutoAcceptTrials, setPlatformClinicModules, setSubscriptionAccess, setSubscriptionPlanActive, setTrialRequestStatus, TRIAL_REQUEST_STATUSES, type TrialRequestStatus } from "./server";
+import { addSubscriptionPlanVersion, adjustSubscriptionPeriod, assignSubscriptionPlan, convertPlatformClinicToPaid, createSubscriptionPlan, decideTrialExtensionRequest, extendPlatformTrial, PlatformError, provisionPlatformClinic, recordSubscriptionPayment, rewardReferrer, setAutoAcceptTrials, setPlatformClinicModules, setSubscriptionAccess, setSubscriptionPlanActive, setTrialRequestStatus, TRIAL_REQUEST_STATUSES, type TrialRequestStatus, setPlatformClinicSpecialties } from "./server";
+import { parsePracticeSpecialties } from "@/lib/practice-specialties";
 
 const fail = (error: unknown, values?: Record<string, string>): ActionState => {
   if (error instanceof PlatformError) return { error: `platform.errors.${error.code}`, values };
@@ -24,6 +25,9 @@ export async function provisionClinicAction(_previous: ActionState, formData: Fo
   const paidUntil = values.plan === "paid" ? parseDateOnly(values.paidUntil ?? "") : null;
   if (values.plan === "paid" && !paidStartsOn) fieldErrors.paidStartsOn = "invalidDate";
   if (values.plan === "paid" && (!paidUntil || (paidStartsOn && paidUntil < paidStartsOn))) fieldErrors.paidUntil = "invalidPeriod";
+  // Echoed as one value so the form keeps the ticked specialties after an error.
+  values.practiceSpecialties = parsePracticeSpecialties(formData.getAll("practiceSpecialties")).join(",");
+  if (!values.practiceSpecialties) fieldErrors.practiceSpecialties = "specialtyRequired";
   if (Object.keys(fieldErrors).length) return { fieldErrors, values };
   try {
     const result = await provisionPlatformClinic(ctx, {
@@ -31,6 +35,7 @@ export async function provisionClinicAction(_previous: ActionState, formData: Fo
       kind: values.kind as "solo" | "group" | "specialist" | "pediatric" | "multi_branch",
       locale: values.locale as "fr" | "en" | "ar", ownerIsDentist: values.ownerIsDentist === "on",
       modules: formData.getAll("modules").map(String),
+      practiceSpecialties: formData.getAll("practiceSpecialties").map(String),
       trialDays: values.plan === "paid" ? null : Number(values.trialDays || DEFAULT_TRIAL_DAYS),
       paidStartsOn, paidUntil,
       requestId: values.requestId || null,
@@ -39,6 +44,19 @@ export async function provisionClinicAction(_previous: ActionState, formData: Fo
     return { ok: true, data: { activationPath: `/reset-password/${result.token}` } };
   } catch (error) {
     return fail(error, values);
+  }
+}
+
+export async function updateClinicSpecialtiesAction(organizationId: string, _previous: ActionState, formData: FormData): Promise<ActionState> {
+  const ctx = await requirePlatformOperator();
+  const specialties = parsePracticeSpecialties(formData.getAll("practiceSpecialties"));
+  if (!specialties.length) return { fieldErrors: { practiceSpecialties: "specialtyRequired" } };
+  try {
+    await setPlatformClinicSpecialties(ctx, organizationId, specialties);
+    revalidatePath("/platform");
+    return { ok: true };
+  } catch (error) {
+    return fail(error);
   }
 }
 

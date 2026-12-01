@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import type { Tx } from "../db/client";
+import { normalizePracticeSpecialties, type PracticeSpecialty } from "@/lib/practice-specialties";
 import { branches, membershipRoles, memberships, organizations, roles, type OrganizationSettings } from "../db/schema";
 import { SITE_COOKIE } from "../sites";
 import { withDbContext } from "../db/tenant";
@@ -51,6 +52,8 @@ export type ClinicContext = {
     countryCode: string;
     verificationStatus: string;
     enabledModules: string[];
+    /** Specialties practised (docs/SPECIALTIES.md); dental tools show only when it includes dentistry. */
+    practiceSpecialties: PracticeSpecialty[];
     settings: OrganizationSettings;
     subscriptionStartsOn: string | null;
     subscriptionPaidUntil: string | null;
@@ -178,6 +181,7 @@ export const getClinicContext = cache(async (): Promise<ClinicContext | null> =>
       countryCode: row.org.countryCode,
       verificationStatus: row.org.verificationStatus,
       enabledModules: row.org.enabledModules,
+      practiceSpecialties: normalizePracticeSpecialties(row.org.practiceSpecialties),
       settings: row.org.settings,
       subscriptionStartsOn: row.org.subscriptionStartsOn,
       subscriptionPaidUntil: row.org.subscriptionPaidUntil,

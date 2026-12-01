@@ -14,7 +14,7 @@ const DAY = 86_400_000;
 const randomIp = () => `203.0.${Math.floor(Math.random() * 250) + 1}.${Math.floor(Math.random() * 250) + 1}`;
 const request = (over: Partial<TrialRequestInput> = {}): TrialRequestInput => ({
   clinicName: "Cabinet Recommandé", contactName: "Dr Nadia Filleule", phone: "0661 22 33 44", email: `filleul-${randomUUID()}@example.test`,
-  city: "Oran", practitioners: 1, message: null, locale: "fr", source: "colleague", sourceDetail: null, referralCode: null, ...over,
+  city: "Oran", practitioners: 1, message: null, locale: "fr", source: "colleague", sourceDetail: null, referralCode: null, practiceSpecialties: ["dentistry"], ...over,
 });
 
 async function operator() {
@@ -33,7 +33,7 @@ async function referredClinic(ctx: Awaited<ReturnType<typeof operator>>, code: s
   const { id: requestId } = await submitTrialRequest(request({ referralCode: code.toLowerCase() }), randomIp());
   const created = await provisionPlatformClinic(ctx, {
     clinicName: "Cabinet Filleul", kind: "solo", ownerFullName: "Dr Nadia Filleule", email: `owner-${randomUUID()}@example.test`,
-    ownerIsDentist: true, locale: "fr", modules: ["billing"], trialDays: 30, requestId,
+    ownerIsDentist: true, locale: "fr", practiceSpecialties: ["dentistry"], modules: ["billing"], trialDays: 30, requestId,
   });
   return { requestId, organizationId: created.organizationId };
 }
@@ -100,7 +100,7 @@ describe("clinic referrals", () => {
     // Only clinics that came through a link can be rewarded for.
     const direct = await provisionPlatformClinic(ctx, {
       clinicName: "Cabinet Direct", kind: "solo", ownerFullName: "Owner", email: `direct-${randomUUID()}@example.test`,
-      ownerIsDentist: true, locale: "fr", modules: ["billing"], trialDays: 30,
+      ownerIsDentist: true, locale: "fr", practiceSpecialties: ["dentistry"], modules: ["billing"], trialDays: 30,
     });
     await expect(rewardReferrer(ctx, direct.organizationId)).rejects.toMatchObject({ code: "referralUnavailable" });
   });

@@ -8,6 +8,7 @@ import { can, requireClinicContext } from "@/server/auth/context";
 import { listMyClinics } from "@/server/services/auth";
 import { canSeeHonoraria } from "@/features/honoraria/server";
 import { canSeeFinancePlanning } from "@/features/finance-planning/server";
+import { practisesDentistry } from "@/lib/practice-specialties";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const ctx = await requireClinicContext();
@@ -55,6 +56,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       initialNotifications={notifications}
       sites={ctx.sites}
       siteId={ctx.siteId}
+      dental={practisesDentistry(ctx.organization.practiceSpecialties)}
     >
       <ConnectionBanner />
       <SyncNotice ctx={ctx} />

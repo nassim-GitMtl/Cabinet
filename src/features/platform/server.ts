@@ -11,7 +11,8 @@ import { addDays, parseDateOnly, todayInZone } from "@/lib/dates";
 import { normalizeSubscriptionLimits, SUBSCRIPTION_LIMIT_MODULE, type SubscriptionLimitKey, type SubscriptionLimits } from "@/lib/subscription-limits";
 import { extendedTrialEnd, MAX_TRIAL_DAYS } from "@/lib/trial";
 import { withDbContext } from "@/server/db/tenant";
-import { EmailTakenError, registerClinic } from "@/server/services/onboarding";
+import { addSpecialtyDefaults, EmailTakenError, registerClinic } from "@/server/services/onboarding";
+import { normalizePracticeSpecialties, parsePracticeSpecialties, type PracticeSpecialty } from "@/lib/practice-specialties";
 import {
   FUNNEL_ACTIVE_DAYS, FUNNEL_MONTHS, FUNNEL_TIME_ZONE, isFunnelSource, recentMonths, summarizeFunnel, type FunnelSource, type FunnelSummary,
 } from "./funnel";
@@ -19,7 +20,7 @@ import {
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 
 export class PlatformError extends Error {
-  constructor(public readonly code: "emailTaken" | "clinicUnavailable" | "invalidTrialDays" | "requestUnavailable" | "referralUnavailable" | "alreadyRewarded" | "extensionUnavailable" | "invalidSubscriptionPeriod" | "invalidPayment" | "reasonRequired" | "accessUnavailable" | "invalidPlan" | "planCodeTaken" | "planUnavailable" | "invalidLimits") { super(code); }
+  constructor(public readonly code: "specialtyRequired" | "emailTaken" | "clinicUnavailable" | "invalidTrialDays" | "requestUnavailable" | "referralUnavailable" | "alreadyRewarded" | "extensionUnavailable" | "invalidSubscriptionPeriod" | "invalidPayment" | "reasonRequired" | "accessUnavailable" | "invalidPlan" | "planCodeTaken" | "planUnavailable" | "invalidLimits") { super(code); }
 }
 
 export type SubscriptionPlan = {
@@ -43,6 +44,7 @@ export type PlatformClinic = {
   id: string;
   name: string;
   kind: string;
+  practiceSpecialties: PracticeSpecialty[];
   status: string;
   ownerName: string;
   ownerEmail: string;
@@ -105,6 +107,7 @@ export type TrialRequest = {
   source: ClinicSource | null; sourceDetail: string | null;
   /** Clinic whose referral link brought the request. */
   referredBy: { organizationId: string; name: string } | null;
+  practiceSpecialties: PracticeSpecialty[];
 };
 
 /** One request that came through a clinic's referral link, and the reward given for the clinic it became. */
@@ -269,9 +272,10 @@ export async function listPlatformClinics(ctx: PlatformContext): Promise<Platfor
       subscription_access_changed_at: Date | null; subscription_plan_version_id: string | null; subscription_plan_code: string | null;
       subscription_plan_name_fr: string | null; subscription_plan_name_en: string | null; subscription_plan_name_ar: string | null;
       subscription_limits: unknown; staff_count: number; site_count: number; booking_link_count: number;
-    }>(sql`select * from app_private.platform_list_organizations_v4()`);
+      practice_specialties: string[];
+    }>(sql`select * from app_private.platform_list_organizations_v5()`);
     return rows.map((row) => ({
-      id: row.id, name: row.name, kind: row.kind, status: row.status, ownerName: row.owner_name, ownerEmail: row.owner_email,
+      id: row.id, name: row.name, kind: row.kind, practiceSpecialties: normalizePracticeSpecialties(row.practice_specialties), status: row.status, ownerName: row.owner_name, ownerEmail: row.owner_email,
       enabledModules: normalizeModules(row.enabled_modules), createdAt: new Date(row.created_at),
       timezone: row.timezone,
       trialEndsAt: row.trial_ends_at ? new Date(row.trial_ends_at) : null,
@@ -312,6 +316,24 @@ export async function setPlatformClinicModules(ctx: PlatformContext, organizatio
     const rows = await tx.execute<{ organization_id: string }>(sql`select app_private.platform_set_modules(${organizationId}::uuid, ${moduleArray}) as organization_id`);
     if (!rows[0]?.organization_id) throw new PlatformError("clinicUnavailable");
     await audit(tx, { organizationId, actorType: "platform", actorUserId: ctx.userId, action: "platform.modules.updated", entityType: "organization", entityId: organizationId, metadata: { enabledModules: enabled } });
+  });
+}
+
+/**
+ * Operator only: the specialties a clinic practises. Added specialties bring their roles, price list, note templates and
+ * appointment types; removing one only hides its tools (docs/SPECIALTIES.md), nothing is deleted.
+ */
+export async function setPlatformClinicSpecialties(ctx: PlatformContext, organizationId: string, values: readonly string[]) {
+  const specialties = parsePracticeSpecialties(values);
+  if (!specialties.length) throw new PlatformError("specialtyRequired");
+  // "system" for the same reason as module changes (the clinic computer's online copy refuses staff writes).
+  return withDbContext({ organizationId, userId: ctx.userId, actorType: "system" }, async (tx) => {
+    const specialtyArray = sql`ARRAY[${sql.join(specialties.map((value) => sql`${value}`), sql`, `)}]::text[]`;
+    const rows = await tx.execute<{ organization_id: string | null }>(
+      sql`select app_private.platform_set_practice_specialties(${organizationId}::uuid, ${specialtyArray}) as organization_id`);
+    if (!rows[0]?.organization_id) throw new PlatformError("clinicUnavailable");
+    await addSpecialtyDefaults(tx, organizationId, ctx.userId, specialties);
+    await audit(tx, { organizationId, actorType: "platform", actorUserId: ctx.userId, action: "platform.specialties.updated", entityType: "organization", entityId: organizationId, metadata: { practiceSpecialties: specialties } });
   });
 }
 
@@ -499,13 +521,15 @@ export async function listTrialRequests(ctx: PlatformContext): Promise<TrialRequ
       id: string; clinic_name: string; contact_name: string; phone: string; email: string; city: string | null; practitioners: number | null;
       message: string | null; locale: "fr" | "en" | "ar"; status: TrialRequestStatus; converted_organization_id: string | null; created_at: Date;
       source: string | null; source_detail: string | null; referred_by_organization_id: string | null; referred_by_name: string | null;
-    }>(sql`select * from app_private.platform_list_trial_requests_v2()`);
+      practice_specialties: string[];
+    }>(sql`select * from app_private.platform_list_trial_requests_v3()`);
     return rows.map((r) => ({
       id: r.id, clinicName: r.clinic_name, contactName: r.contact_name, phone: r.phone, email: r.email, city: r.city,
       practitioners: r.practitioners, message: r.message, locale: r.locale, status: r.status,
       convertedOrganizationId: r.converted_organization_id, createdAt: new Date(r.created_at),
       source: isClinicSource(r.source) ? r.source : null, sourceDetail: r.source_detail,
       referredBy: r.referred_by_organization_id ? { organizationId: r.referred_by_organization_id, name: r.referred_by_name ?? "" } : null,
+      practiceSpecialties: normalizePracticeSpecialties(r.practice_specialties),
     }));
   });
 }
@@ -627,6 +651,8 @@ export async function setTrialRequestStatus(ctx: PlatformContext, requestId: str
 export async function provisionPlatformClinic(ctx: PlatformContext, input: {
   clinicName: string; kind: "solo" | "group" | "specialist" | "pediatric" | "multi_branch";
   ownerFullName: string; email: string; ownerIsDentist: boolean; locale: "fr" | "en" | "ar"; modules: readonly string[];
+  /** Specialties practised (at least one). */
+  practiceSpecialties: readonly string[];
   /** Free trial length; null = paid from the start. */
   trialDays?: number | null;
   /** Trial request this clinic answers (marked converted). */
@@ -637,12 +663,14 @@ export async function provisionPlatformClinic(ctx: PlatformContext, input: {
 }, now = new Date()) {
   await assertPlatformOperator(ctx);
   const modules = normalizeModules(input.modules);
+  const practiceSpecialties = parsePracticeSpecialties(input.practiceSpecialties);
+  if (!practiceSpecialties.length) throw new PlatformError("specialtyRequired");
   if (input.trialDays != null) validTrialDays(input.trialDays);
   try {
     const created = await registerClinic({
       clinicName: input.clinicName, kind: input.kind, ownerFullName: input.ownerFullName, email: input.email,
       password: randomBytes(32).toString("base64url"), ownerIsDentist: input.ownerIsDentist, locale: input.locale,
-      enabledModules: modules, createdByPlatformUserId: ctx.userId,
+      enabledModules: modules, createdByPlatformUserId: ctx.userId, practiceSpecialties,
     });
     const token = randomBytes(32).toString("base64url");
     const expiresAt = new Date(Date.now() + 7 * 86_400_000);

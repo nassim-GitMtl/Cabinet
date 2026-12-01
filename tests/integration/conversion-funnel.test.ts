@@ -13,7 +13,7 @@ const DAY = 86_400_000;
 const randomIp = () => `192.0.2.${Math.floor(Math.random() * 250) + 1}`;
 const request = (source: TrialRequestInput["source"]): TrialRequestInput => ({
   clinicName: "Cabinet Entonnoir", contactName: "Dr Lina Entonnoir", phone: "0770 11 22 33", email: `funnel-${randomUUID()}@example.test`,
-  city: "Blida", practitioners: 1, message: null, locale: "fr", source, sourceDetail: null, referralCode: null,
+  city: "Blida", practitioners: 1, message: null, locale: "fr", source, sourceDetail: null, referralCode: null, practiceSpecialties: ["dentistry"],
 });
 
 async function operator() {
@@ -46,7 +46,7 @@ describe("conversion funnel", () => {
     await submitTrialRequest(request("search"), randomIp());
     const provision = (requestId: string, trialDays: number | null) => provisionPlatformClinic(op, {
       clinicName: "Cabinet Entonnoir", kind: "solo", ownerFullName: "Dr Lina Entonnoir", email: `owner-${randomUUID()}@example.test`,
-      ownerIsDentist: true, locale: "fr", modules: ["billing"], trialDays, requestId,
+      ownerIsDentist: true, locale: "fr", practiceSpecialties: ["dentistry"], modules: ["billing"], trialDays, requestId,
     });
     const onTrial = await provision(onTrialId, 30);
     const paid = await provision(paidId, null);

@@ -1,9 +1,10 @@
 "use client";
 
 import { useActionState, useState, useTransition, type ReactNode } from "react";
-import { BadgeCheckIcon, BanknoteIcon, BotIcon, CalendarClockIcon, CalendarPlus2Icon, CheckCircle2Icon, GiftIcon, CheckIcon, CircleIcon, CopyIcon, HistoryIcon, HourglassIcon, InboxIcon, Layers3Icon, MailIcon, MessageCircleIcon, PauseCircleIcon, PhoneIcon, PlayCircleIcon, PlusIcon, Settings2Icon, ShieldXIcon, XCircleIcon } from "lucide-react";
+import { BadgeCheckIcon, BanknoteIcon, BotIcon, CalendarClockIcon, CalendarPlus2Icon, CheckCircle2Icon, GiftIcon, CheckIcon, CircleIcon, CopyIcon, HistoryIcon, HourglassIcon, InboxIcon, Layers3Icon, MailIcon, MessageCircleIcon, PauseCircleIcon, PhoneIcon, PlayCircleIcon, PlusIcon, Settings2Icon, ShieldXIcon, StethoscopeIcon, XCircleIcon } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { SpecialtyList, SpecialtyPicker } from "@/components/app/specialty-picker";
 import { FormError, SelectField, SubmitButton, TextField } from "@/components/form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,7 @@ import { renewalNoticeLevel, subscriptionState } from "@/lib/subscription";
 import { DEFAULT_TRIAL_DAYS, trialState, trialUrgent } from "@/lib/trial";
 import { BILLABLE_MODULES } from "@/server/authz/modules";
 import { SUBSCRIPTION_LIMIT_KEYS } from "@/lib/subscription-limits";
-import { adjustSubscriptionPeriodAction, assignSubscriptionPlanAction, decideTrialExtensionAction, extendTrialAction, provisionClinicAction, recordSubscriptionPaymentAction, rewardReferrerAction, setAutoAcceptTrialsAction, setSubscriptionAccessAction, setTrialRequestStatusAction, updateClinicModulesAction } from "../actions";
+import { adjustSubscriptionPeriodAction, assignSubscriptionPlanAction, decideTrialExtensionAction, extendTrialAction, provisionClinicAction, recordSubscriptionPaymentAction, rewardReferrerAction, setAutoAcceptTrialsAction, setSubscriptionAccessAction, setTrialRequestStatusAction, updateClinicModulesAction, updateClinicSpecialtiesAction } from "../actions";
 import type { PlatformClinic, PlatformReferral, PlatformTrialExtensionRequest, SubscriptionHistoryItem, SubscriptionPlan, TrialAutomationSettings, TrialRequest, TrialRequestStatus } from "../server";
 import { PlanLimitFields, SubscriptionPlanCatalog } from "./subscription-plan-catalog";
 
@@ -27,7 +28,7 @@ const waLink = (phone: string, text?: string) => `https://wa.me/${phone.replace(
 const ACTIVATION_KEYS = ["pricesReviewed", "staffInvited", "firstAppointment", "firstInvoice", "patientsImported"] as const;
 
 /** Prefill of the "create a clinic" form (from a trial request). */
-type Draft = { requestId?: string; clinicName?: string; ownerFullName?: string; email?: string; locale?: string; phone?: string };
+type Draft = { requestId?: string; clinicName?: string; ownerFullName?: string; email?: string; locale?: string; phone?: string; practiceSpecialties?: string[] };
 
 function ModuleChoices({ selected = [] }: { selected?: readonly string[] }) {
   const t = useTranslations("platform.modules");
@@ -100,6 +101,7 @@ export function PlatformConsole({ clinics, plans, requests, extensionRequests, r
       {requests.length ? <div className="grid gap-3 xl:grid-cols-2">
         {requests.map((request) => <RequestCard key={request.id} request={request} now={at} onCreate={() => openCreate({
           requestId: request.id, clinicName: request.clinicName, ownerFullName: request.contactName, email: request.email, locale: request.locale, phone: request.phone,
+          practiceSpecialties: request.practiceSpecialties,
         })} />)}
       </div> : <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">{t("requests.empty")}</p>}
     </section>
@@ -203,6 +205,7 @@ function CreateClinicForm({ draft }: { draft: Draft }) {
     <SelectField label={t("kind")} name="kind" required defaultValue={state.values?.kind ?? "solo"} options={["solo","group","specialist","pediatric","multi_branch"].map((value) => ({ value, label: t(`kinds.${value}`) }))} />
     <SelectField label={t("locale")} name="locale" required defaultValue={v.locale ?? "fr"} options={["fr","en","ar"].map((value) => ({ value, label: t(`locales.${value}`) }))} />
     <label className="flex items-center gap-2 self-end rounded-lg border p-3 text-sm"><input type="checkbox" name="ownerIsDentist" defaultChecked={state.values?.ownerIsDentist !== "off"} className="size-4 accent-primary" />{t("ownerDentist")}</label>
+    <SpecialtyPicker className="sm:col-span-2" defaultValue={state.values?.practiceSpecialties ?? draft.practiceSpecialties ?? ["dentistry"]} error={state.fieldErrors?.practiceSpecialties} />
     <SelectField label={t("trial.plan")} name="plan" value={plan} onChange={(e) => setPlan(e.target.value)} options={[{ value: "trial", label: t("trial.planTrial") }, { value: "paid", label: t("trial.planPaid") }]} />
     {plan === "trial"
       ? <TextField label={t("trial.days")} name="trialDays" type="number" min={1} max={120} required defaultValue={state.values?.trialDays ?? String(DEFAULT_TRIAL_DAYS)} hint={t("trial.daysHint")} />
@@ -245,6 +248,7 @@ function RequestCard({ request, now, onCreate }: { request: TrialRequest; now: D
       <div className="min-w-0">
         <h3 className="font-semibold" dir="auto">{request.clinicName}</h3>
         <p className="text-sm text-muted-foreground"><bdi>{request.contactName}</bdi>{request.city ? <> · <bdi>{request.city}</bdi></> : null}{request.practitioners ? <> · {t("practitioners", { count: request.practitioners })}</> : null}</p>
+        <SpecialtyList specialties={request.practiceSpecialties} className="mt-0.5 block text-sm" />
       </div>
       <div className="text-end"><Badge variant={request.status === "new" ? "default" : "outline"}>{t(`statuses.${request.status}`)}</Badge><p className="mt-1 text-xs text-muted-foreground">{format.relativeTime(request.createdAt, now)}</p></div>
     </div>
@@ -331,12 +335,14 @@ function ClinicCard({ clinic, plans, state, subscription, history, now, referral
   const format = useFormatter();
   const locale = useLocale();
   const activePlans = plans.filter((plan) => plan.active);
-  const [dialog, setDialog] = useState<null | "plan" | "modules" | "extend" | "payment" | "period" | "history" | "active" | "suspended" | "revoked">(null);
+  const [dialog, setDialog] = useState<null | "plan" | "modules" | "specialties" | "extend" | "payment" | "period" | "history" | "active" | "suspended" | "revoked">(null);
   const [selectedPlanId, setSelectedPlanId] = useState(clinic.subscription.plan?.versionId ?? activePlans[0]?.versionId ?? "");
   const selectedPlan = activePlans.find((plan) => plan.versionId === selectedPlanId) ?? null;
   const close = (message: string) => (result: ActionState) => { if (result.ok) { setDialog(null); toast.success(message); } return result; };
   const [modulesState, modulesAction] = useActionState(async (previous: ActionState, formData: FormData) =>
     close(t("modulesUpdated"))(await updateClinicModulesAction(clinic.id, previous, formData)), initialActionState);
+  const [specialtiesState, specialtiesAction] = useActionState(async (previous: ActionState, formData: FormData) =>
+    close(t("specialtiesUpdated"))(await updateClinicSpecialtiesAction(clinic.id, previous, formData)), initialActionState);
   const [extendState, extendAction] = useActionState(async (previous: ActionState, formData: FormData) =>
     close(t("trial.extended"))(await extendTrialAction(clinic.id, previous, formData)), initialActionState);
   const [paymentState, paymentAction] = useActionState(async (previous: ActionState, formData: FormData) =>
@@ -359,7 +365,7 @@ function ClinicCard({ clinic, plans, state, subscription, history, now, referral
   const accessTone = clinic.subscription.access === "active" ? "bg-success" : clinic.subscription.access === "suspended" ? "bg-warning" : "bg-destructive";
   return <article className="rounded-xl border bg-card p-5">
     <div className="flex items-start justify-between gap-3">
-      <div className="min-w-0"><h3 className="font-semibold" dir="auto">{clinic.name}</h3><p className="text-sm text-muted-foreground"><bdi>{clinic.ownerName}</bdi> · <bdi>{clinic.ownerEmail}</bdi></p></div>
+      <div className="min-w-0"><h3 className="font-semibold" dir="auto">{clinic.name}</h3><p className="text-sm text-muted-foreground"><bdi>{clinic.ownerName}</bdi> · <bdi>{clinic.ownerEmail}</bdi></p><SpecialtyList specialties={clinic.practiceSpecialties} className="mt-0.5 block text-sm" /></div>
       <div className="flex flex-col items-end gap-1"><PlanBadge state={state} />{clinic.status !== "active" ? <Badge variant="outline">{t(`statuses.${clinic.status}`)}</Badge> : null}</div>
     </div>
     {state.onTrial && state.endsAt ? <p className="mt-2 text-xs text-muted-foreground">{t("trial.endsOn", { date: format.dateTime(state.endsAt, { dateStyle: "medium" }) })}</p> : null}
@@ -403,6 +409,7 @@ function ClinicCard({ clinic, plans, state, subscription, history, now, referral
     <div className="mt-4 flex flex-wrap gap-2">
       {activePlans.length ? <Button variant="outline" size="sm" onClick={() => setDialog("plan")}><Layers3Icon />{t("planCatalog.assign")}</Button> : null}
       <Button variant="outline" size="sm" onClick={() => setDialog("modules")}><Settings2Icon />{t("manageModules")}</Button>
+      <Button variant="outline" size="sm" onClick={() => setDialog("specialties")}><StethoscopeIcon />{t("manageSpecialties")}</Button>
       <Button variant="outline" size="sm" onClick={() => setDialog("extend")}><HourglassIcon />{state.onTrial ? t("trial.extend") : t("trial.start")}</Button>
       <Button size="sm" onClick={() => setDialog("payment")}><BanknoteIcon />{t("subscription.recordPayment")}</Button>
       {!state.onTrial ? <Button variant="outline" size="sm" onClick={() => setDialog("period")}><CalendarClockIcon />{t("subscription.adjustPeriod")}</Button> : null}
@@ -426,6 +433,10 @@ function ClinicCard({ clinic, plans, state, subscription, history, now, referral
         {dialog === "modules" ? <>
           <DialogHeader><DialogTitle>{t("manageClinic", { clinic: clinic.name })}</DialogTitle><DialogDescription>{t("enforcementHint")}</DialogDescription></DialogHeader>
           <form action={modulesAction} className="space-y-4"><FormError error={modulesState.error} /><ModuleChoices selected={clinic.enabledModules} /><SubmitButton className="w-full">{t("saveModules")}</SubmitButton></form>
+        </> : null}
+        {dialog === "specialties" ? <>
+          <DialogHeader><DialogTitle>{t("specialtiesTitle", { clinic: clinic.name })}</DialogTitle><DialogDescription>{t("specialtiesHint")}</DialogDescription></DialogHeader>
+          <form action={specialtiesAction} className="space-y-4"><FormError error={specialtiesState.error} /><SpecialtyPicker defaultValue={clinic.practiceSpecialties} error={specialtiesState.fieldErrors?.practiceSpecialties} /><SubmitButton className="w-full">{t("saveSpecialties")}</SubmitButton></form>
         </> : null}
         {dialog === "extend" ? <>
           <DialogHeader><DialogTitle>{state.onTrial ? t("trial.extend") : t("trial.start")}</DialogTitle><DialogDescription>{t("trial.extendHint")}</DialogDescription></DialogHeader>

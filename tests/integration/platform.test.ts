@@ -40,6 +40,7 @@ describe("platform operator clinic provisioning", () => {
       email: `commercial-${crypto.randomUUID()}@example.test`,
       ownerIsDentist: true,
       locale: "fr",
+      practiceSpecialties: ["dentistry"],
       modules: ["billing", "online_booking"],
     });
     const reset = await getStaffPasswordReset(provisioned.token);
@@ -72,7 +73,7 @@ describe("platform operator clinic provisioning", () => {
     await expect(listPlatformClinics(ctx)).rejects.toThrow();
     await expect(provisionPlatformClinic(ctx, {
       clinicName: "Forbidden Clinic", kind: "solo", ownerFullName: "Owner", email: `forbidden-${crypto.randomUUID()}@example.test`,
-      ownerIsDentist: true, locale: "fr", modules: ["billing"],
+      ownerIsDentist: true, locale: "fr", practiceSpecialties: ["dentistry"], modules: ["billing"],
     })).rejects.toMatchObject({ code: "clinicUnavailable" });
     await expect(listSubscriptionPlans(ctx)).rejects.toThrow();
   });

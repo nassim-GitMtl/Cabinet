@@ -13,6 +13,7 @@ import { authenticate, listMyClinics } from "@/server/services/auth";
 import { EmailTakenError, registerClinic } from "@/server/services/onboarding";
 import { signupTrialDays } from "@/lib/trial";
 import { isRegistrationAllowed } from "@/server/deployment/registration";
+import { parsePracticeSpecialties } from "@/lib/practice-specialties";
 
 const loginSchema = z.object({
   email: z.email("invalidEmail").max(200),
@@ -57,6 +58,13 @@ const registerSchema = z.object({
   ownerIsDentist: z.preprocess((v) => v === "on", z.boolean()),
 });
 
+/** Ticked specialties, echoed back as one comma-separated value so the form keeps them after an error. */
+function specialtiesFromForm(formData: FormData, values: Record<string, string>) {
+  const specialties = parsePracticeSpecialties(formData.getAll("practiceSpecialties"));
+  values.practiceSpecialties = specialties.join(",");
+  return specialties;
+}
+
 export async function registerAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   if (!(await isRegistrationAllowed())) return { error: "auth.registrationClosed" };
   const values = formValues(formData);
@@ -65,13 +73,16 @@ export async function registerAction(_prev: ActionState, formData: FormData): Pr
   const fieldErrors = parsed.success ? {} : fieldErrorsOf(parsed.error);
   const pwError = passwordPolicyError(String(formData.get("password") ?? ""));
   if (pwError) fieldErrors.password = pwError === "password.tooShort" ? "tooShort" : "tooLong";
-  if (!parsed.success || pwError) return { fieldErrors, values };
+  const practiceSpecialties = specialtiesFromForm(formData, values);
+  if (!practiceSpecialties.length) fieldErrors.practiceSpecialties = "specialtyRequired";
+  if (!parsed.success || pwError || !practiceSpecialties.length) return { fieldErrors, values };
 
   const localeCookie = (await cookies()).get(LOCALE_COOKIE)?.value;
   try {
     const trialDays = signupTrialDays();
     const { userId, organizationId } = await registerClinic({
       ...parsed.data,
+      practiceSpecialties,
       locale: isLocale(localeCookie) ? localeCookie : "fr",
       trialEndsAt: trialDays ? new Date(Date.now() + trialDays * 86_400_000) : null,
     });

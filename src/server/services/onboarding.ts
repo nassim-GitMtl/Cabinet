@@ -1,8 +1,8 @@
 import "server-only";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { audit } from "../audit";
-import { ROLE_TEMPLATES, type RoleTemplateKey } from "../authz/permissions";
-import { STARTER_CATALOG } from "../catalog/starter-catalog";
+import { ROLE_TEMPLATES, roleTemplatesForSpecialties } from "../authz/permissions";
+import { starterCatalogFor } from "../catalog/starter-catalog";
 import { db, type Database, type Tx } from "../db/client";
 import {
   noteTemplates,
@@ -23,6 +23,7 @@ import { setTxOrganization } from "../db/tenant";
 import { hashPassword } from "../auth/password";
 import { currencyExponent } from "@/lib/money";
 import { PRODUCT_MODULES } from "../authz/modules";
+import { normalizePracticeSpecialties, practisesDentistry, practisesMedicine, type PracticeSpecialty } from "@/lib/practice-specialties";
 
 export type RegisterClinicInput = {
   clinicName: string;
@@ -30,8 +31,11 @@ export type RegisterClinicInput = {
   ownerFullName: string;
   email: string;
   password: string;
+  /** The owner treats patients (dentist or physician): becomes a provider with working hours. */
   ownerIsDentist: boolean;
   locale: "fr" | "en" | "ar";
+  /** Specialties practised (docs/SPECIALTIES.md); default dentistry. Decide the roles, price list and defaults seeded. */
+  practiceSpecialties?: readonly string[];
   currency?: string;
   timezone?: string;
   countryCode?: string;
@@ -48,7 +52,7 @@ export type RegisteredClinic = { userId: string; organizationId: string };
 /**
  * Creates a user, a new independent clinic tenant (organization + default
  * legal entity + main branch), system roles from templates, the owner
- * membership and the editable starter catalog. All in one transaction.
+ * membership and the editable starter catalog of its specialties. All in one transaction.
  */
 export async function registerClinic(
   input: RegisterClinicInput,
@@ -58,6 +62,7 @@ export async function registerClinic(
   const passwordHash = await hashPassword(input.password);
   const currency = input.currency ?? "DZD";
   const timezone = input.timezone ?? "Africa/Algiers";
+  const specialties = normalizePracticeSpecialties(input.practiceSpecialties);
 
   return database.transaction(async (tx) => {
     const existing = await tx.execute(
@@ -87,6 +92,7 @@ export async function registerClinic(
       id: organizationId,
       name: input.clinicName.trim(),
       kind: input.kind,
+      practiceSpecialties: specialties,
       status: "active",
       defaultLocale: input.locale,
       defaultCurrency: currency,
@@ -111,7 +117,7 @@ export async function registerClinic(
     const roleRows = await tx
       .insert(roles)
       .values(
-        (Object.keys(ROLE_TEMPLATES) as RoleTemplateKey[]).map((key) => ({
+        roleTemplatesForSpecialties(specialties).map((key) => ({
           organizationId,
           key,
           name: ROLE_TEMPLATES[key].name,
@@ -134,10 +140,10 @@ export async function registerClinic(
       })
       .returning({ id: memberships.id });
 
-    await seedSchedulingDefaults(tx, organizationId, branch!.id, input.ownerIsDentist ? membership!.id : null);
-    await tx.insert(noteTemplates).values(STARTER_NOTE_TEMPLATES.map((n) => ({ organizationId, ...n })));
+    await seedSchedulingDefaults(tx, organizationId, branch!.id, input.ownerIsDentist ? membership!.id : null, specialties);
+    await tx.insert(noteTemplates).values(starterNoteTemplates(specialties).map((n) => ({ organizationId, ...n })));
 
-    await seedStarterCatalog(tx, organizationId, user!.id, currency);
+    await seedStarterCatalog(tx, organizationId, user!.id, currency, specialties);
 
     await audit(tx, {
       organizationId,
@@ -146,7 +152,9 @@ export async function registerClinic(
       action: "organization.created",
       entityType: "organization",
       entityId: organizationId,
-      metadata: input.createdByPlatformUserId ? { provisionedByPlatform: true, enabledModules: input.enabledModules ?? [] } : undefined,
+      metadata: input.createdByPlatformUserId
+        ? { provisionedByPlatform: true, enabledModules: input.enabledModules ?? [], practiceSpecialties: specialties }
+        : { practiceSpecialties: specialties },
     });
 
     const created = { userId: user!.id, organizationId };
@@ -155,9 +163,8 @@ export async function registerClinic(
   });
 }
 
-/** Editable defaults: one chair, common appointment types, Sun–Thu working hours. */
 /** Structure-only starter note templates (clinics adapt the wording). */
-const STARTER_NOTE_TEMPLATES = [
+const DENTAL_NOTE_TEMPLATES = [
   { name: "Consultation", kind: "consultation" as const, body: { chiefComplaint: "", observations: "Examen exobuccal :\nExamen endobuccal :", assessment: "", plan: "" } },
   { name: "Soins conservateurs", kind: "procedure" as const, body: { performedWork: "Anesthésie :\nPréparation :\nObturation :", plan: "Contrôle :" } },
   { name: "Extraction", kind: "procedure" as const, body: { performedWork: "Anesthésie :\nAvulsion :\nHémostase :", plan: "Conseils post-opératoires remis :\nContrôle :" } },
@@ -165,10 +172,27 @@ const STARTER_NOTE_TEMPLATES = [
   { name: "Contrôle", kind: "progress" as const, body: { observations: "", assessment: "", plan: "" } },
 ];
 
-export async function seedSchedulingDefaults(tx: Tx, organizationId: string, branchId: string, providerId: string | null) {
-  await tx.insert(chairs).values({ organizationId, branchId, name: "Fauteuil 1" });
+const MEDICAL_NOTE_TEMPLATES = [
+  { name: "Consultation médicale", kind: "consultation" as const, body: { chiefComplaint: "", observations: "Examen clinique :", assessment: "", plan: "" } },
+  { name: "Suivi médical", kind: "progress" as const, body: { observations: "", assessment: "", plan: "" } },
+];
+
+export function starterNoteTemplates(specialties: readonly PracticeSpecialty[]) {
+  return [...(practisesDentistry(specialties) ? DENTAL_NOTE_TEMPLATES : []), ...(practisesMedicine(specialties) ? MEDICAL_NOTE_TEMPLATES : [])];
+}
+
+/** Editable defaults: one chair (or consultation room), common appointment types, Sun–Thu working hours. */
+export async function seedSchedulingDefaults(
+  tx: Tx,
+  organizationId: string,
+  branchId: string,
+  providerId: string | null,
+  specialties: readonly PracticeSpecialty[] = ["dentistry"],
+) {
+  const dental = practisesDentistry(specialties);
+  await tx.insert(chairs).values({ organizationId, branchId, name: dental ? "Fauteuil 1" : "Salle 1" });
   await tx.insert(appointmentTypes).values(
-    DEFAULT_APPOINTMENT_TYPES.map((a) => ({ organizationId, code: a.code, name: a.name, defaultDurationMin: a.duration, color: a.color, isBookableOnline: ["CONSULT", "HYGIENE", "FOLLOWUP"].includes(a.code) })),
+    starterAppointmentTypes(specialties).map((a) => ({ organizationId, code: a.code, name: a.name, defaultDurationMin: a.duration, color: a.color, isBookableOnline: ["CONSULT", "HYGIENE", "FOLLOWUP"].includes(a.code) })),
   );
   if (providerId) await tx.insert(workingHours).values(defaultWorkingHours(organizationId, providerId, branchId));
 }
@@ -192,13 +216,28 @@ const DEFAULT_APPOINTMENT_TYPES = [
   { code: "FOLLOWUP", name: { fr: "Contrôle", en: "Follow-up", ar: "متابعة" }, duration: 15, color: "gray" },
   { code: "URGENT", name: { fr: "Urgence", en: "Emergency", ar: "استعجال" }, duration: 20, color: "orange" },
 ];
+const DENTAL_ONLY_TYPES = ["HYGIENE", "SURGERY", "PROSTH"];
 
-export async function seedStarterCatalog(tx: Tx, organizationId: string, userId: string, currency: string) {
+/** Dental clinics keep every type; medical-only clinics get consultation, care, follow-up and emergency. */
+export function starterAppointmentTypes(specialties: readonly PracticeSpecialty[]) {
+  return practisesDentistry(specialties) ? DEFAULT_APPOINTMENT_TYPES : DEFAULT_APPOINTMENT_TYPES.filter((a) => !DENTAL_ONLY_TYPES.includes(a.code));
+}
+
+export async function seedStarterCatalog(
+  tx: Tx,
+  organizationId: string,
+  userId: string,
+  currency: string,
+  specialties: readonly PracticeSpecialty[] = ["dentistry"],
+  /** Category codes the clinic already has (left untouched); new categories are placed after them. */
+  existingCategoryCodes: ReadonlySet<string> = new Set(),
+) {
   const factor = 10 ** currencyExponent(currency);
-  for (const [index, category] of STARTER_CATALOG.entries()) {
+  const categories = starterCatalogFor(specialties).filter((category) => !existingCategoryCodes.has(category.code));
+  for (const [index, category] of categories.entries()) {
     const [cat] = await tx
       .insert(serviceCategories)
-      .values({ organizationId, code: category.code, name: category.name, sortOrder: index })
+      .values({ organizationId, code: category.code, name: category.name, sortOrder: existingCategoryCodes.size + index })
       .returning({ id: serviceCategories.id });
     const created = await tx
       .insert(services)
@@ -216,7 +255,10 @@ export async function seedStarterCatalog(tx: Tx, organizationId: string, userId:
           isDemoPrice: true,
         })),
       )
+      // A code the clinic already uses for one of its own services is kept as it is.
+      .onConflictDoNothing({ target: [services.organizationId, services.code] })
       .returning({ id: services.id, priceMinor: services.priceMinor });
+    if (!created.length) continue;
     await tx.insert(servicePrices).values(
       created.map((c) => ({
         organizationId,
@@ -228,4 +270,23 @@ export async function seedStarterCatalog(tx: Tx, organizationId: string, userId:
       })),
     );
   }
+}
+
+/**
+ * When a clinic takes up more specialties: adds the roles, price list, note templates and appointment types they need
+ * and the clinic does not have yet. Never removes or changes anything the clinic already has (its own prices stay).
+ */
+export async function addSpecialtyDefaults(tx: Tx, organizationId: string, userId: string, specialties: readonly PracticeSpecialty[]) {
+  const [org] = await tx.select({ currency: organizations.defaultCurrency }).from(organizations).where(eq(organizations.id, organizationId));
+  if (!org) return;
+  await tx.insert(roles).values(roleTemplatesForSpecialties(specialties).map((key) => ({
+    organizationId, key, name: ROLE_TEMPLATES[key].name, permissions: ROLE_TEMPLATES[key].permissions, isSystem: true,
+  }))).onConflictDoNothing({ target: [roles.organizationId, roles.key] });
+  await tx.insert(noteTemplates).values(starterNoteTemplates(specialties).map((n) => ({ organizationId, ...n })))
+    .onConflictDoNothing({ target: [noteTemplates.organizationId, noteTemplates.name] });
+  await tx.insert(appointmentTypes).values(starterAppointmentTypes(specialties).map((a) => ({
+    organizationId, code: a.code, name: a.name, defaultDurationMin: a.duration, color: a.color, isBookableOnline: ["CONSULT", "HYGIENE", "FOLLOWUP"].includes(a.code),
+  }))).onConflictDoNothing({ target: [appointmentTypes.organizationId, appointmentTypes.code] });
+  const existing = await tx.select({ code: serviceCategories.code }).from(serviceCategories).where(eq(serviceCategories.organizationId, organizationId));
+  await seedStarterCatalog(tx, organizationId, userId, org.currency, specialties, new Set(existing.map((row) => row.code)));
 }

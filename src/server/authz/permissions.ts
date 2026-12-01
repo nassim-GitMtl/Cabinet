@@ -1,3 +1,4 @@
+import { practisesDentistry, practisesMedicine } from "@/lib/practice-specialties";
 /**
  * Permission keys and role templates.
  *
@@ -146,41 +147,49 @@ export type RoleTemplateKey =
   | "dentist"
   | "hygienist"
   | "assistant"
+  | "practitioner"
+  | "clinical_assistant"
   | "receptionist"
   | "accountant"
   | "inventory_operator"
   | "tech_admin";
 
+/** The treating practitioner of a clinic, whatever the specialty. */
+const TREATING_PRACTITIONER: Permission[] = [
+  ...CLINICAL,
+  "clinical.sign",
+  "patient.journey.manage",
+  "questionnaire.approve",
+  "treatment_plan.manage",
+  "treatment_plan.accept",
+  "treatment_plan.convert",
+  "shared_profile.request",
+  "shared_profile.read",
+  "appointment.manage",
+  "booking.approve",
+  "patient.followup",
+  "invoice.read",
+  "invoice.create",
+  "invoice.issue",
+  "payment.read",
+  "payment.receive",
+  "honorarium.read.own",
+  "report.operational",
+  "sterilization.release",
+];
+
 export const ROLE_TEMPLATES: Record<RoleTemplateKey, { name: string; permissions: Permission[] }> = {
   owner: { name: "Propriétaire / Gérant", permissions: ALL },
-  dentist: {
-    name: "Chirurgien-dentiste",
-    permissions: [
-      ...CLINICAL,
-      "clinical.sign",
-      "patient.journey.manage",
-      "questionnaire.approve",
-      "treatment_plan.manage",
-      "treatment_plan.accept",
-      "treatment_plan.convert",
-      "shared_profile.request",
-      "shared_profile.read",
-      "appointment.manage",
-      "booking.approve",
-      "patient.followup",
-      "invoice.read",
-      "invoice.create",
-      "invoice.issue",
-      "payment.read",
-      "payment.receive",
-      "honorarium.read.own",
-      "report.operational",
-      "sterilization.release",
-    ],
-  },
+  dentist: { name: "Chirurgien-dentiste", permissions: TREATING_PRACTITIONER },
   hygienist: { name: "Hygiéniste", permissions: [...CLINICAL, "clinical.sign", "patient.journey.manage", "questionnaire.approve", "treatment_plan.convert"] },
   assistant: {
     name: "Assistant(e) dentaire",
+    permissions: [...CLINICAL, "appointment.manage", "booking.approve", "patient.followup", "treatment_plan.convert", "sterilization.manage"],
+  },
+  // Medical specialties (docs/SPECIALTIES.md): same rights as a dentist, a neutral name for any physician or therapist.
+  practitioner: { name: "Praticien(ne)", permissions: TREATING_PRACTITIONER },
+  clinical_assistant: {
+    name: "Assistant(e) médical(e)",
     permissions: [...CLINICAL, "appointment.manage", "booking.approve", "patient.followup", "treatment_plan.convert", "sterilization.manage"],
   },
   receptionist: {
@@ -236,6 +245,20 @@ export const ROLE_TEMPLATES: Record<RoleTemplateKey, { name: string; permissions
     permissions: ["org.settings.manage", "org.staff.manage", "org.modules.manage", "audit.read"],
   },
 };
+
+const DENTAL_ROLES: RoleTemplateKey[] = ["dentist", "hygienist", "assistant"];
+const MEDICAL_ROLES: RoleTemplateKey[] = ["practitioner", "clinical_assistant"];
+
+/**
+ * Role templates created for a clinic: the shared ones plus those of its specialties (dental, medical or both).
+ * Keeps the template order so lists read the same in every clinic.
+ */
+export function roleTemplatesForSpecialties(specialties: readonly string[]): RoleTemplateKey[] {
+  const dental = practisesDentistry(specialties);
+  const medical = practisesMedicine(specialties);
+  return (Object.keys(ROLE_TEMPLATES) as RoleTemplateKey[]).filter((key) =>
+    DENTAL_ROLES.includes(key) ? dental : MEDICAL_ROLES.includes(key) ? medical : true);
+}
 
 export function hasPermission(granted: readonly string[], required: Permission): boolean {
   return granted.includes(required);

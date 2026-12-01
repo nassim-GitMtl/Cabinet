@@ -641,6 +641,7 @@
       "performed_procedure_entered_in_error": "وسم علاج كخطأ",
       "performed_procedure_reversed": "إلغاء علاج",
       "platform_modules_updated": "تغيير وحدات العيادة",
+      "platform_specialties_updated": "تغيير تخصصات العيادة",
       "questionnaire_approved": "اعتماد الاستبيان الطبي",
       "questionnaire_draft_created": "إنشاء مسودة استبيان",
       "questionnaire_tablet_session_created": "فتح استبيان على اللوحة",
@@ -983,6 +984,7 @@
     "trialLink": "عيادة جديدة؟ تجربة مجانية لمدة {days} يومًا"
   },
   "errors": {
+    "specialtyRequired": "اختر تخصصًا واحدًا على الأقل.",
     "crashTitle": "حدث خطأ",
     "crashBody": "تعذّر عرض هذه الصفحة. أعد المحاولة؛ وإن استمرت المشكلة، أرسل المرجع أدناه إلى الدعم.",
     "retry": "إعادة المحاولة",
@@ -1556,7 +1558,29 @@
     "receptionist": "موظف(ة) الاستقبال",
     "accountant": "محاسب",
     "inventory_operator": "المخزون / التعقيم",
-    "tech_admin": "مسؤول تقني"
+    "tech_admin": "مسؤول تقني",
+    "practitioner": "الممارس(ة)",
+    "clinical_assistant": "مساعد(ة) طبي(ة)"
+  },
+  "specialties": {
+    "label": "التخصصات الممارسة",
+    "hint": "اختر كل التخصصات الممارسة في العيادة.",
+    "names": {
+      "dentistry": "طب الأسنان",
+      "general_medicine": "الطب العام",
+      "pediatrics": "طب الأطفال",
+      "gynecology_obstetrics": "أمراض النساء والتوليد",
+      "cardiology": "أمراض القلب",
+      "dermatology": "الأمراض الجلدية",
+      "ophthalmology": "طب العيون",
+      "otolaryngology": "أنف وأذن وحنجرة",
+      "endocrinology": "الغدد الصماء والسكري",
+      "physiotherapy": "العلاج الطبيعي",
+      "psychiatry": "الطب النفسي وعلم النفس",
+      "radiology": "الأشعة والتصوير الطبي",
+      "laboratory": "مخبر التحاليل الطبية",
+      "other": "تخصص آخر"
+    }
   },
   "billing": {
     "title": "الفواتير",
@@ -3400,6 +3424,11 @@
       "failed": "تعذر تغيير أتمتة التجارب"
     },
     "manageModules": "إدارة الوحدات",
+    "manageSpecialties": "التخصصات",
+    "specialtiesTitle": "تخصصات {clinic}",
+    "specialtiesHint": "التخصص المضاف يأتي بأدواره وخدماته وأنواع مواعيده. إزالة تخصص تخفي أدواته دون حذف أي شيء.",
+    "saveSpecialties": "حفظ التخصصات",
+    "specialtiesUpdated": "تم تغيير تخصصات العيادة",
     "manageClinic": "الوحدات · {clinic}",
     "enforcementHint": "تصبح الشاشات والإجراءات الخادمة المرتبطة غير متاحة فور الحفظ.",
     "saveModules": "حفظ الوحدات",
@@ -3628,7 +3657,7 @@
       "patient_engagement": { "name": "علاقة المريض", "hint": "المتابعات والمشاركة بين العيادات بموافقة." },
       "laboratory": { "name": "المخبر", "hint": "متابعة أعمال المخبر." }
     },
-    "errors": { "emailTaken": "هذا العنوان مرتبط بحساب موجود. استعمل عنوانًا آخر لهذا المالك الجديد.", "clinicUnavailable": "هذه العيادة لم تعد متاحة.", "invalidTrialDays": "اختر مدة تجربة بين 1 و120 يومًا.", "requestUnavailable": "طلب التجربة هذا لم يعد موجودًا.", "alreadyRewarded": "سبقت مكافأة العيادة الموصية عن هذه العيادة.", "referralUnavailable": "لم تأتِ هذه العيادة عبر رابط توصية.", "extensionUnavailable": "تمت معالجة طلب التمديد هذا أو لم يعد متاحًا.", "invalidSubscriptionPeriod": "فترة الاشتراك غير صالحة.", "invalidPayment": "الدفعة غير صالحة.", "reasonRequired": "السبب إلزامي.", "accessUnavailable": "حالة الوصول هذه غير متاحة.", "invalidPlan": "إصدار الباقة غير صالح.", "planCodeTaken": "رمز الباقة الداخلي مستخدم من قبل.", "planUnavailable": "هذه الباقة لم تعد متاحة.", "invalidLimits": "حد واحد أو أكثر غير صالح." }
+    "errors": { "specialtyRequired": "اختر تخصصًا واحدًا على الأقل.", "emailTaken": "هذا العنوان مرتبط بحساب موجود. استعمل عنوانًا آخر لهذا المالك الجديد.", "clinicUnavailable": "هذه العيادة لم تعد متاحة.", "invalidTrialDays": "اختر مدة تجربة بين 1 و120 يومًا.", "requestUnavailable": "طلب التجربة هذا لم يعد موجودًا.", "alreadyRewarded": "سبقت مكافأة العيادة الموصية عن هذه العيادة.", "referralUnavailable": "لم تأتِ هذه العيادة عبر رابط توصية.", "extensionUnavailable": "تمت معالجة طلب التمديد هذا أو لم يعد متاحًا.", "invalidSubscriptionPeriod": "فترة الاشتراك غير صالحة.", "invalidPayment": "الدفعة غير صالحة.", "reasonRequired": "السبب إلزامي.", "accessUnavailable": "حالة الوصول هذه غير متاحة.", "invalidPlan": "إصدار الباقة غير صالح.", "planCodeTaken": "رمز الباقة الداخلي مستخدم من قبل.", "planUnavailable": "هذه الباقة لم تعد متاحة.", "invalidLimits": "حد واحد أو أكثر غير صالح." }
   },
   "visitCockpit": {
     "title": "جلسة العلاج",
@@ -3768,8 +3797,8 @@
     "detailsTitle": "عرّفنا بعيادتك",
     "detailsHint": "تساعدنا هذه المعلومات على إعداد مساحة عمل مناسبة لفريقك.",
     "points": {
-      "agenda": "الأجندة والكراسي وحجز المواعيد عبر الإنترنت",
-      "patients": "ملف المريض ومخطط الأسنان وخطط العلاج",
+      "agenda": "الأجندة وغرف العلاج وحجز المواعيد عبر الإنترنت",
+      "patients": "ملف المريض والملاحظات السريرية وخطط العلاج",
       "billing": "فواتير بالدينار وصندوق اليوم وأتعاب الأطباء",
       "languages": "بالعربية والفرنسية والإنجليزية",
       "data": "بياناتك ملكك: يمكنك تصديرها في أي وقت"
@@ -3790,7 +3819,7 @@
       "colleague": "زميل",
       "facebook": "فيسبوك",
       "instagram": "إنستغرام",
-      "supplier": "مورّد أو مندوب مستلزمات الأسنان",
+      "supplier": "مورّد أو مندوب مستلزمات طبية",
       "event": "مؤتمر أو معرض أو جمعية",
       "search": "بحث على الإنترنت",
       "visit": "زيارة من فريقنا",

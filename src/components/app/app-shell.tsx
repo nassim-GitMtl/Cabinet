@@ -76,6 +76,8 @@ type Props = {
   /** Sites of a multi-site clinic and the one the person works at (switcher hidden for a single site). */
   sites: Array<{ id: string; name: string }>;
   siteId: string | null;
+  /** The FDI tooth number guide is a dental tool: shown only to clinics that practise dentistry. */
+  dental: boolean;
   children: ReactNode;
 };
 
@@ -109,7 +111,7 @@ function NavigationCountBadge({
   );
 }
 
-export function AppShell({ clinicName, userName, roleName, nav, canCreatePatient, hasMultipleClinics, isPlatformOperator, initialNotifications, sites, siteId, children }: Props) {
+export function AppShell({ clinicName, userName, roleName, nav, canCreatePatient, hasMultipleClinics, isPlatformOperator, initialNotifications, sites, siteId, dental, children }: Props) {
   const t = useTranslations("nav");
   const nt = useTranslations("notifications");
   const pathname = usePathname();
@@ -209,7 +211,7 @@ export function AppShell({ clinicName, userName, roleName, nav, canCreatePatient
             );
           })}
         </nav>
-        <div className="mx-3 mb-2"><ToothNumberGuide /></div>
+        {dental ? <div className="mx-3 mb-2"><ToothNumberGuide /></div> : null}
         <div className="space-y-3 border-t border-sidebar-border p-4">
           <div className="flex items-center gap-3 px-1 py-1.5">
             <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-sm font-medium text-accent-foreground" aria-hidden>
@@ -244,7 +246,7 @@ export function AppShell({ clinicName, userName, roleName, nav, canCreatePatient
           <div className="flex items-center gap-1">
             {isPlatformOperator ? <ButtonLink href="/platform" variant="ghost" size="icon" aria-label={t("platform")}><CrownIcon aria-hidden /></ButtonLink> : null}
             <NotificationCenter notifications={notifications} />
-            <ToothNumberGuide compact />
+            {dental ? <ToothNumberGuide compact /> : null}
             <LanguageSwitcher compact />
             <form action={logoutAction}>
               <Button type="submit" variant="ghost" size="icon" aria-label={t("logout")}>

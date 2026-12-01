@@ -36,6 +36,7 @@ import { formatDateOnly, formatDateTime, todayInZone } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { can, requireClinicContext } from "@/server/auth/context";
 import type { LocalizedText } from "@/server/db/schema/_shared";
+import { practisesDentistry } from "@/lib/practice-specialties";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("visitCockpit"))("title") };
@@ -100,6 +101,7 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
 
   const today = todayInZone(ctx.organization.timezone);
   const writable = can(ctx, "clinical.write");
+  const dental = practisesDentistry(ctx.organization.practiceSpecialties);
   const [data, noteTemplates, agenda] = await Promise.all([
     getVisitCockpit(ctx, id, today),
     writable ? listNoteTemplates(ctx) : Promise.resolve([]),
@@ -224,7 +226,7 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
             ) : <p className="text-sm text-muted-foreground">{t("visitCockpit.plan.empty")}</p>}
           </Section>
 
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className={dental ? "grid gap-5 lg:grid-cols-2" : "grid gap-5"}>
             <Section
               id="visit-care"
               icon={<ActivityIcon className="size-4" aria-hidden />}
@@ -244,7 +246,7 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
               ) : <p className="text-sm text-muted-foreground">{t("visitCockpit.care.empty")}</p>}
             </Section>
 
-            <Section
+            {dental ? <Section
               id="visit-chart"
               icon={<SparklesIcon className="size-4" aria-hidden />}
               title={t("visitCockpit.chart.title")}
@@ -261,7 +263,7 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
                   ))}
                 </ul>
               ) : <p className="text-sm text-muted-foreground">{t("visitCockpit.chart.empty")}</p>}
-            </Section>
+            </Section> : null}
           </div>
 
           <div id="visit-note">

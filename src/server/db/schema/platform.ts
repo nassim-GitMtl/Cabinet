@@ -19,6 +19,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { createdAt, id, organizationId, updatedAt } from "./_shared";
 import type { SubscriptionLimits } from "@/lib/subscription-limits";
+import type { PracticeSpecialty } from "@/lib/practice-specialties";
 
 // ---------------------------------------------------------------------------
 // Platform level (not tenant-scoped). Contains no clinical data.
@@ -245,6 +246,8 @@ export const organizations = pgTable("organizations", {
   id: id(),
   name: text("name").notNull(),
   kind: organizationKind("kind").notNull().default("solo"),
+  /** Specialties practised (one or more, docs/SPECIALTIES.md); decide default roles, price list and dental-only tools. */
+  practiceSpecialties: text("practice_specialties").array().$type<PracticeSpecialty[]>().notNull().default(sql`'{dentistry}'::text[]`),
   status: organizationStatus("status").notNull().default("onboarding"),
   /** Unverified organizations may not request access to shared patient profiles. */
   verificationStatus: verificationStatus("verification_status")
@@ -280,7 +283,9 @@ export const organizations = pgTable("organizations", {
   dataHome: text("data_home").$type<"cloud" | "clinic">().notNull().default("cloud"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
-});
+}, (t) => [
+  check("organizations_practice_specialties_ck", sql`cardinality(${t.practiceSpecialties}) between 1 and 14 and ${t.practiceSpecialties} <@ ARRAY['dentistry','general_medicine','pediatrics','gynecology_obstetrics','cardiology','dermatology','ophthalmology','otolaryngology','endocrinology','physiotherapy','psychiatry','radiology','laboratory','other']::text[]`),
+]);
 
 /** Append-only history of plan assignment and exact effective modules/limits. */
 export const subscriptionPlanAssignments = pgTable(
@@ -635,6 +640,7 @@ export const trialRequests = pgTable(
     email: text("email").notNull(),
     city: text("city"),
     practitioners: integer("practitioners"),
+    practiceSpecialties: text("practice_specialties").array().$type<PracticeSpecialty[]>().notNull().default(sql`'{dentistry}'::text[]`),
     message: text("message"),
     locale: text("locale").notNull().default("fr"),
     status: text("status").notNull().default("new"),
@@ -653,6 +659,7 @@ export const trialRequests = pgTable(
     index("trial_requests_created_idx").on(t.createdAt),
     check("trial_requests_status_valid", sql`${t.status} in ('new', 'contacted', 'converted', 'declined')`),
     check("trial_requests_locale_valid", sql`${t.locale} in ('fr', 'en', 'ar')`),
+    check("trial_requests_practice_specialties_ck", sql`cardinality(${t.practiceSpecialties}) between 1 and 14 and ${t.practiceSpecialties} <@ ARRAY['dentistry','general_medicine','pediatrics','gynecology_obstetrics','cardiology','dermatology','ophthalmology','otolaryngology','endocrinology','physiotherapy','psychiatry','radiology','laboratory','other']::text[]`),
     check(
       "trial_requests_text_valid",
       sql`length(trim(${t.clinicName})) between 2 and 160 and length(trim(${t.contactName})) between 2 and 120

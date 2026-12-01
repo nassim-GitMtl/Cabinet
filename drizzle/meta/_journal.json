@@ -498,6 +498,13 @@
       "when": 1796123026553,
       "tag": "0070_subscription_plan_catalog",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1796155636089,
+      "tag": "0071_practice_specialties",
+      "breakpoints": true
     }
   ]
 }

@@ -24,7 +24,7 @@ const DAY = 86_400_000;
 const randomIp = () => `198.51.${Math.floor(Math.random() * 250) + 1}.${Math.floor(Math.random() * 250) + 1}`;
 const request = (over: Partial<TrialRequestInput> = {}): TrialRequestInput => ({
   clinicName: "Cabinet Essai Hydra", contactName: "Dr Amel Essai", phone: "0550 12 34 56", email: `essai-${randomUUID()}@example.test`,
-  city: "Alger", practitioners: 2, message: "Démonstration le matin", locale: "fr", source: "facebook", sourceDetail: null, referralCode: null, ...over,
+  city: "Alger", practitioners: 2, message: "Démonstration le matin", locale: "fr", source: "facebook", sourceDetail: null, referralCode: null, practiceSpecialties: ["dentistry"], ...over,
 });
 const patientInput = (firstName: string, phone: string | null) => ({
   firstName, lastName: "Essai", firstNameAr: null, lastNameAr: null, sex: undefined, birthDate: null,
@@ -98,7 +98,7 @@ describe("free trials", () => {
     // Every module the console offers can be given, including the ones added after the console (regression: 0045's list).
     const created = await provisionPlatformClinic(ctx, {
       clinicName: "Cabinet Essai Hydra", kind: "solo", ownerFullName: "Dr Amel Essai", email: `owner-${randomUUID()}@example.test`,
-      ownerIsDentist: true, locale: "fr", modules: [...BILLABLE_MODULES], trialDays: 30, requestId,
+      ownerIsDentist: true, locale: "fr", practiceSpecialties: ["dentistry"], modules: [...BILLABLE_MODULES], trialDays: 30, requestId,
     }, now);
     let clinic = (await listPlatformClinics(ctx)).find((c) => c.id === created.organizationId)!;
     expect(clinic.enabledModules).toEqual(["core", ...BILLABLE_MODULES]);
@@ -134,7 +134,7 @@ describe("free trials", () => {
     // Without a trial length the clinic is paid from the start.
     const paid = await provisionPlatformClinic(ctx, {
       clinicName: "Cabinet Payant", kind: "solo", ownerFullName: "Owner", email: `paid-${randomUUID()}@example.test`,
-      ownerIsDentist: true, locale: "fr", modules: ["billing"], trialDays: null,
+      ownerIsDentist: true, locale: "fr", practiceSpecialties: ["dentistry"], modules: ["billing"], trialDays: null,
     });
     expect((await listPlatformClinics(ctx)).find((c) => c.id === paid.organizationId)!.trialEndsAt).toBeNull();
     await setPlatformClinicModules(ctx, paid.organizationId, ["whatsapp_reminders", "multi_site"]);

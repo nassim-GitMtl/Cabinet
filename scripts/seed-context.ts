@@ -5,6 +5,7 @@ import { withDbContext } from "@/server/db/tenant";
 import { NO_TRIAL } from "@/lib/trial";
 import { subscriptionState } from "@/lib/subscription";
 import { normalizeSubscriptionLimits } from "@/lib/subscription-limits";
+import { normalizePracticeSpecialties } from "@/lib/practice-specialties";
 
 /** Builds a staff context for scripts (no HTTP session). */
 export async function contextFromIds(userId: string, organizationId: string): Promise<ClinicContext> {
@@ -45,6 +46,7 @@ export async function contextFromIds(userId: string, organizationId: string): Pr
         countryCode: row.o.countryCode,
         verificationStatus: row.o.verificationStatus,
         enabledModules: row.o.enabledModules,
+        practiceSpecialties: normalizePracticeSpecialties(row.o.practiceSpecialties),
         settings: row.o.settings,
         subscriptionStartsOn: row.o.subscriptionStartsOn,
         subscriptionPaidUntil: row.o.subscriptionPaidUntil,

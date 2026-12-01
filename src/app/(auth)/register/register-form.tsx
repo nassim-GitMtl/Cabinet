@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { FormError, SelectField, SubmitButton, TextField } from "@/components/form";
+import { SpecialtyPicker } from "@/components/app/specialty-picker";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { registerAction } from "@/features/auth/actions";
@@ -12,6 +13,7 @@ const KINDS = ["solo", "group", "specialist", "pediatric", "multi_branch"] as co
 
 export function RegisterForm() {
   const t = useTranslations("auth");
+  const tSpecialties = useTranslations("specialties");
   const [state, action] = useActionState(registerAction, initialActionState);
   const v = state.values ?? {};
   return (
@@ -25,6 +27,7 @@ export function RegisterForm() {
         options={KINDS.map((k) => ({ value: k, label: t(`kinds.${k}`) }))}
         error={state.fieldErrors?.kind}
       />
+      <SpecialtyPicker defaultValue={v.practiceSpecialties ?? ["dentistry"]} hint={tSpecialties("hint")} error={state.fieldErrors?.practiceSpecialties} />
       <TextField label={t("fullName")} name="ownerFullName" required autoComplete="name" defaultValue={v.ownerFullName} error={state.fieldErrors?.ownerFullName} />
       <TextField label={t("email")} name="email" type="email" inputMode="email" autoComplete="email" required defaultValue={v.email} error={state.fieldErrors?.email} />
       <TextField

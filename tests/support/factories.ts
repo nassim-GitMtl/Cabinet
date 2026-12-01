@@ -52,6 +52,7 @@ export function contextFor(
       countryCode: "DZ",
       verificationStatus: "unverified",
       enabledModules: [...PRODUCT_MODULES],
+      practiceSpecialties: ["dentistry"],
       settings: {},
       subscriptionStartsOn: null,
       subscriptionPaidUntil: null,

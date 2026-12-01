@@ -641,6 +641,7 @@
       "performed_procedure_entered_in_error": "Acte marqué erroné",
       "performed_procedure_reversed": "Acte annulé",
       "platform_modules_updated": "Modules du cabinet modifiés",
+      "platform_specialties_updated": "Spécialités du cabinet modifiées",
       "questionnaire_approved": "Questionnaire médical approuvé",
       "questionnaire_draft_created": "Brouillon de questionnaire créé",
       "questionnaire_tablet_session_created": "Questionnaire ouvert sur tablette",
@@ -983,6 +984,7 @@
     "trialLink": "Nouveau cabinet ? Essai gratuit de {days} jours"
   },
   "errors": {
+    "specialtyRequired": "Choisissez au moins une spécialité.",
     "crashTitle": "Une erreur est survenue",
     "crashBody": "Cette page n'a pas pu s'afficher. Réessayez ; si le problème continue, communiquez la référence ci-dessous au support.",
     "retry": "Réessayer",
@@ -1556,7 +1558,29 @@
     "receptionist": "Réceptionniste",
     "accountant": "Comptable",
     "inventory_operator": "Stock / Stérilisation",
-    "tech_admin": "Administrateur technique"
+    "tech_admin": "Administrateur technique",
+    "practitioner": "Praticien(ne)",
+    "clinical_assistant": "Assistant(e) médical(e)"
+  },
+  "specialties": {
+    "label": "Spécialités pratiquées",
+    "hint": "Cochez toutes celles exercées dans le cabinet.",
+    "names": {
+      "dentistry": "Chirurgie dentaire",
+      "general_medicine": "Médecine générale",
+      "pediatrics": "Pédiatrie",
+      "gynecology_obstetrics": "Gynécologie-obstétrique",
+      "cardiology": "Cardiologie",
+      "dermatology": "Dermatologie",
+      "ophthalmology": "Ophtalmologie",
+      "otolaryngology": "ORL",
+      "endocrinology": "Endocrinologie-diabétologie",
+      "physiotherapy": "Kinésithérapie",
+      "psychiatry": "Psychiatrie et psychologie",
+      "radiology": "Radiologie et imagerie",
+      "laboratory": "Laboratoire d’analyses",
+      "other": "Autre spécialité"
+    }
   },
   "billing": {
     "title": "Factures",
@@ -3407,6 +3431,11 @@
       "failed": "Impossible de modifier l'automatisation"
     },
     "manageModules": "Gérer les modules",
+    "manageSpecialties": "Spécialités",
+    "specialtiesTitle": "Spécialités de {clinic}",
+    "specialtiesHint": "Une spécialité ajoutée apporte ses rôles, ses actes et ses types de rendez-vous. En retirer une masque ses outils, sans rien supprimer.",
+    "saveSpecialties": "Enregistrer les spécialités",
+    "specialtiesUpdated": "Spécialités du cabinet modifiées",
     "manageClinic": "Modules · {clinic}",
     "enforcementHint": "Les écrans et les actions serveur correspondants deviennent indisponibles dès l'enregistrement.",
     "saveModules": "Enregistrer les modules",
@@ -3635,7 +3664,7 @@
       "patient_engagement": { "name": "Relation patient", "hint": "Relances et partage inter-cabinets consenti." },
       "laboratory": { "name": "Laboratoire", "hint": "Suivi des travaux de laboratoire." }
     },
-    "errors": { "emailTaken": "Cette adresse appartient déjà à un compte. Utilisez une autre adresse pour ce nouveau propriétaire.", "clinicUnavailable": "Ce cabinet n'est plus disponible.", "invalidTrialDays": "Choisissez une durée d'essai entre 1 et 120 jours.", "requestUnavailable": "Cette demande d'essai n'existe plus.", "alreadyRewarded": "Le parrain a déjà été récompensé pour ce cabinet.", "referralUnavailable": "Ce cabinet n'est pas venu par un lien de recommandation.", "extensionUnavailable": "Cette demande de prolongation a déjà été traitée ou n'est plus disponible.", "invalidSubscriptionPeriod": "La période d’abonnement est invalide.", "invalidPayment": "Le règlement est invalide.", "reasonRequired": "Un motif est obligatoire.", "accessUnavailable": "Cet état d’accès n’est pas disponible.", "invalidPlan": "La version du forfait est invalide.", "planCodeTaken": "Ce code interne de forfait est déjà utilisé.", "planUnavailable": "Ce forfait n’est plus disponible.", "invalidLimits": "Une ou plusieurs limites sont invalides." }
+    "errors": { "specialtyRequired": "Choisissez au moins une spécialité.", "emailTaken": "Cette adresse appartient déjà à un compte. Utilisez une autre adresse pour ce nouveau propriétaire.", "clinicUnavailable": "Ce cabinet n'est plus disponible.", "invalidTrialDays": "Choisissez une durée d'essai entre 1 et 120 jours.", "requestUnavailable": "Cette demande d'essai n'existe plus.", "alreadyRewarded": "Le parrain a déjà été récompensé pour ce cabinet.", "referralUnavailable": "Ce cabinet n'est pas venu par un lien de recommandation.", "extensionUnavailable": "Cette demande de prolongation a déjà été traitée ou n'est plus disponible.", "invalidSubscriptionPeriod": "La période d’abonnement est invalide.", "invalidPayment": "Le règlement est invalide.", "reasonRequired": "Un motif est obligatoire.", "accessUnavailable": "Cet état d’accès n’est pas disponible.", "invalidPlan": "La version du forfait est invalide.", "planCodeTaken": "Ce code interne de forfait est déjà utilisé.", "planUnavailable": "Ce forfait n’est plus disponible.", "invalidLimits": "Une ou plusieurs limites sont invalides." }
   },
   "visitCockpit": {
     "title": "Séance clinique",
@@ -3775,8 +3804,8 @@
     "detailsTitle": "Parlez-nous de votre cabinet",
     "detailsHint": "Ces informations nous permettent de préparer un espace adapté à votre équipe.",
     "points": {
-      "agenda": "Agenda, fauteuils et prise de rendez-vous en ligne",
-      "patients": "Dossier patient, schéma dentaire et plans de traitement",
+      "agenda": "Agenda, salles de soins et prise de rendez-vous en ligne",
+      "patients": "Dossier patient, notes cliniques et plans de traitement",
       "billing": "Factures en DA, caisse du jour et honoraires des praticiens",
       "languages": "En français, en arabe et en anglais",
       "data": "Vos données restent les vôtres : export à tout moment"
@@ -3797,7 +3826,7 @@
       "colleague": "Un confrère",
       "facebook": "Facebook",
       "instagram": "Instagram",
-      "supplier": "Un fournisseur ou délégué dentaire",
+      "supplier": "Un fournisseur ou délégué médical",
       "event": "Congrès, salon ou association",
       "search": "Recherche sur Internet",
       "visit": "Visite de notre équipe",
