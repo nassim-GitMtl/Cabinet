@@ -121,7 +121,8 @@ export async function getVisitCockpit(ctx: ClinicContext, patientId: string, ser
           .orderBy(desc(treatmentPlans.updatedAt), asc(treatmentPlanItems.sortOrder))
       : [];
 
-    const findingRows = await tx
+    // The tooth chart belongs to the dentistry module: read only for clinics that practise it (permissions follow).
+    const findingRows = can(ctx, "dentistry.read") ? await tx
       .select({
         id: odontogramFindings.id,
         toothNumber: odontogramFindings.toothNumber,
@@ -132,7 +133,7 @@ export async function getVisitCockpit(ctx: ClinicContext, patientId: string, ser
       })
       .from(odontogramFindings)
       .where(eq(odontogramFindings.patientId, patientId))
-      .orderBy(desc(odontogramFindings.createdAt));
+      .orderBy(desc(odontogramFindings.createdAt)) : [];
     const supersededFindingIds = new Set(findingRows.flatMap((row) => (row.supersedesId ? [row.supersedesId] : [])));
     const currentFindings = findingRows.filter((row) => !supersededFindingIds.has(row.id) && row.status === "active");
 

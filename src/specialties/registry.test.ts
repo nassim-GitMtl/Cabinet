@@ -1,0 +1,40 @@
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+import { describe, expect, it } from "vitest";
+import { PERMISSIONS } from "@/server/authz/permissions";
+import { SPECIALTY_MANIFESTS, permissionsForSpecialties } from "./registry";
+
+function sourceFiles(dir: string): string[] {
+  return readdirSync(dir).flatMap((entry) => {
+    const path = join(dir, entry);
+    return statSync(path).isDirectory() ? sourceFiles(path) : /\.(ts|tsx)$/.test(path) ? [path] : [];
+  });
+}
+
+describe("specialty registry", () => {
+  it("registers unique, valid permission sets and filters permissions by clinic specialty", () => {
+    expect(new Set(SPECIALTY_MANIFESTS.map((manifest) => manifest.key)).size).toBe(SPECIALTY_MANIFESTS.length);
+    for (const manifest of SPECIALTY_MANIFESTS) {
+      expect(Object.values(manifest.permissions)).toHaveLength(4);
+      for (const permission of Object.values(manifest.permissions)) {
+        expect(PERMISSIONS).toContain(permission);
+        expect(permission.startsWith(`${manifest.key}.`)).toBe(true);
+      }
+    }
+    expect(permissionsForSpecialties(PERMISSIONS, ["general_medicine"])).not.toContain("dentistry.read");
+    expect(permissionsForSpecialties(PERMISSIONS, ["dentistry"])).toContain("dentistry.read");
+  });
+
+  it("keeps specialty implementations independent from one another", () => {
+    const root = join(process.cwd(), "src", "specialties");
+    for (const manifest of SPECIALTY_MANIFESTS) {
+      const dir = join(root, manifest.key === "dentistry" ? "dental" : manifest.key);
+      for (const file of sourceFiles(dir)) {
+        const source = readFileSync(file, "utf8");
+        for (const other of SPECIALTY_MANIFESTS.filter((candidate) => candidate.key !== manifest.key)) {
+          expect(source, `${relative(root, file)} imports ${other.key}`).not.toContain(`@/specialties/${other.key}/`);
+        }
+      }
+    }
+  });
+});

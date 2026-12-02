@@ -2,6 +2,8 @@ import { z } from "zod";
 import { parseDateOnly } from "@/lib/dates";
 import { isFdiTooth, SURFACES } from "@/features/procedures/schemas";
 
+/** Input contracts owned by the dentistry module. */
+
 export const FINDING_KINDS = [
   "caries", "existing_filling", "crown", "bridge", "missing", "implant",
   "root_canal", "fracture", "mobility", "other",

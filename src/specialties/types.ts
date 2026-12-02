@@ -1,0 +1,26 @@
+import type { PracticeSpecialty } from "@/lib/practice-specialties";
+import type { Permission } from "@/server/authz/permissions";
+import type { ProductModule } from "@/server/authz/modules";
+
+export type SpecialtyPermissionSet = Readonly<{
+  read: Permission;
+  record: Permission;
+  sign: Permission;
+  manage: Permission;
+}>;
+
+/**
+ * Stable contribution contract between a specialty and the shared clinic core.
+ * The registry is metadata only: it never imports a specialty's server or UI implementation.
+ */
+export type SpecialtyManifest = Readonly<{
+  key: PracticeSpecialty;
+  billableModuleKey: ProductModule;
+  translationNamespace: `specialtyModules.${string}`;
+  icon: "tooth" | "stethoscope";
+  permissions: SpecialtyPermissionSet;
+  navigation: readonly Readonly<{ key: string; href: string; permission: Permission }>[];
+  patientExtensions: readonly Readonly<{ key: string; tab: "clinical" | "health" | "documents"; permission: Permission }>[];
+  sharedAlertKinds: readonly ("allergy" | "medication" | "medical" | "other")[];
+  resources: Readonly<{ kind: "chair" | "consultation_room"; translationKey: string }>;
+}>;

@@ -15,6 +15,7 @@ import { normalizeSubscriptionLimits, type SubscriptionLimits } from "@/lib/subs
 import { moduleEnabled, sessionPermissions, type ProductModule } from "../authz/modules";
 import { nodeRole } from "../sync/node";
 import { readSession, type SessionRecord } from "./session";
+import { permissionsForSpecialties } from "@/specialties/registry";
 
 export type ClinicContext = {
   sessionId: string;
@@ -151,10 +152,11 @@ export const getClinicContext = cache(async (): Promise<ClinicContext | null> =>
   });
   if (subscription.revoked) return null;
   const trial = subscription.trial;
-  const permissions = sessionPermissions({
+  // A specialty's permissions apply only while the clinic practises it (docs/SPECIALTIES.md).
+  const permissions = permissionsForSpecialties(sessionPermissions({
     roleKey: row.roleKey, rolePermissions: row.permissions, enabledModules: row.org.enabledModules,
     readOnlyCopy, trialExpired: subscription.readOnly,
-  });
+  }) as Permission[], normalizePracticeSpecialties(row.org.practiceSpecialties));
   return {
     sessionId: session.sessionId,
     userId: session.userId,

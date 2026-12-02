@@ -1,10 +1,11 @@
 import { sql } from "drizzle-orm";
 import { AnyPgColumn, check, date, index, pgEnum, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
-import { createdAt, id, organizationId } from "./_shared";
-import { performedProcedures } from "./clinical";
-import { patients } from "./patients";
-import { memberships, organizations, users } from "./platform";
-import { treatmentPlanItems } from "./treatment";
+// Relative imports: drizzle-kit loads the schema without the "@/" alias.
+import { createdAt, id, organizationId } from "../../server/db/schema/_shared";
+import { performedProcedures } from "../../server/db/schema/clinical";
+import { patients } from "../../server/db/schema/patients";
+import { memberships, organizations, users } from "../../server/db/schema/platform";
+import { treatmentPlanItems } from "../../server/db/schema/treatment";
 
 export const odontogramFindingKind = pgEnum("odontogram_finding_kind", [
   "caries", "existing_filling", "crown", "bridge", "missing", "implant",

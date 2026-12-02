@@ -4,7 +4,20 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-01 by Codex (session 89 — specialty platform review and commercial entry-point polish).
+Last updated: 2026-12-01 by Claude (session 90 — specialty platform: dentistry becomes the first module).
+
+Session 90 (Claude): finished Codex's interrupted start of the **module system** (Codex had moved the tooth chart into
+`src/specialties/dental/`, added the registry, manifest and `dentistry.*` keys, then stopped at its usage limit with the
+tree not compiling). Done: the dentistry module stays in the `core` commercial module (Codex had put it under
+`advanced_clinical`, which would have removed the tooth chart from clinics without that module); migration 0072 gives every
+existing role the `dentistry.read|record|sign` keys matching its `clinical.read|write|sign` rights (owners and dentists
+also `dentistry.manage`; built-in medical roles none), checked on the local database (0 roles left without their
+grant); a specialty's keys are dropped from the session and the custom-role editor when the clinic does not practise it,
+and saving a role keeps the hidden ones; the visit screen reads tooth-chart findings only with `dentistry.read`; the
+tooth-chart strings moved to the module's own FR/EN/AR files (`specialtyModules.dentistry`), merged at load with a parity
+test; imports fixed (schema re-export with relative paths: drizzle snapshot identical). Verification: 324/324 tests
+(+5: module refusal for a clinic without dentistry and for roles without the keys, custom roles per specialty, module
+message parity, Codex's registry/independence tests), typecheck, lint, build; browser check in the notes below.
 
 Session 89 (Codex): reconciled and independently reviewed Claude's uncommitted specialty-platform slice rather than
 overwriting the concurrent work. Removed a temporary production-launch entry containing local development secrets from
@@ -1199,11 +1212,13 @@ Distinctive product pillars to preserve in future work:
 
 1. [x] **Clinic specialties** (session 88, migration 0071): one or more per clinic, roles/price list/defaults per
    specialty, chosen at sign-up, trial form and console, operator change, dental tools hidden without dentistry.
-2. [ ] **Module system**: registry and manifest (`src/specialties/<key>/manifest.ts`), boundaries check (specialties never
-   import each other), per-module permission keys, translations, patient extensions and shared alerts; move dentistry to
-   `src/specialties/dental/` with zero behaviour change. Include: server-side refusal of odontogram actions for clinics
-   without dentistry (today only the screens hide them), and resource naming per specialty ("Fauteuil" vs consultation
-   room: about 24 FR strings say "Fauteuil").
+2. [ ] **Module system.** Existing (sessions 89–90, migration 0072): registry and manifest, independence test, per-module
+   permission keys with server-side refusal (`requireSpecialtyPermission`), keys filtered by specialty in the session and
+   the role editor, module translations merged at load, dentistry moved to `src/specialties/dental/` with no behaviour
+   change. Remaining: the core reads module contributions through the registry (patient-file panel, visit-screen section,
+   FDI guide, navigation) instead of importing dental components directly; patient extensions and shared alerts from the
+   manifest; resource naming per specialty ("Fauteuil" vs consultation room: about 24 FR strings say "Fauteuil"); the
+   practice type list at sign-up still offers dental-only kinds ("Pédodontie").
 3. [ ] **Staff specialties** and navigation by specialty.
 4. [ ] **Encounter engine + vitals + problem list/diagnoses** (ICD-10 once the user provides the source).
 5. [ ] **Prescriptions** (medicine list source from the user first).

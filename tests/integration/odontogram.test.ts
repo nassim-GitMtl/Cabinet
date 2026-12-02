@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { getServicePickerData } from "@/features/catalog/server";
-import { createOdontogramFinding, changeOdontogramFindingStatus, getOdontogram } from "@/features/odontogram/server";
+import { createOdontogramFinding, changeOdontogramFindingStatus, getOdontogram } from "@/specialties/dental/server/odontogram";
 import { createPatient } from "@/features/patients/server";
 import { getProcedureEntrySupport, recordPerformedProcedure } from "@/features/procedures/server";
 import { createTreatmentPlan, getTreatmentPlan } from "@/features/treatment-plans/server";
@@ -93,5 +93,26 @@ describe("append-only odontogram", () => {
         observedOn: f.today, providerId: f.support.providers[0]!.id, createdByUserId: other.ctx.userId,
       })), /row-level security/);
     await expect(getOdontogram(contextFor(f.ctx, "accountant"), f.patientId)).rejects.toBeInstanceOf(ForbiddenError);
+  });
+
+  it("belongs to the dentistry module: refused to clinics that do not practise it and to roles without its keys", async () => {
+    const f = await setup("Cabinet Odontogramme Module");
+    const input = {
+      toothNumber: "11", kind: "caries" as const, surfaces: [], note: null, observedOn: f.today,
+      providerId: f.support.providers[0]!.id, treatmentPlanItemId: null, performedProcedureId: null,
+    };
+    // A clinic that stopped practising dentistry keeps its data, but the module's services refuse to run.
+    const medical = { ...f.ctx, organization: { ...f.ctx.organization, practiceSpecialties: ["general_medicine" as const] } };
+    await expect(getOdontogram(medical, f.patientId)).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(createOdontogramFinding(medical, f.patientId, input)).rejects.toBeInstanceOf(ForbiddenError);
+    // Clinical rights alone are not enough: the module's own permission keys are required.
+    const withoutModuleKeys = { ...f.ctx, permissions: f.ctx.permissions.filter((p) => !p.startsWith("dentistry.")) };
+    await expect(getOdontogram(withoutModuleKeys, f.patientId)).rejects.toBeInstanceOf(ForbiddenError);
+    const readOnly = { ...f.ctx, permissions: f.ctx.permissions.filter((p) => p !== "dentistry.record") };
+    await expect(createOdontogramFinding(readOnly, f.patientId, input)).rejects.toBeInstanceOf(ForbiddenError);
+    expect(await getOdontogram(readOnly, f.patientId)).toMatchObject({ findings: [] });
+    // The medical roles do not chart teeth; the dental ones do.
+    await expect(getOdontogram(contextFor(f.ctx, "practitioner"), f.patientId)).rejects.toBeInstanceOf(ForbiddenError);
+    expect(await getOdontogram(contextFor(f.ctx, "assistant"), f.patientId)).toMatchObject({ findings: [] });
   });
 });

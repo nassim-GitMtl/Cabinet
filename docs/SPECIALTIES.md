@@ -84,7 +84,8 @@ Folder: `src/specialties/<key>/`
   change log, append-only or no-delete where records are clinical; a cross-tenant test per table.
 - `server/` (services checking the module and permission keys), `actions/`, `components/`, routes under
   `/s/<key>/…` plus contributions to shared screens through the registry, `print/`, `messages/{fr,en,ar}.json`
-  (namespace `specialties.<key>`, merged at load, parity tested), `tests/`.
+  (namespace `specialtyModules.<key>`, registered in `src/specialties/messages.ts`, merged at load, parity tested),
+  `tests/`. The dentistry module lives in `src/specialties/dental/` (key `dentistry`).
 - Access is checked twice: in services (module enabled + permission) and in the database (RLS + module check).
 - Sync: specialty tables follow the existing clinic-computer sync automatically; large files follow section H.
 

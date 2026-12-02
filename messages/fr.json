@@ -2272,51 +2272,6 @@
       "back": "Retour au portail"
     }
   },
-  "odontogram": {
-    "title": "Odontogramme",
-    "subtitle": "Dentition permanente, observations actuelles et historique des traitements liés.",
-    "immutableHint": "Toute correction crée un nouvel événement",
-    "chartHint": "Sélectionnez une dent pour consulter ou noter une observation. Numérotation FDI vue par le praticien.",
-    "toothLabel": "Dent {tooth} : {count} observations actives",
-    "selectedTooth": "Dent {tooth}",
-    "tooth": "Dent",
-    "noFindingForTooth": "Aucune observation enregistrée pour cette dent.",
-    "addFinding": "Noter une observation",
-    "kind": "Observation",
-    "surfaces": "Faces",
-    "observedOn": "Observée le",
-    "provider": "Praticien",
-    "note": "Note clinique",
-    "plannedLink": "Traitement prévu lié",
-    "completedLink": "Traitement réalisé lié",
-    "noLink": "Aucun lien",
-    "linkedPlanned": "Liée à un élément du plan de traitement",
-    "linkedCompleted": "Liée à un acte réalisé",
-    "saveFinding": "Enregistrer l’observation",
-    "saved": "Observation enregistrée.",
-    "closeFinding": "Résoudre ou corriger cette observation",
-    "resolutionNote": "Note de résolution",
-    "errorReason": "Motif de correction",
-    "resolve": "Marquer comme résolue",
-    "enterInError": "Saisie erronée",
-    "kinds": {
-      "caries": "Carie",
-      "existing_filling": "Obturation existante",
-      "crown": "Couronne",
-      "bridge": "Bridge",
-      "missing": "Dent absente",
-      "implant": "Implant",
-      "root_canal": "Traitement canalaire",
-      "fracture": "Fracture",
-      "mobility": "Mobilité",
-      "other": "Autre"
-    },
-    "status": {
-      "active": "Active",
-      "resolved": "Résolue",
-      "entered_in_error": "Corrigée"
-    }
-  },
   "offline": {
     "banner": "Serveur du cabinet injoignable — les modifications ne sont pas enregistrées. Vérifiez le Wi-Fi du cabinet."
   },

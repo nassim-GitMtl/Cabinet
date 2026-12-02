@@ -2272,51 +2272,6 @@
       "back": "Back to portal"
     }
   },
-  "odontogram": {
-    "title": "Odontogram",
-    "subtitle": "Permanent dentition, current findings and linked treatment history.",
-    "immutableHint": "Corrections create a new event",
-    "chartHint": "Select a tooth to review or record a finding. FDI numbering is shown from the clinician's view.",
-    "toothLabel": "Tooth {tooth}: {count} active findings",
-    "selectedTooth": "Tooth {tooth}",
-    "tooth": "Tooth",
-    "noFindingForTooth": "No finding recorded for this tooth.",
-    "addFinding": "Record a finding",
-    "kind": "Finding",
-    "surfaces": "Surfaces",
-    "observedOn": "Observed on",
-    "provider": "Clinician",
-    "note": "Clinical note",
-    "plannedLink": "Linked planned treatment",
-    "completedLink": "Linked completed treatment",
-    "noLink": "No link",
-    "linkedPlanned": "Linked to a treatment-plan item",
-    "linkedCompleted": "Linked to a completed procedure",
-    "saveFinding": "Save finding",
-    "saved": "Finding saved.",
-    "closeFinding": "Resolve or correct this finding",
-    "resolutionNote": "Resolution note",
-    "errorReason": "Correction reason",
-    "resolve": "Mark resolved",
-    "enterInError": "Entered in error",
-    "kinds": {
-      "caries": "Caries",
-      "existing_filling": "Existing filling",
-      "crown": "Crown",
-      "bridge": "Bridge",
-      "missing": "Missing tooth",
-      "implant": "Implant",
-      "root_canal": "Root canal",
-      "fracture": "Fracture",
-      "mobility": "Mobility",
-      "other": "Other"
-    },
-    "status": {
-      "active": "Active",
-      "resolved": "Resolved",
-      "entered_in_error": "Corrected"
-    }
-  },
   "offline": {
     "banner": "Clinic server unreachable — changes are not being saved. Check the clinic Wi-Fi."
   },

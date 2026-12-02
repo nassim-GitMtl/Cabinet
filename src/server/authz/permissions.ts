@@ -35,6 +35,11 @@ export const PERMISSIONS = [
   "questionnaire.approve",
   "clinical.images.read",
   "clinical.images.write",
+  // Dentistry specialty module
+  "dentistry.read",
+  "dentistry.record",
+  "dentistry.sign",
+  "dentistry.manage",
   "patient.journey.manage",
   "treatment_plan.read",
   "treatment_plan.manage",
@@ -178,13 +183,21 @@ const TREATING_PRACTITIONER: Permission[] = [
   "sterilization.release",
 ];
 
+const DENTISTRY_PRACTITIONER: Permission[] = [
+  ...TREATING_PRACTITIONER,
+  "dentistry.read",
+  "dentistry.record",
+  "dentistry.sign",
+  "dentistry.manage",
+];
+
 export const ROLE_TEMPLATES: Record<RoleTemplateKey, { name: string; permissions: Permission[] }> = {
   owner: { name: "Propriétaire / Gérant", permissions: ALL },
-  dentist: { name: "Chirurgien-dentiste", permissions: TREATING_PRACTITIONER },
-  hygienist: { name: "Hygiéniste", permissions: [...CLINICAL, "clinical.sign", "patient.journey.manage", "questionnaire.approve", "treatment_plan.convert"] },
+  dentist: { name: "Chirurgien-dentiste", permissions: DENTISTRY_PRACTITIONER },
+  hygienist: { name: "Hygiéniste", permissions: [...CLINICAL, "clinical.sign", "dentistry.read", "dentistry.record", "dentistry.sign", "patient.journey.manage", "questionnaire.approve", "treatment_plan.convert"] },
   assistant: {
     name: "Assistant(e) dentaire",
-    permissions: [...CLINICAL, "appointment.manage", "booking.approve", "patient.followup", "treatment_plan.convert", "sterilization.manage"],
+    permissions: [...CLINICAL, "dentistry.read", "dentistry.record", "appointment.manage", "booking.approve", "patient.followup", "treatment_plan.convert", "sterilization.manage"],
   },
   // Medical specialties (docs/SPECIALTIES.md): same rights as a dentist, a neutral name for any physician or therapist.
   practitioner: { name: "Praticien(ne)", permissions: TREATING_PRACTITIONER },

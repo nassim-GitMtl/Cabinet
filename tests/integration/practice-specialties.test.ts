@@ -1,13 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
+import { createRole, updateRole } from "@/features/access/server";
 import { listPlatformClinics, listTrialRequests, PlatformError, setPlatformClinicSpecialties } from "@/features/platform/server";
 import { submitTrialRequest, TrialRequestError, type TrialRequestInput } from "@/features/trials/server";
 import { db } from "@/server/db/client";
 import { appointmentTypes, chairs, noteTemplates, organizations, roles, services, users } from "@/server/db/schema";
 import { withDbContext } from "@/server/db/tenant";
 import { registerClinic } from "@/server/services/onboarding";
-import { expectDbError, makeClinic } from "../support/factories";
+import { contextFor, expectDbError, makeClinic } from "../support/factories";
 
 /** What a new clinic starts with: role keys, price list codes, appointment types, chair and note template names. */
 async function starterSetup(organizationId: string) {
@@ -103,6 +104,22 @@ describe("clinic specialties", () => {
     expect(removed.services.some((s) => s.code === "CONS-01")).toBe(true);
     const listed = (await listPlatformClinics(ctx)).find((row) => row.id === clinic.organizationId)!;
     expect(listed.practiceSpecialties).toEqual(["general_medicine"]);
+  });
+
+  it("offers custom roles only the permissions of practised specialties, and keeps hidden ones on save", async () => {
+    const clinic = await register("Specialites Roles");
+    const dental = contextFor({ ...clinic, name: "Specialites Roles" }, "owner");
+    const medical = { ...dental, organization: { ...dental.organization, practiceSpecialties: ["general_medicine" as const] } };
+    const read = (roleId: string) => withDbContext({ organizationId: clinic.organizationId, actorType: "system" }, async (tx) =>
+      (await tx.select({ permissions: roles.permissions }).from(roles).where(eq(roles.id, roleId)))[0]!.permissions);
+
+    const medicalRole = await createRole(medical, { name: "Infirmier", permissions: ["clinical.read", "dentistry.read"] });
+    expect(await read(medicalRole)).toEqual(["clinical.read"]);
+
+    // A role made while the clinic practised dentistry keeps its dental keys when edited after dentistry was removed.
+    const dentalRole = await createRole(dental, { name: "Aide dentaire", permissions: ["clinical.read", "dentistry.read"] });
+    await updateRole(medical, dentalRole, { name: "Aide", permissions: ["clinical.read", "clinical.write"] });
+    expect((await read(dentalRole)).sort()).toEqual(["clinical.read", "clinical.write", "dentistry.read"]);
   });
 
   it("asks the trial form for at least one specialty and shows the choice to the operator", async () => {

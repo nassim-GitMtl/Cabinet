@@ -36,7 +36,6 @@ import { formatDateOnly, formatDateTime, todayInZone } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { can, requireClinicContext } from "@/server/auth/context";
 import type { LocalizedText } from "@/server/db/schema/_shared";
-import { practisesDentistry } from "@/lib/practice-specialties";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("visitCockpit"))("title") };
@@ -101,7 +100,7 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
 
   const today = todayInZone(ctx.organization.timezone);
   const writable = can(ctx, "clinical.write");
-  const dental = practisesDentistry(ctx.organization.practiceSpecialties);
+  const dental = can(ctx, "dentistry.read");
   const [data, noteTemplates, agenda] = await Promise.all([
     getVisitCockpit(ctx, id, today),
     writable ? listNoteTemplates(ctx) : Promise.resolve([]),
@@ -258,7 +257,7 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
                   {data.currentFindings.map((finding) => (
                     <li key={finding.id} className="rounded-lg border bg-background px-2.5 py-2 text-sm">
                       <span className="font-semibold tabular" dir="ltr">{finding.toothNumber}</span>
-                      <span className="ms-2 text-muted-foreground">{t(`odontogram.kinds.${finding.kind}` as never)}</span>
+                      <span className="ms-2 text-muted-foreground">{t(`specialtyModules.dentistry.odontogram.kinds.${finding.kind}` as never)}</span>
                     </li>
                   ))}
                 </ul>

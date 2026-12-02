@@ -10,8 +10,8 @@ import { Label } from "@/components/ui/label";
 import { initialActionState } from "@/lib/action-state";
 import { cn } from "@/lib/utils";
 import type { ServiceSnapshot } from "@/server/db/schema";
-import { createOdontogramFindingAction, changeOdontogramFindingStatusAction } from "../actions";
-import { FINDING_KINDS } from "../schemas";
+import { createOdontogramFindingAction, changeOdontogramFindingStatusAction } from "../actions/odontogram";
+import { FINDING_KINDS } from "../schemas/odontogram";
 import { SURFACES } from "@/features/procedures/schemas";
 
 type Finding = {
@@ -43,7 +43,7 @@ const KIND_TONE: Record<typeof FINDING_KINDS[number], string> = {
 };
 
 function FindingStatusActions({ findingId }: { findingId: string }) {
-  const t = useTranslations("odontogram");
+  const t = useTranslations("specialtyModules.dentistry.odontogram");
   const [resolved, resolveAction] = useActionState(changeOdontogramFindingStatusAction.bind(null, findingId), initialActionState);
   const [error, errorAction] = useActionState(changeOdontogramFindingStatusAction.bind(null, findingId), initialActionState);
   return <details className="mt-3 border-t pt-3">
@@ -59,7 +59,7 @@ export function OdontogramPanel({ patientId, findings, providers, planItems, pro
   patientId: string; findings: Finding[]; providers: { id: string; displayName: string; title: string | null }[];
   planItems: PlanOption[]; procedures: ProcedureOption[]; canWrite: boolean; today: string;
 }) {
-  const t = useTranslations("odontogram");
+  const t = useTranslations("specialtyModules.dentistry.odontogram");
   const procedureT = useTranslations("procedures");
   const locale = useLocale();
   const [selectedTooth, setSelectedTooth] = useState(findings.find((f) => f.status === "active")?.toothNumber ?? "11");

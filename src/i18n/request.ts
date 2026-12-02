@@ -1,6 +1,7 @@
 import { getRequestConfig } from "next-intl/server";
 import { cookies, headers } from "next/headers";
 import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE, type Locale } from "./config";
+import { specialtyMessages } from "@/specialties/messages";
 
 async function resolveLocale(): Promise<Locale> {
   const fromCookie = (await cookies()).get(LOCALE_COOKIE)?.value;
@@ -14,7 +15,8 @@ export default getRequestConfig(async () => {
   const locale = await resolveLocale();
   return {
     locale,
-    messages: (await import(`../../messages/${locale}.json`)).default,
+    // Core messages plus the translations each specialty module owns (namespace `specialtyModules.<key>`).
+    messages: { ...(await import(`../../messages/${locale}.json`)).default, ...specialtyMessages(locale) },
     timeZone: "Africa/Algiers",
   };
 });

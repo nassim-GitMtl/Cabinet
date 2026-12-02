@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { fieldErrorsOf, formValues, type ActionState } from "@/lib/action-state";
 import { ForbiddenError, requireClinicContext } from "@/server/auth/context";
-import { odontogramFindingSchema, odontogramStatusSchema } from "./schemas";
-import { changeOdontogramFindingStatus, createOdontogramFinding, OdontogramReferenceError, OdontogramValidationError } from "./server";
+import { odontogramFindingSchema, odontogramStatusSchema } from "../schemas/odontogram";
+import { changeOdontogramFindingStatus, createOdontogramFinding, OdontogramReferenceError, OdontogramValidationError } from "../server/odontogram";
 
 function mapped(error: unknown, values: Record<string, string>): ActionState {
   if (error instanceof OdontogramValidationError) return { error: "fixErrors", fieldErrors: error.fieldErrors, values };

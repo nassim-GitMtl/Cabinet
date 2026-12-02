@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { odontogramFindingSchema } from "./schemas";
+import { odontogramFindingSchema } from "../schemas/odontogram";
 
 describe("odontogram finding validation", () => {
   it("accepts FDI anatomy and de-duplicates surfaces", () => {

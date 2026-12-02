@@ -15,7 +15,7 @@ import { createAppointment, getAgendaSetup, setConfirmation, setVisitStatus, typ
 import { createInvoiceFromProcedures, recordPayment } from "@/features/billing/server";
 import { openCashSession } from "@/features/cash/server";
 import { getServicePickerData } from "@/features/catalog/server";
-import { createOdontogramFinding } from "@/features/odontogram/server";
+import { createOdontogramFinding } from "@/specialties/dental/server/odontogram";
 import { createPaymentSchedule, getPlanPaymentSchedule, updateFinancingRules } from "@/features/payment-plans/server";
 import { getProcedureEntrySupport, recordPerformedProcedure } from "@/features/procedures/server";
 import { createTreatmentPlan, decideTreatmentPlan, getTreatmentPlan, proposeTreatmentPlan } from "@/features/treatment-plans/server";

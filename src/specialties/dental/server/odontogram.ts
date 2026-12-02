@@ -4,11 +4,13 @@ import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { todayInZone } from "@/lib/dates";
 import { audit } from "@/server/audit";
 import { requirePermission, tenantTx, type ClinicContext } from "@/server/auth/context";
+import { requireSpecialtyPermission } from "@/specialties/access";
 import {
   memberships, odontogramFindings, patients, performedProcedures, treatmentPlanItems,
   treatmentPlans, treatmentPlanVersions,
 } from "@/server/db/schema";
-import type { OdontogramFindingInput, OdontogramStatusInput } from "./schemas";
+import { dentalManifest } from "../manifest";
+import type { OdontogramFindingInput, OdontogramStatusInput } from "../schemas/odontogram";
 
 export class OdontogramReferenceError extends Error {
   constructor(public readonly code: "patientUnavailable" | "providerUnavailable" | "treatmentUnavailable" | "findingUnavailable") { super(code); }
@@ -18,6 +20,7 @@ export class OdontogramValidationError extends Error {
 }
 
 export async function getOdontogram(ctx: ClinicContext, patientId: string) {
+  requireSpecialtyPermission(ctx, dentalManifest.key, dentalManifest.permissions.read);
   requirePermission(ctx, "clinical.read");
   return tenantTx(ctx, async (tx) => {
     const [rows, providers, planItems, procedures] = await Promise.all([
@@ -62,6 +65,7 @@ export async function getOdontogram(ctx: ClinicContext, patientId: string) {
 }
 
 export async function createOdontogramFinding(ctx: ClinicContext, patientId: string, input: OdontogramFindingInput) {
+  requireSpecialtyPermission(ctx, dentalManifest.key, dentalManifest.permissions.record);
   requirePermission(ctx, "clinical.write");
   if (input.observedOn > todayInZone(ctx.organization.timezone)) throw new OdontogramValidationError({ observedOn: "futureDate" });
   return tenantTx(ctx, async (tx) => {
@@ -102,6 +106,7 @@ export async function createOdontogramFinding(ctx: ClinicContext, patientId: str
 }
 
 export async function changeOdontogramFindingStatus(ctx: ClinicContext, findingId: string, input: OdontogramStatusInput) {
+  requireSpecialtyPermission(ctx, dentalManifest.key, dentalManifest.permissions.record);
   requirePermission(ctx, "clinical.write");
   return tenantTx(ctx, async (tx) => {
     await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${findingId}, 0))`);

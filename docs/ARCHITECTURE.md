@@ -41,10 +41,24 @@ This file records decisions that every agent (Claude, Codex) must follow. Update
   `roleTemplatesForSpecialties`, `starterCatalogFor`). Medical price list codes start with `MED-` so they never clash with
   dental codes. Only the platform operator changes a clinic's specialties (`platform_set_practice_specialties`); an added
   specialty brings its missing defaults (`addSpecialtyDefaults`, never overwriting), a removed one only hides its tools.
-- `practitioner` and `clinical_assistant` are the medical counterparts of `dentist` and `assistant` (same permissions). A
-  migration that grants a new permission to existing system roles must grant it to both pairs.
-- Next: a module registry (`src/specialties/<key>/manifest.ts`), specialties never import each other, the core reads them
-  through the registry; patient data shared once, extended per specialty; safety facts published as shared alerts.
+- `practitioner` and `clinical_assistant` are the medical counterparts of `dentist` and `assistant` (same shared
+  permissions, but no `dentistry.*` keys). A migration that grants a new shared permission to existing system roles must
+  grant it to both pairs.
+- Modules: `src/specialties/<module>/` with a `manifest.ts` registered in `src/specialties/registry.ts` (metadata only).
+  Each module has four permission keys `<key>.read|record|sign|manage` (in `PERMISSIONS`); its services call
+  `requireSpecialtyPermission(ctx, key, permission)` (clinic practises the specialty + commercial module + permission)
+  as well as the shared clinical permission. A specialty's keys are removed from the session (`context.ts`) and from the
+  custom-role editor when the clinic does not practise it; saving a role keeps the hidden keys it already had.
+  A module's tables live in its `schema.ts`, re-exported by `src/server/db/schema/index.ts` with relative imports
+  (drizzle-kit has no `@/` alias). Its strings live in `messages/{fr,en,ar}.json` of the module, namespace
+  `specialtyModules.<key>`, merged at load (`src/specialties/messages.ts`, parity test in `src/i18n/messages.test.ts`).
+  Specialties never import each other (`src/specialties/registry.test.ts`).
+- Dentistry (`src/specialties/dental/`, key `dentistry`) is the first module: the tooth chart (odontogram) and its
+  table. It belongs to the `core` commercial module (it always was part of the base product). Migration 0072 gave every
+  existing role the `dentistry.*` keys matching its clinical rights, so no dental clinic lost access.
+- Next: the core reads module contributions (patient-file panels, navigation, resource names) through the registry
+  instead of importing the dental components directly; patient data shared once, extended per specialty; safety facts
+  published as shared alerts.
 
 ## Marketing screenshots
 
