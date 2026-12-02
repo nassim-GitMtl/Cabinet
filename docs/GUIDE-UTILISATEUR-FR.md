@@ -140,8 +140,10 @@ Les rôles sont des ensembles d’autorisations. Le propriétaire peut créer de
 | --- | --- |
 | Propriétaire ou gérant | Toutes les fonctions du cabinet, équipe, rôles, sécurité, finances et paramètres |
 | Chirurgien-dentiste | Dossiers cliniques, signature, actes, plans de traitement, agenda, facturation courante et validation de stérilisation |
+| Praticien | Dossiers cliniques partagés, notes, actes, agenda et facturation courante dans un cabinet médical |
 | Hygiéniste | Dossiers cliniques, actes, notes signées, questionnaires et conversion des actes planifiés |
 | Assistant dentaire | Patients, agenda, clinique, documents, relances et gestion de la stérilisation |
+| Assistant clinique | Patients, agenda, documents et tâches cliniques autorisées dans un cabinet médical |
 | Réceptionniste | Patients, agenda, accueil, demandes de réservation, devis, factures, paiements et caisse |
 | Comptable | Lecture financière, dépenses, caisse, rapports financiers et exports |
 | Stock et stérilisation | Inventaire, commandes, consommables et cycles de stérilisation |
@@ -157,16 +159,27 @@ Deux contrôles s’appliquent toujours : le cabinet doit avoir le module commer
 | --- | --- | --- |
 | Base | Patients, agenda interne, réception, catalogue, équipe et sécurité | Disponible pour tous les cabinets |
 | Réservation en ligne | Liens publics, créneaux et validation des demandes | Selon module |
-| Clinique avancée | Questionnaire, odontogramme, notes, documents, plans et parcours de soins | Selon module |
+| Clinique avancée | Questionnaire, notes, documents, plans et parcours de soins ; odontogramme pour la dentisterie | Selon module |
 | Facturation | Factures, paiements, caisse, dépenses et honoraires | Selon module |
 | Rapports | Activité, finances, créances, acquisition et exports | Selon module |
 | Inventaire | Articles, lots, commandes, consommables et rappels de lot | Selon module |
 | Stérilisation | Cycles, libération, sachets et traçabilité patient | Selon module |
 | Relation patient | Relances, portail, parcours et partage consenti | Selon module |
 | Rappels WhatsApp | Envoi automatique la veille et suivi de livraison | Selon module et configuration Meta |
-| Multi-sites | Sites distincts avec agenda, fauteuils, horaires et caisse | Selon module |
+| Multi-sites | Sites distincts avec agenda, fauteuils ou salles, horaires et caisse | Selon module |
 
 Le module commercial **Laboratoire** est réservé dans la plateforme, mais le suivi complet des travaux de laboratoire n’est pas encore disponible dans l’application. Il ne doit pas être vendu comme fonction opérationnelle.
+
+## Spécialités du cabinet
+
+Un cabinet peut exercer une ou plusieurs spécialités. Elles sont choisies à l’inscription puis gérées par l’opérateur de
+la plateforme. Une spécialité active ajoute uniquement ses outils autorisés : par exemple, la dentisterie affiche le
+guide FDI et l’odontogramme. La retirer masque ces outils sans supprimer l’historique clinique.
+
+Chaque personne doit aussi posséder l’autorisation du module. Les données de sécurité partagées — allergies, médicaments
+et antécédents médicaux signalés — restent visibles dans les espaces cliniques autorisés, quelle que soit la spécialité.
+Dans l’agenda, le logiciel dit **Fauteuil** pour un cabinet dentaire, **Salle de consultation** pour un cabinet médical et
+**Fauteuil ou salle** pour un cabinet qui exerce les deux.
 
 # Tableau de bord
 
@@ -196,10 +209,10 @@ La vue jour regroupe les rendez-vous par praticien. La vue semaine couvre le dim
 
 1. Cliquez sur **Nouveau rendez-vous** ou sur un créneau disponible.
 2. Recherchez le patient par nom, numéro ou téléphone.
-3. Choisissez le praticien, le type de rendez-vous, la date, l’heure, la durée et le fauteuil si nécessaire.
+3. Choisissez le praticien, le type de rendez-vous, la date, l’heure, la durée et le fauteuil ou la salle si nécessaire.
 4. Enregistrez.
 
-Le logiciel refuse les chevauchements pour le patient, le praticien ou le fauteuil. Un rendez-vous placé en dehors des heures de travail ou pendant une absence demande une confirmation explicite lorsque cette exception est permise.
+Le logiciel refuse les chevauchements pour le patient, le praticien ou le fauteuil (ou la salle). Un rendez-vous placé en dehors des heures de travail ou pendant une absence demande une confirmation explicite lorsque cette exception est permise.
 
 ## Gérer un rendez-vous
 
@@ -417,7 +430,8 @@ Un acte réalisé n’est pas effacé. Utilisez la fonction d’annulation ou de
 
 ## Utiliser l’odontogramme
 
-Dans l’onglet **Clinique** :
+Cette fonction apparaît uniquement lorsque la spécialité **Chirurgie dentaire** est active et que votre rôle possède son
+autorisation. Dans l’onglet **Clinique** :
 
 1. sélectionnez une dent permanente selon la numérotation FDI ;
 2. choisissez le constat et, si nécessaire, les faces ;
@@ -931,7 +945,7 @@ Lorsqu’une facture ou un reçu est émis, l’identité utilisée est figée d
 
 Dans **Paramètres > Agenda**, gérez :
 
-- fauteuils ;
+- fauteuils ou salles de consultation, selon les spécialités du cabinet ;
 - types de rendez-vous et noms dans les trois langues ;
 - durée par défaut ;
 - disponibilité à la réservation en ligne ;

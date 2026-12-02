@@ -39,7 +39,6 @@ import { BrandLogo } from "./brand-logo";
 import { LanguageSwitcher } from "./language-switcher";
 import { NotificationCenter } from "./notification-center";
 import { SiteSwitcher } from "@/features/sites/components/site-switcher";
-import { ToothNumberGuide } from "./tooth-number-guide";
 
 export type NavKey = "dashboard" | "agenda" | "reception" | "patients" | "followUps" | "invoices" | "honoraria" | "finance" | "reports" | "cash" | "expenses" | "inventory" | "sterilization" | "catalog" | "settings";
 
@@ -76,8 +75,8 @@ type Props = {
   /** Sites of a multi-site clinic and the one the person works at (switcher hidden for a single site). */
   sites: Array<{ id: string; name: string }>;
   siteId: string | null;
-  /** The FDI tooth number guide is a dental tool: shown only to clinics that practise dentistry. */
-  dental: boolean;
+  /** Specialty-owned shell slots, selected server-side through the registry. */
+  specialtyTools: { desktop: ReactNode[]; mobile: ReactNode[] };
   children: ReactNode;
 };
 
@@ -111,7 +110,7 @@ function NavigationCountBadge({
   );
 }
 
-export function AppShell({ clinicName, userName, roleName, nav, canCreatePatient, hasMultipleClinics, isPlatformOperator, initialNotifications, sites, siteId, dental, children }: Props) {
+export function AppShell({ clinicName, userName, roleName, nav, canCreatePatient, hasMultipleClinics, isPlatformOperator, initialNotifications, sites, siteId, specialtyTools, children }: Props) {
   const t = useTranslations("nav");
   const nt = useTranslations("notifications");
   const pathname = usePathname();
@@ -211,7 +210,7 @@ export function AppShell({ clinicName, userName, roleName, nav, canCreatePatient
             );
           })}
         </nav>
-        {dental ? <div className="mx-3 mb-2"><ToothNumberGuide /></div> : null}
+        {specialtyTools.desktop.map((tool, index) => <div key={index} className="mx-3 mb-2">{tool}</div>)}
         <div className="space-y-3 border-t border-sidebar-border p-4">
           <div className="flex items-center gap-3 px-1 py-1.5">
             <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-sm font-medium text-accent-foreground" aria-hidden>
@@ -246,7 +245,7 @@ export function AppShell({ clinicName, userName, roleName, nav, canCreatePatient
           <div className="flex items-center gap-1">
             {isPlatformOperator ? <ButtonLink href="/platform" variant="ghost" size="icon" aria-label={t("platform")}><CrownIcon aria-hidden /></ButtonLink> : null}
             <NotificationCenter notifications={notifications} />
-            {dental ? <ToothNumberGuide compact /> : null}
+            {specialtyTools.mobile.map((tool, index) => <span key={index}>{tool}</span>)}
             <LanguageSwitcher compact />
             <form action={logoutAction}>
               <Button type="submit" variant="ghost" size="icon" aria-label={t("logout")}>

@@ -64,6 +64,25 @@ export async function getOdontogram(ctx: ClinicContext, patientId: string) {
   });
 }
 
+/** Compact module-owned projection used by the shared visit screen. */
+export async function getCurrentOdontogramFindings(ctx: ClinicContext, patientId: string) {
+  requireSpecialtyPermission(ctx, dentalManifest.key, dentalManifest.permissions.read);
+  requirePermission(ctx, "clinical.read");
+  return tenantTx(ctx, async (tx) => {
+    const rows = await tx.select({
+      id: odontogramFindings.id,
+      toothNumber: odontogramFindings.toothNumber,
+      kind: odontogramFindings.kind,
+      status: odontogramFindings.status,
+      supersedesId: odontogramFindings.supersedesId,
+    }).from(odontogramFindings)
+      .where(eq(odontogramFindings.patientId, patientId))
+      .orderBy(desc(odontogramFindings.createdAt));
+    const superseded = new Set(rows.flatMap((row) => row.supersedesId ? [row.supersedesId] : []));
+    return rows.filter((row) => !superseded.has(row.id) && row.status === "active");
+  });
+}
+
 export async function createOdontogramFinding(ctx: ClinicContext, patientId: string, input: OdontogramFindingInput) {
   requireSpecialtyPermission(ctx, dentalManifest.key, dentalManifest.permissions.record);
   requirePermission(ctx, "clinical.write");

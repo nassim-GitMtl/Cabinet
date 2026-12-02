@@ -56,9 +56,16 @@ This file records decisions that every agent (Claude, Codex) must follow. Update
 - Dentistry (`src/specialties/dental/`, key `dentistry`) is the first module: the tooth chart (odontogram) and its
   table. It belongs to the `core` commercial module (it always was part of the base product). Migration 0072 gave every
   existing role the `dentistry.*` keys matching its clinical rights, so no dental clinic lost access.
-- Next: the core reads module contributions (patient-file panels, navigation, resource names) through the registry
-  instead of importing the dental components directly; patient data shared once, extended per specialty; safety facts
-  published as shared alerts.
+- Runtime contributions are selected by `src/specialties/server-registry.tsx`: the shared shell, patient record and visit
+  cockpit render module-owned nodes without importing dentistry. Metadata in `registry.ts` also derives the agenda's
+  chair/consultation-room vocabulary from active manifests; unimplemented medical scopes safely use consultation-room
+  wording. Visit contributions render with `VisitSection` (`src/features/visit-cockpit/components/visit-section.tsx`) so
+  they read like the shared sections; module-only strings (FDI guide, visit card) live in the module messages. Manifests
+  declare the safety-alert kinds they publish; today only the universal allergy/medication/medical kinds, which the core
+  already shows in every clinical space. The first specialty with its own alert kind (e.g. pregnancy) adds the reader.
+- Specialty tables add their module scope to tenant RLS. Migration 0073 is the reference policy: odontogram rows require
+  both `organization_id = current_org()` and dentistry in the current organization's `practice_specialties`; the table
+  remains append-only. Removing a specialty hides but never deletes its records.
 
 ## Marketing screenshots
 

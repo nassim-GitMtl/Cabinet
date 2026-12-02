@@ -15,15 +15,14 @@ import {
   SendIcon,
   ShieldAlertIcon,
   ShieldCheckIcon,
-  SparklesIcon,
   StethoscopeIcon,
   TriangleAlertIcon,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { Fragment } from "react";
 import { ForbiddenState, PageHeader } from "@/components/app/page-header";
 import { ButtonLink } from "@/components/button-link";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getAgendaSetup } from "@/features/agenda/server";
 import { careInstructionsFor } from "@/features/follow-ups/compose";
 import type { MessageLocale } from "@/features/follow-ups/messages";
@@ -31,49 +30,19 @@ import { PendingConsumptionActions } from "@/features/inventory/components/consu
 import { NotesSection } from "@/features/notes/components/notes-section";
 import { listNoteTemplates } from "@/features/notes/server";
 import { patientDisplayName } from "@/features/patients/display";
+import { VisitSection } from "@/features/visit-cockpit/components/visit-section";
 import { getVisitCockpit } from "@/features/visit-cockpit/server";
 import { formatDateOnly, formatDateTime, todayInZone } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { can, requireClinicContext } from "@/server/auth/context";
 import type { LocalizedText } from "@/server/db/schema/_shared";
+import { visitSpecialtyContributions } from "@/specialties/server-registry";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("visitCockpit"))("title") };
 }
 
 type VisitPageProps = { params: Promise<{ id: string }> };
-
-function Section({
-  id,
-  icon,
-  title,
-  description,
-  action,
-  children,
-  className,
-}: {
-  id: string;
-  icon: ReactNode;
-  title: string;
-  description: string;
-  action?: ReactNode;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <Card className={className}>
-      <CardHeader>
-        <CardTitle id={id} className="flex items-center gap-2">
-          <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">{icon}</span>
-          {title}
-        </CardTitle>
-        <CardDescription>{description}</CardDescription>
-        {action ? <CardAction>{action}</CardAction> : null}
-      </CardHeader>
-      <CardContent aria-labelledby={id}>{children}</CardContent>
-    </Card>
-  );
-}
 
 function localName(name: LocalizedText | null, locale: string) {
   if (!name) return null;
@@ -100,11 +69,11 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
 
   const today = todayInZone(ctx.organization.timezone);
   const writable = can(ctx, "clinical.write");
-  const dental = can(ctx, "dentistry.read");
-  const [data, noteTemplates, agenda] = await Promise.all([
+  const [data, noteTemplates, agenda, specialtyContributions] = await Promise.all([
     getVisitCockpit(ctx, id, today),
     writable ? listNoteTemplates(ctx) : Promise.resolve([]),
     writable ? getAgendaSetup(ctx) : Promise.resolve(null),
+    visitSpecialtyContributions(ctx, id),
   ]);
   if (!data) notFound();
 
@@ -181,7 +150,7 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <main className="min-w-0 space-y-5">
-          <Section
+          <VisitSection
             id="visit-safety"
             icon={data.alerts.length ? <ShieldAlertIcon className="size-4" aria-hidden /> : <ShieldCheckIcon className="size-4" aria-hidden />}
             title={t("visitCockpit.safety.title")}
@@ -201,9 +170,9 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
                 ))}
               </ul>
             ) : <p className="flex items-center gap-2 text-sm text-success"><CheckCircle2Icon className="size-4" aria-hidden />{t("visitCockpit.safety.clear")}</p>}
-          </Section>
+          </VisitSection>
 
-          <Section
+          <VisitSection
             id="visit-plan"
             icon={<ClipboardCheckIcon className="size-4" aria-hidden />}
             title={t("visitCockpit.plan.title")}
@@ -223,10 +192,11 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
                 ))}
               </ul>
             ) : <p className="text-sm text-muted-foreground">{t("visitCockpit.plan.empty")}</p>}
-          </Section>
+          </VisitSection>
 
-          <div className={dental ? "grid gap-5 lg:grid-cols-2" : "grid gap-5"}>
-            <Section
+          {/* Side by side only where both cards stay readable: not beside the checklist column until the screen is wide. */}
+          <div className={specialtyContributions.length ? "grid gap-5 lg:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2" : "grid gap-5"}>
+            <VisitSection
               id="visit-care"
               icon={<ActivityIcon className="size-4" aria-hidden />}
               title={t("visitCockpit.care.title")}
@@ -243,26 +213,9 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
                   ))}
                 </ul>
               ) : <p className="text-sm text-muted-foreground">{t("visitCockpit.care.empty")}</p>}
-            </Section>
+            </VisitSection>
 
-            {dental ? <Section
-              id="visit-chart"
-              icon={<SparklesIcon className="size-4" aria-hidden />}
-              title={t("visitCockpit.chart.title")}
-              description={t("visitCockpit.chart.description")}
-              action={<ButtonLink href={`/patients/${id}?tab=clinical`} size="sm" variant="outline">{t("visitCockpit.chart.open")}</ButtonLink>}
-            >
-              {data.currentFindings.length ? (
-                <ul className="flex flex-wrap gap-2">
-                  {data.currentFindings.map((finding) => (
-                    <li key={finding.id} className="rounded-lg border bg-background px-2.5 py-2 text-sm">
-                      <span className="font-semibold tabular" dir="ltr">{finding.toothNumber}</span>
-                      <span className="ms-2 text-muted-foreground">{t(`specialtyModules.dentistry.odontogram.kinds.${finding.kind}` as never)}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : <p className="text-sm text-muted-foreground">{t("visitCockpit.chart.empty")}</p>}
-            </Section> : null}
+            {specialtyContributions.map((contribution) => <Fragment key={contribution.key}>{contribution.node}</Fragment>)}
           </div>
 
           <div id="visit-note">
@@ -276,7 +229,7 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
             />
           </div>
 
-          <Section
+          <VisitSection
             id="visit-trace"
             icon={<PackageCheckIcon className="size-4" aria-hidden />}
             title={t("visitCockpit.trace.title")}
@@ -300,9 +253,9 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
                 ))}
               </ul>
             ) : <p className="flex items-center gap-2 text-sm text-success"><CheckCircle2Icon className="size-4" aria-hidden />{t("visitCockpit.trace.clear")}</p>}
-          </Section>
+          </VisitSection>
 
-          <Section
+          <VisitSection
             id="visit-aftercare"
             icon={<SendIcon className="size-4" aria-hidden />}
             title={t("visitCockpit.aftercare.title")}
@@ -320,7 +273,7 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
               <p className="text-sm text-muted-foreground">{t("visitCockpit.aftercare.notConfigured")}</p>
             )}
             <p className="mt-3 text-xs text-muted-foreground">{t("visitCockpit.aftercare.reviewRequired")}</p>
-          </Section>
+          </VisitSection>
         </main>
 
         <aside className="space-y-5 xl:sticky xl:top-5">

@@ -8,7 +8,9 @@ import { can, requireClinicContext } from "@/server/auth/context";
 import { listMyClinics } from "@/server/services/auth";
 import { canSeeHonoraria } from "@/features/honoraria/server";
 import { canSeeFinancePlanning } from "@/features/finance-planning/server";
-import { practisesDentistry } from "@/lib/practice-specialties";
+import { specialtyShellTools } from "@/specialties/server-registry";
+import { resourceKindForSpecialties } from "@/specialties/registry";
+import { ClinicalResourceProvider } from "@/components/app/clinical-resource";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const ctx = await requireClinicContext();
@@ -22,6 +24,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   const roleName = ctx.roles
     .map((role) => t.has(role.key as never) ? t(role.key as never) : role.name)
     .join(" · ");
+  const specialtyTools = specialtyShellTools(ctx);
 
   const nav: NavKey[] = ["dashboard"];
   if (can(ctx, "appointment.read")) nav.push("agenda", "reception");
@@ -45,23 +48,25 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   ) nav.push("settings");
 
   return (
-    <AppShell
-      clinicName={ctx.organization.name}
-      userName={ctx.displayName}
-      roleName={roleName}
-      nav={nav}
-      canCreatePatient={can(ctx, "patient.create")}
-      hasMultipleClinics={clinics.length > 1}
-      isPlatformOperator={ctx.user.platformRole === "operator"}
-      initialNotifications={notifications}
-      sites={ctx.sites}
-      siteId={ctx.siteId}
-      dental={practisesDentistry(ctx.organization.practiceSpecialties)}
-    >
-      <ConnectionBanner />
-      <SyncNotice ctx={ctx} />
-      <TrialNotice ctx={ctx} />
-      {children}
-    </AppShell>
+    <ClinicalResourceProvider kind={resourceKindForSpecialties(ctx.organization.practiceSpecialties)}>
+      <AppShell
+        clinicName={ctx.organization.name}
+        userName={ctx.displayName}
+        roleName={roleName}
+        nav={nav}
+        canCreatePatient={can(ctx, "patient.create")}
+        hasMultipleClinics={clinics.length > 1}
+        isPlatformOperator={ctx.user.platformRole === "operator"}
+        initialNotifications={notifications}
+        sites={ctx.sites}
+        siteId={ctx.siteId}
+        specialtyTools={specialtyTools}
+      >
+        <ConnectionBanner />
+        <SyncNotice ctx={ctx} />
+        <TrialNotice ctx={ctx} />
+        {children}
+      </AppShell>
+    </ClinicalResourceProvider>
   );
 }

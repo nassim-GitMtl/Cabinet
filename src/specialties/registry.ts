@@ -1,7 +1,7 @@
 import type { PracticeSpecialty } from "@/lib/practice-specialties";
 import type { Permission } from "@/server/authz/permissions";
 import { dentalManifest } from "./dental/manifest";
-import type { SpecialtyManifest } from "./types";
+import type { ClinicalResourceKind, SpecialtyManifest } from "./types";
 
 /** Only implemented specialty modules belong here. Planned specialties remain hidden until their vertical slice ships. */
 export const SPECIALTY_MANIFESTS = [dentalManifest] as const satisfies readonly SpecialtyManifest[];
@@ -19,6 +19,13 @@ export function enabledSpecialtyManifests(specialties: readonly PracticeSpecialt
     const manifest = manifestByKey.get(key);
     return manifest ? [manifest] : [];
   });
+}
+
+/** Shared agenda vocabulary follows each active manifest; specialties not built yet use a consultation room. */
+export function resourceKindForSpecialties(specialties: readonly PracticeSpecialty[]): ClinicalResourceKind {
+  const kinds = new Set<SpecialtyManifest["resources"]["kind"]>();
+  for (const key of specialties) kinds.add(manifestByKey.get(key)?.resources.kind ?? "consultation_room");
+  return kinds.size > 1 ? "mixed" : kinds.has("chair") ? "chair" : "consultation_room";
 }
 
 const permissionOwners = new Map<Permission, PracticeSpecialty>();

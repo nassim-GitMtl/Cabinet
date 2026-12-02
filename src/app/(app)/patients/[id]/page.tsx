@@ -22,8 +22,6 @@ import { TreatmentPlansPanel } from "@/features/treatment-plans/components/treat
 import { listTreatmentPlans } from "@/features/treatment-plans/server";
 import { ConsentPanel } from "@/features/consent/components/consent-panel";
 import { getConsentOverview } from "@/features/consent/server";
-import { OdontogramPanel } from "@/specialties/dental/components/odontogram-panel";
-import { getOdontogram } from "@/specialties/dental/server/odontogram";
 import { NotesSection } from "@/features/notes/components/notes-section";
 import { listNotes, listNoteTemplates } from "@/features/notes/server";
 import { getAgendaSetup } from "@/features/agenda/server";
@@ -37,6 +35,7 @@ import { formatDateOnly, formatDateTime, todayInZone } from "@/lib/dates";
 import { formatPhone } from "@/lib/phone";
 import { cn } from "@/lib/utils";
 import { can, requireClinicContext } from "@/server/auth/context";
+import { patientSpecialtyExtensions } from "@/specialties/server-registry";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("patients"))("title") };
@@ -73,9 +72,6 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
   const country = ctx.organization.countryCode;
   const criticalCount = alerts.filter((a) => a.severity === "critical").length;
   const procedures = tab === "clinical" ? await listPerformedProcedures(ctx, p.id) : [];
-  // The tooth chart belongs to the dentistry module (docs/SPECIALTIES.md): its permission exists only in clinics that
-  // practise dentistry.
-  const odontogram = tab === "clinical" && can(ctx, "dentistry.read") ? await getOdontogram(ctx, p.id) : null;
   const notes = tab === "clinical" ? await listNotes(ctx, p.id) : [];
   const noteTemplates = tab === "clinical" && can(ctx, "clinical.write") ? await listNoteTemplates(ctx) : [];
   const noteProviders = tab === "clinical" && can(ctx, "clinical.write") ? (await getAgendaSetup(ctx)).providers : [];
@@ -87,6 +83,11 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
   const consentOverview = can(ctx, "shared_profile.request") ? await getConsentOverview(ctx, p.id) : null;
   const nextAppointment = patientAppointments?.upcoming[0] ?? null;
   const fmt = account || treatmentPlans.length ? await pageFormat(ctx) : null;
+  const today = todayInZone(ctx.organization.timezone);
+  const specialtyExtensions = tab === "clinical" ? await patientSpecialtyExtensions(ctx, p.id, {
+    canWrite: can(ctx, "clinical.write") && p.status !== "archived" && p.status !== "deceased",
+    today,
+  }) : [];
   const overviewCards = (
     [
       { label: "patients.overview.nextAppointment", module: "agenda", show: patientAppointments !== null },
@@ -351,10 +352,9 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
                 providers={noteProviders.map((x) => ({ value: x.id, label: [x.title, x.displayName].filter(Boolean).join(" ") }))}
                 today={todayInZone(ctx.organization.timezone)}
               />
-              {odontogram ? <OdontogramPanel patientId={p.id} findings={odontogram.findings} providers={odontogram.providers}
-                planItems={odontogram.planItems} procedures={odontogram.procedures}
-                canWrite={can(ctx, "clinical.write") && can(ctx, "dentistry.record") && p.status !== "archived" && p.status !== "deceased"}
-                today={todayInZone(ctx.organization.timezone)} /> : null}
+              {specialtyExtensions.filter((extension) => extension.tab === "clinical").map((extension) => (
+                <div key={extension.key}>{extension.node}</div>
+              ))}
               <ClinicalProcedures
                 patientId={p.id}
                 procedures={procedures}

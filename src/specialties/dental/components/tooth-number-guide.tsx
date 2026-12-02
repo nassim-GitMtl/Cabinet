@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { ToothChip } from "./tooth-chip";
+import { ToothChip } from "@/components/app/tooth-chip";
 
 export function ToothIcon({ className }: { className?: string }) {
   return (
@@ -29,7 +29,7 @@ const QUADRANTS = [
 ] as const;
 
 export function ToothNumberGuide({ compact = false }: { compact?: boolean }) {
-  const t = useTranslations("toothGuide");
+  const t = useTranslations("specialtyModules.dentistry.toothGuide");
   const [open, setOpen] = useState(false);
   return (
     <>

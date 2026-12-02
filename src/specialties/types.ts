@@ -9,6 +9,8 @@ export type SpecialtyPermissionSet = Readonly<{
   manage: Permission;
 }>;
 
+export type ClinicalResourceKind = "chair" | "consultation_room" | "mixed";
+
 /**
  * Stable contribution contract between a specialty and the shared clinic core.
  * The registry is metadata only: it never imports a specialty's server or UI implementation.
@@ -19,8 +21,8 @@ export type SpecialtyManifest = Readonly<{
   translationNamespace: `specialtyModules.${string}`;
   icon: "tooth" | "stethoscope";
   permissions: SpecialtyPermissionSet;
-  navigation: readonly Readonly<{ key: string; href: string; permission: Permission }>[];
+  navigation: readonly Readonly<{ key: string; surface: "shell_tool" | "page"; href?: string; permission: Permission }>[];
   patientExtensions: readonly Readonly<{ key: string; tab: "clinical" | "health" | "documents"; permission: Permission }>[];
-  sharedAlertKinds: readonly ("allergy" | "medication" | "medical" | "other")[];
+  sharedAlertKinds: readonly ("allergy" | "medication" | "medical")[];
   resources: Readonly<{ kind: "chair" | "consultation_room"; translationKey: string }>;
 }>;

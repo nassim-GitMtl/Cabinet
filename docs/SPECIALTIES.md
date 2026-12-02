@@ -9,7 +9,7 @@ decisions of 2026-12-01. Every rule of AGENTS.md applies. Existing dental clinic
   operator in `organizations.practice_specialties`; the module-system slice will bind those scopes to commercial
   entitlements. A staff member will work only in the specialties assigned to them once staff specialties ship.
 - A specialty never imports another specialty. The core never imports a specialty directly: it reads specialty
-  manifests through a registry. Enforced by a lint rule or a test on imports.
+  manifests and runtime contributions through registries. Enforced by the specialty independence test.
 - Dentistry is the first module: its code moves under `src/specialties/dental/` with zero behaviour change. This
   move proves the module system.
 - Medical-legal safety: the software records, calculates and reminds; it never diagnoses, never prescribes on its
@@ -86,6 +86,9 @@ Folder: `src/specialties/<key>/`
   `/s/<key>/…` plus contributions to shared screens through the registry, `print/`, `messages/{fr,en,ar}.json`
   (namespace `specialtyModules.<key>`, registered in `src/specialties/messages.ts`, merged at load, parity tested),
   `tests/`. The dentistry module lives in `src/specialties/dental/` (key `dentistry`).
+- `src/specialties/server-registry.tsx` is the only shared runtime composer for shell tools, patient extensions and visit
+  sections. Shared resource vocabulary is derived from manifest metadata in `registry.ts`; core screens never switch on
+  dentistry themselves.
 - Access is checked twice: in services (module enabled + permission) and in the database (RLS + module check).
 - Sync: specialty tables follow the existing clinic-computer sync automatically; large files follow section H.
 
@@ -215,8 +218,9 @@ retention policy per document type, and show storage use in the platform console
 1. Clinic specialties: a clinic has one or more specialties (`organizations.practice_specialties`); new clinics get the
    staff roles and starter price list of their specialties; the console, the trial form and registration let you pick
    them; dental-only tools are hidden for clinics without dentistry. Dental clinics unchanged.
-2. Module system: registry, manifest, boundaries check, per-module permissions, translations, patient extensions,
-   shared alerts; dentistry moved to `src/specialties/dental/` with zero behaviour change.
+2. Module system (completed sessions 89–92): registry, manifest, boundaries check, per-module permissions, translations,
+   shell/patient/visit contributions, shared alert declarations, resource vocabulary and module-scoped RLS; dentistry
+   moved to `src/specialties/dental/` with zero loss of behaviour.
 3. Staff specialties (each practitioner works in the specialties assigned to them) and navigation by specialty.
 4. Encounter engine + vitals + problem list and diagnoses (ICD-10 once the source is provided).
 5. Prescriptions (after the medicine list source is provided).

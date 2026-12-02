@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { initialActionState, type ActionState } from "@/lib/action-state";
 import { cn } from "@/lib/utils";
+import { useClinicalResourceLabels } from "@/components/app/clinical-resource";
 import { appointmentStatus, TONE_DOT, TONE_TEXT } from "../status";
 import {
   cancelAppointmentAction,
@@ -123,6 +124,7 @@ export function NewAppointmentButton({ setup, date, patient = null }: { setup: S
 
 function AppointmentForm({ setup, date, close, initialPatient = null }: { setup: Setup; date: string; close: () => void; initialPatient?: PatientResult | null }) {
   const t = useTranslations("agenda");
+  const resource = useClinicalResourceLabels();
   const router = useRouter();
   const [query, setQuery] = useState(initialPatient ? `${initialPatient.firstName} ${initialPatient.lastName}` : "");
   const [results, setResults] = useState<PatientResult[]>([]);
@@ -202,7 +204,7 @@ function AppointmentForm({ setup, date, close, initialPatient = null }: { setup:
         <TextField label={t("date")} name="date" type="date" required defaultValue={values.date ?? date} error={errors.date} />
         <TextField label={t("time")} name="time" type="time" required defaultValue={values.time ?? "09:00"} error={errors.time} />
         <SelectField label={t("provider")} name="providerId" required defaultValue={values.providerId ?? setup.providers[0]?.value} options={setup.providers} error={errors.providerId} />
-        <SelectField label={t("chair")} name="chairId" required defaultValue={values.chairId ?? setup.chairs[0]?.value} options={setup.chairs} error={errors.chairId} />
+        <SelectField label={resource.singular} name="chairId" required defaultValue={values.chairId ?? setup.chairs[0]?.value} options={setup.chairs} error={errors.chairId} />
         <SelectField label={t("type")} name="appointmentTypeId" required defaultValue={values.appointmentTypeId ?? firstType?.value} options={setup.types} error={errors.appointmentTypeId} />
         <TextField label={t("duration")} name="durationMin" type="number" min={5} max={480} step={5} required defaultValue={values.durationMin ?? String(firstType?.durationMin ?? 30)} error={errors.durationMin} />
       </div>
@@ -229,6 +231,7 @@ const NEXT_VISIT: Record<AppointmentViewItem["visitStatus"], AppointmentViewItem
 
 export function AppointmentCard({ item, canManage, reception = false, setup, queueSetup }: { item: AppointmentViewItem; canManage: boolean; reception?: boolean; setup?: Setup; queueSetup?: QueueSetup }) {
   const t = useTranslations("agenda");
+  const resource = useClinicalResourceLabels();
   const tr = useTranslations();
   const [moving, setMoving] = useState(false);
   const errorText = useErrorText();
@@ -298,7 +301,7 @@ export function AppointmentCard({ item, canManage, reception = false, setup, que
               <p className="text-xs text-muted-foreground"><bdi>{item.patientNumber}</bdi>{item.phone ? <> · <bdi dir="ltr">{formatPhone(item.phone)}</bdi></> : null}</p>
               <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
                 <div><dt className="text-xs text-muted-foreground">{t("type")}</dt><dd><bdi>{item.typeName ?? t("noType")}</bdi></dd></div>
-                <div><dt className="text-xs text-muted-foreground">{t("chair")}</dt><dd><bdi>{item.chairName ?? t("noChair")}</bdi></dd></div>
+                <div><dt className="text-xs text-muted-foreground">{resource.singular}</dt><dd><bdi>{item.chairName ?? resource.none}</bdi></dd></div>
               </dl>
               {item.notes ? <p className="mt-3 whitespace-pre-line rounded-md bg-muted p-2 text-sm" dir="auto">{item.notes}</p> : null}
             </div>
@@ -382,6 +385,7 @@ function WaitingElapsed({ since }: { since: string }) {
 
 function QueueControls({ item, setup }: { item: AppointmentViewItem; setup: QueueSetup }) {
   const t = useTranslations("agenda.queue");
+  const resource = useClinicalResourceLabels();
   const errorText = useErrorText();
   const router = useRouter();
   const [chairId, setChairId] = useState(item.queueChairId ?? "");
@@ -399,12 +403,12 @@ function QueueControls({ item, setup }: { item: AppointmentViewItem; setup: Queu
     <div className="mt-3 space-y-2 border-t pt-3">
       <div className="flex items-center gap-2">
         <select
-          aria-label={t("chair")}
+          aria-label={resource.singular}
           value={chairId}
           onChange={(event) => setChairId(event.target.value)}
           className="h-9 min-w-0 flex-1 rounded-md border bg-background px-2 text-sm"
         >
-          <option value="">{t("unassigned")}</option>
+          <option value="">{resource.unassigned}</option>
           {chairs.map((chair) => <option key={chair.value} value={chair.value}>{chair.label}</option>)}
         </select>
         <Button size="sm" variant="outline" disabled={pending || chairId === (item.queueChairId ?? "")} onClick={() => run(() => queueChairAction(item.id, chairId || null), t("assigned"))}>
@@ -463,6 +467,7 @@ function PriorityButton({ item }: { item: AppointmentViewItem }) {
 
 function TransferButton({ item, setup }: { item: AppointmentViewItem; setup: QueueSetup }) {
   const t = useTranslations("agenda.queue");
+  const resource = useClinicalResourceLabels();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [siteId, setSiteId] = useState(item.branchId);
@@ -489,7 +494,7 @@ function TransferButton({ item, setup }: { item: AppointmentViewItem; setup: Que
             <FormError error={state.error} />
             <SelectField label={t("site")} name="branchId" value={siteId} onChange={(event) => setSiteId(event.target.value)} options={setup.sites} error={state.fieldErrors?.branchId} />
             <SelectField label={t("provider")} name="providerId" defaultValue={values.providerId ?? (providers.some((p) => p.value === item.providerId) ? item.providerId : providers[0]?.value)} options={providers} error={state.fieldErrors?.providerId} />
-            <SelectField label={t("chair")} name="chairId" defaultValue={values.chairId ?? (siteId === item.branchId ? item.queueChairId ?? "" : "")} options={chairs} placeholder={t("unassigned")} error={state.fieldErrors?.chairId} />
+            <SelectField label={resource.singular} name="chairId" defaultValue={values.chairId ?? (siteId === item.branchId ? item.queueChairId ?? "" : "")} options={chairs} placeholder={resource.unassigned} error={state.fieldErrors?.chairId} />
             <TextAreaField label={t("reason")} name="reason" required rows={3} maxLength={300} defaultValue={values.reason} error={state.fieldErrors?.reason} />
             <SubmitButton className="w-full">{t("confirmTransfer")}</SubmitButton>
           </form>
@@ -501,6 +506,7 @@ function TransferButton({ item, setup }: { item: AppointmentViewItem; setup: Que
 
 function RescheduleForm({ item, setup, close }: { item: AppointmentViewItem; setup: Setup; close: () => void }) {
   const t = useTranslations("agenda");
+  const resource = useClinicalResourceLabels();
   const router = useRouter();
   const [state, action] = useActionState(async (previous: ActionState, formData: FormData) => {
     const result = await rescheduleAppointmentAction(item.id, item.version, previous, formData);
@@ -523,7 +529,7 @@ function RescheduleForm({ item, setup, close }: { item: AppointmentViewItem; set
         <TextField label={t("date")} name="date" type="date" required defaultValue={v.date ?? item.date} error={e.date} />
         <TextField label={t("time")} name="time" type="time" required defaultValue={v.time ?? item.startTime} error={e.time} />
         <SelectField label={t("provider")} name="providerId" defaultValue={v.providerId ?? item.providerId} options={setup.providers} error={e.providerId} />
-        <SelectField label={t("chair")} name="chairId" defaultValue={v.chairId ?? item.chairId ?? ""} options={setup.chairs} placeholder={t("noChair")} />
+        <SelectField label={resource.singular} name="chairId" defaultValue={v.chairId ?? item.chairId ?? ""} options={setup.chairs} placeholder={resource.none} />
         <SelectField label={t("type")} name="appointmentTypeId" defaultValue={v.appointmentTypeId ?? item.typeId ?? ""} options={setup.types} placeholder={t("noType")} />
         <TextField label={t("duration")} name="durationMin" type="number" min={5} max={480} step={5} defaultValue={v.durationMin ?? String(item.durationMin)} error={e.durationMin} />
       </div>

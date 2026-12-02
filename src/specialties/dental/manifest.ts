@@ -16,12 +16,12 @@ export const dentalManifest = {
     manage: "dentistry.manage",
   },
   navigation: [
-    { key: "toothGuide", href: "/tooth-guide", permission: "dentistry.read" },
+    { key: "toothGuide", surface: "shell_tool", permission: "dentistry.read" },
   ],
   patientExtensions: [
     { key: "odontogram", tab: "clinical", permission: "dentistry.read" },
   ],
   // The dental module publishes only safety facts that every treating specialty must see.
-  sharedAlertKinds: ["allergy", "medication", "medical", "other"],
+  sharedAlertKinds: ["allergy", "medication", "medical"],
   resources: { kind: "chair", translationKey: "specialtyModules.dentistry.resources.chair" },
 } as const satisfies SpecialtyManifest;

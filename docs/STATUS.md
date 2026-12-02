@@ -4,7 +4,46 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-01 by Claude (session 90 — specialty platform: dentistry becomes the first module).
+Last updated: 2026-12-02 by Claude (session 92 — module system finished and reviewed).
+
+Session 92 (Claude): reviewed and committed Codex's session 91, which stopped at its usage limit before committing.
+Corrections: (1) wording. "Ressource de soins" is not a word clinicians use and it had replaced "Fauteuil" in every
+dental clinic's errors, activity log and settings. Screens that know the clinic use `clinicalResources.<kind>` through
+`useClinicalResourceLabels()` (Fauteuil / Salle de consultation / Fauteuil ou salle); static strings (errors, activity
+log, record-change table, site and agenda-settings subtitles) say "fauteuil ou salle", as the queue already did. Unused
+keys removed (`agenda.chair|noChair`, `agenda.queue.chair|unassigned`, `agendaSettings.chairs|chairName|chairPlaceholder`).
+(2) The public home page keeps its dental wording until the brand decision (Codex had removed "les dents concernées").
+(3) Practice type `pediatric` reads "Cabinet pour enfants" (stored value unchanged; Codex's "Pédiatrie" mislabelled
+pediatric dental clinics and duplicated the specialty checkbox); the other practice types keep their former labels.
+(4) The visit card of the dentistry module uses the shared `VisitSection` (same look as the core sections, tooth icon
+instead of sparkles) and its strings moved to the module (`specialtyModules.dentistry.visit|toothGuide`). The two-card
+row stacks beside the checklist column (it overflowed in French at 1280 px) and a narrow card puts its action under the
+description. (5) The unused `sharedAlertKinds()` helper was removed; manifests only declare alert kinds for now.
+(6) Migration 0073 wraps the specialty check in a sub-select (evaluated once per query, not per row); the policy is
+otherwise Codex's. Database note: `.env` `DATABASE_URL` points at a Neon development database (not production, checked
+by endpoint); `DATABASE_URL_ADMIN` and `npm run db:migrate` use local PostgreSQL. Codex applied migrations to that Neon
+database (its own 0073 text, same behaviour). Verification: 327/327 tests, typecheck, lint, `next build` (Turbopack,
+58 pages) green. Browser, local production build against local PostgreSQL, FR/EN/AR (RTL), 375/1024/1280 px: a mixed
+clinic shows "Fauteuils et salles", the FDI guide and the tooth-chart card; dentistry only shows "Fauteuil"; general
+medicine only shows "Salles de consultation", no FDI guide, no tooth chart in the patient file or on the visit screen;
+no console or server errors.
+
+Session 91 (Codex): completed the **specialty module system** end to end. The shared shell, patient record and visit
+cockpit no longer import dental UI or queries: `src/specialties/server-registry.tsx` selects specialty-owned shell tools,
+patient extensions and visit sections from the clinic scope and the staff permission. The FDI guide moved into the
+dentistry module; the agenda now derives "Fauteuil", "Salle de consultation" or a mixed "Ressource de soin" vocabulary
+from registered manifests, including settings, booking, queue, transfer and rescheduling screens. Registration practice
+types are neutral (notably Pédiatrie, not Pédodontie). Safety-alert kinds are declared by each manifest and exposed as a
+shared registry contribution; existing clinical alerts remain universal. Migration 0073 makes the odontogram policy
+check both tenant and active dentistry scope, keeps its append-only grants, and prevents a clinic that removed dentistry
+from reading or adding findings even through a direct application-role transaction. `/unslop` browser checks against the
+actual Neon application database covered registration, dashboard, agenda, FDI tool, patient odontogram and visit
+contribution; a narrow-card button truncation was found and fixed. The configured application URL used Neon while the
+admin migration URL still targeted old local PostgreSQL, so migrations were also applied through the configured Neon
+owner URL (no secrets changed or printed). Verification: 327/327 tests (+3 registry/resource-policy checks), typecheck,
+repository-wide lint and Drizzle drift check pass; the Webpack production build is green for all 58 pages. The required
+Turbopack build still reaches the documented runner-only `print.css.css` worker-port `EPERM`, normally and after
+escalation.
 
 Session 90 (Claude): finished Codex's interrupted start of the **module system** (Codex had moved the tooth chart into
 `src/specialties/dental/`, added the registry, manifest and `dentistry.*` keys, then stopped at its usage limit with the
@@ -1212,13 +1251,10 @@ Distinctive product pillars to preserve in future work:
 
 1. [x] **Clinic specialties** (session 88, migration 0071): one or more per clinic, roles/price list/defaults per
    specialty, chosen at sign-up, trial form and console, operator change, dental tools hidden without dentistry.
-2. [ ] **Module system.** Existing (sessions 89–90, migration 0072): registry and manifest, independence test, per-module
-   permission keys with server-side refusal (`requireSpecialtyPermission`), keys filtered by specialty in the session and
-   the role editor, module translations merged at load, dentistry moved to `src/specialties/dental/` with no behaviour
-   change. Remaining: the core reads module contributions through the registry (patient-file panel, visit-screen section,
-   FDI guide, navigation) instead of importing dental components directly; patient extensions and shared alerts from the
-   manifest; resource naming per specialty ("Fauteuil" vs consultation room: about 24 FR strings say "Fauteuil"); the
-   practice type list at sign-up still offers dental-only kinds ("Pédodontie").
+2. [x] **Module system** (sessions 89–92, migrations 0072–0073): registry/manifest and independence tests; module
+   permissions with service and database refusal; translations; core-rendered shell, patient and visit contributions;
+   shared safety-alert declarations (no reader yet); resource vocabulary per specialty; dentistry moved under
+   `src/specialties/dental/`.
 3. [ ] **Staff specialties** and navigation by specialty.
 4. [ ] **Encounter engine + vitals + problem list/diagnoses** (ICD-10 once the user provides the source).
 5. [ ] **Prescriptions** (medicine list source from the user first).

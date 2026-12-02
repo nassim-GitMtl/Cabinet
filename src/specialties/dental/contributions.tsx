@@ -1,0 +1,66 @@
+import type { ReactNode } from "react";
+import { getTranslations } from "next-intl/server";
+import { ButtonLink } from "@/components/button-link";
+import { VisitSection } from "@/features/visit-cockpit/components/visit-section";
+import { can, type ClinicContext } from "@/server/auth/context";
+import { OdontogramPanel } from "./components/odontogram-panel";
+import { ToothIcon, ToothNumberGuide } from "./components/tooth-number-guide";
+import { dentalManifest } from "./manifest";
+import { getCurrentOdontogramFindings, getOdontogram } from "./server/odontogram";
+
+/** What the dentistry module adds to shared screens. Read only through src/specialties/server-registry.tsx. */
+export const dentalContributions = {
+  manifest: dentalManifest,
+  shellTools(): { desktop: ReactNode; mobile: ReactNode } {
+    return {
+      desktop: <ToothNumberGuide />,
+      mobile: <ToothNumberGuide compact />,
+    };
+  },
+  async patientExtensions(ctx: ClinicContext, patientId: string, options: {
+    canWrite: boolean;
+    today: string;
+  }): Promise<Array<{ key: string; tab: "clinical"; node: ReactNode }>> {
+    const odontogram = await getOdontogram(ctx, patientId);
+    return [{
+      key: "odontogram",
+      tab: "clinical",
+      node: <OdontogramPanel
+        patientId={patientId}
+        findings={odontogram.findings}
+        providers={odontogram.providers}
+        planItems={odontogram.planItems}
+        procedures={odontogram.procedures}
+        canWrite={options.canWrite && can(ctx, dentalManifest.permissions.record)}
+        today={options.today}
+      />,
+    }];
+  },
+  async visitContributions(ctx: ClinicContext, patientId: string) {
+    const [findings, t] = await Promise.all([
+      getCurrentOdontogramFindings(ctx, patientId),
+      getTranslations(dentalManifest.translationNamespace),
+    ]);
+    return [{
+      key: "odontogram",
+      node: <VisitSection
+        id="visit-chart"
+        icon={<ToothIcon className="size-4" />}
+        title={t("visit.title")}
+        description={t("visit.description")}
+        action={<ButtonLink href={`/patients/${patientId}?tab=clinical`} size="sm" variant="outline">{t("visit.open")}</ButtonLink>}
+      >
+        {findings.length ? (
+          <ul className="flex flex-wrap gap-2">
+            {findings.map((finding) => (
+              <li key={finding.id} className="rounded-lg border bg-background px-2.5 py-2 text-sm">
+                <span className="font-semibold tabular" dir="ltr">{finding.toothNumber}</span>
+                <span className="ms-2 text-muted-foreground">{t(`odontogram.kinds.${finding.kind}`)}</span>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="text-sm text-muted-foreground">{t("visit.empty")}</p>}
+      </VisitSection>,
+    }];
+  },
+} as const;

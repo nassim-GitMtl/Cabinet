@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { initialActionState, type ActionState } from "@/lib/action-state";
+import { useClinicalResourceLabels } from "@/components/app/clinical-resource";
 import {
   addTimeOffAction,
   createChairAction,
@@ -51,11 +52,12 @@ function useRun() {
 
 export function ChairsCard({ chairs, canManage }: { chairs: { id: string; name: string; isActive: boolean }[]; canManage: boolean }) {
   const t = useTranslations("agendaSettings");
+  const resource = useClinicalResourceLabels();
   const { pending, run } = useRun();
   const [state, action] = useRefreshing(createChairAction);
   return (
     <section className="rounded-xl border bg-card p-4">
-      <h2 className="mb-3 font-semibold">{t("chairs")}</h2>
+      <h2 className="mb-3 font-semibold">{resource.plural}</h2>
       <ul className="mb-3 divide-y text-sm">
         {chairs.map((c) => (
           <li key={c.id} className="flex items-center justify-between gap-2 py-2">
@@ -71,7 +73,7 @@ export function ChairsCard({ chairs, canManage }: { chairs: { id: string; name: 
       {canManage ? (
         <form action={action} className="flex items-end gap-2">
           <FormError error={state.error} />
-          <TextField label={t("chairName")} name="name" fieldClassName="flex-1" placeholder={t("chairPlaceholder")} />
+          <TextField label={resource.newLabel} name="name" fieldClassName="flex-1" placeholder={resource.placeholder} />
           <SubmitButton variant="outline"><PlusIcon aria-hidden />{t("add")}</SubmitButton>
         </form>
       ) : null}

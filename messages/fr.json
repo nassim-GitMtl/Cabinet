@@ -513,7 +513,7 @@
       "appointment_confirmation": "Confirmation du rendez-vous modifiée",
       "appointment_no_show": "Absence au rendez-vous notée",
       "appointment_queue_priority_changed": "Priorité de la file modifiée",
-      "appointment_queue_chair_assigned": "Fauteuil d’accueil attribué",
+      "appointment_queue_chair_assigned": "Fauteuil ou salle attribué",
       "appointment_queue_called": "Patient appelé",
       "appointment_queue_recalled": "Patient rappelé",
       "appointment_queue_transferred": "Patient transféré dans la file",
@@ -554,9 +554,9 @@
       "catalog_service_favorite_removed": "Prestation retirée des favoris",
       "catalog_service_price_changed": "Tarif d’une prestation modifié",
       "catalog_service_updated": "Prestation modifiée",
-      "chair_activated": "Fauteuil réactivé",
-      "chair_created": "Fauteuil ajouté",
-      "chair_deactivated": "Fauteuil désactivé",
+      "chair_activated": "Fauteuil ou salle réactivé",
+      "chair_created": "Fauteuil ou salle ajouté",
+      "chair_deactivated": "Fauteuil ou salle désactivé",
       "clinical_file_uploaded": "Image ou document ajouté",
       "clinical_file_viewed": "Image ou document consulté",
       "clinical_note_amended": "Note clinique complétée (avenant)",
@@ -710,7 +710,7 @@
       "branches": "Sites",
       "cash_movements": "Mouvements de caisse",
       "cash_sessions": "Caisse du jour",
-      "chairs": "Fauteuils",
+      "chairs": "Fauteuils et salles",
       "clinic_logos": "Logo",
       "clinic_public_profiles": "Page publique",
       "clinical_files": "Images et documents",
@@ -783,7 +783,7 @@
     },
     "share": {
       "title": "Partager avec le patient",
-      "hint": "Écrivez simplement, comme vous l’expliqueriez au fauteuil. Le patient le lira dans son espace en ligne.",
+      "hint": "Écrivez simplement, comme vous l’expliqueriez pendant la consultation. Le patient le lira dans son espace en ligne.",
       "kind": "Type",
       "photo": "Photo",
       "choose": "Choisir…",
@@ -894,7 +894,7 @@
   },
   "sites": {
     "title": "Sites",
-    "subtitle": "Les sites de votre cabinet. Patients, catalogue, équipe et factures sont communs ; chaque site a ses fauteuils, ses horaires, son agenda et sa caisse.",
+    "subtitle": "Les sites de votre cabinet. Patients, catalogue, équipe et factures sont communs ; chaque site a ses fauteuils ou salles, ses horaires, son agenda et sa caisse.",
     "singleSubtitle": "Adresse et téléphone de votre cabinet.",
     "current": "Site actuel",
     "add": "Ajouter un site",
@@ -925,21 +925,6 @@
       "notFound": "Site introuvable."
     }
   },
-  "toothGuide": {
-    "open": "Numérotation dentaire",
-    "title": "Numérotation dentaire FDI",
-    "description": "Repère de la dentition permanente. Le premier chiffre indique le quadrant et le second la dent depuis la ligne médiane.",
-    "upperArch": "Arcade supérieure",
-    "lowerArch": "Arcade inférieure",
-    "upperRight": "Supérieur droit · quadrant 1",
-    "upperLeft": "Supérieur gauche · quadrant 2",
-    "lowerLeft": "Inférieur gauche · quadrant 3",
-    "lowerRight": "Inférieur droit · quadrant 4",
-    "firstDigit": "Premier chiffre :",
-    "firstDigitHint": "quadrant (1 supérieur droit, 2 supérieur gauche, 3 inférieur gauche, 4 inférieur droit).",
-    "secondDigit": "Second chiffre :",
-    "secondDigitHint": "position de la dent depuis la ligne médiane, de 1 à 8."
-  },
   "auth": {
     "forgotPassword": "Mot de passe oublié ?",
     "passwordChanged": "Votre mot de passe a été changé. Connectez-vous avec le nouveau.",
@@ -963,7 +948,7 @@
       "solo": "Cabinet individuel",
       "group": "Cabinet de groupe",
       "specialist": "Cabinet spécialisé",
-      "pediatric": "Pédodontie",
+      "pediatric": "Cabinet pour enfants",
       "multi_branch": "Plusieurs sites"
     },
     "fullName": "Nom complet",
@@ -1094,8 +1079,6 @@
     "searching": "Recherche…",
     "noPatient": "Aucun patient correspondant.",
     "provider": "Praticien",
-    "chair": "Fauteuil",
-    "noChair": "Sans fauteuil",
     "type": "Type de rendez-vous",
     "noType": "Sans type",
     "duration": "Durée (minutes)",
@@ -1122,8 +1105,6 @@
     "queue": {
       "urgent": "Prioritaire",
       "elapsed": "{minutes} min",
-      "chair": "Fauteuil ou salle",
-      "unassigned": "Non attribué",
       "assign": "Attribuer",
       "assigned": "Attribution enregistrée",
       "call": "Appeler",
@@ -1138,7 +1119,7 @@
       "reason": "Motif administratif",
       "savePriority": "Enregistrer la priorité",
       "transfer": "Transférer",
-      "transferHint": "Choisissez uniquement un site, un praticien et un fauteuil réellement disponibles. Le motif reste dans l’historique opérationnel.",
+      "transferHint": "Choisissez uniquement un site, un praticien et un fauteuil ou une salle réellement disponibles. Le motif reste dans l’historique opérationnel.",
       "site": "Site",
       "provider": "Praticien",
       "confirmTransfer": "Confirmer le transfert",
@@ -1169,12 +1150,12 @@
     "errors": {
       "invalidDuration": "La durée doit être comprise entre 5 et 480 minutes.",
       "providerUnavailable": "Ce praticien n'est pas disponible.",
-      "chairUnavailable": "Ce fauteuil n'est pas disponible.",
+      "chairUnavailable": "Ce fauteuil ou cette salle n'est pas disponible.",
       "patientUnavailable": "Ce patient ne peut pas recevoir de rendez-vous.",
       "outsideHours": "Ce créneau est en dehors des horaires du praticien.",
       "timeOff": "Le praticien ou le cabinet est indisponible à ce moment.",
       "pastDate": "Un rendez-vous ne peut pas être créé dans le passé.",
-      "conflictChair": "Ce fauteuil est déjà occupé sur ce créneau.",
+      "conflictChair": "Ce fauteuil ou cette salle est déjà occupé sur ce créneau.",
       "conflictPatient": "Ce patient a déjà un rendez-vous qui se chevauche.",
       "conflictProvider": "Ce praticien est déjà occupé sur ce créneau.",
       "notFound": "Rendez-vous introuvable.",
@@ -1582,6 +1563,11 @@
       "other": "Autre spécialité"
     }
   },
+  "clinicalResources": {
+    "chair": { "singular": "Fauteuil", "plural": "Fauteuils", "none": "Sans fauteuil", "new": "Nouveau fauteuil", "placeholder": "Fauteuil 2…", "unassigned": "Non attribué" },
+    "consultation_room": { "singular": "Salle de consultation", "plural": "Salles de consultation", "none": "Sans salle", "new": "Nouvelle salle", "placeholder": "Salle 2…", "unassigned": "Non attribuée" },
+    "mixed": { "singular": "Fauteuil ou salle", "plural": "Fauteuils et salles", "none": "Sans fauteuil ni salle", "new": "Nouveau fauteuil ou salle", "placeholder": "Fauteuil 2, Salle 2…", "unassigned": "Non attribué" }
+  },
   "billing": {
     "title": "Factures",
     "bill": "Facturer",
@@ -1984,10 +1970,7 @@
   },
   "agendaSettings": {
     "title": "Réglages de l'agenda",
-    "subtitle": "Fauteuils, types de rendez-vous, horaires et absences. Les rendez-vous existants ne sont jamais modifiés.",
-    "chairs": "Fauteuils / salles",
-    "chairName": "Nouveau fauteuil",
-    "chairPlaceholder": "Fauteuil 2, Salle de radio…",
+    "subtitle": "Fauteuils et salles, types de rendez-vous, horaires et absences. Les rendez-vous existants ne sont jamais modifiés.",
     "add": "Ajouter",
     "activate": "Réactiver",
     "deactivate": "Désactiver",
@@ -2544,7 +2527,7 @@
       "modeTitle": "Sortie de stock",
       "mode": {
         "suggest": "À valider",
-        "suggestHint": "Les sorties attendent une validation au fauteuil ou au stock.",
+        "suggestHint": "Les sorties attendent une validation pendant les soins ou au stock.",
         "auto": "Automatique",
         "autoHint": "Le stock est retiré dès que l'acte est enregistré ; en cas de rupture, la sortie reste à valider."
       },
@@ -3654,12 +3637,6 @@
       "title": "Actes du jour",
       "description": "Seuls les actes réellement terminés doivent être enregistrés.",
       "empty": "Aucun acte réalisé n’est encore enregistré aujourd’hui."
-    },
-    "chart": {
-      "title": "État dentaire actuel",
-      "description": "Résumé des observations actives de l’odontogramme.",
-      "open": "Ouvrir l’odontogramme",
-      "empty": "Aucune observation dentaire active."
     },
     "trace": {
       "title": "Consommables et stérilisation",

@@ -7,7 +7,7 @@ import { getProcedureEntrySupport, recordPerformedProcedure } from "@/features/p
 import { createTreatmentPlan, getTreatmentPlan } from "@/features/treatment-plans/server";
 import { todayInZone } from "@/lib/dates";
 import { ForbiddenError } from "@/server/auth/context";
-import { odontogramFindings } from "@/server/db/schema";
+import { odontogramFindings, organizations } from "@/server/db/schema";
 import { withDbContext } from "@/server/db/tenant";
 import { contextFor, expectDbError, makeClinic } from "../support/factories";
 
@@ -114,5 +114,24 @@ describe("append-only odontogram", () => {
     // The medical roles do not chart teeth; the dental ones do.
     await expect(getOdontogram(contextFor(f.ctx, "practitioner"), f.patientId)).rejects.toBeInstanceOf(ForbiddenError);
     expect(await getOdontogram(contextFor(f.ctx, "assistant"), f.patientId)).toMatchObject({ findings: [] });
+  });
+
+  it("keeps dental records inaccessible at the database boundary after dentistry is removed", async () => {
+    const f = await setup("Cabinet Odontogramme Portée");
+    await createOdontogramFinding(f.ctx, f.patientId, {
+      toothNumber: "36", kind: "caries", surfaces: [], note: null, observedOn: f.today,
+      providerId: f.support.providers[0]!.id, treatmentPlanItemId: null, performedProcedureId: null,
+    });
+    const db = { organizationId: f.ctx.organizationId, userId: f.ctx.userId, actorType: "staff" as const };
+    await withDbContext(db, (tx) => tx
+      .update(organizations)
+      .set({ practiceSpecialties: ["general_medicine"] })
+      .where(eq(organizations.id, f.ctx.organizationId)));
+
+    expect(await withDbContext(db, (tx) => tx.select().from(odontogramFindings))).toEqual([]);
+    await expectDbError(withDbContext(db, (tx) => tx.insert(odontogramFindings).values({
+      organizationId: f.ctx.organizationId, patientId: f.patientId, toothNumber: "37", kind: "caries",
+      observedOn: f.today, providerId: f.support.providers[0]!.id, createdByUserId: f.ctx.userId,
+    })), /row-level security/);
   });
 });

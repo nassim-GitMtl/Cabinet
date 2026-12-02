@@ -513,7 +513,7 @@
       "appointment_confirmation": "Appointment confirmation changed",
       "appointment_no_show": "No-show recorded",
       "appointment_queue_priority_changed": "Queue priority changed",
-      "appointment_queue_chair_assigned": "Reception chair assigned",
+      "appointment_queue_chair_assigned": "Chair or room assigned",
       "appointment_queue_called": "Patient called",
       "appointment_queue_recalled": "Patient recalled",
       "appointment_queue_transferred": "Patient transferred in the queue",
@@ -554,9 +554,9 @@
       "catalog_service_favorite_removed": "Service removed from favorites",
       "catalog_service_price_changed": "Service price changed",
       "catalog_service_updated": "Service updated",
-      "chair_activated": "Chair turned on",
-      "chair_created": "Chair added",
-      "chair_deactivated": "Chair turned off",
+      "chair_activated": "Chair or room turned on",
+      "chair_created": "Chair or room added",
+      "chair_deactivated": "Chair or room turned off",
       "clinical_file_uploaded": "Image or document added",
       "clinical_file_viewed": "Image or document viewed",
       "clinical_note_amended": "Clinical note amended",
@@ -710,7 +710,7 @@
       "branches": "Sites",
       "cash_movements": "Cash movements",
       "cash_sessions": "Cash days",
-      "chairs": "Chairs",
+      "chairs": "Chairs and rooms",
       "clinic_logos": "Logo",
       "clinic_public_profiles": "Public page",
       "clinical_files": "Images and documents",
@@ -783,7 +783,7 @@
     },
     "share": {
       "title": "Share with the patient",
-      "hint": "Write simply, as you would explain it in the chair. The patient will read it in their online space.",
+      "hint": "Write simply, as you would explain it during the consultation. The patient will read it in their online space.",
       "kind": "Type",
       "photo": "Photo",
       "choose": "Choose…",
@@ -894,7 +894,7 @@
   },
   "sites": {
     "title": "Sites",
-    "subtitle": "Your clinic's sites. Patients, catalog, team and invoices are shared; each site has its own chairs, hours, schedule and cash drawer.",
+    "subtitle": "Your clinic's sites. Patients, catalog, team and invoices are shared; each site has its own chairs or rooms, hours, schedule and cash drawer.",
     "singleSubtitle": "Your clinic's address and phone.",
     "current": "Current site",
     "add": "Add a site",
@@ -925,21 +925,6 @@
       "notFound": "Site not found."
     }
   },
-  "toothGuide": {
-    "open": "Tooth numbering",
-    "title": "FDI tooth numbering",
-    "description": "Permanent dentition reference. The first digit identifies the quadrant; the second identifies the tooth from the midline.",
-    "upperArch": "Upper arch",
-    "lowerArch": "Lower arch",
-    "upperRight": "Upper right · quadrant 1",
-    "upperLeft": "Upper left · quadrant 2",
-    "lowerLeft": "Lower left · quadrant 3",
-    "lowerRight": "Lower right · quadrant 4",
-    "firstDigit": "First digit:",
-    "firstDigitHint": "quadrant (1 upper right, 2 upper left, 3 lower left, 4 lower right).",
-    "secondDigit": "Second digit:",
-    "secondDigitHint": "tooth position from the midline, 1 through 8."
-  },
   "auth": {
     "forgotPassword": "Forgot your password?",
     "passwordChanged": "Your password has been changed. Sign in with the new one.",
@@ -963,7 +948,7 @@
       "solo": "Solo practice",
       "group": "Group practice",
       "specialist": "Specialist practice",
-      "pediatric": "Pediatric dentistry",
+      "pediatric": "Children's practice",
       "multi_branch": "Multiple locations"
     },
     "fullName": "Full name",
@@ -1094,8 +1079,6 @@
     "searching": "Searching…",
     "noPatient": "No matching patient.",
     "provider": "Clinician",
-    "chair": "Chair",
-    "noChair": "No chair",
     "type": "Appointment type",
     "noType": "No type",
     "duration": "Duration (minutes)",
@@ -1122,8 +1105,6 @@
     "queue": {
       "urgent": "Priority",
       "elapsed": "{minutes} min",
-      "chair": "Chair or room",
-      "unassigned": "Unassigned",
       "assign": "Assign",
       "assigned": "Assignment saved",
       "call": "Call",
@@ -1138,7 +1119,7 @@
       "reason": "Administrative reason",
       "savePriority": "Save priority",
       "transfer": "Transfer",
-      "transferHint": "Choose only a site, clinician and chair that are truly available. The reason remains in the operational history.",
+      "transferHint": "Choose only a site, clinician and chair or room that are truly available. The reason remains in the operational history.",
       "site": "Site",
       "provider": "Clinician",
       "confirmTransfer": "Confirm transfer",
@@ -1169,12 +1150,12 @@
     "errors": {
       "invalidDuration": "Duration must be between 5 and 480 minutes.",
       "providerUnavailable": "This clinician is unavailable.",
-      "chairUnavailable": "This chair is unavailable.",
+      "chairUnavailable": "This chair or room is unavailable.",
       "patientUnavailable": "This patient cannot be booked.",
       "outsideHours": "This time is outside the clinician's working hours.",
       "timeOff": "The clinician or clinic is unavailable at this time.",
       "pastDate": "An appointment cannot be created in the past.",
-      "conflictChair": "This chair is already booked at that time.",
+      "conflictChair": "This chair or room is already booked at that time.",
       "conflictPatient": "This patient already has an overlapping appointment.",
       "conflictProvider": "This clinician is already booked at that time.",
       "notFound": "Appointment not found.",
@@ -1582,6 +1563,11 @@
       "other": "Other specialty"
     }
   },
+  "clinicalResources": {
+    "chair": { "singular": "Chair", "plural": "Chairs", "none": "No chair", "new": "New chair", "placeholder": "Chair 2…", "unassigned": "Unassigned" },
+    "consultation_room": { "singular": "Consultation room", "plural": "Consultation rooms", "none": "No room", "new": "New room", "placeholder": "Room 2…", "unassigned": "Unassigned" },
+    "mixed": { "singular": "Chair or room", "plural": "Chairs and rooms", "none": "No chair or room", "new": "New chair or room", "placeholder": "Chair 2, Room 2…", "unassigned": "Unassigned" }
+  },
   "billing": {
     "title": "Invoices",
     "bill": "Bill",
@@ -1984,10 +1970,7 @@
   },
   "agendaSettings": {
     "title": "Agenda settings",
-    "subtitle": "Chairs, appointment types, hours and time off. Existing appointments are never changed.",
-    "chairs": "Chairs / rooms",
-    "chairName": "New chair",
-    "chairPlaceholder": "Chair 2, X-ray room…",
+    "subtitle": "Chairs and rooms, appointment types, hours and time off. Existing appointments are never changed.",
     "add": "Add",
     "activate": "Reactivate",
     "deactivate": "Deactivate",
@@ -2544,7 +2527,7 @@
       "modeTitle": "Stock usage",
       "mode": {
         "suggest": "Confirm first",
-        "suggestHint": "Usage waits for confirmation at the chair or in the stock room.",
+        "suggestHint": "Usage waits for confirmation during care or in the stock room.",
         "auto": "Automatic",
         "autoHint": "Stock is taken as soon as the procedure is recorded; if stock runs short, the usage waits for confirmation."
       },
@@ -3647,12 +3630,6 @@
       "title": "Today’s procedures",
       "description": "Only procedures that were actually completed should be recorded.",
       "empty": "No completed procedure has been recorded today."
-    },
-    "chart": {
-      "title": "Current dental status",
-      "description": "Summary of active odontogram findings.",
-      "open": "Open odontogram",
-      "empty": "No active dental findings."
     },
     "trace": {
       "title": "Consumables and sterilization",
