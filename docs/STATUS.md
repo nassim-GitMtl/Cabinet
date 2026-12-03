@@ -4,7 +4,20 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-03 by Claude (session 95 — professional directory, finishing Codex's start).
+Last updated: 2026-12-03 by Codex (session 96 — professional directory search and interface).
+
+Session 96 (Codex): redesigned the clinic-facing professional directory after auditing the real screen with the
+`unslop` workflow. The generic three-column card catalogue is now a compact professional address book: search by name,
+service, commune, address, description or wilaya; wilaya and trade filters live in one toolbar and remain in the URL;
+the result count and active query are explicit; every row has a stable trade marker, the wilaya code/name signature and
+a contact hierarchy where calling is primary, WhatsApp secondary and email tertiary. Empty searches can be cleared
+without losing the current scope. The proposal action is deliberately secondary to search, and the verification/privacy
+note has a quiet trust marker. FR/EN/AR strings remain in parity. Browser verification against local PostgreSQL covered
+the real seeded directory in French, a successful `Hydra` search (5 to 1 result), Arabic RTL and a 390 px viewport
+(no horizontal overflow); French and the default viewport were restored afterward. Verification: 339/339 tests (89
+files), typecheck, repository-wide lint and the Webpack production build (59 static pages) are green. The required
+Turbopack build still reaches the existing runner-only `print.css.css` helper-port `EPERM`, both normally and after
+escalation; it reports no application compile error before that sandbox boundary.
 
 Session 95 (Claude): finished the user's request to Codex — a directory ("marketplace") of nurses, pharmacies, resident
 doctors, care assistants, suppliers, laboratories, ambulances, biomedical technicians and other trades that pay the

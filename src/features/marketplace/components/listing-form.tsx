@@ -74,7 +74,7 @@ export function useRefreshingAction(fn: (p: ActionState, fd: FormData) => Promis
 export function ProposeListingButton({ defaultWilaya }: { defaultWilaya: string | null }) {
   const t = useTranslations("marketplace");
   return (
-    <DialogButton label={t("propose.button")} title={t("propose.title")} description={t("propose.description")} variant="default" icon={<PlusIcon aria-hidden />}>
+    <DialogButton label={t("propose.button")} title={t("propose.title")} description={t("propose.description")} variant="outline" icon={<PlusIcon aria-hidden />}>
       {(close) => <ProposeForm close={close} defaultWilaya={defaultWilaya} />}
     </DialogButton>
   );

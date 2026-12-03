@@ -1,10 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { MailIcon, MapPinIcon, MessageCircleIcon, PhoneIcon } from "lucide-react";
+import {
+  AmbulanceIcon,
+  FlaskConicalIcon,
+  HandHeartIcon,
+  MailIcon,
+  MapPinIcon,
+  MessageCircleIcon,
+  PackageOpenIcon,
+  PhoneIcon,
+  PillIcon,
+  SearchIcon,
+  ShieldCheckIcon,
+  StethoscopeIcon,
+  WrenchIcon,
+  type LucideIcon,
+} from "lucide-react";
 import { ForbiddenState, PageHeader } from "@/components/app/page-header";
 import { ButtonLink } from "@/components/button-link";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { ProposeListingButton } from "@/features/marketplace/components/listing-form";
 import { getDirectory, listOwnSubmissions, type DirectoryListing, type OwnSubmission } from "@/features/marketplace/server";
@@ -29,12 +45,27 @@ export default async function DirectoryPage({ searchParams }: PageProps<"/direct
 
   const sp = await searchParams;
   const str = (v: unknown) => (typeof v === "string" ? v : null);
+  const query = str(sp.q)?.trim().slice(0, 100) ?? "";
   const canPropose = can(ctx, "marketplace.manage");
   const [directory, submissions] = await Promise.all([
     getDirectory(ctx, { wilaya: str(sp.wilaya), category: str(sp.category) }),
     canPropose ? listOwnSubmissions(ctx) : Promise.resolve([] as OwnSubmission[]),
   ]);
   const { wilaya, category, siteWilaya } = directory;
+  const normalizedQuery = normalizeSearch(query, locale);
+  const listings = normalizedQuery
+    ? directory.listings.filter((listing) => {
+        const values = [
+          listing.name,
+          listing.locality,
+          listing.address,
+          listing.description,
+          wilayaName(listing.wilaya, locale),
+          t(`marketplace.categories.${listing.category}`),
+        ];
+        return values.some((value) => value && normalizeSearch(value, locale).includes(normalizedQuery));
+      })
+    : directory.listings;
 
   const inScope = directory.counts.filter((c) => !wilaya || c.wilaya === wilaya);
   const perCategory = new Map<string, number>();
@@ -43,12 +74,14 @@ export default async function DirectoryPage({ searchParams }: PageProps<"/direct
   const perWilaya = new Map<string, number>();
   for (const c of directory.counts) if (!category || c.category === category) perWilaya.set(c.wilaya, (perWilaya.get(c.wilaya) ?? 0) + c.listings);
 
-  const href = (patch: { wilaya?: string | null; category?: string | null }) => {
+  const href = (patch: { wilaya?: string | null; category?: string | null; q?: string | null }) => {
     const p = new URLSearchParams();
     const w = patch.wilaya !== undefined ? patch.wilaya : sp.wilaya === "all" ? "all" : wilaya;
     const c = patch.category !== undefined ? patch.category : category;
+    const q = patch.q !== undefined ? patch.q : query;
     if (w && w !== siteWilaya) p.set("wilaya", w);
     if (c) p.set("category", c);
+    if (q) p.set("q", q);
     return `/directory${p.size ? `?${p}` : ""}`;
   };
   const tabs = MARKETPLACE_CATEGORIES.filter((c) => perCategory.has(c) || c === category);
@@ -73,52 +106,76 @@ export default async function DirectoryPage({ searchParams }: PageProps<"/direct
         </p>
       ) : null}
 
-      <form method="get" className="mb-5 grid gap-3 border-y py-4 sm:grid-cols-[minmax(14rem,24rem)_auto] sm:items-end sm:rounded-xl sm:border sm:bg-card sm:p-4">
-        {category ? <input type="hidden" name="category" value={category} /> : null}
-        <label className="grid gap-1 text-xs text-muted-foreground">
-          {t("marketplace.wilaya")}
-          <NativeSelect name="wilaya" defaultValue={wilaya ?? "all"} className="w-full">
-            <NativeSelectOption value="all">{t("marketplace.allAlgeria")}</NativeSelectOption>
-            {WILAYAS.map((w) => (
-              <NativeSelectOption key={w.code} value={w.code}>
-                {`${w.code} · ${locale === "ar" ? w.ar : w.fr}${w.code === siteWilaya ? ` — ${t("marketplace.yourWilaya")}` : ""}`}
-              </NativeSelectOption>
+      <section className="mb-6 overflow-hidden border-y bg-card sm:rounded-xl sm:border" aria-label={t("marketplace.searchLabel")}>
+        <form method="get" className="grid gap-3 p-4 sm:grid-cols-[minmax(14rem,1fr)_minmax(13rem,19rem)_auto] sm:items-end sm:p-5">
+          {category ? <input type="hidden" name="category" value={category} /> : null}
+          <label className="grid min-w-0 gap-1.5 text-xs font-medium text-muted-foreground">
+            {t("marketplace.searchLabel")}
+            <span className="relative">
+              <SearchIcon className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <Input name="q" defaultValue={query} placeholder={t("marketplace.searchPlaceholder")} className="ps-9" />
+            </span>
+          </label>
+          <label className="grid gap-1.5 text-xs font-medium text-muted-foreground">
+            {t("marketplace.wilaya")}
+            <NativeSelect name="wilaya" defaultValue={wilaya ?? "all"} className="w-full">
+              <NativeSelectOption value="all">{t("marketplace.allAlgeria")}</NativeSelectOption>
+              {WILAYAS.map((w) => (
+                <NativeSelectOption key={w.code} value={w.code}>
+                  {`${w.code} · ${locale === "ar" ? w.ar : w.fr}${w.code === siteWilaya ? ` — ${t("marketplace.yourWilaya")}` : ""}`}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </label>
+          <Button type="submit">
+            <SearchIcon aria-hidden />
+            {t("marketplace.searchAction")}
+          </Button>
+        </form>
+
+        {tabs.length ? (
+          <nav aria-label={t("marketplace.category")} className="flex gap-5 overflow-x-auto border-t px-4 text-sm [scrollbar-width:none] sm:px-5 [&::-webkit-scrollbar]:hidden">
+            {[null, ...tabs].map((c) => (
+              <Link
+                key={c ?? "all"}
+                href={href({ category: c })}
+                aria-current={category === c ? "page" : undefined}
+                className={cn(
+                  "shrink-0 border-b-2 px-0.5 py-3 font-medium transition-colors",
+                  category === c ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
+                )}
+              >
+                {c ? t(`marketplace.categories.${c}`) : t("marketplace.allCategories")}
+                <span className="ms-1.5 font-normal text-muted-foreground tabular-nums">{c ? perCategory.get(c) ?? 0 : totalInScope}</span>
+              </Link>
             ))}
-          </NativeSelect>
-        </label>
-        <Button type="submit" variant="outline" className="sm:justify-self-start">{t("marketplace.show")}</Button>
-      </form>
+          </nav>
+        ) : null}
+      </section>
 
-      {tabs.length ? (
-        <nav aria-label={t("marketplace.category")} className="mb-5 flex gap-6 overflow-x-auto border-b text-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {[null, ...tabs].map((c) => (
-            <Link
-              key={c ?? "all"}
-              href={href({ category: c })}
-              aria-current={category === c ? "page" : undefined}
-              className={cn(
-                "shrink-0 border-b-2 px-0.5 py-3 font-medium transition-colors",
-                category === c ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
-              )}
-            >
-              {c ? t(`marketplace.categories.${c}`) : t("marketplace.allCategories")}
-              <span className="ms-1.5 font-normal text-muted-foreground tabular-nums">{c ? perCategory.get(c) ?? 0 : totalInScope}</span>
-            </Link>
-          ))}
-        </nav>
-      ) : null}
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 className="font-medium">{t("marketplace.resultsCount", { count: listings.length })}</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            {query ? t("marketplace.resultsFor", { query }) : wilaya ? <bdi>{wilayaName(wilaya, locale)}</bdi> : t("marketplace.allAlgeria")}
+          </p>
+        </div>
+        {query ? <ButtonLink href={href({ q: null })} variant="ghost" size="sm">{t("marketplace.clearSearch")}</ButtonLink> : null}
+      </div>
 
-      {directory.listings.length ? (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {directory.listings.map((listing) => (
-            <ListingCard key={listing.id} listing={listing} locale={locale} showWilaya={!wilaya} t={t} countryCode={ctx.organization.countryCode} />
+      {listings.length ? (
+        <ul className="divide-y overflow-hidden border-y bg-card sm:rounded-xl sm:border">
+          {listings.map((listing) => (
+            <ListingCard key={listing.id} listing={listing} locale={locale} t={t} countryCode={ctx.organization.countryCode} />
           ))}
         </ul>
       ) : (
         <div className="rounded-xl border border-dashed bg-card px-4 py-8 text-center sm:px-6">
-          <p className="font-medium">{t("marketplace.empty")}</p>
+          <p className="font-medium">{query ? t("marketplace.emptySearch", { query }) : t("marketplace.empty")}</p>
           <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">{t(canPropose ? "marketplace.emptyHintPropose" : "marketplace.emptyHint")}</p>
-          {elsewhere.length || wilaya ? (
+          {query ? (
+            <ButtonLink href={href({ q: null })} variant="outline" size="sm" className="mt-4">{t("marketplace.clearSearch")}</ButtonLink>
+          ) : elsewhere.length || wilaya ? (
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               {elsewhere.map(([w, n]) => (
                 <ButtonLink key={w} href={href({ wilaya: w })} variant="outline" size="sm">
@@ -156,32 +213,55 @@ export default async function DirectoryPage({ searchParams }: PageProps<"/direct
         </section>
       ) : null}
 
-      <p className="mt-6 max-w-3xl text-sm text-muted-foreground">{t("marketplace.explain")}</p>
+      <div className="mt-6 flex max-w-4xl gap-3 border-t pt-5 text-sm text-muted-foreground">
+        <ShieldCheckIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+        <p>{t("marketplace.explain")}</p>
+      </div>
     </>
   );
 }
 
-function ListingCard({ listing, locale, showWilaya, t, countryCode }: {
+const CATEGORY_ICONS: Record<DirectoryListing["category"], LucideIcon> = {
+  nurse: HandHeartIcon,
+  pharmacy: PillIcon,
+  resident_doctor: StethoscopeIcon,
+  care_assistant: HandHeartIcon,
+  supplier: PackageOpenIcon,
+  laboratory: FlaskConicalIcon,
+  ambulance: AmbulanceIcon,
+  equipment_technician: WrenchIcon,
+  other: StethoscopeIcon,
+};
+
+function ListingCard({ listing, locale, t, countryCode }: {
   listing: DirectoryListing;
   locale: string;
-  showWilaya: boolean;
   t: Awaited<ReturnType<typeof getTranslations>>;
   countryCode: string;
 }) {
-  const where = [listing.locality, showWilaya || !listing.locality ? wilayaName(listing.wilaya, locale) : null].filter(Boolean).join(", ");
+  const CategoryIcon = CATEGORY_ICONS[listing.category];
+  const wilaya = wilayaName(listing.wilaya, locale);
+  const address = [listing.address, listing.locality].filter(Boolean).join(" · ");
   const whatsapp = listing.whatsapp?.replace(/^\+/, "");
   return (
-    <li className="flex min-w-0 flex-col rounded-xl border bg-card p-4 sm:p-5">
-      <p className="text-xs text-muted-foreground">{t(`marketplace.categories.${listing.category}`)}</p>
-      <h3 className="mt-1 font-medium"><bdi>{listing.name}</bdi></h3>
-      <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-        <MapPinIcon className="size-4 shrink-0" aria-hidden />
-        <bdi>{listing.address ? `${listing.address} · ${where}` : where}</bdi>
-      </p>
-      {listing.description ? <p className="mt-3 line-clamp-3 text-sm" dir="auto">{listing.description}</p> : null}
-      <p className="mt-3 text-sm font-medium tabular-nums"><bdi dir="ltr">{formatPhone(listing.phone, countryCode)}</bdi></p>
-      <div className="mt-auto flex flex-wrap gap-2 pt-4">
-        <ButtonLink href={`tel:${listing.phone}`} size="sm" variant="outline">
+    <li className="grid min-w-0 gap-3 px-4 py-4 sm:grid-cols-[2.75rem_minmax(0,1fr)_auto] sm:gap-4 sm:px-5 sm:py-5">
+      <div className="flex size-11 items-center justify-center rounded-lg border bg-muted/50 text-muted-foreground" aria-hidden>
+        <CategoryIcon className="size-5" />
+      </div>
+      <div className="min-w-0">
+        <p className="text-xs font-medium text-muted-foreground">{t(`marketplace.categories.${listing.category}`)}</p>
+        <h3 className="mt-0.5 text-base font-medium"><bdi>{listing.name}</bdi></h3>
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5 font-medium text-foreground/75">
+            <MapPinIcon className="size-3.5 shrink-0 text-primary" aria-hidden />
+            <bdi>{listing.wilaya} · {wilaya}</bdi>
+          </span>
+          {address ? <span dir="auto">{address}</span> : null}
+        </div>
+        {listing.description ? <p className="mt-2 line-clamp-2 max-w-3xl text-sm leading-relaxed" dir="auto">{listing.description}</p> : null}
+      </div>
+      <div className="flex flex-wrap items-center gap-2 sm:max-w-72 sm:justify-end sm:self-center">
+        <ButtonLink href={`tel:${listing.phone}`} size="sm">
           <PhoneIcon aria-hidden />
           {t("marketplace.call")}
         </ButtonLink>
@@ -192,12 +272,18 @@ function ListingCard({ listing, locale, showWilaya, t, countryCode }: {
           </ButtonLink>
         ) : null}
         {listing.email ? (
-          <ButtonLink href={`mailto:${listing.email}`} size="sm" variant="outline">
+          <ButtonLink href={`mailto:${listing.email}`} size="icon-sm" variant="ghost" aria-label={t("marketplace.email")} title={t("marketplace.email")}>
             <MailIcon aria-hidden />
-            {t("marketplace.email")}
           </ButtonLink>
         ) : null}
+        <a href={`tel:${listing.phone}`} className="w-full text-end text-xs font-medium text-muted-foreground tabular-nums hover:text-foreground">
+          <bdi dir="ltr">{formatPhone(listing.phone, countryCode)}</bdi>
+        </a>
       </div>
     </li>
   );
+}
+
+function normalizeSearch(value: string, locale: string) {
+  return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase(locale);
 }
