@@ -430,6 +430,8 @@ export const memberships = pgTable(
     title: text("title"),
     /** Provider profile used by the honoraria (practitioner fees) ledger. */
     specialty: text("specialty"),
+    /** Clinical modules this staff member may work in. A database trigger fills the clinic scope for legacy inserts. */
+    practiceSpecialties: text("practice_specialties").array().$type<PracticeSpecialty[]>().notNull().default(sql`'{}'::text[]`),
     /** Default practitioner share of the fees, in basis points (3000 = 30%). */
     defaultFeeRateBp: integer("default_fee_rate_bp").notNull().default(0),
     isProvider: boolean("is_provider").notNull().default(false),
@@ -444,6 +446,7 @@ export const memberships = pgTable(
     // Target of tenant-bound composite foreign keys (membership_roles).
     unique("memberships_id_org_uq").on(t.id, t.organizationId),
     check("memberships_default_fee_rate_valid", sql`${t.defaultFeeRateBp} between 0 and 10000`),
+    check("memberships_practice_specialties_ck", sql`cardinality(${t.practiceSpecialties}) between 1 and 14 and ${t.practiceSpecialties} <@ ARRAY['dentistry','general_medicine','pediatrics','gynecology_obstetrics','cardiology','dermatology','ophthalmology','otolaryngology','endocrinology','physiotherapy','psychiatry','radiology','laboratory','other']::text[]`),
   ],
 );
 
@@ -492,6 +495,8 @@ export const staffInvitations = pgTable(
     roleId: uuid("role_id").notNull().references(() => roles.id),
     title: text("title"),
     isProvider: boolean("is_provider").notNull().default(false),
+    /** Clinical scope copied to the membership when the invitation is accepted. */
+    practiceSpecialties: text("practice_specialties").array().$type<PracticeSpecialty[]>().notNull().default(sql`'{}'::text[]`),
     tokenHash: text("token_hash").notNull(),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     acceptedAt: timestamp("accepted_at", { withTimezone: true }),
@@ -501,6 +506,7 @@ export const staffInvitations = pgTable(
   (t) => [
     uniqueIndex("staff_invitations_token_uq").on(t.tokenHash),
     index("staff_invitations_org_idx").on(t.organizationId, t.createdAt),
+    check("staff_invitations_practice_specialties_ck", sql`cardinality(${t.practiceSpecialties}) between 1 and 14 and ${t.practiceSpecialties} <@ ARRAY['dentistry','general_medicine','pediatrics','gynecology_obstetrics','cardiology','dermatology','ophthalmology','otolaryngology','endocrinology','physiotherapy','psychiatry','radiology','laboratory','other']::text[]`),
   ],
 );
 

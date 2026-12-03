@@ -39,6 +39,8 @@ import { BrandLogo } from "./brand-logo";
 import { LanguageSwitcher } from "./language-switcher";
 import { NotificationCenter } from "./notification-center";
 import { SiteSwitcher } from "@/features/sites/components/site-switcher";
+import { SpecialtySwitcher } from "@/features/specialties/components/specialty-switcher";
+import type { PracticeSpecialty } from "@/lib/practice-specialties";
 
 export type NavKey = "dashboard" | "agenda" | "reception" | "patients" | "followUps" | "invoices" | "honoraria" | "finance" | "reports" | "cash" | "expenses" | "inventory" | "sterilization" | "catalog" | "settings";
 
@@ -75,6 +77,8 @@ type Props = {
   /** Sites of a multi-site clinic and the one the person works at (switcher hidden for a single site). */
   sites: Array<{ id: string; name: string }>;
   siteId: string | null;
+  specialties: PracticeSpecialty[];
+  activeSpecialty: PracticeSpecialty;
   /** Specialty-owned shell slots, selected server-side through the registry. */
   specialtyTools: { desktop: ReactNode[]; mobile: ReactNode[] };
   children: ReactNode;
@@ -110,7 +114,7 @@ function NavigationCountBadge({
   );
 }
 
-export function AppShell({ clinicName, userName, roleName, nav, canCreatePatient, hasMultipleClinics, isPlatformOperator, initialNotifications, sites, siteId, specialtyTools, children }: Props) {
+export function AppShell({ clinicName, userName, roleName, nav, canCreatePatient, hasMultipleClinics, isPlatformOperator, initialNotifications, sites, siteId, specialties, activeSpecialty, specialtyTools, children }: Props) {
   const t = useTranslations("nav");
   const nt = useTranslations("notifications");
   const pathname = usePathname();
@@ -172,6 +176,7 @@ export function AppShell({ clinicName, userName, roleName, nav, canCreatePatient
               {clinicName}
             </p>
             <p className="mt-0.5 truncate text-xs text-muted-foreground">{roleName}</p>
+            <SpecialtySwitcher specialties={specialties} activeSpecialty={activeSpecialty} />
             <SiteSwitcher sites={sites} siteId={siteId} />
             {hasMultipleClinics ? (
               <Link href="/select-clinic" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
@@ -239,7 +244,7 @@ export function AppShell({ clinicName, userName, roleName, nav, canCreatePatient
             <Image src="/icon.svg" alt="" width={32} height={32} className="size-8 shrink-0" />
             <div className="min-w-0">
               <p className="truncate text-sm font-medium" dir="auto">{clinicName}</p>
-              {sites.length > 1 ? <SiteSwitcher sites={sites} siteId={siteId} compact /> : <p className="truncate text-xs text-muted-foreground">{userName}</p>}
+              {sites.length > 1 || specialties.length > 1 ? <div className="flex min-w-0 items-center gap-2"><SpecialtySwitcher specialties={specialties} activeSpecialty={activeSpecialty} compact /><SiteSwitcher sites={sites} siteId={siteId} compact /></div> : <p className="truncate text-xs text-muted-foreground">{userName}</p>}
             </div>
           </div>
           <div className="flex items-center gap-1">

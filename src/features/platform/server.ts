@@ -332,6 +332,11 @@ export async function setPlatformClinicSpecialties(ctx: PlatformContext, organiz
     const rows = await tx.execute<{ organization_id: string | null }>(
       sql`select app_private.platform_set_practice_specialties(${organizationId}::uuid, ${specialtyArray}) as organization_id`);
     if (!rows[0]?.organization_id) throw new PlatformError("clinicUnavailable");
+    // The owner is the protected fallback administrator and always receives every active clinic specialty.
+    await tx.execute(sql`update public.memberships m
+      set practice_specialties = ${specialtyArray}
+      from public.roles r
+      where m.role_id = r.id and r.key = 'owner' and m.organization_id = ${organizationId}::uuid`);
     await addSpecialtyDefaults(tx, organizationId, ctx.userId, specialties);
     await audit(tx, { organizationId, actorType: "platform", actorUserId: ctx.userId, action: "platform.specialties.updated", entityType: "organization", entityId: organizationId, metadata: { practiceSpecialties: specialties } });
   });

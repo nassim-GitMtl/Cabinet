@@ -65,7 +65,7 @@ async function setup(name: string) {
   const owner = support.providers[0]!.id;
 
   const [dentistRole] = await asStaff((tx) => tx.select({ id: roles.id }).from(roles).where(eq(roles.key, "dentist")));
-  const invite = await createStaffInvitation(ctx, { email: `assoc-${randomUUID()}@example.test`, fullName: "Nadia Associée", roleId: dentistRole!.id, title: "Dr", isProvider: true });
+  const invite = await createStaffInvitation(ctx, { email: `assoc-${randomUUID()}@example.test`, fullName: "Nadia Associée", roleId: dentistRole!.id, title: "Dr", isProvider: true, practiceSpecialties: ["dentistry"] });
   const accepted = await acceptStaffInvitation(invite.token, "associate-password-123");
   const [assocRow] = await asStaff((tx) => tx.select({ id: memberships.id }).from(memberships).where(eq(memberships.userId, accepted.userId)));
   const associate = assocRow!.id;

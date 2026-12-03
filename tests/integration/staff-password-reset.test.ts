@@ -20,7 +20,7 @@ const NEW = "new-password-456";
 
 async function addStaff(owner: ClinicContext, roleKey = "assistant", email = `staff-${randomUUID()}@example.test`) {
   const role = (await getAccessSettings(owner)).roles.find((r) => r.key === roleKey)!;
-  const invite = await createStaffInvitation(owner, { email, fullName: "Samia Test", roleId: role.id, title: null, isProvider: false });
+  const invite = await createStaffInvitation(owner, { email, fullName: "Samia Test", roleId: role.id, title: null, isProvider: false, practiceSpecialties: ["dentistry"] });
   const { userId } = await acceptStaffInvitation(invite.token, OLD);
   const membershipId = (await getAccessSettings(owner)).staff.find((s) => s.userId === userId)!.id;
   return { userId, email, membershipId };
@@ -75,7 +75,7 @@ describe("staff password reset", () => {
 
     // Same person also works at clinic C: neither clinic may reset the shared account.
     const role = (await getAccessSettings(other)).roles.find((r) => r.key === "assistant")!;
-    const invite = await createStaffInvitation(other, { email: staff.email, fullName: "Samia Test", roleId: role.id, title: null, isProvider: false });
+    const invite = await createStaffInvitation(other, { email: staff.email, fullName: "Samia Test", roleId: role.id, title: null, isProvider: false, practiceSpecialties: ["dentistry"] });
     await acceptStaffInvitation(invite.token, OLD);
     await expect(reject(owner, staff.membershipId)).rejects.toMatchObject({ code: "accountShared" });
     expect(PasswordResetError).toBeDefined();

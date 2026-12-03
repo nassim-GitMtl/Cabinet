@@ -970,6 +970,7 @@
   },
   "errors": {
     "specialtyRequired": "Choose at least one specialty.",
+    "specialtyUnavailable": "Choose only a specialty practised by this clinic.",
     "crashTitle": "Something went wrong",
     "crashBody": "This page could not be displayed. Try again; if the problem continues, give the reference below to support.",
     "retry": "Try again",
@@ -1546,6 +1547,7 @@
   "specialties": {
     "label": "Specialties practised",
     "hint": "Tick every specialty practised in the clinic.",
+    "current": "Active specialty",
     "names": {
       "dentistry": "Dentistry",
       "general_medicine": "General medicine",
@@ -2072,6 +2074,8 @@
     "initialRoleHint": "More roles can be added after the account is activated.",
     "assignedRoles": "Assigned roles",
     "rolesHint": "Permissions from every selected role are combined, with no role switching while working.",
+    "assignedSpecialties": "Assigned specialties",
+    "specialtiesHint": "These specialties determine which clinical modules this person can access.",
     "selfLocked": "Another manager must change your own access.",
     "titleField": "Professional title",
     "isProvider": "This person provides clinical care",

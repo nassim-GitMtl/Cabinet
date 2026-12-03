@@ -36,7 +36,7 @@ describe("trial activation checklist", () => {
     const roles = await listRoles(ctx);
     await createStaffInvitation(ctx, {
       email: `invite-${randomUUID()}@example.test`, fullName: "Trial Assistant",
-      roleId: roles.find((role) => role.key === "receptionist")!.id, title: null, isProvider: false,
+      roleId: roles.find((role) => role.key === "receptionist")!.id, title: null, isProvider: false, practiceSpecialties: ["dentistry"],
     });
 
     const created = await createPatient(ctx, {

@@ -7,6 +7,7 @@ import type { Tx } from "../db/client";
 import { normalizePracticeSpecialties, type PracticeSpecialty } from "@/lib/practice-specialties";
 import { branches, membershipRoles, memberships, organizations, roles, type OrganizationSettings } from "../db/schema";
 import { SITE_COOKIE } from "../sites";
+import { SPECIALTY_COOKIE } from "../specialties";
 import { withDbContext } from "../db/tenant";
 import { hasPermission, type Permission } from "../authz/permissions";
 import type { TrialState } from "@/lib/trial";
@@ -32,6 +33,10 @@ export type ClinicContext = {
   roleName: string;
   /** Every assigned role. Permissions are the union; no active-role switch exists. */
   roles: Array<{ key: string; name: string }>;
+  /** Clinic specialties assigned to this member. They limit specialty-module permissions. */
+  practiceSpecialties: PracticeSpecialty[];
+  /** Specialty selected for module navigation on this device. */
+  activeSpecialty: PracticeSpecialty;
   permissions: readonly string[];
   /**
    * True on the cloud copy of a clinic whose clinic computer is in charge: `permissions` then only holds view
@@ -99,6 +104,7 @@ export const getClinicContext = cache(async (): Promise<ClinicContext | null> =>
           roleName: roles.name,
           permissions: roles.permissions,
           branchIds: memberships.branchIds,
+          practiceSpecialties: memberships.practiceSpecialties,
           org: organizations,
         })
         .from(memberships)
@@ -140,7 +146,8 @@ export const getClinicContext = cache(async (): Promise<ClinicContext | null> =>
     },
   );
   if (!row || row.org.status === "suspended" || row.org.status === "closed") return null;
-  const picked = (await cookies()).get(SITE_COOKIE)?.value;
+  const cookieStore = await cookies();
+  const picked = cookieStore.get(SITE_COOKIE)?.value;
   const readOnlyCopy = row.org.dataHome === "clinic" && (await nodeRole()) === "cloud";
 
   const subscription = subscriptionState({
@@ -152,11 +159,18 @@ export const getClinicContext = cache(async (): Promise<ClinicContext | null> =>
   });
   if (subscription.revoked) return null;
   const trial = subscription.trial;
-  // A specialty's permissions apply only while the clinic practises it (docs/SPECIALTIES.md).
+  const organizationSpecialties = normalizePracticeSpecialties(row.org.practiceSpecialties);
+  const assigned = normalizePracticeSpecialties(row.practiceSpecialties).filter((key) => organizationSpecialties.includes(key));
+  // Owners always cover the clinic's complete scope; if an old or externally changed row has no remaining match,
+  // fall back to the clinic scope so a specialty removal cannot lock the member out of the shared core.
+  const practiceSpecialties = row.roleKey === "owner" || !assigned.length ? organizationSpecialties : assigned;
+  const requestedSpecialty = cookieStore.get(SPECIALTY_COOKIE)?.value;
+  const activeSpecialty = practiceSpecialties.find((key) => key === requestedSpecialty) ?? practiceSpecialties[0]!;
+  // A specialty's permissions apply only while both the clinic and this member practise it (docs/SPECIALTIES.md).
   const permissions = permissionsForSpecialties(sessionPermissions({
     roleKey: row.roleKey, rolePermissions: row.permissions, enabledModules: row.org.enabledModules,
     readOnlyCopy, trialExpired: subscription.readOnly,
-  }) as Permission[], normalizePracticeSpecialties(row.org.practiceSpecialties));
+  }) as Permission[], practiceSpecialties);
   return {
     sessionId: session.sessionId,
     userId: session.userId,
@@ -169,6 +183,8 @@ export const getClinicContext = cache(async (): Promise<ClinicContext | null> =>
     roleKey: row.roleKey,
     roleName: row.roleName,
     roles: row.assignedRoles.map(({ key, name }) => ({ key, name })),
+    practiceSpecialties,
+    activeSpecialty,
     permissions,
     readOnlyCopy,
     canManageClinicComputer: hasPermission(row.permissions, "org.settings.manage"),
@@ -183,7 +199,7 @@ export const getClinicContext = cache(async (): Promise<ClinicContext | null> =>
       countryCode: row.org.countryCode,
       verificationStatus: row.org.verificationStatus,
       enabledModules: row.org.enabledModules,
-      practiceSpecialties: normalizePracticeSpecialties(row.org.practiceSpecialties),
+      practiceSpecialties: organizationSpecialties,
       settings: row.org.settings,
       subscriptionStartsOn: row.org.subscriptionStartsOn,
       subscriptionPaidUntil: row.org.subscriptionPaidUntil,

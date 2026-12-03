@@ -38,6 +38,8 @@ export function contextFor(
     roleKey: role,
     roleName: ROLE_TEMPLATES[role].name,
     roles: [{ key: role, name: ROLE_TEMPLATES[role].name }],
+    practiceSpecialties: ["dentistry"],
+    activeSpecialty: "dentistry",
     permissions: ROLE_TEMPLATES[role].permissions,
     readOnlyCopy: false,
     trial: NO_TRIAL,

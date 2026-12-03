@@ -105,6 +105,9 @@ describe("append-only odontogram", () => {
     const medical = { ...f.ctx, organization: { ...f.ctx.organization, practiceSpecialties: ["general_medicine" as const] } };
     await expect(getOdontogram(medical, f.patientId)).rejects.toBeInstanceOf(ForbiddenError);
     await expect(createOdontogramFinding(medical, f.patientId, input)).rejects.toBeInstanceOf(ForbiddenError);
+    // The clinic may offer dentistry while this staff member is assigned only to another specialty.
+    const unassigned = { ...f.ctx, practiceSpecialties: ["general_medicine" as const], activeSpecialty: "general_medicine" as const };
+    await expect(getOdontogram(unassigned, f.patientId)).rejects.toBeInstanceOf(ForbiddenError);
     // Clinical rights alone are not enough: the module's own permission keys are required.
     const withoutModuleKeys = { ...f.ctx, permissions: f.ctx.permissions.filter((p) => !p.startsWith("dentistry.")) };
     await expect(getOdontogram(withoutModuleKeys, f.patientId)).rejects.toBeInstanceOf(ForbiddenError);

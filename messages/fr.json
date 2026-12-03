@@ -970,6 +970,7 @@
   },
   "errors": {
     "specialtyRequired": "Choisissez au moins une spécialité.",
+    "specialtyUnavailable": "Choisissez uniquement une spécialité pratiquée par ce cabinet.",
     "crashTitle": "Une erreur est survenue",
     "crashBody": "Cette page n'a pas pu s'afficher. Réessayez ; si le problème continue, communiquez la référence ci-dessous au support.",
     "retry": "Réessayer",
@@ -1546,6 +1547,7 @@
   "specialties": {
     "label": "Spécialités pratiquées",
     "hint": "Cochez toutes celles exercées dans le cabinet.",
+    "current": "Spécialité active",
     "names": {
       "dentistry": "Chirurgie dentaire",
       "general_medicine": "Médecine générale",
@@ -2072,6 +2074,8 @@
     "initialRoleHint": "D'autres rôles peuvent être ajoutés après l'activation du compte.",
     "assignedRoles": "Rôles attribués",
     "rolesHint": "Les autorisations de tous les rôles sélectionnés se cumulent, sans changer de rôle pendant le travail.",
+    "assignedSpecialties": "Spécialités attribuées",
+    "specialtiesHint": "Ces spécialités déterminent les modules cliniques accessibles à cette personne.",
     "selfLocked": "Un autre responsable doit modifier votre propre accès.",
     "titleField": "Titre professionnel",
     "isProvider": "Cette personne réalise des soins cliniques",

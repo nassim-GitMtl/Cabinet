@@ -48,7 +48,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   ) nav.push("settings");
 
   return (
-    <ClinicalResourceProvider kind={resourceKindForSpecialties(ctx.organization.practiceSpecialties)}>
+    <ClinicalResourceProvider kind={resourceKindForSpecialties([ctx.activeSpecialty])}>
       <AppShell
         clinicName={ctx.organization.name}
         userName={ctx.displayName}
@@ -60,6 +60,8 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         initialNotifications={notifications}
         sites={ctx.sites}
         siteId={ctx.siteId}
+        specialties={ctx.practiceSpecialties}
+        activeSpecialty={ctx.activeSpecialty}
         specialtyTools={specialtyTools}
       >
         <ConnectionBanner />

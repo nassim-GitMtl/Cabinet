@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { fieldErrorsOf, formValues, type ActionState } from "@/lib/action-state";
+import { parsePracticeSpecialties } from "@/lib/practice-specialties";
 import { requireClinicContext } from "@/server/auth/context";
 import { beginMfaEnrollment, confirmMfaEnrollment, disableMfa } from "@/server/auth/mfa";
 import { listUserSessions, revokeOwnSession } from "@/server/auth/session";
@@ -22,7 +23,9 @@ function mapped(error: unknown, values: Record<string, string>): ActionState {
 export async function createStaffInvitationAction(_state: ActionState, formData: FormData): Promise<ActionState> {
   const ctx = await requireClinicContext();
   const values = formValues(formData);
-  const parsed = staffInvitationSchema.safeParse({ ...values, isProvider: formData.get("isProvider") === "on" });
+  const practiceSpecialties = parsePracticeSpecialties(formData.getAll("practiceSpecialties"));
+  values.practiceSpecialties = practiceSpecialties.join(",");
+  const parsed = staffInvitationSchema.safeParse({ ...values, isProvider: formData.get("isProvider") === "on", practiceSpecialties });
   if (!parsed.success) return { error: "fixErrors", fieldErrors: fieldErrorsOf(parsed.error), values };
   try {
     const invite = await createStaffInvitation(ctx, parsed.data);
@@ -49,12 +52,15 @@ export async function updateRoleAction(roleId: string, _state: ActionState, form
 
 export async function updateMembershipAction(membershipId: string, _state: ActionState, formData: FormData): Promise<ActionState> {
   const ctx = await requireClinicContext(); const values = formValues(formData);
+  const practiceSpecialties = parsePracticeSpecialties(formData.getAll("practiceSpecialties"));
+  values.practiceSpecialties = practiceSpecialties.join(",");
+  if (!practiceSpecialties.length) return { error: "specialtyRequired", values };
   const parsed = z.object({ roleIds: z.array(z.uuid()).min(1), status: z.enum(["active", "deactivated"]) }).safeParse({
     roleIds: formData.getAll("roleIds"),
     status: formData.get("status"),
   });
   if (!parsed.success) return { error: "roleRequired", values };
-  try { await updateMembership(ctx, membershipId, parsed.data.roleIds, parsed.data.status); revalidatePath("/settings/team"); return { ok: true }; } catch (error) { return mapped(error, values); }
+  try { await updateMembership(ctx, membershipId, parsed.data.roleIds, parsed.data.status, practiceSpecialties); revalidatePath("/settings/team"); return { ok: true }; } catch (error) { return mapped(error, values); }
 }
 
 export async function acceptStaffInvitationAction(token: string, _state: ActionState, formData: FormData): Promise<ActionState> {

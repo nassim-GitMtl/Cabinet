@@ -137,6 +137,7 @@ export async function registerClinic(
         displayName: input.ownerFullName.trim(),
         title: input.ownerIsDentist ? "Dr" : null,
         isProvider: input.ownerIsDentist,
+        practiceSpecialties: specialties,
       })
       .returning({ id: memberships.id });
 

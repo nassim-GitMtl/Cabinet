@@ -4,7 +4,20 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-02 by Claude (session 92 — module system finished and reviewed).
+Last updated: 2026-12-03 by Codex (session 93 — staff specialties and specialty navigation).
+
+Session 93 (Codex): completed **staff specialties and navigation by specialty** end to end. Migration 0074 gives every
+membership and pending invitation a non-empty, canonical specialty subset; existing rows inherit their clinic scope, a
+database trigger refuses unknown or out-of-clinic assignments, and invitation acceptance copies the immutable scope to
+the new member. The team screen assigns specialties when inviting or editing staff, shows them on protected owners and
+invitation history, and keeps multi-role permissions cumulative. Owners automatically receive every active clinic
+specialty. Session permissions are now filtered by the member's assigned specialties, then a device cookie selects one
+assigned specialty for module-owned shell, patient and visit contributions without granting access. The calm clinical
+switcher is hidden for single-specialty staff. Migration 0074 applied to local PostgreSQL and the configured Neon
+development branch. Browser audit on the real `/settings/team` screen covered mobile and 1440 px desktop in French plus
+Arabic RTL: selecting general medicine removes the FDI tool and returning to dentistry restores it; French/dentistry
+were restored afterward. Verification: 328/328 tests (87 files), typecheck, repository-wide lint, Drizzle drift check
+and the Turbopack production build (58 pages) are green.
 
 Session 92 (Claude): reviewed and committed Codex's session 91, which stopped at its usage limit before committing.
 Corrections: (1) wording. "Ressource de soins" is not a word clinicians use and it had replaced "Fauteuil" in every
@@ -1255,7 +1268,8 @@ Distinctive product pillars to preserve in future work:
    permissions with service and database refusal; translations; core-rendered shell, patient and visit contributions;
    shared safety-alert declarations (no reader yet); resource vocabulary per specialty; dentistry moved under
    `src/specialties/dental/`.
-3. [ ] **Staff specialties** and navigation by specialty.
+3. [x] **Staff specialties** and navigation by specialty (session 93, migration 0074): invitation/member assignment,
+   database subset enforcement, owner full scope, member-scoped module permissions and active-specialty switcher.
 4. [ ] **Encounter engine + vitals + problem list/diagnoses** (ICD-10 once the user provides the source).
 5. [ ] **Prescriptions** (medicine list source from the user first).
 6. [ ] **Certificates, letters and printing** with verification QR code.

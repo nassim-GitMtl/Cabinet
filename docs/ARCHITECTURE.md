@@ -44,6 +44,13 @@ This file records decisions that every agent (Claude, Codex) must follow. Update
 - `practitioner` and `clinical_assistant` are the medical counterparts of `dentist` and `assistant` (same shared
   permissions, but no `dentistry.*` keys). A migration that grants a new shared permission to existing system roles must
   grant it to both pairs.
+- A clinic member and a pending staff invitation each carry a non-empty `practice_specialties` subset of the clinic
+  specialties (migration 0074). The database trigger canonicalizes the list, copies it on invitation acceptance and
+  refuses a specialty the clinic does not offer. Owners always receive the clinic's complete active scope. Session
+  permissions are the union of all assigned roles, then specialty-module keys are limited to this member scope.
+  `cdp_specialty` selects one assigned specialty for navigation and registry contributions; it is presentation state,
+  never an authorization mechanism. Shared core pages remain available according to permission, while the active
+  specialty decides which module-owned shell, patient and visit contributions render.
 - Modules: `src/specialties/<module>/` with a `manifest.ts` registered in `src/specialties/registry.ts` (metadata only).
   Each module has four permission keys `<key>.read|record|sign|manage` (in `PERMISSIONS`); its services call
   `requireSpecialtyPermission(ctx, key, permission)` (clinic practises the specialty + commercial module + permission)
@@ -57,7 +64,8 @@ This file records decisions that every agent (Claude, Codex) must follow. Update
   table. It belongs to the `core` commercial module (it always was part of the base product). Migration 0072 gave every
   existing role the `dentistry.*` keys matching its clinical rights, so no dental clinic lost access.
 - Runtime contributions are selected by `src/specialties/server-registry.tsx`: the shared shell, patient record and visit
-  cockpit render module-owned nodes without importing dentistry. Metadata in `registry.ts` also derives the agenda's
+  cockpit render module-owned nodes without importing dentistry. Only the member's active specialty contributes nodes;
+  the underlying service and RLS checks still enforce every read and write. Metadata in `registry.ts` also derives the agenda's
   chair/consultation-room vocabulary from active manifests; unimplemented medical scopes safely use consultation-room
   wording. Visit contributions render with `VisitSection` (`src/features/visit-cockpit/components/visit-section.tsx`) so
   they read like the shared sections; module-only strings (FDI guide, visit card) live in the module messages. Manifests

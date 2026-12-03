@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PRACTICE_SPECIALTIES } from "@/lib/practice-specialties";
 import { ASSIGNABLE_PERMISSIONS } from "@/server/authz/permissions";
 
 export const staffInvitationSchema = z.object({
@@ -7,6 +8,7 @@ export const staffInvitationSchema = z.object({
   roleId: z.uuid("required"),
   title: z.string().trim().max(80).nullable().optional().transform((v) => v || null),
   isProvider: z.boolean().default(false),
+  practiceSpecialties: z.array(z.enum(PRACTICE_SPECIALTIES)).min(1, "specialtyRequired"),
 });
 
 export const roleSchema = z.object({

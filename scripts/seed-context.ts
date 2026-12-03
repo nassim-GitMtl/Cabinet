@@ -17,6 +17,9 @@ export async function contextFromIds(userId: string, organizationId: string): Pr
       .innerJoin(organizations, eq(organizations.id, memberships.organizationId))
       .where(and(eq(memberships.userId, userId), eq(memberships.organizationId, organizationId)));
     if (!row) throw new Error("Membership not found");
+    const organizationSpecialties = normalizePracticeSpecialties(row.o.practiceSpecialties);
+    const assignedSpecialties = normalizePracticeSpecialties(row.m.practiceSpecialties).filter((key) => organizationSpecialties.includes(key));
+    const practiceSpecialties = row.r.key === "owner" || !assignedSpecialties.length ? organizationSpecialties : assignedSpecialties;
     return {
       sessionId: "script",
       userId,
@@ -29,6 +32,8 @@ export async function contextFromIds(userId: string, organizationId: string): Pr
       roleKey: row.r.key,
       roleName: row.r.name,
       roles: [{ key: row.r.key, name: row.r.name }],
+      practiceSpecialties,
+      activeSpecialty: practiceSpecialties[0]!,
       permissions: row.r.permissions,
       readOnlyCopy: false,
       trial: NO_TRIAL,
@@ -46,7 +51,7 @@ export async function contextFromIds(userId: string, organizationId: string): Pr
         countryCode: row.o.countryCode,
         verificationStatus: row.o.verificationStatus,
         enabledModules: row.o.enabledModules,
-        practiceSpecialties: normalizePracticeSpecialties(row.o.practiceSpecialties),
+        practiceSpecialties: organizationSpecialties,
         settings: row.o.settings,
         subscriptionStartsOn: row.o.subscriptionStartsOn,
         subscriptionPaidUntil: row.o.subscriptionPaidUntil,

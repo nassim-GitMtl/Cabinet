@@ -151,6 +151,10 @@ Les rôles sont des ensembles d’autorisations. Le propriétaire peut créer de
 
 Les noms de rôles ne donnent pas les droits à eux seuls. L’union des autorisations de tous les rôles attribués détermine chaque action.
 
+Dans **Paramètres > Équipe**, choisissez aussi au moins une **Spécialité attribuée** lors de l’invitation, puis ajustez
+ce périmètre avec les rôles si nécessaire. Une personne ne peut recevoir que les spécialités actives du cabinet. Le
+propriétaire conserve toujours toutes les spécialités du cabinet afin de pouvoir administrer chaque espace.
+
 ## Modules inclus dans l’offre du cabinet
 
 Deux contrôles s’appliquent toujours : le cabinet doit avoir le module commercial et la personne doit avoir l’autorisation correspondante. Le propriétaire peut gérer les rôles, mais seul l’opérateur de la plateforme attribue les modules achetés.
@@ -180,6 +184,11 @@ Chaque personne doit aussi posséder l’autorisation du module. Les données de
 et antécédents médicaux signalés — restent visibles dans les espaces cliniques autorisés, quelle que soit la spécialité.
 Dans l’agenda, le logiciel dit **Fauteuil** pour un cabinet dentaire, **Salle de consultation** pour un cabinet médical et
 **Fauteuil ou salle** pour un cabinet qui exerce les deux.
+
+Si votre compte a plusieurs spécialités, utilisez **Spécialité active** sous le nom du cabinet. Ce choix adapte les outils
+cliniques visibles — par exemple le guide FDI en dentisterie — sans changer vos rôles ni vos autorisations. Il est conservé
+sur l’appareil. Les pages partagées comme les patients, l’agenda et la facturation restent communes ; les services et la
+base de données refusent toujours une spécialité qui ne vous a pas été attribuée.
 
 # Tableau de bord
 

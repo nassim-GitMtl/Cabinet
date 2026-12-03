@@ -519,6 +519,13 @@
       "when": 1796187404252,
       "tag": "0073_dentistry_scope_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1796291345144,
+      "tag": "0074_staff_specialties",
+      "breakpoints": true
     }
   ]
 }

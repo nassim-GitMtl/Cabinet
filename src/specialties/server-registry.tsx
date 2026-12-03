@@ -9,7 +9,7 @@ const CONTRIBUTIONS = [dentalContributions] as const;
 
 function enabled(ctx: ClinicContext) {
   return CONTRIBUTIONS.filter(({ manifest }) =>
-    ctx.organization.practiceSpecialties.includes(manifest.key) && can(ctx, manifest.permissions.read),
+    ctx.activeSpecialty === manifest.key && ctx.practiceSpecialties.includes(manifest.key) && can(ctx, manifest.permissions.read),
   );
 }
 

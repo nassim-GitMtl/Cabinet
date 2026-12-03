@@ -7,7 +7,8 @@ decisions of 2026-12-01. Every rule of AGENTS.md applies. Existing dental clinic
 ## A. Principles
 - One codebase, one shared core, one module per specialty. Slice 1 records the clinical scopes selected by the
   operator in `organizations.practice_specialties`; the module-system slice will bind those scopes to commercial
-  entitlements. A staff member will work only in the specialties assigned to them once staff specialties ship.
+  entitlements. Staff and invitations now have a non-empty subset of those specialties; owners always cover the full
+  clinic scope. Each person chooses one assigned specialty as their current navigation context without changing roles.
 - A specialty never imports another specialty. The core never imports a specialty directly: it reads specialty
   manifests and runtime contributions through registries. Enforced by the specialty independence test.
 - Dentistry is the first module: its code moves under `src/specialties/dental/` with zero behaviour change. This
@@ -89,7 +90,8 @@ Folder: `src/specialties/<key>/`
 - `src/specialties/server-registry.tsx` is the only shared runtime composer for shell tools, patient extensions and visit
   sections. Shared resource vocabulary is derived from manifest metadata in `registry.ts`; core screens never switch on
   dentistry themselves.
-- Access is checked twice: in services (module enabled + permission) and in the database (RLS + module check).
+- Access is checked twice: in services (module enabled + permission + member specialty) and in the database (RLS +
+  clinic module check). The active-specialty cookie only chooses navigation contributions and never grants access.
 - Sync: specialty tables follow the existing clinic-computer sync automatically; large files follow section H.
 
 ## E. Specialties (first wave, in detail)
@@ -221,7 +223,9 @@ retention policy per document type, and show storage use in the platform console
 2. Module system (completed sessions 89–92): registry, manifest, boundaries check, per-module permissions, translations,
    shell/patient/visit contributions, shared alert declarations, resource vocabulary and module-scoped RLS; dentistry
    moved to `src/specialties/dental/` with zero loss of behaviour.
-3. Staff specialties (each practitioner works in the specialties assigned to them) and navigation by specialty.
+3. Staff specialties (completed session 93, migration 0074): invitation and member scopes, database subset guard,
+   assignment in the team screen, invitation-to-membership copy, owner full-scope maintenance, server-side permission
+   filtering and a specialty switcher that selects module navigation without changing roles.
 4. Encounter engine + vitals + problem list and diagnoses (ICD-10 once the source is provided).
 5. Prescriptions (after the medicine list source is provided).
 6. Certificates, letters and the printing engine with verification QR code.

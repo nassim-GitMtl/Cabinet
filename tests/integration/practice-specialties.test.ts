@@ -5,7 +5,7 @@ import { createRole, updateRole } from "@/features/access/server";
 import { listPlatformClinics, listTrialRequests, PlatformError, setPlatformClinicSpecialties } from "@/features/platform/server";
 import { submitTrialRequest, TrialRequestError, type TrialRequestInput } from "@/features/trials/server";
 import { db } from "@/server/db/client";
-import { appointmentTypes, chairs, noteTemplates, organizations, roles, services, users } from "@/server/db/schema";
+import { appointmentTypes, chairs, memberships, noteTemplates, organizations, roles, services, users } from "@/server/db/schema";
 import { withDbContext } from "@/server/db/tenant";
 import { registerClinic } from "@/server/services/onboarding";
 import { contextFor, expectDbError, makeClinic } from "../support/factories";
@@ -95,6 +95,9 @@ describe("clinic specialties", () => {
     expect(after.services.find((s) => s.code === "CONS-01")?.priceMinor).toBe(123_400);
     expect(after.services.filter((s) => s.code === "MED-CONS-01")).toHaveLength(1);
     expect(after.notes).toEqual(expect.arrayContaining(["Extraction", "Consultation médicale"]));
+    const [ownerScope] = await withDbContext({ organizationId: clinic.organizationId, actorType: "system" }, (tx) =>
+      tx.select({ practiceSpecialties: memberships.practiceSpecialties }).from(memberships).where(eq(memberships.userId, clinic.userId)));
+    expect(ownerScope!.practiceSpecialties).toEqual(["dentistry", "general_medicine"]);
 
     // Removing dentistry hides its tools; its roles and price list stay.
     await setPlatformClinicSpecialties(ctx, clinic.organizationId, ["general_medicine"]);
