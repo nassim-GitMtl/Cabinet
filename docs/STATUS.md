@@ -4,7 +4,18 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-03 by Codex (session 96 — professional directory search and interface).
+Last updated: 2026-12-03 by Codex (session 97 — progressive professional directory list).
+
+Session 97 (Codex): refined the directory list after the user's review. Results now render in calm groups of 12;
+when more exist, the list footer states how many are visible and adds the next 12 through a URL-preserving
+"Afficher plus" action, so large wilaya/all-Algeria searches do not produce an unbounded first screen. Service
+descriptions stay at two lines and receive an accessible "Voir plus / Voir moins" control only when the rendered text
+actually overflows (responsive `ResizeObserver`, not an arbitrary character count). Filters and searches reset the
+progressive count, while loading more preserves the current query, trade and wilaya. Added matching FR/EN/AR copy.
+The `unslop` browser check covered the real French directory at 390 px: the five local active listings render without
+an unnecessary pagination/description control and without horizontal overflow. Verification: 339/339 tests (89
+files), typecheck, repository-wide lint and the Webpack production build (59 static pages) are green. The required
+Turbopack build again reaches only the existing runner `print.css.css` helper-port `EPERM` boundary.
 
 Session 96 (Codex): redesigned the clinic-facing professional directory after auditing the real screen with the
 `unslop` workflow. The generic three-column card catalogue is now a compact professional address book: search by name,

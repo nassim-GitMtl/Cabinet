@@ -22,6 +22,7 @@ import { ButtonLink } from "@/components/button-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { DirectoryDescription } from "@/features/marketplace/components/directory-description";
 import { ProposeListingButton } from "@/features/marketplace/components/listing-form";
 import { getDirectory, listOwnSubmissions, type DirectoryListing, type OwnSubmission } from "@/features/marketplace/server";
 import { formatDateOnly, todayInZone } from "@/lib/dates";
@@ -31,6 +32,8 @@ import { cn } from "@/lib/utils";
 import { WILAYAS, wilayaName } from "@/lib/wilayas";
 import { can, requireClinicContext } from "@/server/auth/context";
 import { nodeRole } from "@/server/sync/node";
+
+const DIRECTORY_PAGE_SIZE = 12;
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("marketplace"))("title") };
@@ -66,6 +69,12 @@ export default async function DirectoryPage({ searchParams }: PageProps<"/direct
         return values.some((value) => value && normalizeSearch(value, locale).includes(normalizedQuery));
       })
     : directory.listings;
+  const requestedLimit = Number.parseInt(str(sp.limit) ?? "", 10);
+  const visibleLimit = Number.isSafeInteger(requestedLimit) && requestedLimit > DIRECTORY_PAGE_SIZE
+    ? Math.min(Math.ceil(requestedLimit / DIRECTORY_PAGE_SIZE) * DIRECTORY_PAGE_SIZE, 500)
+    : DIRECTORY_PAGE_SIZE;
+  const visibleListings = listings.slice(0, visibleLimit);
+  const remainingListings = Math.max(0, listings.length - visibleListings.length);
 
   const inScope = directory.counts.filter((c) => !wilaya || c.wilaya === wilaya);
   const perCategory = new Map<string, number>();
@@ -74,7 +83,7 @@ export default async function DirectoryPage({ searchParams }: PageProps<"/direct
   const perWilaya = new Map<string, number>();
   for (const c of directory.counts) if (!category || c.category === category) perWilaya.set(c.wilaya, (perWilaya.get(c.wilaya) ?? 0) + c.listings);
 
-  const href = (patch: { wilaya?: string | null; category?: string | null; q?: string | null }) => {
+  const href = (patch: { wilaya?: string | null; category?: string | null; q?: string | null; limit?: number }) => {
     const p = new URLSearchParams();
     const w = patch.wilaya !== undefined ? patch.wilaya : sp.wilaya === "all" ? "all" : wilaya;
     const c = patch.category !== undefined ? patch.category : category;
@@ -82,6 +91,7 @@ export default async function DirectoryPage({ searchParams }: PageProps<"/direct
     if (w && w !== siteWilaya) p.set("wilaya", w);
     if (c) p.set("category", c);
     if (q) p.set("q", q);
+    if (patch.limit && patch.limit > DIRECTORY_PAGE_SIZE) p.set("limit", String(patch.limit));
     return `/directory${p.size ? `?${p}` : ""}`;
   };
   const tabs = MARKETPLACE_CATEGORIES.filter((c) => perCategory.has(c) || c === category);
@@ -164,11 +174,23 @@ export default async function DirectoryPage({ searchParams }: PageProps<"/direct
       </div>
 
       {listings.length ? (
-        <ul className="divide-y overflow-hidden border-y bg-card sm:rounded-xl sm:border">
-          {listings.map((listing) => (
-            <ListingCard key={listing.id} listing={listing} locale={locale} t={t} countryCode={ctx.organization.countryCode} />
-          ))}
-        </ul>
+        <div className="overflow-hidden border-y bg-card sm:rounded-xl sm:border">
+          <ul className="divide-y">
+            {visibleListings.map((listing) => (
+              <ListingCard key={listing.id} listing={listing} locale={locale} t={t} countryCode={ctx.organization.countryCode} />
+            ))}
+          </ul>
+          {remainingListings ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-muted/20 px-4 py-3 sm:px-5">
+              <p className="text-sm text-muted-foreground tabular-nums">
+                {t("marketplace.showingCount", { shown: visibleListings.length, total: listings.length })}
+              </p>
+              <ButtonLink href={href({ limit: visibleLimit + DIRECTORY_PAGE_SIZE })} variant="outline" size="sm">
+                {t("marketplace.showMore", { count: Math.min(DIRECTORY_PAGE_SIZE, remainingListings) })}
+              </ButtonLink>
+            </div>
+          ) : null}
+        </div>
       ) : (
         <div className="rounded-xl border border-dashed bg-card px-4 py-8 text-center sm:px-6">
           <p className="font-medium">{query ? t("marketplace.emptySearch", { query }) : t("marketplace.empty")}</p>
@@ -258,7 +280,13 @@ function ListingCard({ listing, locale, t, countryCode }: {
           </span>
           {address ? <span dir="auto">{address}</span> : null}
         </div>
-        {listing.description ? <p className="mt-2 line-clamp-2 max-w-3xl text-sm leading-relaxed" dir="auto">{listing.description}</p> : null}
+        {listing.description ? (
+          <DirectoryDescription
+            text={listing.description}
+            moreLabel={t("marketplace.descriptionMore")}
+            lessLabel={t("marketplace.descriptionLess")}
+          />
+        ) : null}
       </div>
       <div className="flex flex-wrap items-center gap-2 sm:max-w-72 sm:justify-end sm:self-center">
         <ButtonLink href={`tel:${listing.phone}`} size="sm">
