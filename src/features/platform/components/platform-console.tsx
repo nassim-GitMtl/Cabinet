@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition, type ReactNode } from "react";
-import { BadgeCheckIcon, BanknoteIcon, BotIcon, CalendarClockIcon, CalendarPlus2Icon, CheckCircle2Icon, GiftIcon, CheckIcon, CircleIcon, CopyIcon, HistoryIcon, HourglassIcon, InboxIcon, Layers3Icon, MailIcon, MessageCircleIcon, PauseCircleIcon, PhoneIcon, PlayCircleIcon, PlusIcon, Settings2Icon, ShieldXIcon, StethoscopeIcon, XCircleIcon } from "lucide-react";
+import { BadgeCheckIcon, BanknoteIcon, BotIcon, CalendarClockIcon, CalendarPlus2Icon, CheckCircle2Icon, GiftIcon, CheckIcon, CircleIcon, CopyIcon, HistoryIcon, HourglassIcon, InboxIcon, KeyRoundIcon, Layers3Icon, MailIcon, MessageCircleIcon, PauseCircleIcon, PhoneIcon, PlayCircleIcon, PlusIcon, Settings2Icon, ShieldXIcon, StethoscopeIcon, XCircleIcon } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { SpecialtyList, SpecialtyPicker } from "@/components/app/specialty-picker";
@@ -17,7 +17,7 @@ import { renewalNoticeLevel, subscriptionState } from "@/lib/subscription";
 import { DEFAULT_TRIAL_DAYS, trialState, trialUrgent } from "@/lib/trial";
 import { BILLABLE_MODULES } from "@/server/authz/modules";
 import { SUBSCRIPTION_LIMIT_KEYS } from "@/lib/subscription-limits";
-import { adjustSubscriptionPeriodAction, assignSubscriptionPlanAction, decideTrialExtensionAction, extendTrialAction, provisionClinicAction, recordSubscriptionPaymentAction, rewardReferrerAction, setAutoAcceptTrialsAction, setSubscriptionAccessAction, setTrialRequestStatusAction, updateClinicModulesAction, updateClinicSpecialtiesAction } from "../actions";
+import { adjustSubscriptionPeriodAction, assignSubscriptionPlanAction, createOwnerPasswordResetAction, decideTrialExtensionAction, extendTrialAction, provisionClinicAction, recordSubscriptionPaymentAction, rewardReferrerAction, setAutoAcceptTrialsAction, setSubscriptionAccessAction, setTrialRequestStatusAction, updateClinicModulesAction, updateClinicSpecialtiesAction } from "../actions";
 import type { PlatformClinic, PlatformReferral, PlatformTrialExtensionRequest, SubscriptionHistoryItem, SubscriptionPlan, TrialAutomationSettings, TrialRequest, TrialRequestStatus } from "../server";
 import { PlanLimitFields, SubscriptionPlanCatalog } from "./subscription-plan-catalog";
 
@@ -335,7 +335,8 @@ function ClinicCard({ clinic, plans, state, subscription, history, now, referral
   const format = useFormatter();
   const locale = useLocale();
   const activePlans = plans.filter((plan) => plan.active);
-  const [dialog, setDialog] = useState<null | "plan" | "modules" | "specialties" | "extend" | "payment" | "period" | "history" | "active" | "suspended" | "revoked">(null);
+  const [dialog, setDialog] = useState<null | "plan" | "modules" | "specialties" | "ownerPassword" | "extend" | "payment" | "period" | "history" | "active" | "suspended" | "revoked">(null);
+  const [resetCopied, setResetCopied] = useState(false);
   const [selectedPlanId, setSelectedPlanId] = useState(clinic.subscription.plan?.versionId ?? activePlans[0]?.versionId ?? "");
   const selectedPlan = activePlans.find((plan) => plan.versionId === selectedPlanId) ?? null;
   const close = (message: string) => (result: ActionState) => { if (result.ok) { setDialog(null); toast.success(message); } return result; };
@@ -357,6 +358,12 @@ function ClinicCard({ clinic, plans, state, subscription, history, now, referral
     close(t("subscription.accessSaved"))(await setSubscriptionAccessAction(clinic.id, "revoked", previous, formData)), initialActionState);
   const [planState, planAction] = useActionState(async (previous: ActionState, formData: FormData) =>
     close(t("planCatalog.assigned"))(await assignSubscriptionPlanAction(clinic.id, previous, formData)), initialActionState);
+  const [ownerResetState, ownerResetAction] = useActionState(async (previous: ActionState, formData: FormData) => {
+    setResetCopied(false);
+    return createOwnerPasswordResetAction(clinic.id, previous, formData);
+  }, initialActionState);
+  const ownerResetPath = (ownerResetState.data as { path?: string } | undefined)?.path;
+  const ownerResetUrl = ownerResetPath && typeof location !== "undefined" ? `${location.origin}${ownerResetPath}` : ownerResetPath;
   const u = clinic.usage;
   const date = (value: string) => format.dateTime(new Date(`${value}T12:00:00Z`), { dateStyle: "medium", timeZone: "UTC" });
   const today = todayInZone(clinic.timezone, now);
@@ -410,6 +417,7 @@ function ClinicCard({ clinic, plans, state, subscription, history, now, referral
       {activePlans.length ? <Button variant="outline" size="sm" onClick={() => setDialog("plan")}><Layers3Icon />{t("planCatalog.assign")}</Button> : null}
       <Button variant="outline" size="sm" onClick={() => setDialog("modules")}><Settings2Icon />{t("manageModules")}</Button>
       <Button variant="outline" size="sm" onClick={() => setDialog("specialties")}><StethoscopeIcon />{t("manageSpecialties")}</Button>
+      <Button variant="outline" size="sm" onClick={() => { setResetCopied(false); setDialog("ownerPassword"); }}><KeyRoundIcon />{t("ownerPassword.button")}</Button>
       <Button variant="outline" size="sm" onClick={() => setDialog("extend")}><HourglassIcon />{state.onTrial ? t("trial.extend") : t("trial.start")}</Button>
       <Button size="sm" onClick={() => setDialog("payment")}><BanknoteIcon />{t("subscription.recordPayment")}</Button>
       {!state.onTrial ? <Button variant="outline" size="sm" onClick={() => setDialog("period")}><CalendarClockIcon />{t("subscription.adjustPeriod")}</Button> : null}
@@ -437,6 +445,25 @@ function ClinicCard({ clinic, plans, state, subscription, history, now, referral
         {dialog === "specialties" ? <>
           <DialogHeader><DialogTitle>{t("specialtiesTitle", { clinic: clinic.name })}</DialogTitle><DialogDescription>{t("specialtiesHint")}</DialogDescription></DialogHeader>
           <form action={specialtiesAction} className="space-y-4"><FormError error={specialtiesState.error} /><SpecialtyPicker defaultValue={clinic.practiceSpecialties} error={specialtiesState.fieldErrors?.practiceSpecialties} /><SubmitButton className="w-full">{t("saveSpecialties")}</SubmitButton></form>
+        </> : null}
+        {dialog === "ownerPassword" ? <>
+          <DialogHeader><DialogTitle>{t("ownerPassword.title", { owner: clinic.ownerName })}</DialogTitle><DialogDescription>{t("ownerPassword.hint")}</DialogDescription></DialogHeader>
+          {ownerResetUrl ? <div className="rounded-xl border border-success/40 bg-success/10 p-4">
+            <p className="flex items-center gap-2 font-medium"><CheckIcon className="size-4" aria-hidden />{t("ownerPassword.created")}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{t("ownerPassword.shareHint")}</p>
+            <code className="mt-3 block break-all rounded-lg bg-background p-3 text-xs" dir="ltr">{ownerResetUrl}</code>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button variant="outline" onClick={() => navigator.clipboard.writeText(ownerResetUrl).then(() => setResetCopied(true))}><CopyIcon />{resetCopied ? t("copied") : t("copy")}</Button>
+              <form action={ownerResetAction}><SubmitButton variant="ghost"><KeyRoundIcon />{t("ownerPassword.replace")}</SubmitButton></form>
+            </div>
+          </div> : <form action={ownerResetAction} className="space-y-4">
+            <FormError error={ownerResetState.error} />
+            <label className="flex items-start gap-3 rounded-lg border p-3 text-sm">
+              <input type="checkbox" name="resetMfa" className="mt-0.5 size-4 accent-primary" />
+              <span><span className="block font-medium">{t("ownerPassword.resetMfa")}</span><span className="mt-0.5 block text-xs text-muted-foreground">{t("ownerPassword.resetMfaHint")}</span></span>
+            </label>
+            <SubmitButton className="w-full"><KeyRoundIcon />{t("ownerPassword.create")}</SubmitButton>
+          </form>}
         </> : null}
         {dialog === "extend" ? <>
           <DialogHeader><DialogTitle>{state.onTrial ? t("trial.extend") : t("trial.start")}</DialogTitle><DialogDescription>{t("trial.extendHint")}</DialogDescription></DialogHeader>

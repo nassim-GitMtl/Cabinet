@@ -158,6 +158,7 @@ tests/                    integration tests + support (global setup resets cabin
 - PostgreSQL exclusion constraints are the final concurrency guard against overlapping booked appointments for a provider, chair, or patient. Service checks improve messages but never replace the database constraint.
 - Clinic-local date/time input is converted once with `zonedToUtc`; agenda display converts timestamps with the organization timezone. Date-only navigation never passes through the browser timezone.
 - Working hours are provider-specific recurring intervals; time off can be provider-specific or clinic-wide. Outside-hours booking requires an explicit override stored on the appointment and in audit metadata.
+- `memberships.agenda_color` stores a key from the fixed, contrast-safe practitioner palette. The day view uses it on the practitioner section and the week view on each appointment; semantic appointment-state colours remain separate. Only `org.settings.manage` may change it, through the tenant-scoped service and an audited mutation.
 - Reception visit states are forward-only: `not_arrived → arrived → waiting → in_treatment → completed`. They do not imply that clinical procedures were recorded or the account was paid.
 - The first arrival transition records `arrived_at`; entering the waiting room records `waiting_at`. The clinic identifies
   and calls patients by name, so new arrivals do not receive or allocate queue tickets. Legacy ticket columns remain only
@@ -585,8 +586,12 @@ never summed. "Paid to date" is as of generation time.
   a single `used_at` / `revoked_at`. Only the SHA-256 of the token is stored.
 - Three channels: **admin_link** (owner/admin with `org.staff.manage`, 24 h, Settings → Team), **email** (only when
   `SMTP_HOST` + `SMTP_FROM` and a configured base URL exist; 1 h; max 3 per account per hour; no answer difference
-  for unknown addresses, work done in `after()`), **server_command** (`scripts/staff-reset-link.ts`, bundled into
-  the migrate image, `deploy/clinic/reset-password.sh`; 2 h) for the owner, whom nobody in the app can reset.
+  for unknown addresses, work done in `after()`), **server_command** for an owner: either the platform operator creates
+  a 24 h link from the clinic card, or the server administrator uses `scripts/staff-reset-link.ts` / the bundled
+  `deploy/clinic/reset-password.sh` command (2 h). Both paths return a link, never a password.
+- The platform owner-recovery service first rechecks operator authority at the database boundary, resolves the active
+  owner inside the target tenant context, revokes every older open reset and audits the link creation in that clinic.
+  It may optionally clear MFA only when the owner consumes the link; the platform operator still has no clinical access.
 - A clinic may reset only an account that is active, not a platform operator and **active in no other clinic**
   (`app_private.staff_reset_scope`, SECURITY DEFINER, checked at creation and again at use): otherwise an admin of
   clinic A could take over the person's access to clinic B. Never self (use "change my password") or the owner role.

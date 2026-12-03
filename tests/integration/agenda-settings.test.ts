@@ -6,6 +6,7 @@ import {
   createChair,
   getAgendaSettings,
   setChairActive,
+  setProviderAgendaColor,
   setWorkingHours,
   updateAppointmentType,
   validateIntervals,
@@ -92,5 +93,19 @@ describe("agenda settings", () => {
     await expect(createChair(contextFor(f.ctx, "receptionist"), "X")).rejects.toBeInstanceOf(ForbiddenError);
     await expect(setWorkingHours(contextFor(f.ctx, "dentist"), f.providerId, [])).rejects.toBeInstanceOf(ForbiddenError);
     await addTimeOff(contextFor(f.ctx, "assistant"), { providerId: f.providerId, kind: "blocked", startDate: next(f.ctx.organization.timezone, 2), startTime: "08:00", endDate: next(f.ctx.organization.timezone, 2), endTime: "09:00", reason: null });
+  });
+
+  it("stores a safe practitioner colour inside the clinic boundary", async () => {
+    const f = await setup("Cabinet Couleurs A");
+    await setProviderAgendaColor(f.ctx, f.providerId, "violet");
+    expect((await getAgendaSetup(f.ctx)).providers.find((provider) => provider.id === f.providerId)?.agendaColor).toBe("violet");
+    expect((await getAgendaSettings(f.ctx)).providers.find((provider) => provider.id === f.providerId)?.agendaColor).toBe("violet");
+
+    await expect(setProviderAgendaColor(f.ctx, f.providerId, "transparent")).rejects.toMatchObject({ code: "invalidProviderColor" });
+    await expect(setProviderAgendaColor(contextFor(f.ctx, "dentist"), f.providerId, "rose")).rejects.toBeInstanceOf(ForbiddenError);
+
+    const other = await setup("Cabinet Couleurs B");
+    await expect(setProviderAgendaColor(f.ctx, other.providerId, "amber")).rejects.toMatchObject({ code: "providerUnavailable" });
+    expect((await getAgendaSetup(other.ctx)).providers.find((provider) => provider.id === other.providerId)?.agendaColor).toBe("forest");
   });
 });

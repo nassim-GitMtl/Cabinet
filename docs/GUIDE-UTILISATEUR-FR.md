@@ -214,6 +214,8 @@ Ouvrez **Agenda**, puis choisissez :
 
 La vue jour regroupe les rendez-vous par praticien. La vue semaine couvre le dimanche au samedi. Les horaires, absences et fermetures configurés dans les paramètres servent de référence.
 
+Chaque praticien possède aussi un repère couleur distinct dans les vues jour et semaine. Pour le modifier, ouvrez **Agenda > Réglages de l’agenda**, puis **Couleurs des praticiens**, choisissez une couleur dans la palette et enregistrez. Ce repère identifie le praticien ; il ne remplace jamais la couleur d’état du rendez-vous (confirmé, en attente, terminé, etc.). Seules les personnes autorisées à gérer les réglages du cabinet peuvent le changer.
+
 ## Créer un rendez-vous
 
 1. Cliquez sur **Nouveau rendez-vous** ou sur un créneau disponible.
@@ -1011,6 +1013,10 @@ Cette partie concerne uniquement le propriétaire de la plateforme qui vend et a
 8. Envoyez le lien au propriétaire par un canal sûr. Il expire après sept jours et lui permet de choisir lui-même son mot de passe.
 
 L’opérateur ne choisit pas et ne connaît jamais le mot de passe du client. Si l’adresse courriel appartient déjà à un compte, utilisez le parcours prévu pour ce compte au lieu de créer un doublon.
+
+## Réinitialiser le mot de passe d’un propriétaire
+
+Sur la carte du cabinet, choisissez **Mot de passe du propriétaire**. La console crée un lien à usage unique valable 24 heures que le propriétaire utilise pour choisir lui-même son nouveau mot de passe. La création d’un nouveau lien révoque les anciens ; la réinitialisation ferme toutes les sessions du propriétaire. Cochez **Réinitialiser aussi la double authentification** uniquement après avoir vérifié son identité et confirmé qu’il a perdu son téléphone ou ses codes de récupération. Transmettez le lien par un canal sûr : l’opérateur ne voit et ne définit jamais le mot de passe.
 
 ## Créer le catalogue des forfaits et des prix
 

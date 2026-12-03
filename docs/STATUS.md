@@ -4,7 +4,20 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-03 by Codex (session 93 — staff specialties and specialty navigation).
+Last updated: 2026-12-03 by Codex (session 94 — practitioner agenda colours and owner recovery).
+
+Session 94 (Codex): completed the user's two requested controls. Migration 0075 adds a constrained, accessible agenda
+colour to each practitioner and assigns distinct colours to existing practitioners per clinic. Owners can change the
+colour from Agenda settings; the day view uses a calm section stripe and dot, while the week view marks each appointment
+without replacing its semantic status colour. The mutation requires `org.settings.manage`, stays tenant-scoped and is
+audited. The platform console now creates a single-use 24-hour password-reset link for the active clinic owner, optionally
+resetting MFA only when the owner uses it; each new link revokes older links and the operator never sees or chooses the
+password. Cross-tenant and non-operator cases are integration-tested. Browser audit covered the real mobile agenda/settings
+screens, the owner-recovery dialog, French and Arabic RTL; a demo practitioner's colour was changed to violet end to end.
+Migration 0075 was applied to local PostgreSQL and the Drizzle schema has no drift. Verification: 330/330 tests (87
+files), typecheck, repository-wide lint and the supported Webpack production build (58 static pages) are green. The
+required Turbopack build still reaches the documented runner-only `print.css.css` helper-port `EPERM`, normally and after
+escalation; it reports no application compile error before that sandbox boundary.
 
 Session 93 (Codex): completed **staff specialties and navigation by specialty** end to end. Migration 0074 gives every
 membership and pending invitation a non-empty, canonical specialty subset; existing rows inherit their clinic scope, a

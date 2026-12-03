@@ -56,6 +56,7 @@ export type AppointmentViewItem = {
   branchId: string;
   providerName: string;
   providerTitle: string | null;
+  providerAgendaColor: string;
   chairName: string | null;
   typeName: string | null;
   typeColor: string | null;

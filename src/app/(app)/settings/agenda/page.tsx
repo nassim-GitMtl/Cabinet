@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowLeftIcon } from "lucide-react";
 import { ForbiddenState, PageHeader } from "@/components/app/page-header";
-import { ChairsCard, HoursCard, TimeOffCard, TypesCard } from "@/features/agenda/components/agenda-settings";
+import { ChairsCard, HoursCard, ProviderColorsCard, TimeOffCard, TypesCard } from "@/features/agenda/components/agenda-settings";
 import { getAgendaSettings } from "@/features/agenda/settings";
 import { INTL_LOCALE, isLocale } from "@/i18n/config";
 import { addDays, formatDateTime, todayInZone } from "@/lib/dates";
@@ -40,6 +40,10 @@ export default async function AgendaSettingsPage() {
         <ChairsCard chairs={s.chairs} canManage={manageSettings} />
         <TypesCard types={s.types} canManage={manageSettings} locale={locale} />
       </div>
+      <ProviderColorsCard
+        canManage={manageSettings}
+        providers={s.providers.map((provider) => ({ id: provider.id, name: providerName(provider), agendaColor: provider.agendaColor }))}
+      />
       <h2 className="mt-6 mb-3 text-lg font-semibold">{t("agendaSettings.hours")}</h2>
       <div className="grid gap-4 xl:grid-cols-2">
         {s.providers.map((p) => (

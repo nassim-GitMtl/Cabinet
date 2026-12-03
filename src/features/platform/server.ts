@@ -1,11 +1,11 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { audit } from "@/server/audit";
 import type { PlatformContext } from "@/server/auth/platform";
 import { normalizeModules, type ProductModule } from "@/server/authz/modules";
 import { db, type Tx } from "@/server/db/client";
-import { organizations, staffPasswordResets } from "@/server/db/schema";
+import { memberships, organizations, roles, staffPasswordResets } from "@/server/db/schema";
 import { isClinicSource, REFERRAL_REWARD_DAYS, type ClinicSource } from "@/lib/clinic-acquisition";
 import { addDays, parseDateOnly, todayInZone } from "@/lib/dates";
 import { normalizeSubscriptionLimits, SUBSCRIPTION_LIMIT_MODULE, type SubscriptionLimitKey, type SubscriptionLimits } from "@/lib/subscription-limits";
@@ -316,6 +316,46 @@ export async function setPlatformClinicModules(ctx: PlatformContext, organizatio
     const rows = await tx.execute<{ organization_id: string }>(sql`select app_private.platform_set_modules(${organizationId}::uuid, ${moduleArray}) as organization_id`);
     if (!rows[0]?.organization_id) throw new PlatformError("clinicUnavailable");
     await audit(tx, { organizationId, actorType: "platform", actorUserId: ctx.userId, action: "platform.modules.updated", entityType: "organization", entityId: organizationId, metadata: { enabledModules: enabled } });
+  });
+}
+
+/**
+ * Operator-only recovery for the protected clinic owner account. The operator receives a single-use link,
+ * never the password. A new link immediately revokes every older recovery link for that account.
+ */
+export async function createPlatformOwnerPasswordReset(ctx: PlatformContext, organizationId: string, opts: { resetMfa: boolean }) {
+  await assertPlatformOperator(ctx);
+  return asOperatorOn(ctx, organizationId, async (tx) => {
+    const [owner] = await tx.select({ userId: memberships.userId, membershipId: memberships.id })
+      .from(memberships)
+      .innerJoin(roles, eq(roles.id, memberships.roleId))
+      .where(and(eq(memberships.organizationId, organizationId), eq(memberships.status, "active"), eq(roles.key, "owner")))
+      .limit(1);
+    if (!owner) throw new PlatformError("clinicUnavailable");
+
+    const token = randomBytes(32).toString("base64url");
+    const expiresAt = new Date(Date.now() + 24 * 3_600_000);
+    const now = new Date();
+    await tx.update(staffPasswordResets).set({ revokedAt: now })
+      .where(and(eq(staffPasswordResets.userId, owner.userId), isNull(staffPasswordResets.usedAt), isNull(staffPasswordResets.revokedAt)));
+    const [reset] = await tx.insert(staffPasswordResets).values({
+      userId: owner.userId,
+      tokenHash: hash(token),
+      channel: "server_command",
+      issuedByUserId: ctx.userId,
+      resetMfa: opts.resetMfa,
+      expiresAt,
+    }).returning({ id: staffPasswordResets.id });
+    await audit(tx, {
+      organizationId,
+      actorType: "platform",
+      actorUserId: ctx.userId,
+      action: "platform.owner_password_reset_link.created",
+      entityType: "membership",
+      entityId: owner.membershipId,
+      metadata: { resetId: reset!.id, resetMfa: opts.resetMfa },
+    });
+    return { token, expiresAt };
   });
 }
 

@@ -14,11 +14,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { initialActionState, type ActionState } from "@/lib/action-state";
 import { useClinicalResourceLabels } from "@/components/app/clinical-resource";
+import { PROVIDER_AGENDA_COLORS, PROVIDER_AGENDA_COLOR_KEYS, type ProviderAgendaColor } from "../provider-colors";
 import {
   addTimeOffAction,
   createChairAction,
   deleteTimeOffAction,
   saveHoursAction,
+  saveProviderColorAction,
   saveTypeAction,
   toggleChairAction,
 } from "../settings-actions";
@@ -33,6 +35,49 @@ function useRefreshing(fn: (p: ActionState, fd: FormData) => Promise<ActionState
     }
     return r;
   }, initialActionState);
+}
+
+// --- Practitioner colors --------------------------------------------------------
+
+type ProviderColorRow = { id: string; name: string; agendaColor: string };
+
+function ProviderColorForm({ provider, canManage }: { provider: ProviderColorRow; canManage: boolean }) {
+  const t = useTranslations("agendaSettings");
+  const [state, action] = useRefreshing(saveProviderColorAction.bind(null, provider.id), () => toast.success(t("saved")));
+  const selected = (state.values?.color ?? provider.agendaColor) as ProviderAgendaColor;
+  return (
+    <form action={action} className="grid gap-3 border-t py-4 first:border-t-0 first:pt-0 last:pb-0 sm:grid-cols-[minmax(10rem,1fr)_auto] sm:items-center">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <span className="size-3 shrink-0 rounded-full ring-2 ring-background outline outline-1 outline-border" style={{ backgroundColor: PROVIDER_AGENDA_COLORS[selected] ?? PROVIDER_AGENDA_COLORS.forest }} aria-hidden />
+        <span className="truncate text-sm font-medium"><bdi>{provider.name}</bdi></span>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="sr-only" htmlFor={`provider-color-${provider.id}`}>{t("providerColorLabel", { name: provider.name })}</label>
+        <select
+          id={`provider-color-${provider.id}`}
+          name="color"
+          defaultValue={selected}
+          disabled={!canManage}
+          className="h-9 rounded-lg border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {PROVIDER_AGENDA_COLOR_KEYS.map((color) => <option key={color} value={color}>{t(`providerColors.${color}`)}</option>)}
+        </select>
+        {canManage ? <SubmitButton size="sm" variant="outline">{t("save")}</SubmitButton> : null}
+      </div>
+      <div className="sm:col-span-2"><FormError error={state.error} /></div>
+    </form>
+  );
+}
+
+export function ProviderColorsCard({ providers, canManage }: { providers: ProviderColorRow[]; canManage: boolean }) {
+  const t = useTranslations("agendaSettings");
+  return (
+    <section className="mt-4 rounded-xl border bg-card p-4">
+      <h2 className="font-semibold">{t("providerColorsTitle")}</h2>
+      <p className="mt-1 mb-4 text-sm text-muted-foreground">{t("providerColorsHint")}</p>
+      <div>{providers.map((provider) => <ProviderColorForm key={provider.id} provider={provider} canManage={canManage} />)}</div>
+    </section>
+  );
 }
 
 function useRun() {

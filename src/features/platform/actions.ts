@@ -7,7 +7,7 @@ import { DEFAULT_TRIAL_DAYS } from "@/lib/trial";
 import { parseDateOnly } from "@/lib/dates";
 import { parseMoneyInput } from "@/lib/money";
 import { parseSubscriptionLimits } from "@/lib/subscription-limits";
-import { addSubscriptionPlanVersion, adjustSubscriptionPeriod, assignSubscriptionPlan, convertPlatformClinicToPaid, createSubscriptionPlan, decideTrialExtensionRequest, extendPlatformTrial, PlatformError, provisionPlatformClinic, recordSubscriptionPayment, rewardReferrer, setAutoAcceptTrials, setPlatformClinicModules, setSubscriptionAccess, setSubscriptionPlanActive, setTrialRequestStatus, TRIAL_REQUEST_STATUSES, type TrialRequestStatus, setPlatformClinicSpecialties } from "./server";
+import { addSubscriptionPlanVersion, adjustSubscriptionPeriod, assignSubscriptionPlan, convertPlatformClinicToPaid, createPlatformOwnerPasswordReset, createSubscriptionPlan, decideTrialExtensionRequest, extendPlatformTrial, PlatformError, provisionPlatformClinic, recordSubscriptionPayment, rewardReferrer, setAutoAcceptTrials, setPlatformClinicModules, setSubscriptionAccess, setSubscriptionPlanActive, setTrialRequestStatus, TRIAL_REQUEST_STATUSES, type TrialRequestStatus, setPlatformClinicSpecialties } from "./server";
 import { parsePracticeSpecialties } from "@/lib/practice-specialties";
 
 const fail = (error: unknown, values?: Record<string, string>): ActionState => {
@@ -66,6 +66,16 @@ export async function updateClinicModulesAction(organizationId: string, _previou
     await setPlatformClinicModules(ctx, organizationId, formData.getAll("modules").map(String));
     revalidatePath("/platform");
     return { ok: true };
+  } catch (error) {
+    return fail(error);
+  }
+}
+
+export async function createOwnerPasswordResetAction(organizationId: string, _previous: ActionState, formData: FormData): Promise<ActionState> {
+  const ctx = await requirePlatformOperator();
+  try {
+    const result = await createPlatformOwnerPasswordReset(ctx, organizationId, { resetMfa: formData.get("resetMfa") === "on" });
+    return { ok: true, data: { path: `/reset-password/${result.token}`, expiresAt: result.expiresAt.toISOString() } };
   } catch (error) {
     return fail(error);
   }

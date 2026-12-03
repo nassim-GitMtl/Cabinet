@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AppointmentCard, NewAppointmentButton, type AppointmentViewItem } from "@/features/agenda/components/agenda-ui";
 import { appointmentStatus, isLate, TONE_DOT } from "@/features/agenda/status";
+import { providerAgendaColor } from "@/features/agenda/provider-colors";
 import { getAgendaSetup, getBookingPatient, listAppointments } from "@/features/agenda/server";
 import { countPendingRequests } from "@/features/booking/server";
 import { addDays, currentTimeInZone, isoWeekday, parseDateOnly, timeInZone, todayInZone, zonedToUtc } from "@/lib/dates";
@@ -46,6 +47,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
     ...item,
     patientName: `${item.firstName} ${item.lastName}`,
     providerTitle: item.providerTitle,
+    providerAgendaColor: item.providerAgendaColor,
     chairName: item.chairName,
     typeName: item.typeName?.[language] ?? item.typeName?.fr ?? null,
     startTime: timeInZone(item.startsAt, ctx.organization.timezone),
@@ -138,7 +140,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
                   <ul className="mt-1 space-y-0.5">
                     {dayItems.map((item) => (
                       <li key={item.id}>
-                        <Link href={`/agenda?date=${d}`} className={cn("flex items-start gap-2 rounded-lg px-2 py-1.5 text-xs transition-colors duration-150 hover:bg-muted", item.visitStatus === "completed" && "opacity-60")}>
+                        <Link href={`/agenda?date=${d}`} className={cn("flex items-start gap-2 rounded-lg border-s-[3px] px-2 py-1.5 text-xs transition-colors duration-150 hover:bg-muted", item.visitStatus === "completed" && "opacity-60")} style={{ borderInlineStartColor: providerAgendaColor(item.providerAgendaColor) }}>
                           <span className={cn("mt-1 size-2 shrink-0 rounded-full", TONE_DOT[appointmentStatus(item).tone])} aria-hidden />
                           <span className="min-w-0">
                             <bdi dir="ltr" className="block font-medium tabular-nums">{item.startTime}</bdi>
@@ -167,9 +169,9 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
               </li>
             );
             return (
-              <section key={provider.id} className="min-w-0 overflow-hidden rounded-2xl border bg-card" aria-labelledby={`provider-${provider.id}`}>
+              <section key={provider.id} className="min-w-0 overflow-hidden rounded-2xl border border-s-4 bg-card" style={{ borderInlineStartColor: providerAgendaColor(provider.agendaColor) }} aria-labelledby={`provider-${provider.id}`}>
                 <h2 id={`provider-${provider.id}`} className="flex items-center justify-between gap-2 border-b px-4 py-3 text-sm font-medium">
-                  <bdi>{[provider.title, provider.displayName].filter(Boolean).join(" ")}</bdi>
+                  <span className="flex min-w-0 items-center gap-2"><span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: providerAgendaColor(provider.agendaColor) }} aria-hidden /><bdi className="truncate">{[provider.title, provider.displayName].filter(Boolean).join(" ")}</bdi></span>
                   <span className="text-xs font-normal text-muted-foreground">{t("count", { count: providerItems.length })}</span>
                 </h2>
                 {providerItems.length ? (

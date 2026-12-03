@@ -30,7 +30,7 @@ export async function getAgendaSetup(ctx: ClinicContext) {
     // Chairs are those of the site the user works at.
     const siteId = await currentSiteId(tx, ctx);
     const [providers, chairRows, types, branchRows, hours] = [
-      await tx.select({ id: memberships.id, displayName: memberships.displayName, title: memberships.title }).from(memberships).where(and(eq(memberships.isProvider, true), eq(memberships.status, "active"))).orderBy(asc(memberships.displayName)),
+      await tx.select({ id: memberships.id, displayName: memberships.displayName, title: memberships.title, agendaColor: memberships.agendaColor }).from(memberships).where(and(eq(memberships.isProvider, true), eq(memberships.status, "active"))).orderBy(asc(memberships.displayName)),
       await tx.select().from(chairs).where(and(eq(chairs.isActive, true), eq(chairs.branchId, siteId))).orderBy(asc(chairs.sortOrder), asc(chairs.name)),
       await tx.select().from(appointmentTypes).where(eq(appointmentTypes.isActive, true)).orderBy(asc(appointmentTypes.defaultDurationMin)),
       await tx.select({ id: branches.id, name: branches.name }).from(branches).where(eq(branches.isActive, true)),
@@ -263,6 +263,7 @@ const listSelect = {
   branchId: appointments.branchId,
   providerName: memberships.displayName,
   providerTitle: memberships.title,
+  providerAgendaColor: memberships.agendaColor,
   chairId: appointments.chairId,
   chairName: chairs.name,
   typeId: appointments.appointmentTypeId,

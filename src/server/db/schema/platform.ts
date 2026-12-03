@@ -435,6 +435,8 @@ export const memberships = pgTable(
     /** Default practitioner share of the fees, in basis points (3000 = 30%). */
     defaultFeeRateBp: integer("default_fee_rate_bp").notNull().default(0),
     isProvider: boolean("is_provider").notNull().default(false),
+    /** Curated, accessible color key used to identify this practitioner in the agenda. */
+    agendaColor: text("agenda_color").notNull().default("forest"),
     /** null = all branches of the organization. */
     branchIds: uuid("branch_ids").array(),
     createdAt: createdAt(),
@@ -446,6 +448,7 @@ export const memberships = pgTable(
     // Target of tenant-bound composite foreign keys (membership_roles).
     unique("memberships_id_org_uq").on(t.id, t.organizationId),
     check("memberships_default_fee_rate_valid", sql`${t.defaultFeeRateBp} between 0 and 10000`),
+    check("memberships_agenda_color_ck", sql`${t.agendaColor} in ('forest','ocean','sky','amber','rose','violet','teal','slate')`),
     check("memberships_practice_specialties_ck", sql`cardinality(${t.practiceSpecialties}) between 1 and 14 and ${t.practiceSpecialties} <@ ARRAY['dentistry','general_medicine','pediatrics','gynecology_obstetrics','cardiology','dermatology','ophthalmology','otolaryngology','endocrinology','physiotherapy','psychiatry','radiology','laboratory','other']::text[]`),
   ],
 );

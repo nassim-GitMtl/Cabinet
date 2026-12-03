@@ -11,6 +11,7 @@ import {
   createChair,
   deleteTimeOff,
   setChairActive,
+  setProviderAgendaColor,
   setWorkingHours,
   updateAppointmentType,
   type HoursInterval,
@@ -21,6 +22,16 @@ function fail(err: unknown, values?: Record<string, string>): ActionState {
   if (err instanceof ForbiddenError) return { error: "forbidden", values };
   if (err instanceof AgendaError) return { error: `agenda.errors.${err.code}`, values };
   throw err;
+}
+
+export async function saveProviderColorAction(providerId: string, _p: ActionState, fd: FormData): Promise<ActionState> {
+  const ctx = await requireClinicContext();
+  try {
+    await setProviderAgendaColor(ctx, providerId, String(fd.get("color") ?? ""));
+  } catch (e) {
+    return fail(e, formValues(fd));
+  }
+  return done();
 }
 
 const done = (data?: unknown): ActionState => {

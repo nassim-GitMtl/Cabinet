@@ -6,6 +6,7 @@ import { appointments, appointmentTypes, chairs, memberships, timeOff, workingHo
 import { currentSiteId } from "@/server/sites";
 import { zonedToUtc } from "@/lib/dates";
 import { AgendaError } from "./server";
+import { isProviderAgendaColor, type ProviderAgendaColor } from "./provider-colors";
 
 const staff = (ctx: ClinicContext) => ({ organizationId: ctx.organizationId, actorType: "staff" as const, actorUserId: ctx.userId });
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -18,7 +19,7 @@ export async function getAgendaSettings(ctx: ClinicContext) {
     const chairRows = await tx.select().from(chairs).where(eq(chairs.branchId, siteId)).orderBy(asc(chairs.sortOrder), asc(chairs.name));
     const types = await tx.select().from(appointmentTypes).orderBy(desc(appointmentTypes.isActive), asc(appointmentTypes.defaultDurationMin));
     const providers = await tx
-      .select({ id: memberships.id, displayName: memberships.displayName, title: memberships.title })
+      .select({ id: memberships.id, displayName: memberships.displayName, title: memberships.title, agendaColor: memberships.agendaColor })
       .from(memberships)
       .where(and(eq(memberships.isProvider, true), eq(memberships.status, "active")))
       .orderBy(asc(memberships.displayName));
@@ -30,6 +31,22 @@ export async function getAgendaSettings(ctx: ClinicContext) {
       .where(gt(timeOff.endsAt, new Date(Date.now() - 86_400_000)))
       .orderBy(asc(timeOff.startsAt));
     return { chairs: chairRows, types, providers, hours, timeOff: off };
+  });
+}
+
+/** Changes only the practitioner's visual marker; appointments and clinical data are untouched. */
+export async function setProviderAgendaColor(ctx: ClinicContext, providerId: string, color: string) {
+  requirePermission(ctx, "org.settings.manage");
+  if (!isProviderAgendaColor(color)) throw new AgendaError("invalidProviderColor");
+  return tenantTx(ctx, async (tx) => {
+    const [provider] = await tx.select({ id: memberships.id }).from(memberships)
+      .where(and(eq(memberships.id, providerId), eq(memberships.isProvider, true), eq(memberships.status, "active"))).limit(1);
+    if (!provider) throw new AgendaError("providerUnavailable");
+    await tx.update(memberships).set({ agendaColor: color as ProviderAgendaColor }).where(eq(memberships.id, providerId));
+    await audit(tx, {
+      ...staff(ctx), action: "provider.agenda_color.updated", entityType: "membership", entityId: providerId,
+      metadata: { color },
+    });
   });
 }
 

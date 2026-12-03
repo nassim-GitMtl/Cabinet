@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
-import { getStaffPasswordReset } from "@/server/auth/password-reset";
+import { getStaffPasswordReset, resetStaffPassword } from "@/server/auth/password-reset";
+import { verifyPassword } from "@/server/auth/password";
 import { db } from "@/server/db/client";
 import { organizations, subscriptionPlanVersions, users } from "@/server/db/schema";
 import { withDbContext } from "@/server/db/tenant";
@@ -10,6 +11,7 @@ import {
   addSubscriptionPlanVersion,
   assignSubscriptionPlan,
   createSubscriptionPlan,
+  createPlatformOwnerPasswordReset,
   listPlatformClinics,
   listSubscriptionPlans,
   provisionPlatformClinic,
@@ -76,6 +78,25 @@ describe("platform operator clinic provisioning", () => {
       ownerIsDentist: true, locale: "fr", practiceSpecialties: ["dentistry"], modules: ["billing"],
     })).rejects.toMatchObject({ code: "clinicUnavailable" });
     await expect(listSubscriptionPlans(ctx)).rejects.toThrow();
+    await expect(createPlatformOwnerPasswordReset(ctx, ordinary.organizationId, { resetMfa: false })).rejects.toMatchObject({ code: "clinicUnavailable" });
+  });
+
+  it("creates a one-time owner password link and revokes the previous one", async () => {
+    const operator = await makeClinic("Password Operator Home");
+    await db.update(users).set({ platformRole: "operator" }).where(eq(users.id, operator.userId));
+    const platform = { userId: operator.userId, fullName: "Operator", email: operator.user.email };
+    const target = await makeClinic("Owner Recovery Target");
+    const [targetUser] = await db.select({ email: users.email }).from(users).where(eq(users.id, target.userId));
+
+    const first = await createPlatformOwnerPasswordReset(platform, target.organizationId, { resetMfa: false });
+    expect((await getStaffPasswordReset(first.token))?.email).toBe(targetUser!.email);
+    const second = await createPlatformOwnerPasswordReset(platform, target.organizationId, { resetMfa: true });
+    expect(await getStaffPasswordReset(first.token)).toBeNull();
+    expect(await getStaffPasswordReset(second.token)).toMatchObject({ email: targetUser!.email, resetMfa: true, clinicName: null });
+    await resetStaffPassword(second.token, "Owner-recovery-test-2026!");
+    const [changed] = await db.select({ passwordHash: users.passwordHash }).from(users).where(eq(users.id, target.userId));
+    expect(await verifyPassword("Owner-recovery-test-2026!", changed!.passwordHash)).toBe(true);
+    expect(await getStaffPasswordReset(second.token)).toBeNull();
   });
 
   it("versions commercial plans, assigns exact limits, and enforces them per clinic", async () => {
