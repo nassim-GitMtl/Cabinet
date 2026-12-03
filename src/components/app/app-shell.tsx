@@ -12,6 +12,7 @@ import {
   BookOpenIcon,
   CalendarDaysIcon,
   ClipboardCheckIcon,
+  ContactIcon,
   CrownIcon,
   FileTextIcon,
   LayoutDashboardIcon,
@@ -42,7 +43,7 @@ import { SiteSwitcher } from "@/features/sites/components/site-switcher";
 import { SpecialtySwitcher } from "@/features/specialties/components/specialty-switcher";
 import type { PracticeSpecialty } from "@/lib/practice-specialties";
 
-export type NavKey = "dashboard" | "agenda" | "reception" | "patients" | "followUps" | "invoices" | "honoraria" | "finance" | "reports" | "cash" | "expenses" | "inventory" | "sterilization" | "catalog" | "settings";
+export type NavKey = "dashboard" | "agenda" | "reception" | "patients" | "followUps" | "invoices" | "honoraria" | "finance" | "reports" | "cash" | "expenses" | "inventory" | "sterilization" | "catalog" | "directory" | "settings";
 
 /** Shown in the phone bottom bar; everything else goes in the "More" sheet. */
 const MOBILE_PRIMARY: NavKey[] = ["dashboard", "agenda", "patients", "invoices"];
@@ -62,6 +63,7 @@ const NAV: Record<NavKey, { href: string; icon: LucideIcon; label: string; short
   inventory: { href: "/inventory", icon: PackageSearchIcon, label: "inventory" },
   sterilization: { href: "/sterilization", icon: ShieldCheckIcon, label: "sterilization" },
   catalog: { href: "/catalog", icon: BookOpenIcon, label: "catalog", short: "catalogShort" },
+  directory: { href: "/directory", icon: ContactIcon, label: "directory" },
   settings: { href: "/settings", icon: SettingsIcon, label: "settings" },
 };
 

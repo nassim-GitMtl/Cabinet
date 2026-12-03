@@ -98,7 +98,7 @@ describe("waiting-room queue", () => {
   it("transfers only to an accessible site with an active practitioner and site chair", async () => {
     const f = await setup("Queue Transfer");
     const siteA = (await getQueueSetup(f.owner)).sites[0]!.id;
-    const siteB = await createSite(f.owner, { name: "Site B", address: null, phone: null, email: null });
+    const siteB = await createSite(f.owner, { name: "Site B", address: null, wilaya: null, phone: null, email: null });
     const sites = [{ id: siteA, name: "Site A" }, { id: siteB, name: "Site B" }];
     const at = (siteId: string): ClinicContext => ({ ...f.owner, siteId, sites });
     await createChair(at(siteB), "Salle B1");

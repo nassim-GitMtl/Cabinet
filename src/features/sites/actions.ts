@@ -16,7 +16,9 @@ function fail(error: unknown, values?: Record<string, string>): ActionState {
   throw error;
 }
 
-const input = (v: Record<string, string>) => ({ name: v.name ?? "", address: v.address || null, phone: v.phone || null, email: v.email || null });
+const input = (v: Record<string, string>) => ({
+  name: v.name ?? "", address: v.address || null, wilaya: v.wilaya || null, phone: v.phone || null, email: v.email || null,
+});
 
 export async function saveSiteAction(siteId: string | null, _prev: ActionState, data: FormData): Promise<ActionState> {
   const ctx = await requireClinicContext();

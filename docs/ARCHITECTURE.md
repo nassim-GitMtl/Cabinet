@@ -263,6 +263,17 @@ tests/                    integration tests + support (global setup resets cabin
   reminders at 15 days and an urgent state at 3 days from the live date rather than a mutable notification flag.
   Rolling deployments keep `platform_list_organizations_v2()` while the console uses v3. Platform operators receive
   commercial metadata only and never tenant records.
+- Professional directory (0076): nurses, pharmacies, suppliers… pay the platform a monthly fee to be shown to the clinics
+  of their wilaya. `marketplace_listings`, immutable `marketplace_payments` and append-only `marketplace_events` are
+  platform data (no `organization_id`, RLS on, no runtime grant, no-delete/append-only triggers) holding business contact
+  details only. Clinics call `app_private.marketplace_directory|directory_counts|submit|own_submissions`, which require an
+  active membership of `app.org_id`; the service checks `marketplace.read` / `marketplace.manage` (core keys, free for
+  clinics) and audits `marketplace.listing_submitted`. Only the operator verifies, edits, prices, records payments,
+  corrects the paid date and suspends/withdraws through `platform_marketplace_*` (each writes an event with its author). A
+  listing is shown when `status = 'active'` and `paid_until >= today` in Africa/Algiers, ordered alphabetically (rank
+  cannot be bought). Locality matches the two-digit wilaya code (69 wilayas, `src/lib/wilayas.ts`); `branches.wilaya`
+  decides where the directory opens. Proposals: one per phone and trade, at most 20 pending per clinic (advisory lock).
+  The clinic computer has no directory (platform data is not synced): navigation hides it there.
 - The commercial catalogue (0070) separates the stable `subscription_plans.code` from immutable, append-only
   `subscription_plan_versions` (localized names, minor-unit price/currency, billing period, included modules and default
   limits). Assigning one exact version snapshots its modules and operator-adjusted limits in append-only

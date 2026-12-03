@@ -155,7 +155,7 @@ describe("platform operator clinic provisioning", () => {
 
     await createPatient(target, patientInput("Une"), { confirmNotDuplicate: true });
     await expectDbError(createPatient(target, patientInput("Deux"), { confirmNotDuplicate: true }), /subscription limit reached: patients/);
-    await expectDbError(createSite(target, { name: "Deuxième site", address: null, phone: null, email: null }), /subscription limit reached: sites/);
+    await expectDbError(createSite(target, { name: "Deuxième site", address: null, wilaya: null, phone: null, email: null }), /subscription limit reached: sites/);
     await createBookingLink(target, "Site web");
     await expectDbError(createBookingLink(target, "Deuxième lien"), /subscription limit reached: bookingLinks/);
 

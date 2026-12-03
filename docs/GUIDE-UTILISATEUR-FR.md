@@ -45,12 +45,13 @@ Les mots **Disponible** et **Selon module** décrivent l’état réel du logici
 19. [Page publique et réservation en ligne](#page-publique-et-réservation-en-ligne)
 20. [Portail patient](#portail-patient)
 21. [Paramètres du cabinet](#paramètres-du-cabinet)
-22. [Super administration de la plateforme](#super-administration-de-la-plateforme)
-23. [Sécurité du compte](#sécurité-du-compte)
-24. [Utilisation sur téléphone et hors connexion](#utilisation-sur-téléphone-et-hors-connexion)
-25. [Parcours quotidiens recommandés](#parcours-quotidiens-recommandés)
-26. [Fonctions prévues mais non disponibles](#fonctions-prévues-mais-non-disponibles)
-27. [Résolution des problèmes courants](#résolution-des-problèmes-courants)
+22. [Annuaire des professionnels](#annuaire-des-professionnels)
+23. [Super administration de la plateforme](#super-administration-de-la-plateforme)
+24. [Sécurité du compte](#sécurité-du-compte)
+25. [Utilisation sur téléphone et hors connexion](#utilisation-sur-téléphone-et-hors-connexion)
+26. [Parcours quotidiens recommandés](#parcours-quotidiens-recommandés)
+27. [Fonctions prévues mais non disponibles](#fonctions-prévues-mais-non-disponibles)
+28. [Résolution des problèmes courants](#résolution-des-problèmes-courants)
 
 # Premiers pas
 
@@ -991,11 +992,36 @@ Les écrans correspondants permettent de personnaliser les modèles de messages,
 
 ## Sites
 
-Avec le module « Multi-sites », **Paramètres > Sites** permet d’ajouter les autres sites du cabinet (nom, adresse, téléphone), de les modifier ou de les fermer. Les patients, le catalogue, l’équipe et les factures sont communs ; chaque site a ses fauteuils, ses horaires, son agenda et sa propre caisse. Choisissez le site où vous travaillez dans le menu, sous le nom du cabinet : l’agenda, l’accueil et la caisse affichent alors ce site, et le rapport d’activité ajoute un tableau par site.
+Avec le module « Multi-sites », **Paramètres > Sites** permet d’ajouter les autres sites du cabinet (nom, adresse, wilaya, téléphone), de les modifier ou de les fermer. Les patients, le catalogue, l’équipe et les factures sont communs ; chaque site a ses fauteuils, ses horaires, son agenda et sa propre caisse. Choisissez le site où vous travaillez dans le menu, sous le nom du cabinet : l’agenda, l’accueil et la caisse affichent alors ce site, et le rapport d’activité ajoute un tableau par site.
 
 ## Journal d’activité
 
 **Paramètres > Journal d’activité** montre qui a fait quoi et quand : création de patient, facture émise, paiement, prix modifié, etc., avec le nom de la personne. Filtrez par dates, personne ou domaine ; le bouton **Historique** du dossier patient ouvre le journal de ce seul patient. L’onglet « Toutes les modifications » liste chaque changement enregistré dans la base (personne et champs modifiés, jamais leur contenu). Rien dans ce journal ne peut être modifié ni supprimé. Réservé au propriétaire et à l’administrateur technique ; les honoraires n’y apparaissent que pour le propriétaire.
+
+# Annuaire des professionnels
+
+**Annuaire** (menu de gauche) réunit les professionnels qui aident le cabinet au quotidien : soins infirmiers, pharmacies, médecins résidents, aides-soignants, fournisseurs, laboratoires, ambulances, techniciens biomédicaux et autres métiers. Chaque fiche est vérifiée par l’équipe Cuspide avant d’apparaître. L’annuaire est gratuit pour le cabinet ; ce sont les professionnels qui paient un abonnement mensuel pour y figurer.
+
+## Trouver un professionnel
+
+1. L’annuaire s’ouvre sur la wilaya du site où vous travaillez. Si elle n’est pas encore renseignée, le propriétaire la choisit dans **Paramètres > Sites > Modifier > Wilaya** (les 69 wilayas).
+2. Pour chercher ailleurs, choisissez une autre wilaya ou **Toute l’Algérie**, puis **Afficher**.
+3. Les onglets filtrent par métier ; le chiffre indique le nombre de fiches visibles.
+4. Sur chaque fiche : **Appeler**, **WhatsApp** (si le professionnel l’a donné) et **E-mail**. Vous le contactez directement ; Cuspide n’intervient pas dans votre relation.
+
+Les fiches sont classées par ordre alphabétique : un professionnel ne peut pas payer pour apparaître en premier. Les professionnels ne voient aucune donnée de votre cabinet ni de vos patients. Quand une wilaya n’a encore aucune fiche, l’écran propose les wilayas qui en ont.
+
+## Proposer un professionnel
+
+Le propriétaire et la réception peuvent proposer un professionnel avec qui le cabinet travaille :
+
+1. Cliquez sur **Proposer un professionnel**.
+2. Choisissez le métier, puis saisissez le nom, la wilaya, la commune, le téléphone et, si vous les avez, le WhatsApp, l’e-mail et une phrase sur les services.
+3. Cliquez sur **Envoyer la proposition**.
+
+Proposez seulement quelqu’un qui accepte d’être contacté par Cuspide. La proposition n’apparaît pas tout de suite : l’équipe Cuspide contacte le professionnel, vérifie son activité et convient avec lui de son abonnement. La section **Vos propositions** indique où en est chaque proposition : en attente de vérification, vérifié mais pas encore publié, visible dans l’annuaire, suspendu ou retiré. Un même numéro ne peut être proposé qu’une fois par métier, et un cabinet peut avoir au plus 20 propositions en attente.
+
+L’annuaire est servi par la version en ligne de Cuspide ; il n’apparaît pas sur l’ordinateur du cabinet.
 
 # Super administration de la plateforme
 
@@ -1110,6 +1136,17 @@ Le règlement devient un reçu commercial immuable. Il convertit un essai en abo
 - **Réactiver** enlève une suspension ou une révocation. Si la période payée est déjà terminée, le cabinet reste en lecture seule jusqu’à la correction de la période ou l’enregistrement d’un nouveau règlement.
 
 Le bouton **Historique** montre l’opérateur, l’heure, les anciennes et nouvelles dates, les changements d’accès et les références de règlement. Ces événements ne sont ni modifiables ni supprimables. Ils ne contiennent aucune donnée patient, clinique ou facture du cabinet.
+
+## Gérer l’annuaire des professionnels
+
+La section **Annuaire des professionnels**, en bas de la super administration, montre les fiches proposées par les cabinets et celles que vous ajoutez vous-même. En haut : le nombre de fiches à vérifier, de fiches visibles, de fiches dont la période se termine dans les 7 jours, et le total des abonnements mensuels des fiches visibles.
+
+1. **À vérifier** : contactez le professionnel, vérifiez son activité, puis **Vérifier**. Une fiche vérifiée n’est pas encore visible.
+2. **Modifier** corrige la fiche et fixe l’abonnement mensuel. **Ajouter un professionnel** crée une fiche déjà vérifiée.
+3. **Paiement** enregistre le règlement reçu (CCP, BaridiMob, virement, espèces ou autre), avec la période qu’il couvre. Le reçu ne peut plus être modifié. La fiche apparaît aux cabinets de sa wilaya tant que la période payée couvre la date du jour (heure d’Alger) et disparaît d’elle-même à son terme.
+4. **Corriger la date** offre des jours ou corrige une erreur sans créer de reçu ; un motif est obligatoire. Laisser la date vide masque la fiche tout de suite.
+5. **Suspendre** (motif obligatoire) masque la fiche ; **Réactiver** la remet. **Retirer** est pour un professionnel qui a cessé son activité ; rien n’est jamais supprimé.
+6. **Historique** liste chaque proposition, vérification, modification, paiement et correction avec son auteur.
 
 ## Limites de la super administration
 

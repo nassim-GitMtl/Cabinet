@@ -11,6 +11,7 @@ import { canSeeFinancePlanning } from "@/features/finance-planning/server";
 import { specialtyShellTools } from "@/specialties/server-registry";
 import { resourceKindForSpecialties } from "@/specialties/registry";
 import { ClinicalResourceProvider } from "@/components/app/clinical-resource";
+import { nodeRole } from "@/server/sync/node";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const ctx = await requireClinicContext();
@@ -39,6 +40,8 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   if (can(ctx, "inventory.manage")) nav.push("inventory");
   if (can(ctx, "sterilization.manage") || can(ctx, "sterilization.release")) nav.push("sterilization");
   if (can(ctx, "catalog.read")) nav.push("catalog");
+  // The directory is platform data served by the hosted copy only; a clinic computer has none of it.
+  if (can(ctx, "marketplace.read") && (await nodeRole()) === "cloud") nav.push("directory");
   if (
     can(ctx, "org.settings.manage") ||
     can(ctx, "org.staff.manage") ||

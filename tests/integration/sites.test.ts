@@ -28,7 +28,7 @@ async function setup(name: string) {
   const owner = await makeClinic(name);
   const support = await getProcedureEntrySupport(owner);
   const siteA = support.branches[0]!.id;
-  const siteB = await createSite(owner, { name: "Site Bab Ezzouar", address: "Cité 1", phone: "0550 11 22 33", email: null });
+  const siteB = await createSite(owner, { name: "Site Bab Ezzouar", address: "Cité 1", wilaya: null, phone: "0550 11 22 33", email: null });
   const sites = [{ id: siteA, name: "A" }, { id: siteB, name: "Site Bab Ezzouar" }];
   const at = (siteId: string): ClinicContext => ({ ...owner, siteId, sites });
   const p = await createPatient(owner, patientInput, { confirmNotDuplicate: true });
@@ -40,8 +40,8 @@ describe("multi-site clinics", () => {
   it("keeps each site's agenda, chairs and working place apart", async () => {
     const f = await setup("Sites Agenda");
     expect((await listSites(f.owner)).map((s) => [s.name, s.isMain])).toEqual([[expect.any(String), true], ["Site Bab Ezzouar", false]]);
-    await expect(createSite(f.owner, { name: "site bab ezzouar", address: null, phone: null, email: null })).rejects.toMatchObject({ code: "nameTaken" });
-    await expect(createSite(f.owner, { name: "Autre", address: null, phone: "12", email: null })).rejects.toMatchObject({ code: "invalidPhone" });
+    await expect(createSite(f.owner, { name: "site bab ezzouar", address: null, wilaya: null, phone: null, email: null })).rejects.toMatchObject({ code: "nameTaken" });
+    await expect(createSite(f.owner, { name: "Autre", address: null, wilaya: null, phone: "12", email: null })).rejects.toMatchObject({ code: "invalidPhone" });
 
     await createChair(f.at(f.siteB), "Fauteuil B1");
     expect((await getAgendaSetup(f.at(f.siteB))).chairs.map((c) => c.name)).toContain("Fauteuil B1");
@@ -107,7 +107,7 @@ describe("multi-site clinics", () => {
   it("needs the multi-site module to add sites, and a site must be the clinic's own", async () => {
     const f = await setup("Sites Droits");
     const admin = contextFor({ userId: f.owner.userId, organizationId: f.owner.organizationId }, "tech_admin");
-    await expect(createSite(admin, { name: "Interdit", address: null, phone: null, email: null })).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(createSite(admin, { name: "Interdit", address: null, wilaya: null, phone: null, email: null })).rejects.toBeInstanceOf(ForbiddenError);
     await expect(setSiteActive(admin, f.siteB, false)).rejects.toBeInstanceOf(ForbiddenError);
     const reception = contextFor({ userId: f.owner.userId, organizationId: f.owner.organizationId }, "receptionist");
     await expect(listSites(reception)).rejects.toBeInstanceOf(ForbiddenError);

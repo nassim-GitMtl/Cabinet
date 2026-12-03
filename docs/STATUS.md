@@ -4,7 +4,29 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-03 by Codex (session 94 — practitioner agenda colours and owner recovery).
+Last updated: 2026-12-03 by Claude (session 95 — professional directory, finishing Codex's start).
+
+Session 95 (Claude): finished the user's request to Codex — a directory ("marketplace") of nurses, pharmacies, resident
+doctors, care assistants, suppliers, laboratories, ambulances, biomedical technicians and other trades that pay the
+platform monthly to be shown to the clinics of their area. Codex had left an unapplied, generated-only migration
+(free-text `city`, no RLS, revoke or functions) plus schema, constants and permission keys; nothing had run anywhere, so
+the migration was rewritten as 0076 `marketplace`. Decisions: locality is the two-digit **wilaya code** (69 wilayas since
+law 26-06 of April 2026, `src/lib/wilayas.ts`; codes 59–69 from decree 26-206), never free text; the directory opens on
+the wilaya of the site the person works at (`branches.wilaya`, set in Settings → Sites) and can widen to another wilaya
+or all of Algeria. Clinic staff propose (owner + built-in reception, `marketplace.manage`); everyone with clinical or
+agenda access reads (`marketplace.read`, core keys, free for clinics; existing roles updated by the migration). A
+proposal stays hidden until the operator verifies it and a recorded payment covers today (Africa/Algiers); members pay
+the operator directly (CCP, BaridiMob, transfer, cash) and the operator records an immutable receipt — no checkout.
+Order is alphabetical and cannot be bought; nothing is deleted (suspend/withdraw with a reason); every operator change
+is an event with its author. Contacts: call, WhatsApp, email. Hidden on the clinic computer (platform data is not
+synced). Duplicate phone per trade refused; 20 pending proposals per clinic at most. Tests: 5 integration scenarios
+(proposal hidden until verified and paid, wilaya/category filters, site default and wilaya check, expiry/suspension and
+history, duplicates/limit/input, no direct table access, non-member and role refusals) and a wilaya unit test.
+Verification: 339/339 tests (89 files), typecheck, repository-wide lint and `next build` green; migration applied to
+local PostgreSQL. Browser (local production build on local PostgreSQL, fictitious listings): directory FR at 1280 px,
+empty state with other wilayas, Arabic RTL, 375 px mobile, site form wilaya select, platform console verify → payment →
+visible → history; no console or server errors. Not built: a public page where professionals sign up or pay themselves
+(they go through the operator for now).
 
 Session 94 (Codex): completed the user's two requested controls. Migration 0075 adds a constrained, accessible agenda
 colour to each practitioner and assigns distinct colours to existing practitioners per clinic. Owners can change the
@@ -1251,6 +1273,7 @@ Legend: ✅ implemented and verified · 🟡 implemented, awaiting validation ·
 | Lab, inventory, sterilization (§22, §23) | 🟡 | Inventory ✅: items, per-branch lots, immutable movement ledger, low/expiry alerts, FEFO usage, supplier purchase orders/receiving, barcode/QR camera and GS1 scan actions. Consumable recipes per procedure (confirm or auto), patient-to-lot recall with export, and explainable reorder suggestions ✅. Sterilization ✅: equipment/sets, immutable cycles and indicators, authorized release/fail/recall, Code 128 pouch labels, patient/procedure linkage and full trace. Lab ⏳ |
 | Imports/FHIR/integrations (§26) | 🟡 | Patient list import (CSV/XLSX, mapping, preview, duplicates, history) ✅. Clinical/financial history import, FHIR and other integrations ⏳ 🔌 |
 | Backups/restore exercise (§27, scenario 32) | 🟡 | Daily dump + clinical-files archive with sha256, `restore.sh` restores both. Timed restore exercise on a real clinic server ⏳ |
+| Professional directory (user request, 2026-12-03) | ✅ | `/directory`: verified nurses, pharmacies, suppliers… of the clinic's wilaya (69, by code), widen to another wilaya or all Algeria, call/WhatsApp/email; staff proposals with status; operator verification, monthly fee, immutable payments and dated visibility, suspend/withdraw, history. Self-service sign-up/payment for professionals ⏳ |
 | Platform operations console (§25) | ✅ | Metadata-only `/platform`: operator-gated clinic list, owner activation provisioning, automatic-trial control, immutable versioned plan/pricing catalogue, exact per-clinic assignment, enforced modules and patient/staff/site/booking-link limits, live usage counts and aggregate 0–5 trial activation progress. Platform role grants no tenant membership or patient/clinical access; SECURITY DEFINER functions expose only exact commercial metadata. Provider checkout, billing webhooks and subscription invoices ⏳ 🔌 |
 
 ## Product direction (user, 2026-11-19)
@@ -1377,6 +1400,9 @@ for it is complete.
     locally reviewed invoice/legal configuration before general sale.
     Includes a demo clinic for in-person visits: fictitious patients from `scripts/seed.ts` only, with an operator
     "reset" so every demo starts clean.
+18. [x] **Professional directory** (user request to Codex, finished by Claude in session 95, migration 0076): see the
+    session 95 note. Possible follow-ups, only if the user asks: a public sign-up page for professionals, online payment,
+    and a reminder to the operator before a member's period ends.
 
 Not doable in code (user/accountant): validate the mandatory invoice mentions and retention rules with an Algerian
 accountant; run a timed restore exercise on the real clinic server.

@@ -225,7 +225,8 @@
     "expenses": "Dépenses",
     "inventory": "Inventaire",
     "sterilization": "Stérilisation",
-    "platform": "Super administration"
+    "platform": "Super administration",
+    "directory": "Annuaire"
   },
   "honoraria": {
     "title": "Honoraires des praticiens",
@@ -697,7 +698,8 @@
         "trial_extension_requested": "Prolongation d'essai demandée",
         "platform_trial_extension_approved": "Prolongation d'essai accordée",
         "platform_trial_extension_declined": "Prolongation d'essai refusée",
-        "whatsapp_reply_confirm": "Rendez-vous confirmé par WhatsApp", "whatsapp_reply_cancel": "Rendez-vous annulé par WhatsApp", "whatsapp_reply_change": "Changement de rendez-vous demandé par WhatsApp", "whatsapp_reply_stop": "Messages transactionnels refusés par WhatsApp", "whatsapp_reply_text": "Message WhatsApp reçu", "whatsapp_reply_handled": "Réponse WhatsApp traitée", "whatsapp_staff_reply_queued": "Réponse WhatsApp mise en envoi", "whatsapp_staff_reply_sent": "Réponse WhatsApp envoyée", "whatsapp_staff_reply_failed": "Échec de la réponse WhatsApp"
+        "whatsapp_reply_confirm": "Rendez-vous confirmé par WhatsApp", "whatsapp_reply_cancel": "Rendez-vous annulé par WhatsApp", "whatsapp_reply_change": "Changement de rendez-vous demandé par WhatsApp", "whatsapp_reply_stop": "Messages transactionnels refusés par WhatsApp", "whatsapp_reply_text": "Message WhatsApp reçu", "whatsapp_reply_handled": "Réponse WhatsApp traitée", "whatsapp_staff_reply_queued": "Réponse WhatsApp mise en envoi", "whatsapp_staff_reply_sent": "Réponse WhatsApp envoyée", "whatsapp_staff_reply_failed": "Échec de la réponse WhatsApp",
+        "marketplace_listing_submitted": "Professionnel proposé à l’annuaire"
     },
     "tables": {
       "outbound_messages": "Messages WhatsApp",
@@ -924,8 +926,13 @@
       "invalidPhone": "Numéro de téléphone invalide.",
       "lastSite": "Le dernier site ouvert ne peut pas être fermé.",
       "siteHasAppointments": "Ce site a encore des rendez-vous à venir : déplacez-les ou annulez-les d’abord.",
-      "notFound": "Site introuvable."
-    }
+      "notFound": "Site introuvable.",
+      "invalidWilaya": "Wilaya inconnue."
+    },
+    "wilaya": "Wilaya",
+    "wilayaHint": "L’annuaire des professionnels s’ouvre sur cette wilaya.",
+    "wilayaNone": "Non renseignée",
+    "wilayaLine": "Wilaya : {name}"
   },
   "auth": {
     "forgotPassword": "Mot de passe oublié ?",
@@ -3959,5 +3966,191 @@
     "evidence": { "documentTitle": "Document signé", "patient": "Patient", "completedAt": "Complété le", "field": "Question", "answer": "Réponse", "unanswered": "Sans réponse", "signatures": "Signatures", "noSignatures": "Aucune signature", "responseHash": "Empreinte du document", "immutableNotice": "Cette impression représente une réponse immuable. Les retraits et corrections restent liés au document original.", "printPdf": "PDF signé", "export": "Exporter la preuve", "staffSign": "Signer comme {name}", "signed": "Signature ajoutée" },
     "workflow": { "correct": "Créer une correction", "correctionNote": "Motif ou précision", "startCorrection": "Affecter la correction", "correctionPending": "Correction d’un document antérieur", "withdraw": "Retirer le consentement", "withdrawReason": "Motif du retrait", "confirmWithdraw": "Confirmer le retrait", "withdrawn": "Consentement retiré", "corrected": "Document remplacé par une correction signée" },
     "errors": { "invalid": "Vérifiez les champs du formulaire", "fieldId": "Utilisez des lettres minuscules, chiffres et tirets bas", "fieldsRequired": "Ajoutez au moins un champ", "tooManyFields": "Le modèle ne peut pas dépasser 50 champs", "duplicateField": "Chaque identifiant doit être unique", "textDetail": "Un champ texte ne peut pas avoir de précision Oui", "consentRequired": "Le texte français du consentement est obligatoire", "templateNotFound": "Modèle introuvable", "versionNotDraft": "Cette version est déjà publiée", "patientNotFound": "Patient introuvable", "templateNotPublished": "Le modèle doit être publié", "responseNotFound": "Document introuvable", "alreadyCorrected": "Une correction existe déjà", "assignmentNotFound": "Affectation introuvable", "assignmentClosed": "Cette affectation est déjà terminée", "empty": "Répondez à au moins une question", "patientSignatureRequired": "La signature du patient ou représentant est obligatoire", "tabletExpired": "Ce lien a expiré ou a déjà été utilisé", "staffNameMismatch": "Le nom de signature doit correspondre au compte connecté", "alreadySigned": "Cette signature existe déjà", "eventExists": "Cette action a déjà été enregistrée", "acknowledgementRequired": "Confirmez la relecture avant l’envoi" }
+  },
+  "marketplace": {
+    "title": "Annuaire des professionnels",
+    "subtitle": "Infirmiers, pharmacies, fournisseurs et autres professionnels proches de votre cabinet, vérifiés par l’équipe Cuspide. Vous les contactez directement.",
+    "cloudOnly": "L’annuaire des professionnels est disponible sur la version en ligne de Cuspide, pas sur l’ordinateur du cabinet.",
+    "noSiteWilaya": "Indiquez la wilaya de votre cabinet pour voir d’abord les professionnels proches.",
+    "setSiteWilaya": "Renseigner la wilaya",
+    "wilaya": "Wilaya",
+    "allAlgeria": "Toute l’Algérie",
+    "yourWilaya": "votre cabinet",
+    "show": "Afficher",
+    "category": "Métier",
+    "allCategories": "Tous",
+    "empty": "Pas encore de professionnel référencé ici",
+    "emptyHint": "L’annuaire s’étend wilaya par wilaya. Regardez dans une wilaya voisine.",
+    "emptyHintPropose": "L’annuaire s’étend wilaya par wilaya. Regardez dans une wilaya voisine ou proposez un professionnel avec qui vous travaillez.",
+    "searchAll": "Chercher dans toute l’Algérie",
+    "call": "Appeler",
+    "whatsapp": "WhatsApp",
+    "email": "E-mail",
+    "explain": "Chaque professionnel est vérifié par l’équipe Cuspide avant d’apparaître, puis reste visible tant que son abonnement mensuel est réglé. L’ordre est alphabétique et ne s’achète pas. Les professionnels ne voient aucune donnée de votre cabinet ni de vos patients.",
+    "categories": {
+      "nurse": "Soins infirmiers",
+      "pharmacy": "Pharmacie",
+      "resident_doctor": "Médecin résident",
+      "care_assistant": "Aide-soignant(e)",
+      "supplier": "Fournisseur",
+      "laboratory": "Laboratoire",
+      "ambulance": "Ambulance",
+      "equipment_technician": "Technicien biomédical",
+      "other": "Autre métier"
+    },
+    "form": {
+      "category": "Métier",
+      "choose": "Choisir…",
+      "name": "Nom ou raison sociale",
+      "nameHint": "Tel qu’il apparaîtra dans l’annuaire.",
+      "wilaya": "Wilaya",
+      "locality": "Commune ou quartier",
+      "address": "Adresse",
+      "phone": "Téléphone",
+      "whatsapp": "WhatsApp",
+      "email": "E-mail",
+      "description": "Services proposés",
+      "descriptionHint": "Une ou deux phrases : spécialités, horaires, zone desservie."
+    },
+    "propose": {
+      "button": "Proposer un professionnel",
+      "title": "Proposer un professionnel",
+      "description": "Un professionnel avec qui votre cabinet travaille. L’équipe Cuspide le contacte et vérifie ses informations avant toute publication.",
+      "consent": "Proposez seulement quelqu’un qui accepte d’être contacté par Cuspide. Aucune donnée de patient n’est transmise.",
+      "submit": "Envoyer la proposition",
+      "sent": "Proposition envoyée"
+    },
+    "submissions": {
+      "title": "Vos propositions",
+      "hint": "Où en sont les professionnels proposés par votre cabinet.",
+      "sent": "proposé le {date}",
+      "state": {
+        "pending": "En attente de vérification",
+        "verified": "Vérifié, pas encore publié",
+        "visible": "Visible dans l’annuaire",
+        "suspended": "Suspendu",
+        "archived": "Retiré"
+      }
+    },
+    "errors": {
+      "duplicate": "Ce professionnel est déjà référencé ou proposé pour ce métier.",
+      "limit": "Votre cabinet a déjà 20 propositions en attente de vérification. Attendez qu’elles soient traitées avant d’en ajouter.",
+      "listingUnavailable": "Fiche introuvable.",
+      "invalidCategory": "Choisissez un métier.",
+      "nameRequired": "Indiquez le nom.",
+      "invalidWilaya": "Choisissez une wilaya.",
+      "invalidPhone": "Numéro de téléphone invalide.",
+      "invalidWhatsapp": "Numéro WhatsApp invalide.",
+      "invalidEmail": "Adresse e-mail invalide.",
+      "invalidFee": "Montant invalide.",
+      "invalidPayment": "Paiement invalide : vérifiez le montant, la devise et le mode.",
+      "invalidPeriod": "Période invalide.",
+      "invalidStatus": "Statut invalide.",
+      "reasonRequired": "Indiquez un motif."
+    },
+    "platform": {
+      "title": "Annuaire des professionnels",
+      "hint": "Fiches proposées par les cabinets ou ajoutées ici. Une fiche apparaît aux cabinets de sa wilaya une fois vérifiée et tant qu’une période payée couvre la date du jour. L’ordre d’affichage reste alphabétique.",
+      "add": "Ajouter un professionnel",
+      "addHint": "La fiche est vérifiée dès sa création ; elle apparaît dans l’annuaire après l’enregistrement d’un paiement.",
+      "filterLabel": "Filtrer les fiches",
+      "summary": {
+        "pending": "À vérifier",
+        "visible": "Visibles",
+        "expiringSoon": "Fin sous 7 jours",
+        "monthly": "Abonnements visibles par mois"
+      },
+      "filters": {
+        "pending": "À vérifier",
+        "visible": "Visibles",
+        "unpaid": "Vérifiées, non payées",
+        "inactive": "Suspendues ou retirées",
+        "all": "Toutes"
+      },
+      "empty": "Aucune fiche ici.",
+      "rowState": {
+        "visible": "Visible",
+        "active": "Vérifiée, non payée",
+        "pending": "À vérifier",
+        "suspended": "Suspendue",
+        "archived": "Retirée"
+      },
+      "status": {
+        "pending": "En attente",
+        "active": "Active",
+        "suspended": "Suspendue",
+        "archived": "Retirée"
+      },
+      "submittedBy": "Proposée par {clinic}",
+      "addedByPlatform": "Ajoutée par la plateforme",
+      "paidThrough": "Payée jusqu’au {date}",
+      "expiredOn": "Période terminée le {date}",
+      "notPaid": "Aucune période payée",
+      "perMonth": "{amount} / mois",
+      "noFee": "Tarif non fixé",
+      "fee": "Abonnement mensuel",
+      "currency": "Devise",
+      "save": "Enregistrer",
+      "amount": "Montant",
+      "method": "Mode de paiement",
+      "receivedOn": "Reçu le",
+      "startsOn": "Début de la période",
+      "paidUntilLabel": "Payée jusqu’au",
+      "reference": "Référence",
+      "note": "Note",
+      "reason": "Motif",
+      "savePayment": "Enregistrer le paiement",
+      "savePeriod": "Enregistrer la date",
+      "saved": "Enregistré",
+      "loading": "Chargement…",
+      "historyEmpty": "Aucun événement.",
+      "historyFailed": "L’historique n’a pas pu être chargé.",
+      "none": "aucune",
+      "periodChange": "Payée jusqu’au : {from} → {to}",
+      "actions": {
+        "verify": "Vérifier",
+        "payment": "Paiement",
+        "edit": "Modifier",
+        "period": "Corriger la date",
+        "reactivate": "Réactiver",
+        "suspend": "Suspendre",
+        "archive": "Retirer",
+        "history": "Historique"
+      },
+      "dialogs": {
+        "editTitle": "Modifier « {name} »",
+        "historyTitle": "Historique de « {name} »",
+        "paymentHint": "Reçu pour « {name} ». Il ne pourra plus être modifié ; une fiche vérifiée reste visible jusqu’à la fin de la période.",
+        "periodHint": "Pour offrir des jours ou corriger une erreur, sans créer de reçu. Laissez la date vide pour masquer la fiche dès maintenant.",
+        "verify": {
+          "title": "Vérifier « {name} »",
+          "hint": "Confirmez après avoir contacté le professionnel et vérifié son activité. La fiche apparaît dès qu’une période payée couvre la date du jour.",
+          "confirm": "Marquer comme vérifiée"
+        },
+        "reactivate": {
+          "title": "Réactiver « {name} »",
+          "hint": "La fiche réapparaît si une période payée couvre la date du jour.",
+          "confirm": "Réactiver"
+        },
+        "suspended": {
+          "title": "Suspendre « {name} »",
+          "hint": "La fiche disparaît de l’annuaire. Rien n’est supprimé et vous pourrez la réactiver.",
+          "confirm": "Suspendre la fiche"
+        },
+        "archived": {
+          "title": "Retirer « {name} »",
+          "hint": "Pour un professionnel qui a cessé son activité ou ne veut plus apparaître. La fiche et son historique restent conservés.",
+          "confirm": "Retirer la fiche"
+        }
+      },
+      "events": {
+        "submitted": "Proposée par un cabinet",
+        "created": "Ajoutée par la plateforme",
+        "profile_updated": "Fiche modifiée",
+        "status_changed": "Statut : {from} → {to}",
+        "payment_recorded": "Paiement enregistré",
+        "period_adjusted": "Date corrigée"
+      }
+    }
   }
 }

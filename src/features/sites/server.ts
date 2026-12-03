@@ -4,6 +4,7 @@ import { audit } from "@/server/audit";
 import { requirePermission, tenantTx, type ClinicContext } from "@/server/auth/context";
 import { appointments, branches, legalEntities } from "@/server/db/schema";
 import { normalizePhone } from "@/lib/phone";
+import { isWilayaCode } from "@/lib/wilayas";
 import { mainSiteId } from "@/server/sites";
 
 /**
@@ -11,12 +12,13 @@ import { mainSiteId } from "@/server/sites";
  * the team and invoices are shared; each site has its own chairs, working hours, agenda and cash drawer.
  */
 export class SiteError extends Error {
-  constructor(public readonly code: "nameRequired" | "nameTaken" | "invalidPhone" | "lastSite" | "siteHasAppointments" | "notFound") {
+  constructor(public readonly code: "nameRequired" | "nameTaken" | "invalidPhone" | "invalidWilaya" | "lastSite" | "siteHasAppointments" | "notFound") {
     super(code);
   }
 }
 
-export type SiteInput = { name: string; address: string | null; phone: string | null; email: string | null };
+/** wilaya: two-digit code (src/lib/wilayas.ts); the professional directory opens on it. */
+export type SiteInput = { name: string; address: string | null; wilaya: string | null; phone: string | null; email: string | null };
 
 const staff = (ctx: ClinicContext) => ({ organizationId: ctx.organizationId, actorType: "staff" as const, actorUserId: ctx.userId });
 
@@ -25,7 +27,9 @@ function clean(ctx: ClinicContext, input: SiteInput) {
   if (!name) throw new SiteError("nameRequired");
   const phone = input.phone?.trim() ? normalizePhone(input.phone, ctx.organization.countryCode) : null;
   if (input.phone?.trim() && !phone) throw new SiteError("invalidPhone");
-  return { name, address: input.address?.trim().slice(0, 300) || null, phone, email: input.email?.trim().slice(0, 200) || null };
+  const wilaya = input.wilaya?.trim() || null;
+  if (wilaya && !isWilayaCode(wilaya)) throw new SiteError("invalidWilaya");
+  return { name, address: input.address?.trim().slice(0, 300) || null, wilaya, phone, email: input.email?.trim().slice(0, 200) || null };
 }
 
 export async function listSites(ctx: ClinicContext) {

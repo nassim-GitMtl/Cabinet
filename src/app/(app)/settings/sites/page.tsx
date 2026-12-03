@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { MapPinIcon } from "lucide-react";
 import { ButtonLink } from "@/components/button-link";
 import { ForbiddenState, PageHeader } from "@/components/app/page-header";
@@ -8,6 +8,7 @@ import { SiteActiveButton, SiteButton } from "@/features/sites/components/site-f
 import { listSites } from "@/features/sites/server";
 import { formatPhone } from "@/lib/phone";
 import { cn } from "@/lib/utils";
+import { wilayaName } from "@/lib/wilayas";
 import { can, requireClinicContext } from "@/server/auth/context";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Sites of the clinic group. Adding a site needs the multi-site module (branches.manage). */
 export default async function SitesPage() {
   const ctx = await requireClinicContext();
-  const t = await getTranslations();
+  const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
   if (!can(ctx, "org.settings.manage")) return <ForbiddenState message={t("errors.forbiddenPage")} />;
   const sites = await listSites(ctx);
   const multi = can(ctx, "branches.manage");
@@ -40,11 +41,17 @@ export default async function SitesPage() {
                 {s.isMain ? <Badge variant="outline" className="ms-2">{t("sites.main")}</Badge> : null}
                 {!s.isActive ? <Badge variant="outline" className="ms-2">{t("sites.closed")}</Badge> : null}
               </p>
-              {s.address ? <p className="text-sm text-muted-foreground"><bdi>{s.address}</bdi></p> : null}
+              {s.address || s.wilaya ? (
+                <p className="text-sm text-muted-foreground">
+                  {[s.address, s.wilaya ? t("sites.wilayaLine", { name: wilayaName(s.wilaya, locale) }) : null].filter(Boolean).map((part, i) => (
+                    <span key={i}>{i ? " · " : null}<bdi>{part}</bdi></span>
+                  ))}
+                </p>
+              ) : null}
               <p className="text-sm text-muted-foreground" dir="ltr">{[s.phone ? formatPhone(s.phone, ctx.organization.countryCode) : null, s.email].filter(Boolean).join(" · ") || "—"}</p>
             </div>
             <div className="flex gap-1">
-              <SiteButton site={{ id: s.id, name: s.name, address: s.address, phone: s.phone, email: s.email, phoneDisplay: s.phone ? formatPhone(s.phone, ctx.organization.countryCode) : "" }} />
+              <SiteButton site={{ id: s.id, name: s.name, address: s.address, wilaya: s.wilaya, phone: s.phone, email: s.email, phoneDisplay: s.phone ? formatPhone(s.phone, ctx.organization.countryCode) : "" }} />
               {multi && sites.length > 1 ? <SiteActiveButton siteId={s.id} active={s.isActive} /> : null}
             </div>
           </li>

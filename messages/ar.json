@@ -225,7 +225,8 @@
     "expenses": "المصاريف",
     "inventory": "المخزون",
     "sterilization": "التعقيم",
-    "platform": "الإدارة العليا"
+    "platform": "الإدارة العليا",
+    "directory": "دليل المهنيين"
   },
   "honoraria": {
     "title": "أتعاب الأطباء",
@@ -697,7 +698,8 @@
         "trial_extension_requested": "طلب تمديد التجربة",
         "platform_trial_extension_approved": "الموافقة على تمديد التجربة",
         "platform_trial_extension_declined": "رفض تمديد التجربة",
-        "whatsapp_reply_confirm": "تأكيد الموعد عبر واتساب", "whatsapp_reply_cancel": "إلغاء الموعد عبر واتساب", "whatsapp_reply_change": "طلب تغيير الموعد عبر واتساب", "whatsapp_reply_stop": "رفض الرسائل المعاملاتية عبر واتساب", "whatsapp_reply_text": "استلام رسالة واتساب", "whatsapp_reply_handled": "معالجة رد واتساب", "whatsapp_staff_reply_queued": "وضع رد واتساب في قائمة الإرسال", "whatsapp_staff_reply_sent": "إرسال رد واتساب", "whatsapp_staff_reply_failed": "فشل إرسال رد واتساب"
+        "whatsapp_reply_confirm": "تأكيد الموعد عبر واتساب", "whatsapp_reply_cancel": "إلغاء الموعد عبر واتساب", "whatsapp_reply_change": "طلب تغيير الموعد عبر واتساب", "whatsapp_reply_stop": "رفض الرسائل المعاملاتية عبر واتساب", "whatsapp_reply_text": "استلام رسالة واتساب", "whatsapp_reply_handled": "معالجة رد واتساب", "whatsapp_staff_reply_queued": "وضع رد واتساب في قائمة الإرسال", "whatsapp_staff_reply_sent": "إرسال رد واتساب", "whatsapp_staff_reply_failed": "فشل إرسال رد واتساب",
+        "marketplace_listing_submitted": "اقتراح مهني للدليل"
     },
     "tables": {
       "outbound_messages": "رسائل واتساب",
@@ -924,8 +926,13 @@
       "invalidPhone": "رقم هاتف غير صالح.",
       "lastSite": "لا يمكن إغلاق آخر فرع مفتوح.",
       "siteHasAppointments": "لهذا الفرع مواعيد قادمة: انقلها أو ألغها أولًا.",
-      "notFound": "الفرع غير موجود."
-    }
+      "notFound": "الفرع غير موجود.",
+      "invalidWilaya": "ولاية غير معروفة."
+    },
+    "wilaya": "الولاية",
+    "wilayaHint": "يُفتح دليل المهنيين على هذه الولاية.",
+    "wilayaNone": "غير محددة",
+    "wilayaLine": "الولاية: {name}"
   },
   "auth": {
     "forgotPassword": "نسيت كلمة المرور؟",
@@ -3906,5 +3913,191 @@
     "evidence": { "documentTitle": "وثيقة موقعة", "patient": "المريض", "completedAt": "اكتملت في", "field": "السؤال", "answer": "الإجابة", "unanswered": "دون إجابة", "signatures": "التوقيعات", "noSignatures": "لا يوجد توقيع", "responseHash": "بصمة الوثيقة", "immutableNotice": "تمثل هذه النسخة استجابة غير قابلة للتعديل. تبقى عمليات السحب والتصحيح مرتبطة بالوثيقة الأصلية.", "printPdf": "ملف PDF موقع", "export": "تصدير الدليل", "staffSign": "التوقيع باسم {name}", "signed": "تمت إضافة التوقيع" },
     "workflow": { "correct": "إنشاء تصحيح", "correctionNote": "السبب أو التوضيح", "startCorrection": "تعيين التصحيح", "correctionPending": "تصحيح لوثيقة سابقة", "withdraw": "سحب الموافقة", "withdrawReason": "سبب السحب", "confirmWithdraw": "تأكيد السحب", "withdrawn": "تم سحب الموافقة", "corrected": "استُبدلت الوثيقة بتصحيح موقع" },
     "errors": { "invalid": "تحقق من حقول الاستمارة", "fieldId": "استخدم أحرفًا لاتينية صغيرة وأرقامًا وشرطة سفلية", "fieldsRequired": "أضف حقلًا واحدًا على الأقل", "tooManyFields": "لا يمكن أن يتجاوز النموذج 50 حقلًا", "duplicateField": "يجب أن يكون كل معرّف فريدًا", "textDetail": "لا يمكن لحقل نصي أن يحتوي على تفاصيل عند الإجابة بنعم", "consentRequired": "نص الموافقة بالفرنسية مطلوب", "templateNotFound": "النموذج غير موجود", "versionNotDraft": "هذا الإصدار منشور بالفعل", "patientNotFound": "المريض غير موجود", "templateNotPublished": "يجب نشر النموذج", "responseNotFound": "الوثيقة غير موجودة", "alreadyCorrected": "يوجد تصحيح بالفعل", "assignmentNotFound": "التعيين غير موجود", "assignmentClosed": "هذا التعيين مغلق بالفعل", "empty": "أجب عن سؤال واحد على الأقل", "patientSignatureRequired": "توقيع المريض أو الممثل مطلوب", "tabletExpired": "انتهت صلاحية الرابط أو استُخدم من قبل", "staffNameMismatch": "يجب أن يطابق اسم التوقيع الحساب المتصل", "alreadySigned": "هذا التوقيع موجود بالفعل", "eventExists": "سُجل هذا الإجراء من قبل", "acknowledgementRequired": "أكد المراجعة قبل الإرسال" }
+  },
+  "marketplace": {
+    "title": "دليل المهنيين",
+    "subtitle": "ممرضون وصيدليات وموردون ومهنيون آخرون قريبون من عيادتك، تحقق منهم فريق Cuspide. تتواصل معهم مباشرة.",
+    "cloudOnly": "دليل المهنيين متاح في نسخة Cuspide على الإنترنت، وليس على حاسوب العيادة.",
+    "noSiteWilaya": "حدّد ولاية عيادتك لترى المهنيين القريبين أولًا.",
+    "setSiteWilaya": "تحديد الولاية",
+    "wilaya": "الولاية",
+    "allAlgeria": "كل الجزائر",
+    "yourWilaya": "عيادتك",
+    "show": "عرض",
+    "category": "المهنة",
+    "allCategories": "الكل",
+    "empty": "لا يوجد مهني مُدرج هنا بعد",
+    "emptyHint": "يتوسع الدليل ولاية بعد ولاية. ابحث في ولاية مجاورة.",
+    "emptyHintPropose": "يتوسع الدليل ولاية بعد ولاية. ابحث في ولاية مجاورة أو اقترح مهنيًا تتعامل معه.",
+    "searchAll": "البحث في كل الجزائر",
+    "call": "اتصال",
+    "whatsapp": "واتساب",
+    "email": "بريد إلكتروني",
+    "explain": "يتحقق فريق Cuspide من كل مهني قبل ظهوره، ويبقى ظاهرًا ما دام اشتراكه الشهري مدفوعًا. الترتيب أبجدي ولا يُشترى. لا يرى المهنيون أي بيانات عن عيادتك أو مرضاك.",
+    "categories": {
+      "nurse": "تمريض",
+      "pharmacy": "صيدلية",
+      "resident_doctor": "طبيب مقيم",
+      "care_assistant": "مساعد تمريض",
+      "supplier": "مورّد",
+      "laboratory": "مخبر",
+      "ambulance": "إسعاف",
+      "equipment_technician": "تقني أجهزة طبية",
+      "other": "مهنة أخرى"
+    },
+    "form": {
+      "category": "المهنة",
+      "choose": "اختر…",
+      "name": "الاسم أو التسمية التجارية",
+      "nameHint": "كما سيظهر في الدليل.",
+      "wilaya": "الولاية",
+      "locality": "البلدية أو الحي",
+      "address": "العنوان",
+      "phone": "الهاتف",
+      "whatsapp": "واتساب",
+      "email": "البريد الإلكتروني",
+      "description": "الخدمات المقدمة",
+      "descriptionHint": "جملة أو جملتان: التخصصات، أوقات العمل، المنطقة المخدومة."
+    },
+    "propose": {
+      "button": "اقتراح مهني",
+      "title": "اقتراح مهني",
+      "description": "مهني تتعامل معه عيادتك. يتصل به فريق Cuspide ويتحقق من معلوماته قبل أي نشر.",
+      "consent": "اقترح فقط شخصًا يوافق على أن يتصل به فريق Cuspide. لا تُرسل أي بيانات عن المرضى.",
+      "submit": "إرسال الاقتراح",
+      "sent": "تم إرسال الاقتراح"
+    },
+    "submissions": {
+      "title": "اقتراحاتكم",
+      "hint": "حالة المهنيين الذين اقترحتهم عيادتك.",
+      "sent": "اقتُرح في {date}",
+      "state": {
+        "pending": "في انتظار التحقق",
+        "verified": "تم التحقق، لم يُنشر بعد",
+        "visible": "ظاهر في الدليل",
+        "suspended": "معلّق",
+        "archived": "مسحوب"
+      }
+    },
+    "errors": {
+      "duplicate": "هذا المهني مُدرج أو مقترح مسبقًا لهذه المهنة.",
+      "limit": "لدى عيادتك 20 اقتراحًا في انتظار التحقق. انتظر معالجتها قبل إضافة المزيد.",
+      "listingUnavailable": "البطاقة غير موجودة.",
+      "invalidCategory": "اختر مهنة.",
+      "nameRequired": "أدخل الاسم.",
+      "invalidWilaya": "اختر ولاية.",
+      "invalidPhone": "رقم الهاتف غير صالح.",
+      "invalidWhatsapp": "رقم واتساب غير صالح.",
+      "invalidEmail": "البريد الإلكتروني غير صالح.",
+      "invalidFee": "المبلغ غير صالح.",
+      "invalidPayment": "الدفع غير صالح: تحقق من المبلغ والعملة وطريقة الدفع.",
+      "invalidPeriod": "الفترة غير صالحة.",
+      "invalidStatus": "الحالة غير صالحة.",
+      "reasonRequired": "أدخل السبب."
+    },
+    "platform": {
+      "title": "دليل المهنيين",
+      "hint": "بطاقات اقترحتها العيادات أو أضيفت هنا. تظهر البطاقة لعيادات ولايتها بعد التحقق منها وما دامت فترة مدفوعة تغطي تاريخ اليوم. يبقى ترتيب العرض أبجديًا.",
+      "add": "إضافة مهني",
+      "addHint": "يتم التحقق من البطاقة عند إنشائها، وتظهر في الدليل بعد تسجيل دفعة.",
+      "filterLabel": "تصفية البطاقات",
+      "summary": {
+        "pending": "للتحقق",
+        "visible": "ظاهرة",
+        "expiringSoon": "تنتهي خلال 7 أيام",
+        "monthly": "الاشتراكات الظاهرة شهريًا"
+      },
+      "filters": {
+        "pending": "للتحقق",
+        "visible": "ظاهرة",
+        "unpaid": "متحقق منها، غير مدفوعة",
+        "inactive": "معلّقة أو مسحوبة",
+        "all": "الكل"
+      },
+      "empty": "لا توجد بطاقات هنا.",
+      "rowState": {
+        "visible": "ظاهرة",
+        "active": "متحقق منها، غير مدفوعة",
+        "pending": "للتحقق",
+        "suspended": "معلّقة",
+        "archived": "مسحوبة"
+      },
+      "status": {
+        "pending": "في الانتظار",
+        "active": "نشطة",
+        "suspended": "معلّقة",
+        "archived": "مسحوبة"
+      },
+      "submittedBy": "اقترحتها {clinic}",
+      "addedByPlatform": "أضافتها المنصة",
+      "paidThrough": "مدفوعة حتى {date}",
+      "expiredOn": "انتهت الفترة في {date}",
+      "notPaid": "لا توجد فترة مدفوعة",
+      "perMonth": "{amount} / شهر",
+      "noFee": "السعر غير محدد",
+      "fee": "الاشتراك الشهري",
+      "currency": "العملة",
+      "save": "حفظ",
+      "amount": "المبلغ",
+      "method": "طريقة الدفع",
+      "receivedOn": "تاريخ الاستلام",
+      "startsOn": "بداية الفترة",
+      "paidUntilLabel": "مدفوعة حتى",
+      "reference": "المرجع",
+      "note": "ملاحظة",
+      "reason": "السبب",
+      "savePayment": "تسجيل الدفعة",
+      "savePeriod": "حفظ التاريخ",
+      "saved": "تم الحفظ",
+      "loading": "جارٍ التحميل…",
+      "historyEmpty": "لا توجد أحداث.",
+      "historyFailed": "تعذر تحميل السجل.",
+      "none": "لا شيء",
+      "periodChange": "مدفوعة حتى: {from} ← {to}",
+      "actions": {
+        "verify": "تحقق",
+        "payment": "دفعة",
+        "edit": "تعديل",
+        "period": "تصحيح التاريخ",
+        "reactivate": "إعادة التفعيل",
+        "suspend": "تعليق",
+        "archive": "سحب",
+        "history": "السجل"
+      },
+      "dialogs": {
+        "editTitle": "تعديل «{name}»",
+        "historyTitle": "سجل «{name}»",
+        "paymentHint": "إيصال لـ«{name}». لا يمكن تعديله لاحقًا، وتبقى البطاقة المتحقق منها ظاهرة حتى نهاية الفترة.",
+        "periodHint": "لمنح أيام مجانية أو تصحيح خطأ دون إنشاء إيصال. اترك التاريخ فارغًا لإخفاء البطاقة الآن.",
+        "verify": {
+          "title": "التحقق من «{name}»",
+          "hint": "أكّد بعد الاتصال بالمهني والتحقق من نشاطه. تظهر البطاقة بمجرد أن تغطي فترة مدفوعة تاريخ اليوم.",
+          "confirm": "تأكيد التحقق"
+        },
+        "reactivate": {
+          "title": "إعادة تفعيل «{name}»",
+          "hint": "تظهر البطاقة من جديد إذا كانت فترة مدفوعة تغطي تاريخ اليوم.",
+          "confirm": "إعادة التفعيل"
+        },
+        "suspended": {
+          "title": "تعليق «{name}»",
+          "hint": "تختفي البطاقة من الدليل. لا يُحذف شيء ويمكنك إعادة تفعيلها.",
+          "confirm": "تعليق البطاقة"
+        },
+        "archived": {
+          "title": "سحب «{name}»",
+          "hint": "لمهني توقف عن النشاط أو لم يعد يريد الظهور. تُحفظ البطاقة وسجلها.",
+          "confirm": "سحب البطاقة"
+        }
+      },
+      "events": {
+        "submitted": "اقترحتها عيادة",
+        "created": "أضافتها المنصة",
+        "profile_updated": "عُدّلت البطاقة",
+        "status_changed": "الحالة: {from} ← {to}",
+        "payment_recorded": "سُجّلت دفعة",
+        "period_adjusted": "صُحّح التاريخ"
+      }
+    }
   }
 }

@@ -381,12 +381,16 @@ export const branches = pgTable("branches", {
     .references(() => legalEntities.id),
   name: text("name").notNull(),
   address: text("address"),
+  /** Two-digit wilaya code (src/lib/wilayas.ts). The professional directory opens on this wilaya. */
+  wilaya: text("wilaya"),
   phone: text("phone"),
   email: text("email"),
   timezone: text("timezone").notNull().default("Africa/Algiers"),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: createdAt(),
-});
+}, (t) => [
+  check("branches_wilaya_ck", sql`${t.wilaya} is null or ${t.wilaya} ~ '^(0[1-9]|[1-5][0-9]|6[0-9])$'`),
+]);
 
 export const roles = pgTable(
   "roles",

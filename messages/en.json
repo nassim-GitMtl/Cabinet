@@ -225,7 +225,8 @@
     "expenses": "Expenses",
     "inventory": "Inventory",
     "sterilization": "Sterilization",
-    "platform": "Super administration"
+    "platform": "Super administration",
+    "directory": "Directory"
   },
   "honoraria": {
     "title": "Practitioner fees",
@@ -697,7 +698,8 @@
         "trial_extension_requested": "Trial extension requested",
         "platform_trial_extension_approved": "Trial extension approved",
         "platform_trial_extension_declined": "Trial extension declined",
-        "whatsapp_reply_confirm": "Appointment confirmed through WhatsApp", "whatsapp_reply_cancel": "Appointment cancelled through WhatsApp", "whatsapp_reply_change": "Appointment change requested through WhatsApp", "whatsapp_reply_stop": "Transactional messages declined through WhatsApp", "whatsapp_reply_text": "WhatsApp message received", "whatsapp_reply_handled": "WhatsApp reply handled", "whatsapp_staff_reply_queued": "WhatsApp reply queued", "whatsapp_staff_reply_sent": "WhatsApp reply sent", "whatsapp_staff_reply_failed": "WhatsApp reply failed"
+        "whatsapp_reply_confirm": "Appointment confirmed through WhatsApp", "whatsapp_reply_cancel": "Appointment cancelled through WhatsApp", "whatsapp_reply_change": "Appointment change requested through WhatsApp", "whatsapp_reply_stop": "Transactional messages declined through WhatsApp", "whatsapp_reply_text": "WhatsApp message received", "whatsapp_reply_handled": "WhatsApp reply handled", "whatsapp_staff_reply_queued": "WhatsApp reply queued", "whatsapp_staff_reply_sent": "WhatsApp reply sent", "whatsapp_staff_reply_failed": "WhatsApp reply failed",
+        "marketplace_listing_submitted": "Professional proposed to the directory"
     },
     "tables": {
       "outbound_messages": "WhatsApp messages",
@@ -924,8 +926,13 @@
       "invalidPhone": "Invalid phone number.",
       "lastSite": "The last open site cannot be closed.",
       "siteHasAppointments": "This site still has upcoming appointments: move or cancel them first.",
-      "notFound": "Site not found."
-    }
+      "notFound": "Site not found.",
+      "invalidWilaya": "Unknown wilaya."
+    },
+    "wilaya": "Wilaya",
+    "wilayaHint": "The professional directory opens on this wilaya.",
+    "wilayaNone": "Not set",
+    "wilayaLine": "Wilaya: {name}"
   },
   "auth": {
     "forgotPassword": "Forgot your password?",
@@ -3908,5 +3915,191 @@
     "evidence": { "documentTitle": "Signed document", "patient": "Patient", "completedAt": "Completed on", "field": "Question", "answer": "Answer", "unanswered": "Unanswered", "signatures": "Signatures", "noSignatures": "No signature", "responseHash": "Document fingerprint", "immutableNotice": "This printout represents an immutable response. Withdrawals and corrections remain linked to the original document.", "printPdf": "Signed PDF", "export": "Export evidence", "staffSign": "Sign as {name}", "signed": "Signature added" },
     "workflow": { "correct": "Create a correction", "correctionNote": "Reason or detail", "startCorrection": "Assign correction", "correctionPending": "Correction of an earlier document", "withdraw": "Withdraw consent", "withdrawReason": "Withdrawal reason", "confirmWithdraw": "Confirm withdrawal", "withdrawn": "Consent withdrawn", "corrected": "Document replaced by a signed correction" },
     "errors": { "invalid": "Check the form fields", "fieldId": "Use lowercase letters, numbers and underscores", "fieldsRequired": "Add at least one field", "tooManyFields": "A template cannot exceed 50 fields", "duplicateField": "Every identifier must be unique", "textDetail": "A text field cannot have a Yes detail", "consentRequired": "French consent wording is required", "templateNotFound": "Template not found", "versionNotDraft": "This version is already published", "patientNotFound": "Patient not found", "templateNotPublished": "The template must be published", "responseNotFound": "Document not found", "alreadyCorrected": "A correction already exists", "assignmentNotFound": "Assignment not found", "assignmentClosed": "This assignment is already closed", "empty": "Answer at least one question", "patientSignatureRequired": "The patient or representative signature is required", "tabletExpired": "This link expired or has already been used", "staffNameMismatch": "The signature name must match the signed-in account", "alreadySigned": "This signature already exists", "eventExists": "This action has already been recorded", "acknowledgementRequired": "Confirm the review before submitting" }
+  },
+  "marketplace": {
+    "title": "Professional directory",
+    "subtitle": "Nurses, pharmacies, suppliers and other professionals near your clinic, verified by the Cuspide team. You contact them directly.",
+    "cloudOnly": "The professional directory is available in the online version of Cuspide, not on the clinic computer.",
+    "noSiteWilaya": "Set your clinic’s wilaya to see nearby professionals first.",
+    "setSiteWilaya": "Set the wilaya",
+    "wilaya": "Wilaya",
+    "allAlgeria": "All of Algeria",
+    "yourWilaya": "your clinic",
+    "show": "Show",
+    "category": "Trade",
+    "allCategories": "All",
+    "empty": "No professional listed here yet",
+    "emptyHint": "The directory grows wilaya by wilaya. Look in a neighbouring wilaya.",
+    "emptyHintPropose": "The directory grows wilaya by wilaya. Look in a neighbouring wilaya, or propose a professional you work with.",
+    "searchAll": "Search all of Algeria",
+    "call": "Call",
+    "whatsapp": "WhatsApp",
+    "email": "Email",
+    "explain": "Each professional is verified by the Cuspide team before appearing, then stays visible while their monthly subscription is paid. Listings are in alphabetical order, which cannot be bought. Professionals see no data from your clinic or your patients.",
+    "categories": {
+      "nurse": "Nursing care",
+      "pharmacy": "Pharmacy",
+      "resident_doctor": "Resident doctor",
+      "care_assistant": "Care assistant",
+      "supplier": "Supplier",
+      "laboratory": "Laboratory",
+      "ambulance": "Ambulance",
+      "equipment_technician": "Biomedical technician",
+      "other": "Other trade"
+    },
+    "form": {
+      "category": "Trade",
+      "choose": "Choose…",
+      "name": "Name or business name",
+      "nameHint": "As it will appear in the directory.",
+      "wilaya": "Wilaya",
+      "locality": "Town or district",
+      "address": "Address",
+      "phone": "Phone",
+      "whatsapp": "WhatsApp",
+      "email": "Email",
+      "description": "Services offered",
+      "descriptionHint": "One or two sentences: specialties, hours, area served."
+    },
+    "propose": {
+      "button": "Propose a professional",
+      "title": "Propose a professional",
+      "description": "A professional your clinic works with. The Cuspide team contacts them and checks their details before anything is published.",
+      "consent": "Only propose someone who agrees to be contacted by Cuspide. No patient data is shared.",
+      "submit": "Send the proposal",
+      "sent": "Proposal sent"
+    },
+    "submissions": {
+      "title": "Your proposals",
+      "hint": "Where the professionals proposed by your clinic stand.",
+      "sent": "proposed on {date}",
+      "state": {
+        "pending": "Awaiting verification",
+        "verified": "Verified, not yet published",
+        "visible": "Visible in the directory",
+        "suspended": "Suspended",
+        "archived": "Withdrawn"
+      }
+    },
+    "errors": {
+      "duplicate": "This professional is already listed or proposed for this trade.",
+      "limit": "Your clinic already has 20 proposals awaiting verification. Wait until they are handled before adding more.",
+      "listingUnavailable": "Listing not found.",
+      "invalidCategory": "Choose a trade.",
+      "nameRequired": "Enter the name.",
+      "invalidWilaya": "Choose a wilaya.",
+      "invalidPhone": "Invalid phone number.",
+      "invalidWhatsapp": "Invalid WhatsApp number.",
+      "invalidEmail": "Invalid email address.",
+      "invalidFee": "Invalid amount.",
+      "invalidPayment": "Invalid payment: check the amount, currency and method.",
+      "invalidPeriod": "Invalid period.",
+      "invalidStatus": "Invalid status.",
+      "reasonRequired": "Enter a reason."
+    },
+    "platform": {
+      "title": "Professional directory",
+      "hint": "Listings proposed by clinics or added here. A listing appears to the clinics of its wilaya once verified and while a paid period covers today. Display order stays alphabetical.",
+      "add": "Add a professional",
+      "addHint": "The listing is verified on creation; it appears in the directory once a payment is recorded.",
+      "filterLabel": "Filter listings",
+      "summary": {
+        "pending": "To verify",
+        "visible": "Visible",
+        "expiringSoon": "Ending within 7 days",
+        "monthly": "Visible subscriptions per month"
+      },
+      "filters": {
+        "pending": "To verify",
+        "visible": "Visible",
+        "unpaid": "Verified, unpaid",
+        "inactive": "Suspended or withdrawn",
+        "all": "All"
+      },
+      "empty": "No listings here.",
+      "rowState": {
+        "visible": "Visible",
+        "active": "Verified, unpaid",
+        "pending": "To verify",
+        "suspended": "Suspended",
+        "archived": "Withdrawn"
+      },
+      "status": {
+        "pending": "Pending",
+        "active": "Active",
+        "suspended": "Suspended",
+        "archived": "Withdrawn"
+      },
+      "submittedBy": "Proposed by {clinic}",
+      "addedByPlatform": "Added by the platform",
+      "paidThrough": "Paid until {date}",
+      "expiredOn": "Period ended on {date}",
+      "notPaid": "No paid period",
+      "perMonth": "{amount} / month",
+      "noFee": "No fee set",
+      "fee": "Monthly subscription",
+      "currency": "Currency",
+      "save": "Save",
+      "amount": "Amount",
+      "method": "Payment method",
+      "receivedOn": "Received on",
+      "startsOn": "Period start",
+      "paidUntilLabel": "Paid until",
+      "reference": "Reference",
+      "note": "Note",
+      "reason": "Reason",
+      "savePayment": "Record payment",
+      "savePeriod": "Save date",
+      "saved": "Saved",
+      "loading": "Loading…",
+      "historyEmpty": "No events.",
+      "historyFailed": "The history could not be loaded.",
+      "none": "none",
+      "periodChange": "Paid until: {from} → {to}",
+      "actions": {
+        "verify": "Verify",
+        "payment": "Payment",
+        "edit": "Edit",
+        "period": "Correct date",
+        "reactivate": "Reactivate",
+        "suspend": "Suspend",
+        "archive": "Withdraw",
+        "history": "History"
+      },
+      "dialogs": {
+        "editTitle": "Edit “{name}”",
+        "historyTitle": "History of “{name}”",
+        "paymentHint": "Receipt for “{name}”. It cannot be changed afterwards; a verified listing stays visible until the end of the period.",
+        "periodHint": "To give free days or fix a mistake, without creating a receipt. Leave the date empty to hide the listing now.",
+        "verify": {
+          "title": "Verify “{name}”",
+          "hint": "Confirm after contacting the professional and checking their practice. The listing appears as soon as a paid period covers today.",
+          "confirm": "Mark as verified"
+        },
+        "reactivate": {
+          "title": "Reactivate “{name}”",
+          "hint": "The listing reappears if a paid period covers today.",
+          "confirm": "Reactivate"
+        },
+        "suspended": {
+          "title": "Suspend “{name}”",
+          "hint": "The listing disappears from the directory. Nothing is deleted and you can reactivate it.",
+          "confirm": "Suspend listing"
+        },
+        "archived": {
+          "title": "Withdraw “{name}”",
+          "hint": "For a professional who has stopped practising or no longer wants to appear. The listing and its history are kept.",
+          "confirm": "Withdraw listing"
+        }
+      },
+      "events": {
+        "submitted": "Proposed by a clinic",
+        "created": "Added by the platform",
+        "profile_updated": "Listing edited",
+        "status_changed": "Status: {from} → {to}",
+        "payment_recorded": "Payment recorded",
+        "period_adjusted": "Date corrected"
+      }
+    }
   }
 }

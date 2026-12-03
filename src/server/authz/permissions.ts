@@ -27,6 +27,9 @@ export const PERMISSIONS = [
   "patient.followup",
   "reminders.auto.manage",
   "branches.manage",
+  // Professional directory (nurses, pharmacies, suppliers… of the clinic's wilaya)
+  "marketplace.read",
+  "marketplace.manage",
   // Clinical
   "clinical.read",
   "clinical.write",
@@ -145,6 +148,7 @@ const CLINICAL: Permission[] = [
   "treatment_plan.read",
   "appointment.read",
   "catalog.read",
+  "marketplace.read",
 ];
 
 export type RoleTemplateKey =
@@ -217,6 +221,8 @@ export const ROLE_TEMPLATES: Record<RoleTemplateKey, { name: string; permissions
       "booking.approve",
       "patient.followup",
       "catalog.read",
+      "marketplace.read",
+      "marketplace.manage",
       "invoice.read",
       "invoice.create",
       "invoice.issue",
