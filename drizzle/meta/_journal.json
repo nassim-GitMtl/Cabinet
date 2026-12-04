@@ -540,6 +540,20 @@
       "when": 1796335820291,
       "tag": "0076_marketplace",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1796379730000,
+      "tag": "0077_clinical_core",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1796381506685,
+      "tag": "0078_visit_encounters",
+      "breakpoints": true
     }
   ]
 }

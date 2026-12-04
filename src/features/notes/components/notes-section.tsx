@@ -16,6 +16,7 @@ type NoteRow = { id: string; kind: string; status: string; serviceDate: string; 
 
 export function NotesSection({
   patientId,
+  appointmentId = null,
   notes,
   canWrite,
   templates,
@@ -23,6 +24,8 @@ export function NotesSection({
   today,
 }: {
   patientId: string;
+  /** Set in the visit cockpit: the note joins that appointment's encounter. */
+  appointmentId?: string | null;
   notes: NoteRow[];
   canWrite: boolean;
   templates: { value: string; label: string; kind: string }[];
@@ -31,7 +34,7 @@ export function NotesSection({
 }) {
   const t = useTranslations("notes");
   const [open, setOpen] = useState(false);
-  const [state, action] = useActionState(createNoteAction.bind(null, patientId), initialActionState);
+  const [state, action] = useActionState(createNoteAction.bind(null, patientId, appointmentId), initialActionState);
   return (
     <section className="rounded-xl border bg-card p-4" aria-labelledby="notes-title">
       <div className="mb-3 flex items-center justify-between gap-2">

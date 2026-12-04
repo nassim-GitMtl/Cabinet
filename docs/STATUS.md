@@ -4,7 +4,40 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-03 by Codex (session 97 — progressive professional directory list).
+Last updated: 2026-12-04 by Claude (session 98 — shared clinical core: visit encounters, vitals, problems, chronic follow-up).
+
+Session 98 (Claude): finished Codex's uncommitted Specialty step 4. Codex had stopped mid-change: `encounters` had an
+`appointment_id` in the Drizzle schema without a migration, which would have broken every encounter insert (fast
+procedure entry, plan conversion). **Data** — migration 0077 `clinical_core` (Codex): append-only `vital_observations`,
+`patient_problem_events` and `chronic_care_events` (event series linked by `supersedes_id`, one successor each; a trigger
+checks clinic, patient, active provider, encounter and series); SOAP and "Suivi chronique" note templates for medical
+clinics. Migration 0078 `visit_encounters` (Claude): `encounters.appointment_id` (FK, unique; trigger: same clinic and
+patient, never re-pointed). **Visit encounter** — the first vital, problem or note recorded in the visit cockpit opens one
+`open` encounter for that day's active appointment (practitioner, site and date taken from the appointment, audited
+`encounter.opened`); later records reuse it; records entered from the patient file have none
+(`src/features/clinical-core/visit-encounter.ts`). **Vitals** — 10 typed measures with fixed units and plausibility
+ranges (systolic above diastolic), method, real time in clinic zone, responsible practitioner, BMI from the latest
+weight and height, one trend line per measure; "entered by" appears only when the typist is not the practitioner.
+**Problems/diagnoses** — label typed by the clinician (ICD-10 waits for the official FR/AR source; the dialog says so),
+longitudinal/primary/secondary, onset date, resolve/reopen as new events (resolution date in clinic time).
+**Chronic follow-up** — hypertension, type 2 diabetes, asthma/COPD, dyslipidaemia, thyroid, other: clinician-set goals,
+plan and next review date; pause/resume/complete as events; overdue marker; a completed plan is closed to change; shown
+only when the clinic practises something besides dentistry. The panel sits on the visit cockpit and the patient file's
+clinical tab, and its columns follow its own width (container queries). Claude's review fixes: resolution date used
+the UTC day; "IMC" was hard-coded French; chronic follow-up showed in dental-only clinics; "resolve" threw on a double
+click; dialogs too narrow for their two-column fields; the signed-in practitioner is now preselected. Tests: 5
+integration scenarios (immutable vitals and BMI; resolve/reopen with clinic-day date and repeated-state refusal;
+chronic states and closed plan; visit encounter shared by vital, problem and note with one audit event, refusals of
+another patient's appointment in the services and in the database; cross-tenant and role refusals) and the updated
+starter-template expectations. Verification: 344/344 tests (90 files), typecheck, repository-wide lint and `next build` green;
+both migrations applied to local PostgreSQL. Browser (local production build on local PostgreSQL, fictitious demo
+patient): booked a same-day appointment, recorded a blood pressure, a problem and a hypertension follow-up from the
+visit cockpit; the database shows them on the appointment's open encounter. A dental-only clinic shows vitals and
+problems without chronic follow-up (the medical view was checked by temporarily adding general medicine to the local
+demo clinic, then reverted). Arabic RTL at 1280 px and 375 px without horizontal overflow; no console or server
+errors. Not built yet: closing/signing at encounter level and co-signer, specialty-declared encounter sections (comes
+with the general medicine module, step 8), procedures recorded from the visit still create their own completed
+encounter, ICD-10 codes (source needed).
 
 Session 97 (Codex): refined the directory list after the user's review. Results now render in calm groups of 12;
 when more exist, the list footer states how many are visible and adds the next 12 through a URL-preserving
@@ -1298,6 +1331,7 @@ Legend: ✅ implemented and verified · 🟡 implemented, awaiting validation ·
 | Imports/FHIR/integrations (§26) | 🟡 | Patient list import (CSV/XLSX, mapping, preview, duplicates, history) ✅. Clinical/financial history import, FHIR and other integrations ⏳ 🔌 |
 | Backups/restore exercise (§27, scenario 32) | 🟡 | Daily dump + clinical-files archive with sha256, `restore.sh` restores both. Timed restore exercise on a real clinic server ⏳ |
 | Professional directory (user request, 2026-12-03) | ✅ | `/directory`: verified nurses, pharmacies, suppliers… of the clinic's wilaya (69, by code), widen to another wilaya or all Algeria, call/WhatsApp/email; staff proposals with status; operator verification, monthly fee, immutable payments and dated visibility, suspend/withdraw, history. Self-service sign-up/payment for professionals ⏳ |
+| Shared clinical core (Specialty step 4) | ✅ | One encounter per visit appointment, opened by the first record taken in the visit cockpit; typed vitals with units, ranges, author, BMI and trends; problem list/diagnoses (primary/secondary/longitudinal, resolve/reopen); chronic follow-up programmes for medical clinics; all append-only events. ICD-10 catalogue ⏳ (source), encounter-level signature and specialty sections ⏳ |
 | Platform operations console (§25) | ✅ | Metadata-only `/platform`: operator-gated clinic list, owner activation provisioning, automatic-trial control, immutable versioned plan/pricing catalogue, exact per-clinic assignment, enforced modules and patient/staff/site/booking-link limits, live usage counts and aggregate 0–5 trial activation progress. Platform role grants no tenant membership or patient/clinical access; SECURITY DEFINER functions expose only exact commercial metadata. Provider checkout, billing webhooks and subscription invoices ⏳ 🔌 |
 
 ## Product direction (user, 2026-11-19)
@@ -1330,7 +1364,10 @@ Distinctive product pillars to preserve in future work:
    `src/specialties/dental/`.
 3. [x] **Staff specialties** and navigation by specialty (session 93, migration 0074): invitation/member assignment,
    database subset enforcement, owner full scope, member-scoped module permissions and active-specialty switcher.
-4. [ ] **Encounter engine + vitals + problem list/diagnoses** (ICD-10 once the user provides the source).
+4. [x] **Encounter engine + vitals + problem list/diagnoses** (session 98, migrations 0077–0078): visit encounter per
+   appointment, vitals, problem list/diagnoses, chronic follow-up. Still open and tracked here: ICD-10 codes once the user
+   provides the source; encounter-level signature/co-signer and specialty-declared sections with step 8; attach
+   procedures recorded from the visit to the visit encounter.
 5. [ ] **Prescriptions** (medicine list source from the user first).
 6. [ ] **Certificates, letters and printing** with verification QR code.
 7. [ ] **Orders/results, referrals and the referring-doctor directory.**

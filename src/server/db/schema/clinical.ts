@@ -11,11 +11,13 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { createdAt, id, organizationId, type LocalizedText } from "./_shared";
 import { services } from "./catalog";
 import { patients } from "./patients";
+import { appointments } from "./scheduling";
 import { branches, memberships, organizations, users } from "./platform";
 
 export const encounterStatus = pgEnum("encounter_status", [
@@ -34,6 +36,8 @@ export const encounters = pgTable(
     patientId: uuid("patient_id")
       .notNull()
       .references(() => patients.id),
+    /** The visit's appointment. Empty for fast procedure entry; at most one encounter per appointment. */
+    appointmentId: uuid("appointment_id").references(() => appointments.id),
     branchId: uuid("branch_id")
       .notNull()
       .references(() => branches.id),
@@ -52,6 +56,7 @@ export const encounters = pgTable(
   (t) => [
     index("encounters_patient_date_idx").on(t.organizationId, t.patientId, t.serviceDate),
     index("encounters_provider_date_idx").on(t.organizationId, t.primaryProviderId, t.serviceDate),
+    uniqueIndex("encounters_appointment_uq").on(t.appointmentId),
   ],
 );
 

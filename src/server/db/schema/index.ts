@@ -3,6 +3,7 @@ export * from "./patients";
 export * from "./consent";
 export * from "./catalog";
 export * from "./clinical";
+export * from "./clinical-core";
 export * from "./finance";
 export * from "./honoraria";
 export * from "./cash";

@@ -6,6 +6,7 @@ import { can, requirePermission, tenantTx, type ClinicContext } from "@/server/a
 import type { Tx } from "@/server/db/client";
 import { clinicalNotes, clinicalNoteVersions, memberships, noteTemplates, patients, users, type NoteBody } from "@/server/db/schema";
 import { todayInZone } from "@/lib/dates";
+import { visitEncounterFor } from "@/features/clinical-core/visit-encounter";
 
 export class NoteError extends Error {
   constructor(public readonly code: string) {
@@ -107,7 +108,7 @@ export function verifyChain(versions: { noteId: string; versionNo: number; kind:
 export async function createNote(
   ctx: ClinicContext,
   patientId: string,
-  input: { kind: NoteKind; serviceDate: string; providerId: string; templateId: string | null; encounterId?: string | null },
+  input: { kind: NoteKind; serviceDate: string; providerId: string; templateId: string | null; appointmentId?: string | null },
 ) {
   requirePermission(ctx, "clinical.write");
   if (input.serviceDate > todayInZone(ctx.organization.timezone)) throw new NoteError("futureDate");
@@ -116,13 +117,15 @@ export async function createNote(
     if (!patient) throw new NoteError("notFound");
     const [provider] = await tx.select({ id: memberships.id }).from(memberships).where(and(eq(memberships.id, input.providerId), eq(memberships.isProvider, true), eq(memberships.status, "active")));
     if (!provider) throw new NoteError("providerUnavailable");
+    const encounterId = input.appointmentId ? await visitEncounterFor(tx, ctx, input.appointmentId, patientId) : null;
+    if (input.appointmentId && !encounterId) throw new NoteError("appointmentUnavailable");
     const [template] = input.templateId ? await tx.select().from(noteTemplates).where(eq(noteTemplates.id, input.templateId)) : [];
     const [note] = await tx
       .insert(clinicalNotes)
       .values({
         organizationId: ctx.organizationId,
         patientId,
-        encounterId: input.encounterId ?? null,
+        encounterId,
         kind: input.kind,
         serviceDate: input.serviceDate,
         providerId: input.providerId,

@@ -27,6 +27,9 @@ import { getAgendaSetup } from "@/features/agenda/server";
 import { careInstructionsFor } from "@/features/follow-ups/compose";
 import type { MessageLocale } from "@/features/follow-ups/messages";
 import { PendingConsumptionActions } from "@/features/inventory/components/consumables";
+import { ClinicalCorePanel } from "@/features/clinical-core/components/clinical-core-panel";
+import { practisesMedicine } from "@/features/clinical-core/model";
+import { getClinicalCore } from "@/features/clinical-core/server";
 import { NotesSection } from "@/features/notes/components/notes-section";
 import { listNoteTemplates } from "@/features/notes/server";
 import { patientDisplayName } from "@/features/patients/display";
@@ -69,11 +72,12 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
 
   const today = todayInZone(ctx.organization.timezone);
   const writable = can(ctx, "clinical.write");
-  const [data, noteTemplates, agenda, specialtyContributions] = await Promise.all([
+  const [data, noteTemplates, agenda, specialtyContributions, clinicalCore] = await Promise.all([
     getVisitCockpit(ctx, id, today),
     writable ? listNoteTemplates(ctx) : Promise.resolve([]),
     writable ? getAgendaSetup(ctx) : Promise.resolve(null),
     visitSpecialtyContributions(ctx, id),
+    getClinicalCore(ctx, id),
   ]);
   if (!data) notFound();
 
@@ -172,6 +176,34 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
             ) : <p className="flex items-center gap-2 text-sm text-success"><CheckCircle2Icon className="size-4" aria-hidden />{t("visitCockpit.safety.clear")}</p>}
           </VisitSection>
 
+          <ClinicalCorePanel
+            patientId={id}
+            appointmentId={data.appointment?.id ?? null}
+            currentProviderId={ctx.membershipId}
+            showChronicCare={practisesMedicine(ctx.organization.practiceSpecialties)}
+            canWrite={canWrite && !!agenda?.providers.length}
+            providers={(agenda?.providers ?? []).map((provider) => ({ value: provider.id, label: [provider.title, provider.displayName].filter(Boolean).join(" ") }))}
+            today={today}
+            currentTime={new Intl.DateTimeFormat("en-GB", { timeZone: ctx.organization.timezone, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date())}
+            bmi={clinicalCore.bmi}
+            vitals={clinicalCore.vitals.map((row) => ({
+              id: row.id, kind: row.kind, value: Number(row.value), secondaryValue: row.secondaryValue === null ? null : Number(row.secondaryValue),
+              unit: row.unit, method: row.method, observedAt: row.observedAt.toISOString(),
+              observedLabel: formatDateTime(row.observedAt, ctx.organization.timezone, locale),
+              provider: [row.providerTitle, row.providerName].filter(Boolean).join(" "), enteredBy: row.enteredBy,
+            }))}
+            problems={clinicalCore.currentProblems.map(({ event, providerName, providerTitle, authorName }) => ({
+              id: event.id, problemId: event.problemId, status: event.clinicalStatus, role: event.diagnosisRole, label: event.label,
+              codeSystem: event.codeSystem, code: event.code, onsetDate: event.onsetDate, resolvedDate: event.resolvedDate,
+              recordedLabel: formatDateTime(event.recordedAt, ctx.organization.timezone, locale), provider: [providerTitle, providerName].filter(Boolean).join(" "), author: authorName,
+            }))}
+            carePlans={clinicalCore.currentCarePlans.map(({ event, providerName, providerTitle, authorName }) => ({
+              id: event.id, carePlanId: event.carePlanId, program: event.program, customLabel: event.customLabel, status: event.status,
+              nextReviewDate: event.nextReviewDate, goals: event.goals, plan: event.plan,
+              recordedLabel: formatDateTime(event.recordedAt, ctx.organization.timezone, locale), provider: [providerTitle, providerName].filter(Boolean).join(" "), author: authorName,
+            }))}
+          />
+
           <VisitSection
             id="visit-plan"
             icon={<ClipboardCheckIcon className="size-4" aria-hidden />}
@@ -221,6 +253,7 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
           <div id="visit-note">
             <NotesSection
               patientId={id}
+              appointmentId={data.appointment?.id ?? null}
               notes={data.notes}
               canWrite={canWrite}
               templates={noteTemplates.map((template) => ({ value: template.id, label: template.name, kind: template.kind }))}

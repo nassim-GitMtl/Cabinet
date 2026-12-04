@@ -24,6 +24,9 @@ const TEMPLATES: Record<string, string[]> = {
   "whatsapp.reply.${event.kind}": [
     "whatsapp.reply.confirm", "whatsapp.reply.cancel", "whatsapp.reply.change", "whatsapp.reply.text", "whatsapp.reply.stop",
   ],
+  "chronic_care.${eventKind}": [
+    "chronic_care.started", "chronic_care.updated", "chronic_care.paused", "chronic_care.resumed", "chronic_care.completed",
+  ],
 };
 
 describe("activity log labels", () => {

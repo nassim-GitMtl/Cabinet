@@ -31,6 +31,9 @@ import { JourneyPanel } from "@/features/journey/components/journey-panel";
 import { getPatientJourney } from "@/features/journey/server";
 import { ClinicalFilesPanel } from "@/features/clinical-files/components/clinical-files-panel";
 import { clinicalFilesUseDirectUpload, listClinicalFiles } from "@/features/clinical-files/server";
+import { ClinicalCorePanel } from "@/features/clinical-core/components/clinical-core-panel";
+import { practisesMedicine } from "@/features/clinical-core/model";
+import { getClinicalCore } from "@/features/clinical-core/server";
 import { formatDateOnly, formatDateTime, todayInZone } from "@/lib/dates";
 import { formatPhone } from "@/lib/phone";
 import { cn } from "@/lib/utils";
@@ -75,6 +78,7 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
   const notes = tab === "clinical" ? await listNotes(ctx, p.id) : [];
   const noteTemplates = tab === "clinical" && can(ctx, "clinical.write") ? await listNoteTemplates(ctx) : [];
   const noteProviders = tab === "clinical" && can(ctx, "clinical.write") ? (await getAgendaSetup(ctx)).providers : [];
+  const clinicalCore = tab === "clinical" ? await getClinicalCore(ctx, p.id) : null;
   const clinicalFiles = tab === "documents" ? await listClinicalFiles(ctx, p.id) : null;
   const journey = tab === "journey" ? await getPatientJourney(ctx, p.id) : null;
   const account = tab === "overview" && can(ctx, "invoice.read") ? await getPatientAccount(ctx, p.id) : null;
@@ -344,6 +348,57 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
               currencySymbol={ctx.organization.settings.currencyDisplay ?? ctx.organization.defaultCurrency} />
           ) : (
             <div className="space-y-8">
+              {clinicalCore ? (
+                <ClinicalCorePanel
+                  patientId={p.id}
+                  canWrite={can(ctx, "clinical.write") && noteProviders.length > 0 && p.status !== "archived" && p.status !== "deceased"}
+                  providers={noteProviders.map((x) => ({ value: x.id, label: [x.title, x.displayName].filter(Boolean).join(" ") }))}
+                  currentProviderId={ctx.membershipId}
+                  showChronicCare={practisesMedicine(ctx.organization.practiceSpecialties)}
+                  today={today}
+                  currentTime={new Intl.DateTimeFormat("en-GB", { timeZone: ctx.organization.timezone, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date())}
+                  bmi={clinicalCore.bmi}
+                  vitals={clinicalCore.vitals.map((row) => ({
+                    id: row.id,
+                    kind: row.kind,
+                    value: Number(row.value),
+                    secondaryValue: row.secondaryValue === null ? null : Number(row.secondaryValue),
+                    unit: row.unit,
+                    method: row.method,
+                    observedAt: row.observedAt.toISOString(),
+                    observedLabel: formatDateTime(row.observedAt, ctx.organization.timezone),
+                    provider: [row.providerTitle, row.providerName].filter(Boolean).join(" "),
+                    enteredBy: row.enteredBy,
+                  }))}
+                  problems={clinicalCore.currentProblems.map(({ event, providerName, providerTitle, authorName }) => ({
+                    id: event.id,
+                    problemId: event.problemId,
+                    status: event.clinicalStatus,
+                    role: event.diagnosisRole,
+                    label: event.label,
+                    codeSystem: event.codeSystem,
+                    code: event.code,
+                    onsetDate: event.onsetDate,
+                    resolvedDate: event.resolvedDate,
+                    recordedLabel: formatDateTime(event.recordedAt, ctx.organization.timezone),
+                    provider: [providerTitle, providerName].filter(Boolean).join(" "),
+                    author: authorName,
+                  }))}
+                  carePlans={clinicalCore.currentCarePlans.map(({ event, providerName, providerTitle, authorName }) => ({
+                    id: event.id,
+                    carePlanId: event.carePlanId,
+                    program: event.program,
+                    customLabel: event.customLabel,
+                    status: event.status,
+                    nextReviewDate: event.nextReviewDate,
+                    goals: event.goals,
+                    plan: event.plan,
+                    recordedLabel: formatDateTime(event.recordedAt, ctx.organization.timezone),
+                    provider: [providerTitle, providerName].filter(Boolean).join(" "),
+                    author: authorName,
+                  }))}
+                />
+              ) : null}
               <NotesSection
                 patientId={p.id}
                 notes={notes}

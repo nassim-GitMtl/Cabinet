@@ -51,7 +51,7 @@ describe("clinic specialties", () => {
     expect(medical.services.map((s) => s.code)).toContain("MED-CONS-01");
     expect(medical.types).toEqual(["CARE", "CONSULT", "FOLLOWUP", "URGENT"]);
     expect(medical.chairs).toEqual(["Salle 1"]);
-    expect(medical.notes).toEqual(["Consultation médicale", "Suivi médical"]);
+    expect(medical.notes).toEqual(["Consultation médicale", "SOAP", "Suivi chronique", "Suivi médical"]);
 
     // A clinic practising both keeps both, without code clashes (normalized order, duplicates dropped).
     const both = await starterSetup((await register("Specialites Mixte", ["pediatrics", "dentistry", "pediatrics"])).organizationId);
@@ -94,7 +94,7 @@ describe("clinic specialties", () => {
     expect(after.roles).toContain("dentist");
     expect(after.services.find((s) => s.code === "CONS-01")?.priceMinor).toBe(123_400);
     expect(after.services.filter((s) => s.code === "MED-CONS-01")).toHaveLength(1);
-    expect(after.notes).toEqual(expect.arrayContaining(["Extraction", "Consultation médicale"]));
+    expect(after.notes).toEqual(expect.arrayContaining(["Extraction", "Consultation médicale", "SOAP", "Suivi chronique"]));
     const [ownerScope] = await withDbContext({ organizationId: clinic.organizationId, actorType: "system" }, (tx) =>
       tx.select({ practiceSpecialties: memberships.practiceSpecialties }).from(memberships).where(eq(memberships.userId, clinic.userId)));
     expect(ownerScope!.practiceSpecialties).toEqual(["dentistry", "general_medicine"]);

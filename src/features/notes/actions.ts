@@ -14,7 +14,7 @@ function fail(err: unknown, values?: Record<string, string>): ActionState {
   throw err;
 }
 
-export async function createNoteAction(patientId: string, _p: ActionState, fd: FormData): Promise<ActionState> {
+export async function createNoteAction(patientId: string, appointmentId: string | null, _p: ActionState, fd: FormData): Promise<ActionState> {
   const ctx = await requireClinicContext();
   const v = formValues(fd);
   const serviceDate = parseDateOnly(v.serviceDate ?? "");
@@ -22,7 +22,7 @@ export async function createNoteAction(patientId: string, _p: ActionState, fd: F
   if (!serviceDate) return { fieldErrors: { serviceDate: "invalidDate" }, values: v };
   let id: string;
   try {
-    id = await createNote(ctx, patientId, { kind, serviceDate, providerId: v.providerId ?? "", templateId: v.templateId || null });
+    id = await createNote(ctx, patientId, { kind, serviceDate, providerId: v.providerId ?? "", templateId: v.templateId || null, appointmentId });
   } catch (e) {
     return fail(e, v);
   }

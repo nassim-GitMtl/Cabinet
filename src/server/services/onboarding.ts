@@ -175,7 +175,9 @@ const DENTAL_NOTE_TEMPLATES = [
 
 const MEDICAL_NOTE_TEMPLATES = [
   { name: "Consultation médicale", kind: "consultation" as const, body: { chiefComplaint: "", observations: "Examen clinique :", assessment: "", plan: "" } },
+  { name: "SOAP", kind: "consultation" as const, body: { chiefComplaint: "", observations: "Subjectif :\nObjectif :", assessment: "", plan: "" } },
   { name: "Suivi médical", kind: "progress" as const, body: { observations: "", assessment: "", plan: "" } },
+  { name: "Suivi chronique", kind: "progress" as const, body: { chiefComplaint: "Évolution depuis le dernier suivi :", observations: "Constantes et résultats revus :", assessment: "", plan: "Prochain contrôle :" } },
 ];
 
 export function starterNoteTemplates(specialties: readonly PracticeSpecialty[]) {
