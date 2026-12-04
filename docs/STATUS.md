@@ -4,7 +4,15 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-04 by Claude (session 98 — shared clinical core: visit encounters, vitals, problems, chronic follow-up).
+Last updated: 2026-12-04 by Claude (session 99 — medical feature catalogue).
+
+Session 99 (Claude): at the user's request ("the perfect medical software for the generalist, then each specialty's
+modules, list them all"), wrote `docs/MEDICAL-CATALOG.md`: the shared medical core (patient file, agenda, encounter,
+prescriptions, certificates common in Algeria, orders/results, referrals, vaccination, chronic care, procedures,
+billing, portal, compliance), the general medicine module, and the modules of every first- and second-wave specialty,
+each item marked built, partly built, to build, needs a source, or needs an external connection. Its section 6
+proposes a new order for the Specialty track (certificates first; prescriptions with free-text lines without waiting
+for the medicine list). The order below is unchanged until the user answers. Documentation only; no code changed.
 
 Session 98 (Claude): finished Codex's uncommitted Specialty step 4. Codex had stopped mid-change: `encounters` had an
 `appointment_id` in the Drizzle schema without a migration, which would have broken every encounter insert (fast
@@ -1354,7 +1362,7 @@ Distinctive product pillars to preserve in future work:
 
 **Current focus (user, 2026-12-01): the Specialty platform track below comes before item 10.**
 
-### Specialty platform track (design: docs/SPECIALTIES.md §I)
+### Specialty platform track (design: docs/SPECIALTIES.md §I; full feature list: docs/MEDICAL-CATALOG.md)
 
 1. [x] **Clinic specialties** (session 88, migration 0071): one or more per clinic, roles/price list/defaults per
    specialty, chosen at sign-up, trial form and console, operator change, dental tools hidden without dentistry.

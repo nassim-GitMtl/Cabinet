@@ -3,6 +3,8 @@
 Binding design for extending Cuspide from dentistry to every medical specialty, in this same repository. Written from
 the user's request of 2026-11-30 ("think about each specialty and add everything … on the architecture") and
 decisions of 2026-12-01. Every rule of AGENTS.md applies. Existing dental clinics must keep working exactly as today.
+The complete feature list per module (general practice and every specialty, with build status) is
+`docs/MEDICAL-CATALOG.md`.
 
 ## A. Principles
 - One codebase, one shared core, one module per specialty. Slice 1 records the clinical scopes selected by the
