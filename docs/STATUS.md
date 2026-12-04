@@ -12,7 +12,7 @@ prescriptions, certificates common in Algeria, orders/results, referrals, vaccin
 billing, portal, compliance), the general medicine module, and the modules of every first- and second-wave specialty,
 each item marked built, partly built, to build, needs a source, or needs an external connection. Its section 6
 proposes a new order for the Specialty track (certificates first; prescriptions with free-text lines without waiting
-for the medicine list). The order below is unchanged until the user answers. Documentation only; no code changed.
+for the medicine list). The user confirmed that order the same day; the track below follows it. Documentation only; no code changed.
 
 Session 98 (Claude): finished Codex's uncommitted Specialty step 4. Codex had stopped mid-change: `encounters` had an
 `appointment_id` in the Drizzle schema without a migration, which would have broken every encounter insert (fast
@@ -1376,13 +1376,24 @@ Distinctive product pillars to preserve in future work:
    appointment, vitals, problem list/diagnoses, chronic follow-up. Still open and tracked here: ICD-10 codes once the user
    provides the source; encounter-level signature/co-signer and specialty-declared sections with step 8; attach
    procedures recorded from the visit to the visit encounter.
-5. [ ] **Prescriptions** (medicine list source from the user first).
-6. [ ] **Certificates, letters and printing** with verification QR code.
-7. [ ] **Orders/results, referrals and the referring-doctor directory.**
-8. [ ] **General medicine module** (first medical specialty). The starter health questionnaire still asks one dental
-   question (bleeding after an extraction): give medical clinics their own starter questionnaire here.
-9. [ ] Other specialties by demand (paediatrics, gynaecology-obstetrics, radiology after the storage decision, laboratory,
-   rest of the first wave, then the second wave).
+Order confirmed by the user on 2026-12-04 (docs/MEDICAL-CATALOG.md §6): nothing waits for an official source; each
+source plugs in when the user provides it.
+
+5. [ ] **Certificates, letters and the printing engine** with verification QR code (catalogue §1.5): clinic templates
+   with placeholders, numbered register, immutable once issued, FR/AR print, public verification page showing only
+   issuer, date, number and status. Official models (CNAS sick leave, prenuptial, driving licence, death…) plug in
+   when provided.
+6. [ ] **Prescriptions** (catalogue §1.4) with free-text medicine lines, structured dosage, favourites, renewals,
+   warnings from recorded allergies/pregnancy/age, FR/AR print with QR, typed variants; the official medicine list
+   plugs in when provided.
+7. [ ] **Structured history, allergies, current medications, insurance/Chifa fields** (catalogue §1.1).
+8. [ ] **Orders/results, referrals and the correspondent directory** (catalogue §1.6–1.7).
+9. [ ] **Vaccination** (calendar source needed for the schedule; dose records can start) and **encounter closing with
+   co-signature** (catalogue §1.3, §1.8).
+10. [ ] **General medicine module** (catalogue §2, first medical specialty). The starter health questionnaire still asks
+   one dental question (bleeding after an extraction): give medical clinics their own starter questionnaire here.
+11. [ ] Other specialties by demand (catalogue §3: paediatrics, gynaecology-obstetrics, cardiology, then the rest of the
+   first wave, radiology after the storage decision, then the second wave).
 
 Open questions for the user (do not guess): medical brand/domain, price per specialty module, official sources (medicine
 nomenclature, ICD-10 FR/AR labels, national vaccination calendar, NGAP), imaging storage, doctor registration number format.

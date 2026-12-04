@@ -428,7 +428,7 @@ CNAS tariffs; official models (sick leave, prenuptial, driving licence, death ce
 sheet, declarable diseases); doctor registration number format; which scales the clinics may use; imaging storage
 choice; brand/domain and price per module.
 
-## 6. Proposed build order
+## 6. Build order (confirmed by the user on 2026-12-04)
 1. Certificates, letters and the printing engine with QR (no source needed).
 2. Prescriptions with free-text lines, favourites and printing now; the official medicine list plugs in when
    provided.
