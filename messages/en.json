@@ -563,6 +563,10 @@
       "clinical_note_amended": "Clinical note amended",
       "clinical_note_created": "Clinical note started",
       "encounter_opened": "Visit encounter opened",
+      "medical_document_issued": "Certificate or letter issued",
+      "medical_document_cancelled": "Certificate or letter cancelled",
+      "medical_document_template_created": "Certificate template created",
+      "medical_document_template_updated": "Certificate template updated",
       "vital_recorded": "Vital recorded",
       "problem_recorded": "Clinical problem recorded",
       "problem_resolved": "Clinical problem resolved",
@@ -2402,6 +2406,204 @@
       "reasonRequired": "A reason for the amendment is required.",
       "notSigned": "The note is not signed.",
       "appointmentUnavailable": "This appointment is no longer available for this patient."
+    }
+  },
+  "medicalDocuments": {
+    "sectionTitle": "Certificates and letters",
+    "sectionDescription": "Numbered in the clinic register, frozen once issued, checkable by QR code.",
+    "new": "New document",
+    "empty": "No certificates or letters for this patient yet.",
+    "printout": {
+      "number": "No. {number}",
+      "issuedOn": "Issued on {date}",
+      "doneOn": "Done on {date}",
+      "signature": "Signature and stamp",
+      "verify": "Check this document is genuine by scanning this code.",
+      "cancelled": "Cancelled document: not valid.",
+      "replaced": "Replaced by No. {number}: not valid."
+    },
+    "print": "Print",
+    "close": "Close",
+    "cancel": "Cancel",
+    "kind": "Document type",
+    "language": "Document language",
+    "template": "Template",
+    "builtinName": "Cuspide text",
+    "title": "Title",
+    "body": "Text",
+    "bodyHint": "The text fills in from the patient file. Complete the “……” parts.",
+    "resetText": "Restore the template text",
+    "kinds": {
+      "sick_leave": "Sick leave",
+      "fitness": "Fitness",
+      "sport": "Sport",
+      "school": "School",
+      "work_aptitude": "Physical and mental fitness",
+      "injury": "Injury (ITT)",
+      "pregnancy": "Pregnancy",
+      "attendance": "Attendance",
+      "vaccination": "Vaccination",
+      "referral_letter": "Referral letter",
+      "report": "Medical report",
+      "other": "Other certificate"
+    },
+    "languages": {
+      "fr": "French",
+      "ar": "Arabic",
+      "en": "English"
+    },
+    "fields": {
+      "startDate": "Leave starts",
+      "days": "Number of days",
+      "extension": "Extends an earlier leave",
+      "ittDays": "ITT (days)",
+      "factsDate": "Date of the events",
+      "gestationWeeks": "Weeks of amenorrhoea",
+      "dueDate": "Expected delivery date",
+      "time": "Time",
+      "recipient": "Recipient (colleague, department)",
+      "purposeFor": {
+        "fitness": "Activity or purpose",
+        "sport": "Sport",
+        "school": "Subject (PE, absence…)",
+        "work_aptitude": "Position or file",
+        "vaccination": "Vaccines received",
+        "referral_letter": "Reason"
+      }
+    },
+    "issue": {
+      "title": "New certificate or letter",
+      "description": "Issued in your name, dated today.",
+      "submit": "Issue",
+      "immutable": "Once issued, the document is numbered and can no longer be changed: correct a mistake by cancelling or replacing it.",
+      "done": "Document {number} issued."
+    },
+    "replace": {
+      "action": "Replace",
+      "title": "Replace a document",
+      "notice": "Document {number} will be marked as replaced by the new one.",
+      "reason": "Reason for replacing",
+      "submit": "Issue the replacement"
+    },
+    "cancelDocument": {
+      "action": "Cancel",
+      "title": "Cancel document {number}",
+      "description": "It stays in the register, marked cancelled, and the QR check will say so.",
+      "reason": "Reason",
+      "submit": "Cancel the document"
+    },
+    "status": {
+      "cancelled": "Cancelled",
+      "replacedBy": "Replaced by {number}",
+      "replaces": "Replaces {number}"
+    },
+    "templates": {
+      "link": "Certificates and letters",
+      "pageTitle": "Certificate and letter templates",
+      "pageDescription": "Your own texts, offered next to the Cuspide texts when issuing.",
+      "back": "Settings",
+      "listTitle": "Clinic templates",
+      "listDescription": "Cuspide texts are always available; a switched-off template is no longer offered.",
+      "new": "New template",
+      "newTitle": "New template",
+      "editTitle": "Edit template",
+      "dialogDescription": "Documents already issued do not change.",
+      "name": "Template name",
+      "nameHint": "Only the team sees it.",
+      "placeholdersHint": "Fields filled in automatically, written in square brackets:",
+      "active": "Offered when issuing",
+      "inactive": "Switched off",
+      "edit": "Edit",
+      "save": "Save",
+      "empty": "No templates of your own: the Cuspide texts are used."
+    },
+    "verify": {
+      "pageTitle": "Document check",
+      "validTitle": "Genuine document",
+      "validText": "This document was issued by the clinic below and has not been cancelled.",
+      "cancelledTitle": "Cancelled document",
+      "cancelledText": "This document was issued, then cancelled by the clinic: it is no longer valid.",
+      "replacedTitle": "Replaced document",
+      "replacedText": "This document was replaced by No. {number}: only that one is valid.",
+      "notFoundTitle": "Document not found",
+      "notFoundText": "This code matches no document issued with Cuspide. Check with the clinic.",
+      "clinic": "Clinic",
+      "doctor": "Practitioner",
+      "kind": "Type",
+      "number": "Number",
+      "issuedOn": "Issue date",
+      "privacy": "To protect the patient, this page shows neither their identity nor the content of the document."
+    },
+    "errors": {
+      "invalid": "Invalid data.",
+      "nameLength": "The name must be 1 to 120 characters long.",
+      "titleLength": "The title must be 1 to 160 characters long.",
+      "bodyLength": "The text must be 1 to 8,000 characters long.",
+      "duplicateName": "A template already has this name for this type and language.",
+      "templateUnavailable": "This template is no longer available.",
+      "invalidDate": "A date is invalid.",
+      "fieldLength": "A field is longer than 300 characters.",
+      "invalidDays": "Invalid number of days.",
+      "invalidWeeks": "Invalid number of weeks (1 to 45).",
+      "invalidTime": "Invalid time.",
+      "leaveRequired": "Enter when the leave starts and how long it lasts.",
+      "ittRequired": "Enter the ITT duration.",
+      "reasonRequired": "Enter a reason (500 characters at most).",
+      "notPractitioner": "Only an active practitioner of the clinic can issue a document.",
+      "patientUnavailable": "This file is archived or the patient has died.",
+      "documentUnavailable": "Document not found.",
+      "alreadyCancelled": "This document is already cancelled or replaced.",
+      "appointmentUnavailable": "This appointment is no longer available for this patient."
+    },
+    "builtin": {
+      "sick_leave": {
+        "title": "Sick leave certificate",
+        "body": "I, the undersigned, [doctor], certify that I examined [patient], born on [birthDate], today, and that their state of health requires sick leave of [days] day(s), from [startDate] to [endDate] inclusive, barring complications.\n\nThis certificate was issued at the patient’s request and handed to them in person, for whatever legal use it may serve."
+      },
+      "fitness": {
+        "title": "Medical fitness certificate",
+        "body": "I, the undersigned, [doctor], certify that I examined [patient], born on [birthDate], today, and found no apparent clinical sign contraindicating: [purpose].\n\nThis certificate was issued at the patient’s request and handed to them in person, for whatever legal use it may serve."
+      },
+      "sport": {
+        "title": "Certificate of fitness for sport",
+        "body": "I, the undersigned, [doctor], certify that I examined [patient], born on [birthDate], today, and found no apparent contraindication to practising: [purpose].\n\nThis certificate was issued at the patient’s request and handed to them in person, for whatever legal use it may serve."
+      },
+      "school": {
+        "title": "School medical certificate",
+        "body": "I, the undersigned, [doctor], certify that I examined the pupil [patient], born on [birthDate], today.\n\nSubject: [purpose].\n\nThis certificate was issued at the request of the parent or legal guardian, for whatever legal use it may serve."
+      },
+      "work_aptitude": {
+        "title": "Certificate of physical and mental fitness",
+        "body": "I, the undersigned, [doctor], certify that I examined [patient], born on [birthDate], today, and that on the date of the examination they show no apparent condition making them unfit for: [purpose].\n\nThis certificate was issued at the patient’s request and handed to them in person, for whatever legal use it may serve."
+      },
+      "injury": {
+        "title": "Descriptive medical certificate",
+        "body": "I, the undersigned, [doctor], certify that I examined [patient], born on [birthDate], today, who states that on [factsDate] they suffered:\n……\n\nOn examination, I observe:\n……\n\nBarring complications, these injuries entail a total temporary incapacity for work (ITT) of [ittDays] day(s).\n\nThis certificate was issued at the patient’s request and handed to them in person, for whatever legal use it may serve."
+      },
+      "pregnancy": {
+        "title": "Pregnancy certificate",
+        "body": "I, the undersigned, [doctor], certify that I examined Mrs [patient], born on [birthDate], today, and that she has an ongoing pregnancy of [gestationWeeks] weeks of amenorrhoea. The expected date of delivery is [dueDate].\n\nThis certificate was issued at the patient’s request and handed to her in person, for whatever legal use it may serve."
+      },
+      "attendance": {
+        "title": "Certificate of attendance",
+        "body": "I, the undersigned, [doctor], certify that [patient] attended [clinic] today, [date], at [time], for a consultation.\n\nThis certificate was issued at the patient’s request, for whatever legal use it may serve."
+      },
+      "vaccination": {
+        "title": "Vaccination certificate",
+        "body": "I, the undersigned, [doctor], certify that [patient], born on [birthDate], has received the following vaccinations: [purpose].\n\nThis certificate was issued at the patient’s request, for whatever legal use it may serve."
+      },
+      "referral_letter": {
+        "title": "Referral letter",
+        "body": "To: [recipient]\n\nDear colleague,\n\nI am referring [patient], born on [birthDate], aged [age], for: [purpose].\n\n……\n\nThank you for seeing this patient.\n\nYours sincerely,"
+      },
+      "report": {
+        "title": "Medical report",
+        "body": "Patient: [patient], born on [birthDate]\n\n……"
+      },
+      "other": {
+        "title": "Medical certificate",
+        "body": "I, the undersigned, [doctor], certify that I examined [patient], born on [birthDate], today, and observed:\n\n……\n\nThis certificate was issued at the patient’s request and handed to them in person, for whatever legal use it may serve."
+      }
     }
   },
   "clinicalCore": {

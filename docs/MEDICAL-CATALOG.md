@@ -81,9 +81,13 @@ external connection (until it exists the product prints documents and imports fi
 - ⬜ Published to the patient portal or sent as PDF by WhatsApp with consent.
 
 ### 1.5 Certificates, letters and medico-legal documents
-- ⬜ Template editor with placeholders per clinic and specialty; numbered register; immutable once issued; FR/AR;
-  verification QR; reprint marked "duplicata".
-- ⬜ Certificates commonly issued in Algeria:
+- 🟡 Template editor with placeholders per clinic (session 100: built-in FR/AR/EN texts plus clinic copies per kind
+  and language, switched off rather than deleted); numbered yearly register; immutable once issued (cancel or replace
+  with a reason); FR/AR/EN print with the frozen clinic identity; verification QR and public check page.
+  Still to build: templates per specialty; reprint marked "duplicata" (needs a reliable print event).
+- 🟡 Certificates commonly issued in Algeria (session 100 built, with the clinic's free wording until official models
+  arrive: sick leave with start, length, end date and extension flag; fitness; physical and mental fitness; sport;
+  school; descriptive injury with ITT days; pregnancy; attendance; vaccination as free text):
   - sick leave and its extension (CNAS model 📄);
   - good health / general fitness; work hiring and periodic aptitude;
   - sport (club licence, competition) and school sport exemption;
@@ -97,8 +101,9 @@ external connection (until it exists the product prints documents and imports fi
   - attendance (patient or accompanying person);
   - death certificate with its confidential medical part (official model 📄);
   - mandatory disease declaration (maladies à déclaration obligatoire, list and form 📄).
-- ⬜ Letters: referral (lettre d'orientation), reply to a referrer, hospitalisation request, consultation report,
-  medical summary for travel, convocation.
+- 🟡 Letters: referral (lettre d'orientation) and consultation report built (session 100); reply to a referrer,
+  hospitalisation request, medical summary for travel and convocation can be written as clinic templates of the
+  "report" or "other" kind until they get their own kinds.
 - ⬜ CNAS/CASNOS care sheet (feuille de soins) printing 📄; Chifa third-party payment 🔌.
 
 ### 1.6 Orders and results

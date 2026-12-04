@@ -4,7 +4,48 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-04 by Claude (session 99 — medical feature catalogue).
+Last updated: 2026-12-04 by Claude (session 100 — certificates and letters with verification QR).
+
+Session 100 (Claude): Specialty step 5, certificates and letters. **Data** — migration 0079 `medical_documents`:
+`medical_document_templates` (clinic copies per kind and language; never deleted, switched off), append-only
+`medical_documents` (yearly register number `2026-00012` from `counters`, frozen title, text, structured values,
+clinic identity snapshot, doctor snapshot, issue date in clinic time, 256-bit verification token, optional visit
+encounter, `replaces_id` with one replacement per document) and append-only `medical_document_events` (one cancellation
+per document, with its reason). A trigger checks clinic, patient, active practitioner, encounter, template and replaced
+document; `app_private.verify_medical_document(token)` (SECURITY DEFINER) returns only clinic, kind, number, date,
+doctor and status. **Service** (`src/features/medical-documents/server.ts`) — 12 kinds (sick leave with start, length,
+end date and extension flag; fitness; physical and mental fitness; sport; school; descriptive injury with ITT days;
+pregnancy; attendance; vaccination; referral letter; report; other); built-in FR/AR/EN texts live in the message files
+(`medicalDocuments.builtin.*`) with `[placeholder]` fields filled from the file (patient in the document's script,
+birth date, age, date, doctor, clinic) and the kind's values; the doctor edits the text before issuing. Issuing needs
+`clinical.sign` and an active practitioner membership; the patient must not be archived or deceased. Cancel or replace
+needs a reason; another author's document needs `org.settings.manage`; concurrent double withdrawals are stopped by
+unique indexes and reported as "already cancelled". Audited `medical_document.issued/cancelled` and
+`medical_document_template.created/updated`. **Screens** — "Certificats et courriers" on the patient file's clinical
+tab and in the visit cockpit (issued there, the document joins the visit encounter): register with status, print,
+replace, cancel; issue dialog (kind, document language defaulting to the patient's, template, kind fields, live text
+until edited, "restore the template text"). Settings → "Certificats et courriers" for clinic templates (also shown to
+signing practitioners, who now see Settings). A4 print page with the frozen header, number, text, "Fait le", doctor,
+signature and stamp box, a QR code to `/verify/<token>` (hidden when the address is only reachable inside the clinic)
+and a red banner when cancelled or replaced. Public page `/verify/<token>` (no sign-in, noindex): valid, cancelled,
+replaced or not found, with no patient identity or content. The doctor's registration number is not printed yet (its
+format is an open question in the catalogue §5); official models (CNAS sick leave, prenuptial, driving licence, death,
+MDO) plug in as new kinds when the user provides them; reprints are not marked "duplicata" yet. Tests: unit (template
+rendering, inclusive leave end date, numbering, every built-in text uses only known placeholders and its kind's
+fields, field validation) and 5 integration scenarios (numbered frozen documents and public check without patient
+data, database refusal of update/delete, audit metadata; replace and cancel with reasons, double withdrawal refused,
+public status, colleague refused; clinic template in Arabic, duplicate name, switched off, never deleted, issued text
+unchanged; visit encounter link and another patient's appointment refused; non-practitioner, role, cross-tenant and
+database RLS refusals).
+Browser check on a local production build (FR and AR, 1280 and 375 px): issue dialog with live text, French sick leave
+and Arabic attendance issued, replacement with reason, register badges, A4 printouts (FR and RTL Arabic, QR shown with
+a public address, hidden on localhost), replaced banner, public check page signed out (200, noindex, no patient data)
+in FR and AR, templates dialog on mobile. Fixes from that check: the printout label group overwrote the "Imprimer"
+button label (renamed `printout`, unit test added); after Arabic text the bidi algorithm showed `00002-2026`
+(register numbers inside sentences are now wrapped in a left-to-right isolate); the check page title read
+"Cuspide · Cuspide"; the doctor's name broke across lines on mobile. The local demo database keeps three fictitious
+documents for demo patient Yacine Benali (append-only). Verification: 355/355 tests (92 files), typecheck, repository-wide lint
+and `next build` green.
 
 Session 99 (Claude): at the user's request ("the perfect medical software for the generalist, then each specialty's
 modules, list them all"), wrote `docs/MEDICAL-CATALOG.md`: the shared medical core (patient file, agenda, encounter,
@@ -1379,10 +1420,11 @@ Distinctive product pillars to preserve in future work:
 Order confirmed by the user on 2026-12-04 (docs/MEDICAL-CATALOG.md §6): nothing waits for an official source; each
 source plugs in when the user provides it.
 
-5. [ ] **Certificates, letters and the printing engine** with verification QR code (catalogue §1.5): clinic templates
-   with placeholders, numbered register, immutable once issued, FR/AR print, public verification page showing only
-   issuer, date, number and status. Official models (CNAS sick leave, prenuptial, driving licence, death…) plug in
-   when provided.
+5. [x] **Certificates, letters and the printing engine** with verification QR code (session 100, migration 0079):
+   clinic templates with placeholders, numbered register, immutable once issued, FR/AR/EN print, public verification
+   page. Still open: official models (CNAS sick leave, prenuptial, driving licence, death, maternity, MDO) when provided;
+   doctor registration number on the printout once its format is known; "duplicata" mark on reprints; templates per
+   specialty.
 6. [ ] **Prescriptions** (catalogue §1.4) with free-text medicine lines, structured dosage, favourites, renewals,
    warnings from recorded allergies/pregnancy/age, FR/AR print with QR, typed variants; the official medicine list
    plugs in when provided.

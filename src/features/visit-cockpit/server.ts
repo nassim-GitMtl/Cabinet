@@ -39,6 +39,7 @@ export async function getVisitCockpit(ctx: ClinicContext, patientId: string, ser
         lastName: patients.lastName,
         firstNameAr: patients.firstNameAr,
         lastNameAr: patients.lastNameAr,
+        birthDate: patients.birthDate,
         preferredLocale: patients.preferredLocale,
         status: patients.status,
       })

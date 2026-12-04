@@ -229,8 +229,8 @@ retention policy per document type, and show storage use in the platform console
    assignment in the team screen, invitation-to-membership copy, owner full-scope maintenance, server-side permission
    filtering and a specialty switcher that selects module navigation without changing roles.
 4. Encounter engine + vitals + problem list and diagnoses (ICD-10 once the source is provided).
-5. Certificates, letters and the printing engine with verification QR code (order changed by the user on 2026-12-04:
-   nothing waits for an official source; see docs/MEDICAL-CATALOG.md §6).
+5. Certificates, letters and the printing engine with verification QR code (completed session 100, migration 0079;
+   order changed by the user on 2026-12-04: nothing waits for an official source; see docs/MEDICAL-CATALOG.md §6).
 6. Prescriptions with free-text lines now; the official medicine list plugs in when provided.
 7. Structured history, allergies, current medications, insurance/Chifa fields.
 8. Orders and results; referrals and the correspondent directory.
@@ -238,6 +238,7 @@ retention policy per document type, and show storage use in the platform console
 10. General medicine module (first medical specialty, user decision 2026-12-01).
 11. Then the other specialties by demand: paediatrics, gynaecology-obstetrics, cardiology, radiology (after the storage
    decision), laboratory, the rest of the first wave, then the second wave.
+
 Each slice: schema → migration with RLS → service → actions → UI (unslop) → FR/EN/AR → tests → docs.
 
 ## J. Decisions and open questions

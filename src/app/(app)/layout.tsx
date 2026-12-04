@@ -47,6 +47,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     can(ctx, "org.staff.manage") ||
     can(ctx, "questionnaire.manage") ||
     can(ctx, "questionnaire.approve") ||
+    can(ctx, "clinical.sign") ||
     ctx.canManageClinicComputer
   ) nav.push("settings");
 

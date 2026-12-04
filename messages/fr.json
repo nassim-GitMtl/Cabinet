@@ -563,6 +563,10 @@
       "clinical_note_amended": "Note clinique complétée (avenant)",
       "clinical_note_created": "Note clinique commencée",
       "encounter_opened": "Consultation ouverte",
+      "medical_document_issued": "Certificat ou courrier émis",
+      "medical_document_cancelled": "Certificat ou courrier annulé",
+      "medical_document_template_created": "Modèle de certificat créé",
+      "medical_document_template_updated": "Modèle de certificat modifié",
       "vital_recorded": "Constante enregistrée",
       "problem_recorded": "Problème clinique enregistré",
       "problem_resolved": "Problème clinique résolu",
@@ -2402,6 +2406,204 @@
       "reasonRequired": "Le motif de l'avenant est obligatoire.",
       "notSigned": "La note n'est pas signée.",
       "appointmentUnavailable": "Ce rendez-vous n'est plus disponible pour ce patient."
+    }
+  },
+  "medicalDocuments": {
+    "sectionTitle": "Certificats et courriers",
+    "sectionDescription": "Numérotés dans le registre du cabinet, figés une fois émis, vérifiables par QR code.",
+    "new": "Nouveau document",
+    "empty": "Aucun certificat ni courrier pour ce patient.",
+    "printout": {
+      "number": "N° {number}",
+      "issuedOn": "Émis le {date}",
+      "doneOn": "Fait le {date}",
+      "signature": "Signature et cachet",
+      "verify": "Vérifiez l’authenticité de ce document en scannant ce code.",
+      "cancelled": "Document annulé : sans valeur.",
+      "replaced": "Document remplacé par le n° {number} : sans valeur."
+    },
+    "print": "Imprimer",
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "kind": "Type de document",
+    "language": "Langue du document",
+    "template": "Modèle",
+    "builtinName": "Texte Cuspide",
+    "title": "Titre",
+    "body": "Texte",
+    "bodyHint": "Le texte se remplit avec les données du dossier. Les « …… » restent à compléter.",
+    "resetText": "Rétablir le texte du modèle",
+    "kinds": {
+      "sick_leave": "Arrêt de travail",
+      "fitness": "Aptitude",
+      "sport": "Sport",
+      "school": "Scolaire",
+      "work_aptitude": "Aptitude physique et mentale",
+      "injury": "Descriptif (coups et blessures, ITT)",
+      "pregnancy": "Grossesse",
+      "attendance": "Attestation de présence",
+      "vaccination": "Vaccination",
+      "referral_letter": "Lettre d’orientation",
+      "report": "Compte rendu",
+      "other": "Autre certificat"
+    },
+    "languages": {
+      "fr": "Français",
+      "ar": "Arabe",
+      "en": "Anglais"
+    },
+    "fields": {
+      "startDate": "Début de l’arrêt",
+      "days": "Nombre de jours",
+      "extension": "Prolongation d’un arrêt précédent",
+      "ittDays": "ITT (jours)",
+      "factsDate": "Date des faits",
+      "gestationWeeks": "Semaines d’aménorrhée",
+      "dueDate": "Date présumée d’accouchement",
+      "time": "Heure",
+      "recipient": "Destinataire (confrère, service)",
+      "purposeFor": {
+        "fitness": "Activité ou motif",
+        "sport": "Sport pratiqué",
+        "school": "Objet (EPS, absence…)",
+        "work_aptitude": "Poste ou dossier",
+        "vaccination": "Vaccins reçus",
+        "referral_letter": "Motif"
+      }
+    },
+    "issue": {
+      "title": "Nouveau certificat ou courrier",
+      "description": "Émis à votre nom, à la date du jour.",
+      "submit": "Émettre",
+      "immutable": "Une fois émis, le document est numéroté et ne peut plus être modifié : une erreur se corrige en l’annulant ou en le remplaçant.",
+      "done": "Document {number} émis."
+    },
+    "replace": {
+      "action": "Remplacer",
+      "title": "Remplacer un document",
+      "notice": "Le document {number} sera marqué remplacé par le nouveau.",
+      "reason": "Motif du remplacement",
+      "submit": "Émettre le remplaçant"
+    },
+    "cancelDocument": {
+      "action": "Annuler",
+      "title": "Annuler le document {number}",
+      "description": "Il reste dans le registre, marqué annulé, et la vérification par QR code l’indiquera.",
+      "reason": "Motif",
+      "submit": "Annuler le document"
+    },
+    "status": {
+      "cancelled": "Annulé",
+      "replacedBy": "Remplacé par {number}",
+      "replaces": "Remplace {number}"
+    },
+    "templates": {
+      "link": "Certificats et courriers",
+      "pageTitle": "Modèles de certificats et courriers",
+      "pageDescription": "Vos propres textes, proposés à côté des textes Cuspide lors de l’émission.",
+      "back": "Paramètres",
+      "listTitle": "Modèles du cabinet",
+      "listDescription": "Les textes Cuspide restent toujours disponibles ; un modèle désactivé n’est plus proposé.",
+      "new": "Nouveau modèle",
+      "newTitle": "Nouveau modèle",
+      "editTitle": "Modifier le modèle",
+      "dialogDescription": "Les documents déjà émis ne changent pas.",
+      "name": "Nom du modèle",
+      "nameHint": "Visible seulement par l’équipe.",
+      "placeholdersHint": "Champs remplis automatiquement, à écrire entre crochets :",
+      "active": "Proposé lors de l’émission",
+      "inactive": "Désactivé",
+      "edit": "Modifier",
+      "save": "Enregistrer",
+      "empty": "Aucun modèle propre : les textes Cuspide sont utilisés."
+    },
+    "verify": {
+      "pageTitle": "Vérification d’un document",
+      "validTitle": "Document authentique",
+      "validText": "Ce document a bien été émis par le cabinet ci-dessous et n’a pas été annulé.",
+      "cancelledTitle": "Document annulé",
+      "cancelledText": "Ce document a été émis puis annulé par le cabinet : il n’est plus valable.",
+      "replacedTitle": "Document remplacé",
+      "replacedText": "Ce document a été remplacé par le n° {number} : seul ce dernier est valable.",
+      "notFoundTitle": "Document introuvable",
+      "notFoundText": "Ce code ne correspond à aucun document émis avec Cuspide. Vérifiez auprès du cabinet.",
+      "clinic": "Cabinet",
+      "doctor": "Praticien",
+      "kind": "Type",
+      "number": "Numéro",
+      "issuedOn": "Date d’émission",
+      "privacy": "Pour protéger le patient, cette page n’affiche ni son identité ni le contenu du document."
+    },
+    "errors": {
+      "invalid": "Données invalides.",
+      "nameLength": "Le nom doit faire entre 1 et 120 caractères.",
+      "titleLength": "Le titre doit faire entre 1 et 160 caractères.",
+      "bodyLength": "Le texte doit faire entre 1 et 8 000 caractères.",
+      "duplicateName": "Un modèle porte déjà ce nom pour ce type et cette langue.",
+      "templateUnavailable": "Ce modèle n’est plus disponible.",
+      "invalidDate": "Une date est invalide.",
+      "fieldLength": "Un champ dépasse 300 caractères.",
+      "invalidDays": "Nombre de jours invalide.",
+      "invalidWeeks": "Nombre de semaines invalide (1 à 45).",
+      "invalidTime": "Heure invalide.",
+      "leaveRequired": "Indiquez le début et la durée de l’arrêt.",
+      "ittRequired": "Indiquez la durée de l’ITT.",
+      "reasonRequired": "Indiquez un motif (500 caractères au plus).",
+      "notPractitioner": "Seul un praticien actif du cabinet peut émettre un document.",
+      "patientUnavailable": "Ce dossier est archivé ou le patient est décédé.",
+      "documentUnavailable": "Document introuvable.",
+      "alreadyCancelled": "Ce document est déjà annulé ou remplacé.",
+      "appointmentUnavailable": "Ce rendez-vous n’est plus disponible pour ce patient."
+    },
+    "builtin": {
+      "sick_leave": {
+        "title": "Certificat d’arrêt de travail",
+        "body": "Je soussigné(e), [doctor], certifie avoir examiné ce jour [patient], né(e) le [birthDate], et que son état de santé nécessite un arrêt de travail de [days] jour(s), du [startDate] au [endDate] inclus, sauf complications.\n\nCertificat établi à la demande de l’intéressé(e) et remis en main propre pour servir et valoir ce que de droit."
+      },
+      "fitness": {
+        "title": "Certificat médical d’aptitude",
+        "body": "Je soussigné(e), [doctor], certifie avoir examiné ce jour [patient], né(e) le [birthDate], et n’avoir constaté à l’examen clinique aucun signe apparent contre-indiquant : [purpose].\n\nCertificat établi à la demande de l’intéressé(e) et remis en main propre pour servir et valoir ce que de droit."
+      },
+      "sport": {
+        "title": "Certificat de non contre-indication à la pratique sportive",
+        "body": "Je soussigné(e), [doctor], certifie avoir examiné ce jour [patient], né(e) le [birthDate], et n’avoir constaté à l’examen clinique aucune contre-indication apparente à la pratique de : [purpose].\n\nCertificat établi à la demande de l’intéressé(e) et remis en main propre pour servir et valoir ce que de droit."
+      },
+      "school": {
+        "title": "Certificat médical scolaire",
+        "body": "Je soussigné(e), [doctor], certifie avoir examiné ce jour l’élève [patient], né(e) le [birthDate].\n\nObjet : [purpose].\n\nCertificat établi à la demande des parents ou du tuteur légal pour servir et valoir ce que de droit."
+      },
+      "work_aptitude": {
+        "title": "Certificat d’aptitude physique et mentale",
+        "body": "Je soussigné(e), [doctor], certifie avoir examiné ce jour [patient], né(e) le [birthDate], et qu’il (elle) ne présente, à la date de l’examen, aucune affection apparente le (la) rendant inapte à : [purpose].\n\nCertificat établi à la demande de l’intéressé(e) et remis en main propre pour servir et valoir ce que de droit."
+      },
+      "injury": {
+        "title": "Certificat médical descriptif",
+        "body": "Je soussigné(e), [doctor], certifie avoir examiné ce jour [patient], né(e) le [birthDate], qui déclare avoir été victime, le [factsDate], de :\n……\n\nÀ l’examen, je constate :\n……\n\nCes lésions entraînent, sauf complications, une incapacité totale de travail (ITT) de [ittDays] jour(s).\n\nCertificat établi à la demande de l’intéressé(e) et remis en main propre pour servir et valoir ce que de droit."
+      },
+      "pregnancy": {
+        "title": "Certificat de grossesse",
+        "body": "Je soussigné(e), [doctor], certifie avoir examiné ce jour Madame [patient], née le [birthDate], et atteste qu’elle présente une grossesse évolutive de [gestationWeeks] semaines d’aménorrhée. La date présumée d’accouchement est fixée au [dueDate].\n\nCertificat établi à la demande de l’intéressée et remis en main propre pour servir et valoir ce que de droit."
+      },
+      "attendance": {
+        "title": "Attestation de présence",
+        "body": "Je soussigné(e), [doctor], atteste que [patient] s’est présenté(e) ce jour, [date], à [time], au cabinet [clinic] pour une consultation.\n\nAttestation établie à la demande de l’intéressé(e) pour servir et valoir ce que de droit."
+      },
+      "vaccination": {
+        "title": "Certificat de vaccination",
+        "body": "Je soussigné(e), [doctor], certifie que [patient], né(e) le [birthDate], a reçu les vaccinations suivantes : [purpose].\n\nCertificat établi à la demande de l’intéressé(e) pour servir et valoir ce que de droit."
+      },
+      "referral_letter": {
+        "title": "Lettre d’orientation",
+        "body": "À l’attention de : [recipient]\n\nCher(e) confrère, consœur,\n\nJe vous adresse [patient], né(e) le [birthDate], âgé(e) de [age] ans, pour : [purpose].\n\n……\n\nJe vous remercie de bien vouloir le (la) prendre en charge et vous prie de croire à l’assurance de mes sentiments confraternels."
+      },
+      "report": {
+        "title": "Compte rendu médical",
+        "body": "Patient(e) : [patient], né(e) le [birthDate]\n\n……"
+      },
+      "other": {
+        "title": "Certificat médical",
+        "body": "Je soussigné(e), [doctor], certifie avoir examiné ce jour [patient], né(e) le [birthDate], et constaté :\n\n……\n\nCertificat établi à la demande de l’intéressé(e) et remis en main propre pour servir et valoir ce que de droit."
+      }
     }
   },
   "clinicalCore": {
