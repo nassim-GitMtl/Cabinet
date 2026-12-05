@@ -5,7 +5,7 @@ import { ArrowLeftIcon } from "lucide-react";
 import { ForbiddenState, PageHeader } from "@/components/app/page-header";
 import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { withTitle } from "@/features/activity/server";
+import { withTitle } from "@/lib/person-name";
 import { pageFormat } from "@/features/billing/page-format";
 import { ProviderProfileButton } from "@/features/honoraria/components/honoraria-forms";
 import { PriceListRow } from "@/features/honoraria/components/price-list-row";

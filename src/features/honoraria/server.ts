@@ -21,7 +21,7 @@ import { parseDateOnly, todayInZone } from "@/lib/dates";
 import { assertCashDayOpen } from "@/features/cash/server";
 import { currentSiteId, mainSiteId } from "@/server/sites";
 import { invoiceCreditedSql, invoicePaidSql } from "@/features/billing/sql";
-import { withTitle } from "@/features/activity/server";
+import { withTitle } from "@/lib/person-name";
 import { calculateHonorarium, isValidRule, resolveRule, type FeeRule } from "./calculation";
 
 /**

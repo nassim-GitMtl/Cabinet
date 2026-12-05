@@ -36,6 +36,7 @@ import {
   type MedicalDocumentLanguage,
   type Placeholder,
 } from "./model";
+import { withTitle } from "@/lib/person-name";
 
 export class MedicalDocumentError extends Error {
   constructor(public readonly code: string) {
@@ -236,7 +237,7 @@ export type IssueInput = {
   replaceReason?: string | null;
 };
 
-const doctorLabel = (doctor: { name: string; title: string | null }) => (doctor.title ? `${doctor.title} ${doctor.name}` : doctor.name);
+const doctorLabel = (doctor: { name: string; title: string | null }) => withTitle(doctor.title, doctor.name);
 
 async function issuerSnapshot(tx: Tx): Promise<IssuerSnapshot | null> {
   const [entity] = await tx.select({ id: legalEntities.id }).from(legalEntities).orderBy(desc(legalEntities.isDefault), asc(legalEntities.createdAt)).limit(1);

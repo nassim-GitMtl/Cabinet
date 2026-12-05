@@ -44,6 +44,7 @@ import {
   type PrescriptionLine,
   type WarningContext,
 } from "./model";
+import { withTitle } from "@/lib/person-name";
 
 export { PrescriptionError };
 
@@ -68,7 +69,7 @@ export function prescriptionText(language: PrescriptionLanguage, key: string, va
 const isKind = (value: unknown): value is PrescriptionKind => (PRESCRIPTION_KINDS as readonly unknown[]).includes(value);
 const isLanguage = (value: unknown): value is PrescriptionLanguage => (PRESCRIPTION_LANGUAGES as readonly unknown[]).includes(value);
 
-const doctorLabel = (doctor: { name: string; title: string | null }) => (doctor.title ? `${doctor.title} ${doctor.name}` : doctor.name);
+const doctorLabel = (doctor: { name: string; title: string | null }) => withTitle(doctor.title, doctor.name);
 
 type PgError = { code?: string; constraint_name?: string; cause?: { code?: string; constraint_name?: string } };
 const isUniqueViolation = (error: unknown) => (error as PgError).code === "23505" || (error as PgError).cause?.code === "23505";

@@ -14,8 +14,8 @@ import {
   listActivity,
   listActivityPeople,
   listRecordChanges,
-  withTitle,
 } from "@/features/activity/server";
+import { withTitle } from "@/lib/person-name";
 import { pageFormat } from "@/features/billing/page-format";
 import { INTL_LOCALE, isLocale } from "@/i18n/config";
 import { addDays, formatDateOnly, parseDateOnly, timeInZone, todayInZone } from "@/lib/dates";

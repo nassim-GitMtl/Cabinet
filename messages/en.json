@@ -2637,7 +2637,8 @@
     "new": "New prescription",
     "empty": "No prescriptions for this patient.",
     "print": "Print",
-    "printA4": "A4",
+    "printA4": "Print (A4)",
+    "printA5": "Print (A5)",
     "close": "Close",
     "cancel": "Cancel",
     "kind": "Type",
@@ -2682,11 +2683,12 @@
       "dosePlaceholder": "1 tablet",
       "doseOxygen": "Flow rate",
       "frequency": "Frequency",
-      "frequencyCount": "Number",
+      "frequencyCount": "Number of doses",
+      "frequencyHours": "Number of hours",
       "frequencyUnits": {
         "day": "times a day",
         "week": "times a week",
-        "hours": "every … hours",
+        "hours": "hours between doses",
         "once": "single dose"
       },
       "timing": "When",
@@ -2713,7 +2715,7 @@
         "intravenous": "Intravenous"
       },
       "duration": "Duration",
-      "durationValue": "Number",
+      "durationValue": "Number of days, weeks or months",
       "durationUnits": {
         "days": "days",
         "weeks": "weeks",

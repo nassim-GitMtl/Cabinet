@@ -2637,7 +2637,8 @@
     "new": "وصفة جديدة",
     "empty": "لا توجد وصفات لهذا المريض.",
     "print": "طباعة",
-    "printA4": "A4",
+    "printA4": "طباعة (A4)",
+    "printA5": "طباعة (A5)",
     "close": "إغلاق",
     "cancel": "إلغاء",
     "kind": "النوع",
@@ -2682,11 +2683,12 @@
       "dosePlaceholder": "قرص واحد",
       "doseOxygen": "التدفق",
       "frequency": "التكرار",
-      "frequencyCount": "العدد",
+      "frequencyCount": "عدد المرات",
+      "frequencyHours": "عدد الساعات",
       "frequencyUnits": {
         "day": "مرات في اليوم",
         "week": "مرات في الأسبوع",
-        "hours": "كل … ساعات",
+        "hours": "ساعات بين الجرعات",
         "once": "جرعة واحدة"
       },
       "timing": "التوقيت",
@@ -2713,7 +2715,7 @@
         "intravenous": "في الوريد"
       },
       "duration": "المدة",
-      "durationValue": "العدد",
+      "durationValue": "عدد الأيام أو الأسابيع أو الأشهر",
       "durationUnits": {
         "days": "أيام",
         "weeks": "أسابيع",

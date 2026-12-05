@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useState, useTransition } from "react";
+import { Fragment, useActionState, useEffect, useMemo, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { PillIcon, PlusIcon, PrinterIcon, StarIcon, TriangleAlertIcon, XIcon } from "lucide-react";
 import { ButtonLink } from "@/components/button-link";
@@ -9,7 +9,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { initialActionState, type ActionState } from "@/lib/action-state";
 import { formatDateOnly } from "@/lib/dates";
 import { isolatedNumber } from "@/features/medical-documents/model";
@@ -65,6 +67,37 @@ const toLine = (item: PrescriptionRow["items"][number]): PrescriptionLine => ({
 });
 const wholeOrNull = (value: string) => (/^\d{1,4}$/.test(value.trim()) ? Number(value) : null);
 
+/** A count and its unit on one row ("2 | times a day", "7 | days"); the count shows only when the unit takes one. */
+function CountAndUnit({ legend, count, unit }: {
+  legend: string;
+  count: { name: string; label: string; value: number | null; onChange: (value: number | null) => void } | null;
+  unit: { name: string; value: string; onChange: (value: string) => void; options: Array<{ value: string; label: string }> };
+}) {
+  return (
+    <fieldset className="col-span-2 grid min-w-0 gap-1.5">
+      <legend className="mb-1.5 text-sm leading-none font-medium">{legend}</legend>
+      <div className="flex gap-2">
+        {count ? (
+          <Input
+            name={count.name}
+            aria-label={count.label}
+            title={count.label}
+            inputMode="numeric"
+            className="w-16 shrink-0 text-center tabular"
+            value={count.value ?? ""}
+            onChange={(event) => count.onChange(wholeOrNull(event.target.value))}
+          />
+        ) : null}
+        <NativeSelect name={unit.name} aria-label={legend} value={unit.value} onChange={(event) => unit.onChange(event.target.value)} className="w-full min-w-0 flex-1">
+          {unit.options.map((option) => (
+            <NativeSelectOption key={option.value} value={option.value}>{option.label}</NativeSelectOption>
+          ))}
+        </NativeSelect>
+      </div>
+    </fieldset>
+  );
+}
+
 function LineEditor({ kind, index, line, onChange, onRemove }: {
   kind: PrescriptionKind;
   index: number;
@@ -106,31 +139,35 @@ function LineEditor({ kind, index, line, onChange, onRemove }: {
       {fields.some((field) => field !== "instructions" && field !== "asNeeded" && field !== "nonSubstitutable") ? (
         <div className="grid grid-cols-2 gap-3 ps-7 sm:grid-cols-4">
           {has("sessions") ? (
-            <TextField label={t("fields.sessions")} name={`line-${n}-sessions`} inputMode="numeric" value={line.sessions ?? ""} onChange={(event) => set({ sessions: wholeOrNull(event.target.value) })} />
+            <TextField label={t("fields.sessions")} name={`line-${n}-sessions`} inputMode="numeric" fieldClassName="col-span-2 sm:col-span-1" value={line.sessions ?? ""} onChange={(event) => set({ sessions: wholeOrNull(event.target.value) })} />
           ) : null}
           {has("dose") ? (
             <TextField
               label={kind === "oxygen" ? t("fields.doseOxygen") : t("fields.dose")}
               name={`line-${n}-dose`}
               placeholder={kind === "oxygen" ? undefined : t("fields.dosePlaceholder")}
+              fieldClassName="col-span-2 sm:col-span-1"
               value={line.dose ?? ""}
               onChange={(event) => set({ dose: event.target.value || null })}
               dir="auto"
             />
           ) : null}
           {has("frequency") ? (
-            <>
-              <SelectField
-                label={t("fields.frequency")}
-                name={`line-${n}-frequencyUnit`}
-                value={line.frequencyUnit ?? ""}
-                onChange={(event) => set({ frequencyUnit: event.target.value || null, frequencyCount: event.target.value && event.target.value !== "once" ? line.frequencyCount ?? 1 : null })}
-                options={[notSet, ...FREQUENCY_UNITS.map((unit) => ({ value: unit, label: t(`fields.frequencyUnits.${unit}`) }))]}
-              />
-              {line.frequencyUnit && line.frequencyUnit !== "once" ? (
-                <TextField label={t("fields.frequencyCount")} name={`line-${n}-frequencyCount`} inputMode="numeric" value={line.frequencyCount ?? ""} onChange={(event) => set({ frequencyCount: wholeOrNull(event.target.value) })} />
-              ) : null}
-            </>
+            <CountAndUnit
+              legend={t("fields.frequency")}
+              count={line.frequencyUnit && line.frequencyUnit !== "once" ? {
+                name: `line-${n}-frequencyCount`,
+                label: line.frequencyUnit === "hours" ? t("fields.frequencyHours") : t("fields.frequencyCount"),
+                value: line.frequencyCount,
+                onChange: (value) => set({ frequencyCount: value }),
+              } : null}
+              unit={{
+                name: `line-${n}-frequencyUnit`,
+                value: line.frequencyUnit ?? "",
+                onChange: (value) => set({ frequencyUnit: value || null, frequencyCount: value && value !== "once" ? line.frequencyCount ?? 1 : null }),
+                options: [notSet, ...FREQUENCY_UNITS.map((unit) => ({ value: unit, label: t(`fields.frequencyUnits.${unit}`) }))],
+              }}
+            />
           ) : null}
           {has("timing") ? (
             <SelectField label={t("fields.timing")} name={`line-${n}-timing`} value={line.timing ?? ""} onChange={(event) => set({ timing: event.target.value || null })} options={[notSet, ...TIMINGS.map((item) => ({ value: item, label: t(`fields.timings.${item}`) }))]} />
@@ -139,24 +176,27 @@ function LineEditor({ kind, index, line, onChange, onRemove }: {
             <SelectField label={t("fields.route")} name={`line-${n}-route`} value={line.route ?? ""} onChange={(event) => set({ route: event.target.value || null })} options={[notSet, ...ROUTES.map((item) => ({ value: item, label: t(`fields.routes.${item}`) }))]} />
           ) : null}
           {has("duration") ? (
-            <>
-              <SelectField
-                label={t("fields.duration")}
-                name={`line-${n}-durationUnit`}
-                value={line.durationUnit ?? ""}
-                onChange={(event) => set({ durationUnit: event.target.value || null, durationValue: event.target.value && event.target.value !== "ongoing" ? line.durationValue : null })}
-                options={[notSet, ...DURATION_UNITS.map((unit) => ({ value: unit, label: t(`fields.durationUnits.${unit}`) }))]}
-              />
-              {line.durationUnit && line.durationUnit !== "ongoing" ? (
-                <TextField label={t("fields.durationValue")} name={`line-${n}-durationValue`} inputMode="numeric" value={line.durationValue ?? ""} onChange={(event) => set({ durationValue: wholeOrNull(event.target.value) })} />
-              ) : null}
-            </>
+            <CountAndUnit
+              legend={t("fields.duration")}
+              count={line.durationUnit && line.durationUnit !== "ongoing" ? {
+                name: `line-${n}-durationValue`,
+                label: t("fields.durationValue"),
+                value: line.durationValue,
+                onChange: (value) => set({ durationValue: value }),
+              } : null}
+              unit={{
+                name: `line-${n}-durationUnit`,
+                value: line.durationUnit ?? "",
+                onChange: (value) => set({ durationUnit: value || null, durationValue: value && value !== "ongoing" ? line.durationValue : null }),
+                options: [notSet, ...DURATION_UNITS.map((unit) => ({ value: unit, label: t(`fields.durationUnits.${unit}`) }))],
+              }}
+            />
           ) : null}
           {has("quantity") ? (
             <TextField label={t("fields.quantity")} name={`line-${n}-quantity`} placeholder={t("fields.quantityPlaceholder")} value={line.quantity ?? ""} onChange={(event) => set({ quantity: event.target.value || null })} dir="auto" />
           ) : null}
           {has("renewals") ? (
-            <TextField label={t("fields.renewals")} name={`line-${n}-renewals`} inputMode="numeric" value={line.renewals || ""} onChange={(event) => set({ renewals: wholeOrNull(event.target.value) ?? 0 })} />
+            <TextField label={t("fields.renewals")} name={`line-${n}-renewals`} inputMode="numeric" placeholder="0" value={line.renewals || ""} onChange={(event) => set({ renewals: wholeOrNull(event.target.value) ?? 0 })} />
           ) : null}
         </div>
       ) : null}
@@ -181,7 +221,7 @@ function LineEditor({ kind, index, line, onChange, onRemove }: {
       <div className="ps-7">
         <TextAreaField label={t("fields.instructions")} name={`line-${n}-instructions`} optionalLabel rows={1} value={line.instructions ?? ""} onChange={(event) => set({ instructions: event.target.value || null })} dir="auto" />
       </div>
-      {preview ? <p className="whitespace-pre-line ps-7 text-sm text-muted-foreground" dir="auto">{preview}</p> : null}
+      {preview ? <p className="whitespace-pre-line ps-7 text-sm text-muted-foreground">{preview}</p> : null}
     </fieldset>
   );
 }
@@ -220,7 +260,7 @@ function IssueForm({ patientId, appointmentId, support, defaultLanguage, renewin
         <div className="flex flex-wrap justify-end gap-2">
           <Button type="button" variant="outline" onClick={onClose}>{t("close")}</Button>
           <ButtonLink href={`/print/prescriptions/${issued.id}?format=a4`} target="_blank" rel="noopener" variant="outline">{t("printA4")}</ButtonLink>
-          <ButtonLink href={`/print/prescriptions/${issued.id}`} target="_blank" rel="noopener"><PrinterIcon aria-hidden />{t("print")}</ButtonLink>
+          <ButtonLink href={`/print/prescriptions/${issued.id}`} target="_blank" rel="noopener"><PrinterIcon aria-hidden />{t("printA5")}</ButtonLink>
         </div>
       </div>
     );
@@ -398,12 +438,17 @@ export function PrescriptionsSection({ patientId, appointmentId = null, support,
       {prescriptions.length ? (
         <ul className="divide-y">
           {prescriptions.map((row) => (
-            <li key={row.id} className="flex flex-wrap items-start justify-between gap-3 px-4 py-3 sm:px-5">
-              <div className="min-w-0 flex-1">
+            <li key={row.id} className="flex flex-col gap-1.5 px-4 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-3 sm:px-5">
+              <div className="min-w-0 sm:flex-1">
                 <p className="font-medium">
                   {t(`kinds.${row.kind}`)} <span className="font-normal text-muted-foreground">· {t("linesCount", { count: row.items.length })}</span>
                 </p>
-                <p className="mt-0.5 line-clamp-2 text-sm" dir="auto">{row.items.map((item) => item.label).join(" · ")}</p>
+                <p className="mt-0.5 line-clamp-2 text-sm">
+                  {/* Each name isolated, so a Latin medicine name keeps its place in an Arabic screen and vice versa. */}
+                  {row.items.map((item, position) => (
+                    <Fragment key={position}>{position ? " · " : null}<bdi>{item.label}</bdi></Fragment>
+                  ))}
+                </p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   <bdi dir="ltr" className="font-mono tabular-nums">{row.number}</bdi> · <span className="tabular-nums">{formatDateOnly(row.issuedOn)}</span> · <bdi className="whitespace-nowrap">{row.doctor}</bdi>
                 </p>
@@ -416,7 +461,8 @@ export function PrescriptionsSection({ patientId, appointmentId = null, support,
                   </div>
                 ) : null}
               </div>
-              <div className="flex flex-wrap items-center gap-1">
+              {/* Under the text on a phone, its labels lined up with the text; beside it from sm up. */}
+              <div className="-ms-3 flex flex-wrap items-center gap-1 sm:ms-0 sm:shrink-0">
                 <ButtonLink href={`/print/prescriptions/${row.id}`} target="_blank" rel="noopener" variant="ghost" size="sm"><PrinterIcon aria-hidden />{t("print")}</ButtonLink>
                 {canIssue ? <Button size="sm" variant="ghost" onClick={() => setIssuing({ renewing: row })}>{t("renew.action")}</Button> : null}
                 {mayCancel(row) ? <Button size="sm" variant="ghost" onClick={() => setCancelling(row)}>{t("cancelPrescription.action")}</Button> : null}

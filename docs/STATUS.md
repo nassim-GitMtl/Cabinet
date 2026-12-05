@@ -4,7 +4,24 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-05 by Claude (session 102 — services by specialty: starter lists, scoped pickers, categories).
+Last updated: 2026-12-05 by Claude (session 103 — prescriptions browser pass and fixes).
+
+Session 103 (Claude): **Prescriptions browser pass** (owed since session 101), on the `web-localdb` preview with a
+throwaway clinic (dentistry + cardiology). **Checked** — the dialog in FR and AR (allergies box, kind, language, line
+editor, live preview, notices, favourites), issuing in both languages, the A5 and A4 printouts in FR and in AR (RTL title,
+Latin medicine names isolated, "as needed" line, advice, doctor box, QR footer shown when `PUBLIC_APP_URL` is public),
+the list and the dialog at 375 px, and `/verify/<token>` signed out (curl without cookies: clinic, doctor, type, number,
+date, nothing about the patient or the content; unknown code → "document not found"; `noindex`), in FR and AR.
+**Fixed** — (1) frequency and duration: the bare "Nombre" box sat apart from its unit; each is now one fieldset (count +
+unit side by side) whose count is named for what it counts ("Nombre de prises" / "Nombre d’heures" / "Nombre de jours,
+semaines ou mois"), and "hours" reads "heures entre les prises". (2) The list row in Arabic was left-aligned (`dir="auto"`
+on the whole line); each medicine name is now its own `<bdi>`. (3) The success state's buttons read "A4" alone; they
+now say "Imprimer (A5)" / "Imprimer (A4)" (FR/EN/AR). (4) At 375 px the three row actions took half the row and cut the
+medicine names; they now sit under the text on a phone, beside it from `sm`. (5) Printouts and the verification page
+said "Dr Dr …" when the doctor typed "Dr" in their own name: prescriptions and certificates now use `withTitle`, moved to
+`src/lib/person-name.ts`, which also no longer drops the title for surnames such as "Drici" or "Draoui" (the old check
+was a bare prefix); `src/lib/person-name.test.ts`. **Still open** — about 25 screens (agenda, pickers, settings, team,
+honoraria, booking) still join `title` and `displayName` by hand and can show "Dr Dr"; switch them to `withTitle`.
 
 Session 102 (Claude): **Services by specialty** (user, 2026-12-05: "prestations are different between dentists and
 other doctors and specialities"). Before: dentistry had the dental starter list and every medical specialty got the same
@@ -79,10 +96,8 @@ frozen lines, Arabic snapshot, public check without patient data, immutability a
 and weight, cancel and renew, favourites per practitioner, visit encounter, roles, non-practitioners, other clinics and
 RLS). **Not built yet** — the official medicine list, interactions and eGFR (need a licensed source and lab values),
 the doctor's registration number and signature image on the printout, publishing to the portal or WhatsApp, a weight
-dosing helper. **Not verified in a browser**: the local sign-in was not available this session and the user chose to
-commit without the visual check, so the dialog, the A5/A4 printouts in FR/AR (RTL), the 375 px layout and the
-signed-out `/verify/<token>` page for a prescription still need the usual unslop browser pass (first thing next
-session; fix anything it finds before moving on).
+dosing helper. Browser pass done in session 103 (dialog, FR/AR printouts, 375 px, signed-out
+verification), with the fixes listed there.
 
 Session 100 (Claude): Specialty step 5, certificates and letters. **Data** — migration 0079 `medical_documents`:
 `medical_document_templates` (clinic copies per kind and language; never deleted, switched off), append-only
@@ -1507,9 +1522,8 @@ source plugs in when the user provides it.
    per practitioner, renewals, cancellation, notices from recorded allergies/pregnancy/age, A5/A4 FR/AR/EN print with
    verification QR. Still open: the official medicine list (DCI, brand, reimbursable flag) when provided; interactions
    and eGFR notices (licensed database, lab values); registration number and signature image; portal/WhatsApp copy;
-   weight-based dosing helper for children. **Browser pass not done yet** (FR/AR, RTL print, 375 px, signed-out
-   verification): do it before starting step 7, with the `web-localdb` preview (the `web` one points at a database
-   that is behind, see session 102).
+   weight-based dosing helper for children. Browser pass done (session 103). Use the `web-localdb` preview for local
+   checks (the `web` one points at a database that is behind, see session 102).
 6b. [x] **Services by specialty** (session 102, migration 0081): starter list per specialty, pickers scoped to the
    practitioner's specialties with "show all", tooth/surface pricing only for dental services, categories with a
    specialty, "add starter lists". Still open: NGAP act codes and CNAS tariffs when the user provides the source.

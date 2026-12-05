@@ -3,6 +3,7 @@ import { and, desc, eq, gte, inArray, like, lt, not, or, sql, type SQL } from "d
 import { can, requirePermission, tenantTx, type ClinicContext } from "@/server/auth/context";
 import { auditEvents, invoices, memberships, patients, recordChanges } from "@/server/db/schema";
 import { addDays, parseDateOnly, zonedToUtc } from "@/lib/dates";
+import { withTitle } from "@/lib/person-name";
 
 /**
  * Activity log: who did what, when. Reads the audit trail (one readable line per action, written by each service
@@ -53,10 +54,6 @@ function period(ctx: ClinicContext, f: { from: string; to: string }) {
  */
 const cursor = (before: string | null | undefined) => (before && UUID.test(before) ? before : null);
 const cursorOf = (row: { id: string }) => row.id;
-
-/** "Dr" + "Samira Haddad", without doubling a title already typed in the name. */
-export const withTitle = (title: string | null, name: string) =>
-  title && !name.toLowerCase().startsWith(title.toLowerCase()) ? `${title} ${name}` : name;
 
 /** Names of the staff who acted, as known in this clinic (title + display name). */
 async function staffNames(tx: Parameters<Parameters<typeof tenantTx>[1]>[0], userIds: string[]) {

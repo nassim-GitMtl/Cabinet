@@ -2637,7 +2637,8 @@
     "new": "Nouvelle ordonnance",
     "empty": "Aucune ordonnance pour ce patient.",
     "print": "Imprimer",
-    "printA4": "A4",
+    "printA4": "Imprimer (A4)",
+    "printA5": "Imprimer (A5)",
     "close": "Fermer",
     "cancel": "Annuler",
     "kind": "Type",
@@ -2682,11 +2683,12 @@
       "dosePlaceholder": "1 comprimé",
       "doseOxygen": "Débit",
       "frequency": "Fréquence",
-      "frequencyCount": "Nombre",
+      "frequencyCount": "Nombre de prises",
+      "frequencyHours": "Nombre d’heures",
       "frequencyUnits": {
         "day": "fois par jour",
         "week": "fois par semaine",
-        "hours": "toutes les … heures",
+        "hours": "heures entre les prises",
         "once": "prise unique"
       },
       "timing": "Moment",
@@ -2713,7 +2715,7 @@
         "intravenous": "Intraveineuse"
       },
       "duration": "Durée",
-      "durationValue": "Nombre",
+      "durationValue": "Nombre de jours, semaines ou mois",
       "durationUnits": {
         "days": "jours",
         "weeks": "semaines",
