@@ -67,17 +67,22 @@ external connection (until it exists the product prints documents and imports fi
 
 ### 1.4 Prescriptions (ordonnances)
 - 📄 Algerian medicine nomenclature: DCI, brand, form, strength, packaging, reimbursable flag, reference tariff.
-- ⬜ Lines: medicine (from the list or free text), structured dosage (dose, frequency, timing vs meals, route,
-  duration), quantity, "non substituable", number of renewals, free-text advice.
-- ⬜ Favourites and prescription templates per doctor ("angine adulte", "HTA initiale"); renew a previous one.
-- ⬜ Warnings only: allergy match, same DCI twice, pregnancy/breastfeeding, child or elderly age, low eGFR when
-  recorded; interactions from a licensed database 📄🔌.
-- ⬜ Printing A5/A4 FR/AR: clinic header, doctor block (name, specialty, registration number 📄 format, signature and
-  stamp image), patient name, age and weight for children, date, number, verification QR.
-- ⬜ Numbered and immutable once printed; cancellation with a reason; renewal creates a new prescription.
-- ⬜ Typed prescriptions: laboratory tests, imaging, physiotherapy (number of sessions), home nursing care,
-  glasses, contact lenses, hearing aids, medical devices/orthoses, oxygen, speech therapy.
-- ⬜ Public verification page from the QR: issuer, date, number and status only, never the content.
+- 🟡 Lines: medicine (from the list or free text), structured dosage (dose, frequency, timing vs meals, route,
+  duration), quantity, "non substituable", number of renewals, free-text advice (session 101: free text only until
+  the list is provided).
+- ✅ Favourites and prescription templates per doctor ("angine adulte", "HTA initiale"); renew a previous one
+  (session 101).
+- 🟡 Warnings only: allergy match, same DCI twice, pregnancy/breastfeeding, child or elderly age, low eGFR when
+  recorded; interactions from a licensed database 📄🔌 (session 101: allergy and duplicate by name, pregnancy,
+  age; eGFR and interactions still to come).
+- 🟡 Printing A5/A4 FR/AR: clinic header, doctor block (name, specialty, registration number 📄 format, signature and
+  stamp image), patient name, age and weight for children, date, number, verification QR (session 101: all but the
+  registration number and the signature image).
+- ✅ Numbered and immutable once printed; cancellation with a reason; renewal creates a new prescription (session 101).
+- 🟡 Typed prescriptions: laboratory tests, imaging, physiotherapy (number of sessions), home nursing care,
+  glasses, contact lenses, hearing aids, medical devices/orthoses, oxygen, speech therapy (session 101: all of them as
+  named lines with their own fields; glasses per eye and PD as structured values still to come).
+- ✅ Public verification page from the QR: issuer, date, number and status only, never the content (session 101).
 - ⬜ Published to the patient portal or sent as PDF by WhatsApp with consent.
 
 ### 1.5 Certificates, letters and medico-legal documents

@@ -4,7 +4,48 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-04 by Claude (session 100 — certificates and letters with verification QR).
+Last updated: 2026-12-05 by Claude (session 101 — prescriptions with favourites, renewals, notices and QR).
+
+Session 101 (Claude): Specialty step 6, prescriptions. **Data** — migration 0080: append-only `prescriptions`
+(11 kinds: medicines, lab tests, imaging, physiotherapy, nursing, speech therapy, glasses, contact lenses, hearing aid,
+medical device, oxygen; yearly register number `RX-2026-00012` from `counters`; language fr/ar/en; frozen patient
+snapshot with name in the prescription's script, age, and weight with its date for children under 15; frozen clinic
+identity and doctor with specialty label; notices seen at issue; optional visit encounter; `renews_id`; 256-bit
+verification token), append-only `prescription_items` (structured line: name, dose, frequency, as needed, timing,
+route, duration, quantity, non-substitutable, refills, sessions, instructions, plus the printed sentence composed once
+in the prescription's language), append-only `prescription_events` (one cancellation with its reason) and
+`prescription_templates` (each practitioner's favourites, never deleted, switched off). Triggers check clinic, patient,
+active practitioner, encounter and renewed prescription; a line can only be written in the transaction that creates
+its prescription. `app_private.verify_prescription(token)` (SECURITY DEFINER) returns clinic, kind, number, date,
+doctor and cancellation only. **Migration runner** — `scripts/migrate.ts` now applies one transaction per file with
+Drizzle's bookkeeping unchanged: Drizzle's single transaction over all 80 files of an empty database (tests, a clinic
+computer, a new Neon branch) ran out of PostgreSQL's lock table ("out of shared memory") once 0080 was added.
+**Service** (`src/features/prescriptions/`) — each kind asks only for its own fields; issuing needs `clinical.sign` and
+an active practitioner membership, an open file, and recomputes the notices on the server: a medicine name close to a
+recorded allergy (words of 4+ letters, accents and case ignored, generic words skipped), the same medicine twice,
+pregnancy or breastfeeding (latest non-withdrawn questionnaire answer or an active alert, never for a male patient),
+child under 15 (and no recorded weight), patient 75 or older. Notices never block and are kept with the prescription;
+the dialog says that drug classes and interactions are not checked. Cancel needs a reason (author, or
+`org.settings.manage` for a colleague's); renewal issues a new prescription pointing to the old one. Favourites are per
+practitioner, saved from the dialog under a name (saving again under that name updates it). Audited
+`prescription.issued/cancelled` and `prescription_template.created/updated`. **Screens** — "Ordonnances" on the
+patient file's clinical tab and in the visit cockpit (joins the visit encounter): list with kind, line names, number,
+date, doctor, cancelled and renewal marks and the count of notices seen; dialog with recorded allergies (always shown),
+child age and weight, type, language (patient's by default), favourite, line editor per kind with the printed wording
+previewed, advice, live notices, save as favourite / remove favourite. Print page `/print/prescriptions/<id>`: A5 by
+default, `?format=a4` for A4; frozen header, number, date, patient, kind title, numbered lines with the medicine name
+isolated for Arabic, advice, doctor and specialty, signature and stamp box, QR to `/verify/<token>` (hidden on a
+clinic-only address) and a red banner when cancelled. `/verify/<token>` now also answers for prescriptions.
+**Tests** — `src/features/prescriptions/model.test.ts` (wording in FR/EN/AR, per-kind fields and limits, notices,
+numbering, every label in every language) and `tests/integration/prescriptions.test.ts` (6 scenarios: numbering,
+frozen lines, Arabic snapshot, public check without patient data, immutability and no late lines, child with allergy
+and weight, cancel and renew, favourites per practitioner, visit encounter, roles, non-practitioners, other clinics and
+RLS). **Not built yet** — the official medicine list, interactions and eGFR (need a licensed source and lab values),
+the doctor's registration number and signature image on the printout, publishing to the portal or WhatsApp, a weight
+dosing helper. **Not verified in a browser**: the local sign-in was not available this session and the user chose to
+commit without the visual check, so the dialog, the A5/A4 printouts in FR/AR (RTL), the 375 px layout and the
+signed-out `/verify/<token>` page for a prescription still need the usual unslop browser pass (first thing next
+session; fix anything it finds before moving on).
 
 Session 100 (Claude): Specialty step 5, certificates and letters. **Data** — migration 0079 `medical_documents`:
 `medical_document_templates` (clinic copies per kind and language; never deleted, switched off), append-only
@@ -1425,9 +1466,12 @@ source plugs in when the user provides it.
    page. Still open: official models (CNAS sick leave, prenuptial, driving licence, death, maternity, MDO) when provided;
    doctor registration number on the printout once its format is known; "duplicata" mark on reprints; templates per
    specialty.
-6. [ ] **Prescriptions** (catalogue §1.4) with free-text medicine lines, structured dosage, favourites, renewals,
-   warnings from recorded allergies/pregnancy/age, FR/AR print with QR, typed variants; the official medicine list
-   plugs in when provided.
+6. [x] **Prescriptions** (session 101, migration 0080): free-text lines with structured dosage, 11 kinds, favourites
+   per practitioner, renewals, cancellation, notices from recorded allergies/pregnancy/age, A5/A4 FR/AR/EN print with
+   verification QR. Still open: the official medicine list (DCI, brand, reimbursable flag) when provided; interactions
+   and eGFR notices (licensed database, lab values); registration number and signature image; portal/WhatsApp copy;
+   weight-based dosing helper for children. **Browser pass not done yet** (FR/AR, RTL print, 375 px, signed-out
+   verification): do it before starting step 7.
 7. [ ] **Structured history, allergies, current medications, insurance/Chifa fields** (catalogue §1.1).
 8. [ ] **Orders/results, referrals and the correspondent directory** (catalogue §1.6–1.7).
 9. [ ] **Vaccination** (calendar source needed for the schedule; dose records can start) and **encounter closing with

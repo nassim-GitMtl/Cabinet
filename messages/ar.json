@@ -567,6 +567,10 @@
       "medical_document_cancelled": "إلغاء شهادة أو مراسلة",
       "medical_document_template_created": "إنشاء نموذج شهادة",
       "medical_document_template_updated": "تعديل نموذج شهادة",
+      "prescription_issued": "إصدار وصفة",
+      "prescription_cancelled": "إلغاء وصفة",
+      "prescription_template_created": "إنشاء وصفة مفضلة",
+      "prescription_template_updated": "تعديل وصفة مفضلة",
       "vital_recorded": "تسجيل علامة حيوية",
       "problem_recorded": "تسجيل مشكلة سريرية",
       "problem_resolved": "حل مشكلة سريرية",
@@ -2604,6 +2608,246 @@
         "title": "شهادة طبية",
         "body": "أنا الموقّع(ة) أدناه، [doctor]، أشهد أنني فحصت اليوم [patient]، المولود(ة) في [birthDate]، ولاحظت ما يلي:\n\n……\n\nسُلّمت هذه الشهادة بطلب من المعني(ة) لاستعمالها في حدود ما يسمح به القانون."
       }
+    }
+  },
+  "prescriptions": {
+    "sectionTitle": "الوصفات الطبية",
+    "sectionDescription": "أدوية وتحاليل وتصوير وحصص وأجهزة، مرقّمة ويمكن التحقق منها برمز QR.",
+    "new": "وصفة جديدة",
+    "empty": "لا توجد وصفات لهذا المريض.",
+    "print": "طباعة",
+    "printA4": "A4",
+    "close": "إغلاق",
+    "cancel": "إلغاء",
+    "kind": "النوع",
+    "language": "لغة الوصفة",
+    "favourite": "المفضلة",
+    "favouriteNone": "وصفة فارغة",
+    "notSet": "غير محدد",
+    "linesCount": "{count, plural, one {سطر واحد} two {سطران} few {# أسطر} many {# سطرًا} other {# سطر}}",
+    "kinds": {
+      "medication": "أدوية",
+      "laboratory": "تحاليل مخبرية",
+      "imaging": "تصوير طبي",
+      "physiotherapy": "علاج طبيعي",
+      "nursing": "علاجات تمريضية",
+      "speech_therapy": "تقويم النطق",
+      "glasses": "نظارات",
+      "contact_lenses": "عدسات لاصقة",
+      "hearing_aid": "سماعة طبية",
+      "medical_device": "جهاز طبي",
+      "oxygen": "أكسجين"
+    },
+    "languages": {
+      "fr": "الفرنسية",
+      "ar": "العربية",
+      "en": "الإنجليزية"
+    },
+    "fields": {
+      "labelFor": {
+        "medication": "الدواء (الاسم، التركيز، الشكل)",
+        "laboratory": "التحليل",
+        "imaging": "فحص التصوير",
+        "physiotherapy": "إعادة التأهيل المطلوبة",
+        "nursing": "العلاج المطلوب",
+        "speech_therapy": "تقييم أو تقويم",
+        "glasses": "العدسات (اليمنى / اليسرى)",
+        "contact_lenses": "العدسات اللاصقة",
+        "hearing_aid": "الجهاز",
+        "medical_device": "الجهاز",
+        "oxygen": "العلاج بالأكسجين"
+      },
+      "dose": "الجرعة في كل مرة",
+      "dosePlaceholder": "قرص واحد",
+      "doseOxygen": "التدفق",
+      "frequency": "التكرار",
+      "frequencyCount": "العدد",
+      "frequencyUnits": {
+        "day": "مرات في اليوم",
+        "week": "مرات في الأسبوع",
+        "hours": "كل … ساعات",
+        "once": "جرعة واحدة"
+      },
+      "timing": "التوقيت",
+      "timings": {
+        "before_meal": "قبل الأكل",
+        "with_meal": "أثناء الأكل",
+        "after_meal": "بعد الأكل",
+        "fasting": "على الريق",
+        "bedtime": "عند النوم"
+      },
+      "route": "طريقة الأخذ",
+      "routes": {
+        "oral": "عن طريق الفم",
+        "sublingual": "تحت اللسان",
+        "topical": "على الجلد",
+        "inhaled": "استنشاق",
+        "ophthalmic": "في العين",
+        "otic": "في الأذن",
+        "nasal": "في الأنف",
+        "rectal": "شرجي",
+        "vaginal": "مهبلي",
+        "intramuscular": "في العضل",
+        "subcutaneous": "تحت الجلد",
+        "intravenous": "في الوريد"
+      },
+      "duration": "المدة",
+      "durationValue": "العدد",
+      "durationUnits": {
+        "days": "أيام",
+        "weeks": "أسابيع",
+        "months": "أشهر",
+        "ongoing": "طويل الأمد"
+      },
+      "quantity": "الكمية",
+      "quantityPlaceholder": "علبة واحدة",
+      "renewals": "التجديدات",
+      "sessions": "الحصص",
+      "asNeeded": "عند الحاجة",
+      "nonSubstitutable": "غير قابل للاستبدال",
+      "instructions": "تعليمات",
+      "notes": "نصائح للمريض",
+      "addLine": "إضافة سطر",
+      "removeLine": "حذف السطر {n}",
+      "lineNumber": "السطر {n}"
+    },
+    "context": {
+      "allergies": "الحساسية المسجلة: {list}",
+      "noAllergies": "لا توجد حساسية مسجلة في الملف.",
+      "child": "طفل ({age} سنة)",
+      "weight": "{weight} كغ بتاريخ {date}",
+      "noWeight": "الوزن غير مسجل"
+    },
+    "warnings": {
+      "title": "للتحقق",
+      "hint": "مقارنة مع ما هو مسجل في الملف دون قاعدة بيانات للأدوية: لا يتم التحقق من الفئات العلاجية ولا من التداخلات الدوائية.",
+      "allergy": "{value}: اسم مشابه مسجل ضمن الحساسية",
+      "duplicate": "{value}: هذا الدواء مذكور مرتين",
+      "pregnancy": "حمل أو رضاعة مسجلة في الملف",
+      "child": "طفل ({value} سنة): تحقق من الجرعة حسب الوزن",
+      "noWeight": "لا يوجد وزن مسجل لهذا الطفل",
+      "elderly": "مريض ({value} سنة): تحقق من الجرعة",
+      "seen": "{count, plural, one {ملاحظة واحدة عند الإصدار} two {ملاحظتان عند الإصدار} few {# ملاحظات عند الإصدار} many {# ملاحظة عند الإصدار} other {# ملاحظة عند الإصدار}}"
+    },
+    "favourites": {
+      "save": "حفظ في المفضلة",
+      "name": "اسم الوصفة المفضلة",
+      "submit": "حفظ",
+      "saved": "تم حفظ «{name}» في المفضلة.",
+      "switchOff": "إزالة من المفضلة",
+      "hint": "إذا وُجدت وصفة مفضلة بالاسم نفسه فسيتم تحديثها."
+    },
+    "issue": {
+      "title": "وصفة جديدة",
+      "description": "تصدر باسم الطبيب المتصل، مرقّمة وغير قابلة للتعديل.",
+      "submit": "إصدار الوصفة",
+      "done": "صدرت الوصفة {number}.",
+      "immutable": "لا يمكن تعديل وصفة صادرة: في حال وجود خطأ، ألغها وأصدر وصفة جديدة."
+    },
+    "renew": {
+      "action": "تجديد",
+      "title": "تجديد وصفة",
+      "notice": "انطلاقًا من الوصفة {number}: تحقق من كل سطر قبل الإصدار."
+    },
+    "cancelPrescription": {
+      "action": "إلغاء",
+      "title": "إلغاء الوصفة {number}",
+      "description": "تبقى في السجل مع إشارة الإلغاء، ويُظهر رمز QR ذلك.",
+      "reason": "السبب",
+      "submit": "إلغاء الوصفة"
+    },
+    "status": {
+      "cancelled": "ملغاة",
+      "renews": "تجديد للوصفة {number}"
+    },
+    "line": {
+      "separator": "، ",
+      "frequency": {
+        "day": "{count, plural, one {مرة واحدة في اليوم} two {مرتين في اليوم} few {# مرات في اليوم} many {# مرة في اليوم} other {# مرة في اليوم}}",
+        "week": "{count, plural, one {مرة واحدة في الأسبوع} two {مرتين في الأسبوع} few {# مرات في الأسبوع} many {# مرة في الأسبوع} other {# مرة في الأسبوع}}",
+        "hours": "{count, plural, one {كل ساعة} two {كل ساعتين} few {كل # ساعات} many {كل # ساعة} other {كل # ساعة}}",
+        "once": "جرعة واحدة"
+      },
+      "asNeeded": "عند الحاجة",
+      "timing": {
+        "before_meal": "قبل الأكل",
+        "with_meal": "أثناء الأكل",
+        "after_meal": "بعد الأكل",
+        "fasting": "على الريق",
+        "bedtime": "عند النوم"
+      },
+      "route": {
+        "oral": "عن طريق الفم",
+        "sublingual": "تحت اللسان",
+        "topical": "دهنًا على الجلد",
+        "inhaled": "استنشاقًا",
+        "ophthalmic": "في العين",
+        "otic": "في الأذن",
+        "nasal": "في الأنف",
+        "rectal": "عن طريق الشرج",
+        "vaginal": "عن طريق المهبل",
+        "intramuscular": "حقنًا في العضل",
+        "subcutaneous": "حقنًا تحت الجلد",
+        "intravenous": "حقنًا في الوريد"
+      },
+      "duration": {
+        "days": "لمدة {count, plural, one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}",
+        "weeks": "لمدة {count, plural, one {أسبوع واحد} two {أسبوعين} few {# أسابيع} many {# أسبوعًا} other {# أسبوع}}",
+        "months": "لمدة {count, plural, one {شهر واحد} two {شهرين} few {# أشهر} many {# شهرًا} other {# شهر}}",
+        "ongoing": "علاج طويل الأمد"
+      },
+      "quantity": "الكمية: {quantity}",
+      "sessions": "{count, plural, one {حصة واحدة} two {حصتان} few {# حصص} many {# حصة} other {# حصة}}",
+      "renewals": "تُجدَّد {count, plural, one {مرة واحدة} two {مرتين} few {# مرات} many {# مرة} other {# مرة}}",
+      "nonSubstitutable": "غير قابل للاستبدال"
+    },
+    "printout": {
+      "titles": {
+        "medication": "وصفة طبية",
+        "laboratory": "وصفة تحاليل مخبرية",
+        "imaging": "طلب فحص بالتصوير",
+        "physiotherapy": "وصفة إعادة تأهيل",
+        "nursing": "وصفة علاجات تمريضية",
+        "speech_therapy": "وصفة تقويم النطق",
+        "glasses": "وصفة نظارات طبية",
+        "contact_lenses": "وصفة عدسات لاصقة",
+        "hearing_aid": "وصفة سماعة طبية",
+        "medical_device": "وصفة جهاز طبي",
+        "oxygen": "وصفة علاج بالأكسجين"
+      },
+      "number": "رقم {number}",
+      "date": "بتاريخ {date}",
+      "patient": "المريض:",
+      "age": "{age} سنة",
+      "weight": "{weight} كغ",
+      "signature": "الإمضاء والختم",
+      "verify": "تحقق من صحة هذه الوصفة بمسح هذا الرمز.",
+      "cancelled": "وصفة ملغاة: لا قيمة لها.",
+      "renews": "تجديد للوصفة {number}"
+    },
+    "errors": {
+      "invalid": "بيانات غير صالحة.",
+      "labelRequired": "يجب أن يحمل كل سطر اسمًا.",
+      "labelLength": "أحد الأسماء يتجاوز 200 حرف.",
+      "doseLength": "إحدى الجرعات تتجاوز 80 حرفًا.",
+      "invalidFrequency": "تكرار غير صالح (من 1 إلى 48).",
+      "invalidDuration": "مدة غير صالحة (من 1 إلى 365).",
+      "quantityLength": "إحدى الكميات تتجاوز 80 حرفًا.",
+      "invalidRenewals": "عدد تجديدات غير صالح (من 0 إلى 12).",
+      "invalidSessions": "عدد حصص غير صالح (من 1 إلى 200).",
+      "instructionsLength": "التعليمات تتجاوز 500 حرف.",
+      "linesRequired": "أضف سطرًا واحدًا على الأقل.",
+      "tooManyLines": "30 سطرًا على الأكثر في الوصفة.",
+      "notesLength": "النصائح تتجاوز 2000 حرف.",
+      "notPractitioner": "لا يمكن الوصف إلا من طرف طبيب نشط في العيادة.",
+      "patientUnavailable": "هذا الملف مؤرشف أو أن المريض متوفى.",
+      "prescriptionUnavailable": "الوصفة غير موجودة.",
+      "appointmentUnavailable": "هذا الموعد لم يعد متاحًا لهذا المريض.",
+      "reasonRequired": "أدخل سببًا (500 حرف على الأكثر).",
+      "alreadyCancelled": "هذه الوصفة ملغاة مسبقًا.",
+      "nameLength": "يجب أن يتراوح الاسم بين 1 و120 حرفًا.",
+      "duplicateName": "توجد وصفة مفضلة بهذا الاسم.",
+      "favouriteUnavailable": "هذه الوصفة المفضلة لم تعد متاحة."
     }
   },
   "clinicalCore": {

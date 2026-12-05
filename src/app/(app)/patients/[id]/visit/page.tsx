@@ -31,6 +31,7 @@ import { ClinicalCorePanel } from "@/features/clinical-core/components/clinical-
 import { practisesMedicine } from "@/features/clinical-core/model";
 import { getClinicalCore } from "@/features/clinical-core/server";
 import { MedicalDocumentsPanel } from "@/features/medical-documents/components/medical-documents-panel";
+import { PrescriptionsPanel } from "@/features/prescriptions/components/prescriptions-panel";
 import { NotesSection } from "@/features/notes/components/notes-section";
 import { listNoteTemplates } from "@/features/notes/server";
 import { patientDisplayName } from "@/features/patients/display";
@@ -262,6 +263,8 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
               today={today}
             />
           </div>
+
+          <PrescriptionsPanel ctx={ctx} patient={patient} appointmentId={data.appointment?.id ?? null} />
 
           <MedicalDocumentsPanel ctx={ctx} patient={patient} appointmentId={data.appointment?.id ?? null} />
 

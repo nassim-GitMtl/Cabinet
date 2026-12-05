@@ -231,7 +231,8 @@ retention policy per document type, and show storage use in the platform console
 4. Encounter engine + vitals + problem list and diagnoses (ICD-10 once the source is provided).
 5. Certificates, letters and the printing engine with verification QR code (completed session 100, migration 0079;
    order changed by the user on 2026-12-04: nothing waits for an official source; see docs/MEDICAL-CATALOG.md §6).
-6. Prescriptions with free-text lines now; the official medicine list plugs in when provided.
+6. Prescriptions with free-text lines now; the official medicine list plugs in when provided (completed session 101,
+   migration 0080).
 7. Structured history, allergies, current medications, insurance/Chifa fields.
 8. Orders and results; referrals and the correspondent directory.
 9. Vaccination records and encounter closing with co-signature.

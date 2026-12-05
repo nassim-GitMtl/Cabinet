@@ -567,6 +567,10 @@
       "medical_document_cancelled": "Certificat ou courrier annulé",
       "medical_document_template_created": "Modèle de certificat créé",
       "medical_document_template_updated": "Modèle de certificat modifié",
+      "prescription_issued": "Ordonnance émise",
+      "prescription_cancelled": "Ordonnance annulée",
+      "prescription_template_created": "Ordonnance favorite créée",
+      "prescription_template_updated": "Ordonnance favorite modifiée",
       "vital_recorded": "Constante enregistrée",
       "problem_recorded": "Problème clinique enregistré",
       "problem_resolved": "Problème clinique résolu",
@@ -2604,6 +2608,246 @@
         "title": "Certificat médical",
         "body": "Je soussigné(e), [doctor], certifie avoir examiné ce jour [patient], né(e) le [birthDate], et constaté :\n\n……\n\nCertificat établi à la demande de l’intéressé(e) et remis en main propre pour servir et valoir ce que de droit."
       }
+    }
+  },
+  "prescriptions": {
+    "sectionTitle": "Ordonnances",
+    "sectionDescription": "Médicaments, analyses, imagerie, séances et appareillages, numérotés et vérifiables par QR code.",
+    "new": "Nouvelle ordonnance",
+    "empty": "Aucune ordonnance pour ce patient.",
+    "print": "Imprimer",
+    "printA4": "A4",
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "kind": "Type",
+    "language": "Langue de l’ordonnance",
+    "favourite": "Favori",
+    "favouriteNone": "Ordonnance vide",
+    "notSet": "Non précisé",
+    "linesCount": "{count, plural, one {# ligne} other {# lignes}}",
+    "kinds": {
+      "medication": "Médicaments",
+      "laboratory": "Analyses biologiques",
+      "imaging": "Imagerie",
+      "physiotherapy": "Kinésithérapie",
+      "nursing": "Soins infirmiers",
+      "speech_therapy": "Orthophonie",
+      "glasses": "Lunettes",
+      "contact_lenses": "Lentilles",
+      "hearing_aid": "Appareil auditif",
+      "medical_device": "Dispositif médical",
+      "oxygen": "Oxygène"
+    },
+    "languages": {
+      "fr": "Français",
+      "ar": "Arabe",
+      "en": "Anglais"
+    },
+    "fields": {
+      "labelFor": {
+        "medication": "Médicament (nom, dosage, forme)",
+        "laboratory": "Analyse",
+        "imaging": "Examen d’imagerie",
+        "physiotherapy": "Rééducation demandée",
+        "nursing": "Soins demandés",
+        "speech_therapy": "Bilan ou rééducation",
+        "glasses": "Verres (OD / OG)",
+        "contact_lenses": "Lentilles",
+        "hearing_aid": "Appareillage",
+        "medical_device": "Dispositif",
+        "oxygen": "Oxygénothérapie"
+      },
+      "dose": "Dose par prise",
+      "dosePlaceholder": "1 comprimé",
+      "doseOxygen": "Débit",
+      "frequency": "Fréquence",
+      "frequencyCount": "Nombre",
+      "frequencyUnits": {
+        "day": "fois par jour",
+        "week": "fois par semaine",
+        "hours": "toutes les … heures",
+        "once": "prise unique"
+      },
+      "timing": "Moment",
+      "timings": {
+        "before_meal": "Avant les repas",
+        "with_meal": "Pendant les repas",
+        "after_meal": "Après les repas",
+        "fasting": "À jeun",
+        "bedtime": "Au coucher"
+      },
+      "route": "Voie",
+      "routes": {
+        "oral": "Orale",
+        "sublingual": "Sublinguale",
+        "topical": "Cutanée",
+        "inhaled": "Inhalée",
+        "ophthalmic": "Oculaire",
+        "otic": "Auriculaire",
+        "nasal": "Nasale",
+        "rectal": "Rectale",
+        "vaginal": "Vaginale",
+        "intramuscular": "Intramusculaire",
+        "subcutaneous": "Sous-cutanée",
+        "intravenous": "Intraveineuse"
+      },
+      "duration": "Durée",
+      "durationValue": "Nombre",
+      "durationUnits": {
+        "days": "jours",
+        "weeks": "semaines",
+        "months": "mois",
+        "ongoing": "au long cours"
+      },
+      "quantity": "Quantité",
+      "quantityPlaceholder": "1 boîte",
+      "renewals": "Renouvellements",
+      "sessions": "Séances",
+      "asNeeded": "Si besoin",
+      "nonSubstitutable": "Non substituable",
+      "instructions": "Instructions",
+      "notes": "Conseils au patient",
+      "addLine": "Ajouter une ligne",
+      "removeLine": "Retirer la ligne {n}",
+      "lineNumber": "Ligne {n}"
+    },
+    "context": {
+      "allergies": "Allergies notées : {list}",
+      "noAllergies": "Aucune allergie notée dans le dossier.",
+      "child": "Enfant de {age} ans",
+      "weight": "{weight} kg le {date}",
+      "noWeight": "poids non enregistré"
+    },
+    "warnings": {
+      "title": "À vérifier",
+      "hint": "Comparaison avec ce qui est noté dans le dossier, sans base de médicaments : les classes thérapeutiques et les interactions ne sont pas contrôlées.",
+      "allergy": "{value} : un nom proche figure dans une allergie notée",
+      "duplicate": "{value} : ce médicament apparaît deux fois",
+      "pregnancy": "Grossesse ou allaitement noté dans le dossier",
+      "child": "Enfant de {value} ans : vérifiez la dose selon le poids",
+      "noWeight": "Aucun poids enregistré pour cet enfant",
+      "elderly": "Patient de {value} ans : vérifiez la dose",
+      "seen": "{count, plural, one {# point signalé à l’émission} other {# points signalés à l’émission}}"
+    },
+    "favourites": {
+      "save": "Enregistrer comme favori",
+      "name": "Nom du favori",
+      "submit": "Enregistrer",
+      "saved": "Favori « {name} » enregistré.",
+      "switchOff": "Retirer ce favori",
+      "hint": "Un favori qui porte déjà ce nom est mis à jour."
+    },
+    "issue": {
+      "title": "Nouvelle ordonnance",
+      "description": "Émise au nom du praticien connecté, numérotée et figée.",
+      "submit": "Émettre l’ordonnance",
+      "done": "Ordonnance {number} émise.",
+      "immutable": "Une ordonnance émise ne se modifie plus : en cas d’erreur, annulez-la et émettez-en une nouvelle."
+    },
+    "renew": {
+      "action": "Renouveler",
+      "title": "Renouveler une ordonnance",
+      "notice": "Reprise de l’ordonnance {number} : vérifiez chaque ligne avant d’émettre."
+    },
+    "cancelPrescription": {
+      "action": "Annuler",
+      "title": "Annuler l’ordonnance {number}",
+      "description": "Elle reste dans le registre, marquée annulée, et son QR code l’indique.",
+      "reason": "Motif",
+      "submit": "Annuler l’ordonnance"
+    },
+    "status": {
+      "cancelled": "Annulée",
+      "renews": "Renouvelle {number}"
+    },
+    "line": {
+      "separator": ", ",
+      "frequency": {
+        "day": "{count, plural, one {# fois par jour} other {# fois par jour}}",
+        "week": "{count, plural, one {# fois par semaine} other {# fois par semaine}}",
+        "hours": "{count, plural, one {toutes les heures} other {toutes les # heures}}",
+        "once": "en une seule prise"
+      },
+      "asNeeded": "si besoin",
+      "timing": {
+        "before_meal": "avant les repas",
+        "with_meal": "pendant les repas",
+        "after_meal": "après les repas",
+        "fasting": "à jeun",
+        "bedtime": "au coucher"
+      },
+      "route": {
+        "oral": "par voie orale",
+        "sublingual": "par voie sublinguale",
+        "topical": "en application cutanée",
+        "inhaled": "par inhalation",
+        "ophthalmic": "dans l’œil",
+        "otic": "dans l’oreille",
+        "nasal": "par voie nasale",
+        "rectal": "par voie rectale",
+        "vaginal": "par voie vaginale",
+        "intramuscular": "en intramusculaire",
+        "subcutaneous": "en sous-cutané",
+        "intravenous": "en intraveineux"
+      },
+      "duration": {
+        "days": "pendant {count, plural, one {# jour} other {# jours}}",
+        "weeks": "pendant {count, plural, one {# semaine} other {# semaines}}",
+        "months": "pendant {count} mois",
+        "ongoing": "traitement au long cours"
+      },
+      "quantity": "Quantité : {quantity}",
+      "sessions": "{count, plural, one {# séance} other {# séances}}",
+      "renewals": "À renouveler {count, plural, one {# fois} other {# fois}}",
+      "nonSubstitutable": "Non substituable"
+    },
+    "printout": {
+      "titles": {
+        "medication": "Ordonnance",
+        "laboratory": "Ordonnance d’analyses biologiques",
+        "imaging": "Demande d’examen d’imagerie",
+        "physiotherapy": "Prescription de rééducation",
+        "nursing": "Prescription de soins infirmiers",
+        "speech_therapy": "Prescription d’orthophonie",
+        "glasses": "Prescription de verres correcteurs",
+        "contact_lenses": "Prescription de lentilles de contact",
+        "hearing_aid": "Prescription d’appareillage auditif",
+        "medical_device": "Prescription de dispositif médical",
+        "oxygen": "Prescription d’oxygénothérapie"
+      },
+      "number": "N° {number}",
+      "date": "Le {date}",
+      "patient": "Patient :",
+      "age": "{age} ans",
+      "weight": "{weight} kg",
+      "signature": "Signature et cachet",
+      "verify": "Vérifiez l’authenticité de cette ordonnance en scannant ce code.",
+      "cancelled": "Ordonnance annulée : sans valeur.",
+      "renews": "Renouvellement de l’ordonnance {number}"
+    },
+    "errors": {
+      "invalid": "Données invalides.",
+      "labelRequired": "Chaque ligne doit avoir un nom.",
+      "labelLength": "Un nom dépasse 200 caractères.",
+      "doseLength": "Une dose dépasse 80 caractères.",
+      "invalidFrequency": "Fréquence invalide (1 à 48).",
+      "invalidDuration": "Durée invalide (1 à 365).",
+      "quantityLength": "Une quantité dépasse 80 caractères.",
+      "invalidRenewals": "Renouvellements invalides (0 à 12).",
+      "invalidSessions": "Nombre de séances invalide (1 à 200).",
+      "instructionsLength": "Des instructions dépassent 500 caractères.",
+      "linesRequired": "Ajoutez au moins une ligne.",
+      "tooManyLines": "30 lignes au plus par ordonnance.",
+      "notesLength": "Les conseils dépassent 2 000 caractères.",
+      "notPractitioner": "Seul un praticien actif du cabinet peut prescrire.",
+      "patientUnavailable": "Ce dossier est archivé ou le patient est décédé.",
+      "prescriptionUnavailable": "Ordonnance introuvable.",
+      "appointmentUnavailable": "Ce rendez-vous n’est plus disponible pour ce patient.",
+      "reasonRequired": "Indiquez un motif (500 caractères au plus).",
+      "alreadyCancelled": "Cette ordonnance est déjà annulée.",
+      "nameLength": "Le nom doit faire entre 1 et 120 caractères.",
+      "duplicateName": "Un favori porte déjà ce nom.",
+      "favouriteUnavailable": "Ce favori n’est plus disponible."
     }
   },
   "clinicalCore": {

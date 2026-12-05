@@ -567,6 +567,10 @@
       "medical_document_cancelled": "Certificate or letter cancelled",
       "medical_document_template_created": "Certificate template created",
       "medical_document_template_updated": "Certificate template updated",
+      "prescription_issued": "Prescription issued",
+      "prescription_cancelled": "Prescription cancelled",
+      "prescription_template_created": "Favourite prescription created",
+      "prescription_template_updated": "Favourite prescription updated",
       "vital_recorded": "Vital recorded",
       "problem_recorded": "Clinical problem recorded",
       "problem_resolved": "Clinical problem resolved",
@@ -2604,6 +2608,246 @@
         "title": "Medical certificate",
         "body": "I, the undersigned, [doctor], certify that I examined [patient], born on [birthDate], today, and observed:\n\n……\n\nThis certificate was issued at the patient’s request and handed to them in person, for whatever legal use it may serve."
       }
+    }
+  },
+  "prescriptions": {
+    "sectionTitle": "Prescriptions",
+    "sectionDescription": "Medicines, lab tests, imaging, sessions and devices, numbered and checkable by QR code.",
+    "new": "New prescription",
+    "empty": "No prescriptions for this patient.",
+    "print": "Print",
+    "printA4": "A4",
+    "close": "Close",
+    "cancel": "Cancel",
+    "kind": "Type",
+    "language": "Prescription language",
+    "favourite": "Favourite",
+    "favouriteNone": "Blank prescription",
+    "notSet": "Not set",
+    "linesCount": "{count, plural, one {# line} other {# lines}}",
+    "kinds": {
+      "medication": "Medicines",
+      "laboratory": "Lab tests",
+      "imaging": "Imaging",
+      "physiotherapy": "Physiotherapy",
+      "nursing": "Nursing care",
+      "speech_therapy": "Speech therapy",
+      "glasses": "Glasses",
+      "contact_lenses": "Contact lenses",
+      "hearing_aid": "Hearing aid",
+      "medical_device": "Medical device",
+      "oxygen": "Oxygen"
+    },
+    "languages": {
+      "fr": "French",
+      "ar": "Arabic",
+      "en": "English"
+    },
+    "fields": {
+      "labelFor": {
+        "medication": "Medicine (name, strength, form)",
+        "laboratory": "Test",
+        "imaging": "Imaging exam",
+        "physiotherapy": "Rehabilitation requested",
+        "nursing": "Care requested",
+        "speech_therapy": "Assessment or therapy",
+        "glasses": "Lenses (R / L)",
+        "contact_lenses": "Contact lenses",
+        "hearing_aid": "Device",
+        "medical_device": "Device",
+        "oxygen": "Oxygen therapy"
+      },
+      "dose": "Dose per intake",
+      "dosePlaceholder": "1 tablet",
+      "doseOxygen": "Flow rate",
+      "frequency": "Frequency",
+      "frequencyCount": "Number",
+      "frequencyUnits": {
+        "day": "times a day",
+        "week": "times a week",
+        "hours": "every … hours",
+        "once": "single dose"
+      },
+      "timing": "When",
+      "timings": {
+        "before_meal": "Before meals",
+        "with_meal": "With meals",
+        "after_meal": "After meals",
+        "fasting": "On an empty stomach",
+        "bedtime": "At bedtime"
+      },
+      "route": "Route",
+      "routes": {
+        "oral": "Oral",
+        "sublingual": "Sublingual",
+        "topical": "Skin",
+        "inhaled": "Inhaled",
+        "ophthalmic": "Eye",
+        "otic": "Ear",
+        "nasal": "Nasal",
+        "rectal": "Rectal",
+        "vaginal": "Vaginal",
+        "intramuscular": "Intramuscular",
+        "subcutaneous": "Subcutaneous",
+        "intravenous": "Intravenous"
+      },
+      "duration": "Duration",
+      "durationValue": "Number",
+      "durationUnits": {
+        "days": "days",
+        "weeks": "weeks",
+        "months": "months",
+        "ongoing": "long-term"
+      },
+      "quantity": "Quantity",
+      "quantityPlaceholder": "1 box",
+      "renewals": "Refills",
+      "sessions": "Sessions",
+      "asNeeded": "As needed",
+      "nonSubstitutable": "Do not substitute",
+      "instructions": "Instructions",
+      "notes": "Advice to the patient",
+      "addLine": "Add a line",
+      "removeLine": "Remove line {n}",
+      "lineNumber": "Line {n}"
+    },
+    "context": {
+      "allergies": "Recorded allergies: {list}",
+      "noAllergies": "No allergy recorded in the file.",
+      "child": "Child aged {age}",
+      "weight": "{weight} kg on {date}",
+      "noWeight": "no weight recorded"
+    },
+    "warnings": {
+      "title": "To check",
+      "hint": "Compared with what is recorded in the file, without a medicine database: drug classes and interactions are not checked.",
+      "allergy": "{value}: a similar name appears in a recorded allergy",
+      "duplicate": "{value}: this medicine appears twice",
+      "pregnancy": "Pregnancy or breastfeeding recorded in the file",
+      "child": "Child aged {value}: check the dose against weight",
+      "noWeight": "No weight recorded for this child",
+      "elderly": "Patient aged {value}: check the dose",
+      "seen": "{count, plural, one {# point flagged when issued} other {# points flagged when issued}}"
+    },
+    "favourites": {
+      "save": "Save as favourite",
+      "name": "Favourite name",
+      "submit": "Save",
+      "saved": "Favourite “{name}” saved.",
+      "switchOff": "Remove this favourite",
+      "hint": "A favourite that already has this name is updated."
+    },
+    "issue": {
+      "title": "New prescription",
+      "description": "Issued in the name of the signed-in practitioner, numbered and frozen.",
+      "submit": "Issue prescription",
+      "done": "Prescription {number} issued.",
+      "immutable": "An issued prescription can no longer be changed: if it is wrong, cancel it and issue a new one."
+    },
+    "renew": {
+      "action": "Renew",
+      "title": "Renew a prescription",
+      "notice": "Starting from prescription {number}: check every line before issuing."
+    },
+    "cancelPrescription": {
+      "action": "Cancel",
+      "title": "Cancel prescription {number}",
+      "description": "It stays in the register, marked cancelled, and its QR code says so.",
+      "reason": "Reason",
+      "submit": "Cancel prescription"
+    },
+    "status": {
+      "cancelled": "Cancelled",
+      "renews": "Renews {number}"
+    },
+    "line": {
+      "separator": ", ",
+      "frequency": {
+        "day": "{count, plural, one {once a day} =2 {twice a day} other {# times a day}}",
+        "week": "{count, plural, one {once a week} =2 {twice a week} other {# times a week}}",
+        "hours": "{count, plural, one {every hour} other {every # hours}}",
+        "once": "as a single dose"
+      },
+      "asNeeded": "as needed",
+      "timing": {
+        "before_meal": "before meals",
+        "with_meal": "with meals",
+        "after_meal": "after meals",
+        "fasting": "on an empty stomach",
+        "bedtime": "at bedtime"
+      },
+      "route": {
+        "oral": "by mouth",
+        "sublingual": "under the tongue",
+        "topical": "on the skin",
+        "inhaled": "inhaled",
+        "ophthalmic": "in the eye",
+        "otic": "in the ear",
+        "nasal": "in the nose",
+        "rectal": "rectally",
+        "vaginal": "vaginally",
+        "intramuscular": "by intramuscular injection",
+        "subcutaneous": "by subcutaneous injection",
+        "intravenous": "intravenously"
+      },
+      "duration": {
+        "days": "for {count, plural, one {# day} other {# days}}",
+        "weeks": "for {count, plural, one {# week} other {# weeks}}",
+        "months": "for {count, plural, one {# month} other {# months}}",
+        "ongoing": "long-term treatment"
+      },
+      "quantity": "Quantity: {quantity}",
+      "sessions": "{count, plural, one {# session} other {# sessions}}",
+      "renewals": "Refill {count, plural, one {once} =2 {twice} other {# times}}",
+      "nonSubstitutable": "Do not substitute"
+    },
+    "printout": {
+      "titles": {
+        "medication": "Prescription",
+        "laboratory": "Laboratory test request",
+        "imaging": "Imaging request",
+        "physiotherapy": "Physiotherapy prescription",
+        "nursing": "Nursing care prescription",
+        "speech_therapy": "Speech therapy prescription",
+        "glasses": "Glasses prescription",
+        "contact_lenses": "Contact lens prescription",
+        "hearing_aid": "Hearing aid prescription",
+        "medical_device": "Medical device prescription",
+        "oxygen": "Oxygen therapy prescription"
+      },
+      "number": "No. {number}",
+      "date": "On {date}",
+      "patient": "Patient:",
+      "age": "{age} years",
+      "weight": "{weight} kg",
+      "signature": "Signature and stamp",
+      "verify": "Check this prescription is genuine by scanning this code.",
+      "cancelled": "Prescription cancelled: not valid.",
+      "renews": "Renewal of prescription {number}"
+    },
+    "errors": {
+      "invalid": "Invalid data.",
+      "labelRequired": "Every line needs a name.",
+      "labelLength": "A name is longer than 200 characters.",
+      "doseLength": "A dose is longer than 80 characters.",
+      "invalidFrequency": "Invalid frequency (1 to 48).",
+      "invalidDuration": "Invalid duration (1 to 365).",
+      "quantityLength": "A quantity is longer than 80 characters.",
+      "invalidRenewals": "Invalid refills (0 to 12).",
+      "invalidSessions": "Invalid number of sessions (1 to 200).",
+      "instructionsLength": "Instructions are longer than 500 characters.",
+      "linesRequired": "Add at least one line.",
+      "tooManyLines": "30 lines at most per prescription.",
+      "notesLength": "The advice is longer than 2,000 characters.",
+      "notPractitioner": "Only an active practitioner of the clinic can prescribe.",
+      "patientUnavailable": "This file is archived or the patient has died.",
+      "prescriptionUnavailable": "Prescription not found.",
+      "appointmentUnavailable": "This appointment is no longer available for this patient.",
+      "reasonRequired": "Give a reason (500 characters at most).",
+      "alreadyCancelled": "This prescription is already cancelled.",
+      "nameLength": "The name must be 1 to 120 characters.",
+      "duplicateName": "A favourite already has this name.",
+      "favouriteUnavailable": "This favourite is no longer available."
     }
   },
   "clinicalCore": {

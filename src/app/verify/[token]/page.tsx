@@ -5,17 +5,32 @@ import { BrandLogo } from "@/components/app/brand-logo";
 import { LanguageSwitcher } from "@/components/app/language-switcher";
 import { isolatedNumber } from "@/features/medical-documents/model";
 import { verifyMedicalDocument } from "@/features/medical-documents/server";
+import { verifyPrescription } from "@/features/prescriptions/server";
 import { formatDateOnly } from "@/lib/dates";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("medicalDocuments.verify"))("pageTitle"), robots: { index: false, follow: false } };
 }
 
-/** Public check behind the QR code of a certificate: issuer, date, number and status, never the patient. */
+type Checked = { clinicName: string; doctor: string; kindLabel: string; number: string; issuedOn: string; status: "valid" | "cancelled" | "replaced"; replacedByNumber: string | null };
+
+/** A certificate or letter first, then a prescription: both carry the same kind of unguessable token. */
+async function check(token: string): Promise<Checked | null> {
+  const document = await verifyMedicalDocument(token);
+  if (document) {
+    const kinds = await getTranslations("medicalDocuments.kinds");
+    return { ...document, kindLabel: kinds(document.kind) };
+  }
+  const prescription = await verifyPrescription(token);
+  if (!prescription) return null;
+  const kinds = await getTranslations("prescriptions.kinds");
+  return { ...prescription, kindLabel: kinds(prescription.kind), status: prescription.cancelled ? "cancelled" : "valid", replacedByNumber: null };
+}
+
+/** Public check behind the QR code of a certificate or a prescription: issuer, date, number and status, never the patient. */
 export default async function VerifyMedicalDocumentPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const [result, locale, t] = await Promise.all([verifyMedicalDocument(token), getLocale(), getTranslations("medicalDocuments.verify")]);
-  const kinds = await getTranslations("medicalDocuments.kinds");
+  const [result, locale, t] = await Promise.all([check(token), getLocale(), getTranslations("medicalDocuments.verify")]);
   const Icon = !result ? SearchXIcon : result.status === "valid" ? BadgeCheckIcon : FileXIcon;
   return (
     <div className="flex min-h-dvh flex-col bg-background" dir={locale === "ar" ? "rtl" : "ltr"}>
@@ -40,7 +55,7 @@ export default async function VerifyMedicalDocumentPage({ params }: { params: Pr
             <dl className="divide-y">
               <Fact label={t("clinic")} value={result.clinicName} />
               <Fact label={t("doctor")} value={result.doctor} />
-              <Fact label={t("kind")} value={kinds(result.kind)} />
+              <Fact label={t("kind")} value={result.kindLabel} />
               <Fact label={t("number")} value={result.number} mono />
               <Fact label={t("issuedOn")} value={formatDateOnly(result.issuedOn)} mono />
             </dl>
