@@ -57,7 +57,9 @@ describe("clinic specialties", () => {
     const both = await starterSetup((await register("Specialites Mixte", ["pediatrics", "dentistry", "pediatrics"])).organizationId);
     expect(both.org.specialties).toEqual(["dentistry", "pediatrics"]);
     expect(both.roles).toEqual(expect.arrayContaining(["dentist", "practitioner", "assistant", "clinical_assistant"]));
-    expect(both.services.map((s) => s.code)).toEqual(expect.arrayContaining(["CONS-01", "MED-CONS-01"]));
+    // Each specialty brings its own price list; doctors share the medical documents.
+    expect(both.services.map((s) => s.code)).toEqual(expect.arrayContaining(["CONS-01", "PED-01", "MED-DOC-01"]));
+    expect(both.services.some((s) => s.code.startsWith("MED-CONS"))).toBe(false);
   });
 
   it("refuses an unknown or empty list of specialties in the database", async () => {

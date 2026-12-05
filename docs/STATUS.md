@@ -4,7 +4,44 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-05 by Claude (session 101 — prescriptions with favourites, renewals, notices and QR).
+Last updated: 2026-12-05 by Claude (session 102 — services by specialty: starter lists, scoped pickers, categories).
+
+Session 102 (Claude): **Services by specialty** (user, 2026-12-05: "prestations are different between dentists and
+other doctors and specialities"). Before: dentistry had the dental starter list and every medical specialty got the same
+10 generic `MED-*` services, all shown to every practitioner. **Data** — migration 0081: optional
+`service_categories.practice_specialty` (one of the 14 keys, null = shared by every specialty, check constraint). The
+migration files existing price lists: the 12 dental starter codes become `dentistry`; `MED-CONS`/`MED-CARE` become
+general medicine, else "other", else the clinic's single medical specialty, else shared; `MED-DOC` stays shared.
+**Starter lists** (`src/server/catalog/starter-catalog.ts`, demonstration prices in DZD, FR/EN/AR names, never an
+official tariff): each specialty has its own: general medicine (`MED-CONS`, `MED-CARE`), paediatrics `PED`,
+gynaecology-obstetrics `GYN`, cardiology `CARD`, dermatology `DERM`, ophthalmology `OPH`, ENT `ORL`, endocrinology
+`ENDOC`, physiotherapy `KINE` (sessions and a 10-session package), psychiatry/psychology `PSY`, radiology `IMG`,
+laboratory `LAB`, other `OTH`; any medical specialty adds the shared `MED-DOC` (certificate, report). Registration and
+an operator adding a specialty seed the lists of the clinic's specialties. **Rules** — tooth, surface, arch and
+quadrant (unit or anatomy) only in dental categories, or shared ones where the clinic practises dentistry
+(`allowsDentalAnatomy`, checked by `createService`/`updateService` and by moving a category). **Pickers** — procedure
+entry lists the performing practitioner's specialties and the shared categories first (the clinic's whole list when
+they have none of their own); treatment plans use the signed-in member's; "Show other specialties (n categories)" opens
+the rest; favourites and recent stay unfiltered. The picker popover now fits the screen height so the toggle stays
+reachable on phones. **Catalogue page** — specialty filter and per-category specialty label when the clinic has
+several specialties; create/edit category (code, FR/EN/AR names, specialty); "Starter lists available for your
+specialties" card adds the missing lists of the clinic's specialties with their demonstration prices, never touching
+existing categories or service codes (audited `catalog.category.created/updated`, `catalog.starter_added`); the
+service dialog hides tooth/surface options for non-dental categories. **Tests** — `src/server/catalog/
+starter-catalog.test.ts` (a list per specialty, unique codes, three languages, no dental units outside dentistry,
+lists per clinic, migration codes match, picker scoping) and `tests/integration/service-specialties.test.ts` (seeding
+with specialties, dental anatomy refusal, categories with audit and duplicate/specialty checks, adding missing lists
+once without touching prices, roles, other clinics and RLS, database check, the migration's filing of old lists);
+`practice-specialties.test.ts` updated (a dentistry + paediatrics clinic now gets `PED-*`, not `MED-CONS-*`).
+**Browser pass** (local `web-localdb` preview, fictitious test clinic): catalogue in AR (RTL, 632 px) and FR (1280 px),
+filter, starter card and adding lists, category dialog and creation, service dialog without tooth options for
+cardiology, procedure picker scoped to the dentist with the toggle. Fixed during the pass: the specialty label
+repeated the category name and sat inside the heading; the picker ran 80 px below a 806 px screen; the toolbar wrapped
+at 1280 px. **Local preview note**: the `web` preview reads `DATABASE_URL` from `.env.local`, whose database is behind
+(no `branches.wilaya`, migration 0076), so registration fails and the demo login is refused there; use the
+`web-localdb` preview configuration for browser checks. **Not built** — official act codes (NGAP) and CNAS tariffs
+(need the user's source), price per practitioner per specialty beyond the existing provider terms.
+
 
 Session 101 (Claude): Specialty step 6, prescriptions. **Data** — migration 0080: append-only `prescriptions`
 (11 kinds: medicines, lab tests, imaging, physiotherapy, nursing, speech therapy, glasses, contact lenses, hearing aid,
@@ -1471,7 +1508,11 @@ source plugs in when the user provides it.
    verification QR. Still open: the official medicine list (DCI, brand, reimbursable flag) when provided; interactions
    and eGFR notices (licensed database, lab values); registration number and signature image; portal/WhatsApp copy;
    weight-based dosing helper for children. **Browser pass not done yet** (FR/AR, RTL print, 375 px, signed-out
-   verification): do it before starting step 7.
+   verification): do it before starting step 7, with the `web-localdb` preview (the `web` one points at a database
+   that is behind, see session 102).
+6b. [x] **Services by specialty** (session 102, migration 0081): starter list per specialty, pickers scoped to the
+   practitioner's specialties with "show all", tooth/surface pricing only for dental services, categories with a
+   specialty, "add starter lists". Still open: NGAP act codes and CNAS tariffs when the user provides the source.
 7. [ ] **Structured history, allergies, current medications, insurance/Chifa fields** (catalogue §1.1).
 8. [ ] **Orders/results, referrals and the correspondent directory** (catalogue §1.6–1.7).
 9. [ ] **Vaccination** (calendar source needed for the schedule; dose records can start) and **encounter closing with

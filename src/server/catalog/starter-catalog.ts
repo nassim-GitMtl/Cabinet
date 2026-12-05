@@ -1,4 +1,4 @@
-import { practisesDentistry, practisesMedicine } from "@/lib/practice-specialties";
+import { PRACTICE_SPECIALTIES, practisesMedicine, type PracticeSpecialty } from "@/lib/practice-specialties";
 import type { LocalizedText } from "../db/schema/_shared";
 
 /**
@@ -20,7 +20,13 @@ export type StarterService = {
   demoPrice: number;
 };
 
-export type StarterCategory = { code: string; name: LocalizedText; services: StarterService[] };
+export type StarterCategory = {
+  code: string;
+  name: LocalizedText;
+  /** Practitioners of this specialty see the category first in their pickers; null = shared by every specialty. */
+  specialty: PracticeSpecialty | null;
+  services: StarterService[];
+};
 
 const s = (
   code: string,
@@ -33,7 +39,7 @@ const s = (
   anatomy: Anatomy = "none",
 ): StarterService => ({ code, name: { fr, en, ar }, unit, anatomy, durationMin, demoPrice });
 
-export const STARTER_CATALOG: StarterCategory[] = [
+const DENTAL_LIST: Array<Omit<StarterCategory, "specialty">> = [
   {
     code: "CONS",
     name: { fr: "Consultations et examens", en: "Consultations and examinations", ar: "الاستشارات والفحوصات" },
@@ -147,15 +153,18 @@ export const STARTER_CATALOG: StarterCategory[] = [
   },
 ];
 
+export const STARTER_CATALOG: StarterCategory[] = DENTAL_LIST.map((category) => ({ ...category, specialty: "dentistry" }));
+
 /**
  * Editable starting point for medical specialties (docs/SPECIALTIES.md). Demonstration prices only, never an official
- * tariff (no NGAP until its source is provided). Codes start with MED so a clinic practising dentistry and medicine
- * keeps both lists. Specialty lists are not invented: each specialty module adds its own when it is built.
+ * tariff (no NGAP or CNAS until their source is provided). Each specialty has its own acts; certificates and reports
+ * are shared by every medical specialty. Codes never repeat a dental code, so a clinic can practise both.
  */
 export const MEDICAL_STARTER_CATALOG: StarterCategory[] = [
   {
     code: "MED-CONS",
     name: { fr: "Consultations", en: "Consultations", ar: "الاستشارات" },
+    specialty: "general_medicine",
     services: [
       s("MED-CONS-01", "Première consultation", "Initial consultation", "استشارة أولى", 2000, 30),
       s("MED-CONS-02", "Consultation de suivi", "Follow-up consultation", "استشارة متابعة", 1500, 20),
@@ -166,6 +175,7 @@ export const MEDICAL_STARTER_CATALOG: StarterCategory[] = [
   {
     code: "MED-CARE",
     name: { fr: "Actes et soins", en: "Procedures and care", ar: "الإجراءات والرعاية" },
+    specialty: "general_medicine",
     services: [
       s("MED-CARE-01", "Acte au cabinet", "In-clinic procedure", "إجراء في العيادة", 2000, 30),
       s("MED-CARE-02", "Pansement", "Dressing", "ضماد", 1000, 15),
@@ -174,8 +184,173 @@ export const MEDICAL_STARTER_CATALOG: StarterCategory[] = [
     ],
   },
   {
+    code: "PED",
+    name: { fr: "Pédiatrie", en: "Paediatrics", ar: "طب الأطفال" },
+    specialty: "pediatrics",
+    services: [
+      s("PED-01", "Consultation pédiatrique", "Paediatric consultation", "استشارة طب الأطفال", 2000, 30),
+      s("PED-02", "Consultation du nourrisson", "Infant check-up", "فحص الرضيع", 2000, 30),
+      s("PED-03", "Suivi de croissance", "Growth check", "متابعة النمو", 1500, 20),
+      s("PED-04", "Vaccination", "Vaccination", "تلقيح", 1000, 15),
+      s("PED-05", "Nébulisation", "Nebuliser treatment", "جلسة إرذاذ", 800, 20, "session"),
+      s("PED-06", "Consultation urgente", "Urgent consultation", "استشارة استعجالية", 2500, 20),
+    ],
+  },
+  {
+    code: "GYN",
+    name: { fr: "Gynécologie-obstétrique", en: "Gynaecology and obstetrics", ar: "أمراض النساء والتوليد" },
+    specialty: "gynecology_obstetrics",
+    services: [
+      s("GYN-01", "Consultation gynécologique", "Gynaecology consultation", "استشارة أمراض النساء", 2500, 30),
+      s("GYN-02", "Consultation prénatale", "Antenatal visit", "فحص ما قبل الولادة", 2500, 30),
+      s("GYN-03", "Échographie obstétricale", "Obstetric ultrasound", "تصوير الحمل بالصدى", 3000, 20),
+      s("GYN-04", "Échographie pelvienne", "Pelvic ultrasound", "تصوير الحوض بالصدى", 2500, 20),
+      s("GYN-05", "Frottis cervico-vaginal", "Cervical smear", "مسحة عنق الرحم", 2000, 15),
+      s("GYN-06", "Pose de stérilet", "IUD insertion", "تركيب اللولب", 5000, 30),
+      s("GYN-07", "Colposcopie", "Colposcopy", "تنظير عنق الرحم", 4000, 30),
+      s("GYN-08", "Monitoring fœtal", "Fetal monitoring", "مراقبة نبض الجنين", 2000, 30),
+    ],
+  },
+  {
+    code: "CARD",
+    name: { fr: "Cardiologie", en: "Cardiology", ar: "أمراض القلب" },
+    specialty: "cardiology",
+    services: [
+      s("CARD-01", "Consultation de cardiologie", "Cardiology consultation", "استشارة أمراض القلب", 3000, 30),
+      s("CARD-02", "Électrocardiogramme (ECG)", "Electrocardiogram (ECG)", "تخطيط القلب الكهربائي", 1500, 15),
+      s("CARD-03", "Échocardiographie", "Echocardiography", "تصوير القلب بالصدى", 5000, 30),
+      s("CARD-04", "Holter ECG 24 h", "24-hour Holter ECG", "هولتر القلب 24 ساعة", 7000, 20),
+      s("CARD-05", "MAPA 24 h", "24-hour blood pressure monitoring", "مراقبة ضغط الدم 24 ساعة", 6000, 20),
+      s("CARD-06", "Épreuve d'effort", "Exercise stress test", "اختبار الجهد", 8000, 45),
+      s("CARD-07", "Écho-Doppler vasculaire", "Vascular Doppler ultrasound", "الدوبلر الوعائي", 5000, 30),
+    ],
+  },
+  {
+    code: "DERM",
+    name: { fr: "Dermatologie", en: "Dermatology", ar: "الأمراض الجلدية" },
+    specialty: "dermatology",
+    services: [
+      s("DERM-01", "Consultation de dermatologie", "Dermatology consultation", "استشارة الأمراض الجلدية", 2500, 20),
+      s("DERM-02", "Dermoscopie", "Dermoscopy", "تنظير الجلد", 2000, 20),
+      s("DERM-03", "Cryothérapie", "Cryotherapy", "العلاج بالتبريد", 2000, 15, "session"),
+      s("DERM-04", "Biopsie cutanée", "Skin biopsy", "خزعة جلدية", 5000, 30),
+      s("DERM-05", "Exérèse de lésion", "Lesion excision", "استئصال آفة جلدية", 10000, 45),
+      s("DERM-06", "Peeling", "Chemical peel", "تقشير كيميائي", 6000, 45, "session"),
+      s("DERM-07", "Laser", "Laser treatment", "العلاج بالليزر", 8000, 30, "session"),
+    ],
+  },
+  {
+    code: "OPH",
+    name: { fr: "Ophtalmologie", en: "Ophthalmology", ar: "طب العيون" },
+    specialty: "ophthalmology",
+    services: [
+      s("OPH-01", "Consultation d'ophtalmologie", "Ophthalmology consultation", "استشارة طب العيون", 2500, 20),
+      s("OPH-02", "Mesure de la réfraction", "Refraction test", "قياس النظر", 1000, 15),
+      s("OPH-03", "Fond d'œil", "Fundus examination", "فحص قاع العين", 1500, 15),
+      s("OPH-04", "Tonométrie", "Eye pressure test", "قياس ضغط العين", 800, 10),
+      s("OPH-05", "Champ visuel", "Visual field test", "فحص المجال البصري", 3000, 30),
+      s("OPH-06", "OCT", "Optical coherence tomography (OCT)", "التصوير المقطعي البصري (OCT)", 5000, 20),
+      s("OPH-07", "Adaptation de lentilles de contact", "Contact lens fitting", "تركيب العدسات اللاصقة", 3000, 30),
+    ],
+  },
+  {
+    code: "ORL",
+    name: { fr: "ORL", en: "ENT", ar: "أنف وأذن وحنجرة" },
+    specialty: "otolaryngology",
+    services: [
+      s("ORL-01", "Consultation ORL", "ENT consultation", "استشارة الأنف والأذن والحنجرة", 2500, 20),
+      s("ORL-02", "Audiométrie", "Hearing test", "تخطيط السمع", 2000, 30),
+      s("ORL-03", "Tympanométrie", "Tympanometry", "قياس ضغط الأذن الوسطى", 1500, 15),
+      s("ORL-04", "Nasofibroscopie", "Nasal endoscopy", "تنظير الأنف", 3000, 20),
+      s("ORL-05", "Lavage d'oreille", "Ear irrigation", "غسل الأذن", 1000, 15),
+      s("ORL-06", "Adaptation d'appareil auditif", "Hearing aid fitting", "تركيب السماعة الطبية", 3000, 45),
+    ],
+  },
+  {
+    code: "ENDOC",
+    name: { fr: "Endocrinologie-diabétologie", en: "Endocrinology and diabetes", ar: "الغدد الصماء والسكري" },
+    specialty: "endocrinology",
+    services: [
+      s("ENDOC-01", "Consultation d'endocrinologie", "Endocrinology consultation", "استشارة الغدد الصماء", 3000, 30),
+      s("ENDOC-02", "Consultation de diabétologie", "Diabetes consultation", "استشارة السكري", 2500, 30),
+      s("ENDOC-03", "Séance d'éducation thérapeutique", "Diabetes education session", "جلسة تثقيف علاجي", 1500, 45, "session"),
+      s("ENDOC-04", "Échographie thyroïdienne", "Thyroid ultrasound", "تصوير الغدة الدرقية بالصدى", 3000, 20),
+      s("ENDOC-05", "Examen du pied diabétique", "Diabetic foot examination", "فحص القدم السكرية", 1500, 20),
+      s("ENDOC-06", "Pose de capteur de glucose", "Glucose sensor fitting", "تركيب جهاز قياس السكر المستمر", 2000, 20),
+    ],
+  },
+  {
+    code: "KINE",
+    name: { fr: "Kinésithérapie", en: "Physiotherapy", ar: "العلاج الطبيعي" },
+    specialty: "physiotherapy",
+    services: [
+      s("KINE-01", "Bilan kinésithérapique", "Physiotherapy assessment", "تقييم العلاج الطبيعي", 2000, 45),
+      s("KINE-02", "Séance de rééducation", "Rehabilitation session", "جلسة إعادة التأهيل", 1500, 45, "session"),
+      s("KINE-03", "Kinésithérapie respiratoire", "Respiratory physiotherapy", "العلاج التنفسي", 1500, 30, "session"),
+      s("KINE-04", "Massage thérapeutique", "Therapeutic massage", "تدليك علاجي", 1500, 30, "session"),
+      s("KINE-05", "Électrothérapie", "Electrotherapy", "العلاج الكهربائي", 1000, 20, "session"),
+      s("KINE-06", "Ondes de choc", "Shockwave therapy", "العلاج بالموجات الصدمية", 3000, 20, "session"),
+      s("KINE-07", "Forfait 10 séances", "10-session package", "باقة 10 جلسات", 13000, 45, "item"),
+    ],
+  },
+  {
+    code: "PSY",
+    name: { fr: "Psychiatrie et psychologie", en: "Psychiatry and psychology", ar: "الطب النفسي وعلم النفس" },
+    specialty: "psychiatry",
+    services: [
+      s("PSY-01", "Consultation de psychiatrie", "Psychiatry consultation", "استشارة الطب النفسي", 3000, 45),
+      s("PSY-02", "Consultation de suivi", "Follow-up consultation", "استشارة متابعة", 2500, 30),
+      s("PSY-03", "Séance de psychothérapie", "Psychotherapy session", "جلسة علاج نفسي", 3000, 50, "session"),
+      s("PSY-04", "Bilan psychologique", "Psychological assessment", "تقييم نفسي", 5000, 90),
+      s("PSY-05", "Thérapie de couple ou familiale", "Couple or family therapy", "علاج زوجي أو عائلي", 4000, 60, "session"),
+    ],
+  },
+  {
+    code: "IMG",
+    name: { fr: "Radiologie et imagerie", en: "Radiology and imaging", ar: "الأشعة والتصوير الطبي" },
+    specialty: "radiology",
+    services: [
+      s("IMG-01", "Radiographie standard", "Plain X-ray", "تصوير بالأشعة السينية", 1500, 15),
+      s("IMG-02", "Échographie abdominale", "Abdominal ultrasound", "تصوير البطن بالصدى", 3000, 20),
+      s("IMG-03", "Échographie des parties molles", "Soft-tissue ultrasound", "تصوير الأنسجة الرخوة بالصدى", 2500, 20),
+      s("IMG-04", "Mammographie", "Mammography", "تصوير الثدي بالأشعة", 4000, 20),
+      s("IMG-05", "Scanner (TDM)", "CT scan", "التصوير المقطعي (سكانير)", 12000, 20),
+      s("IMG-06", "IRM", "MRI", "التصوير بالرنين المغناطيسي", 25000, 45),
+      s("IMG-07", "Panoramique dentaire", "Dental panoramic X-ray", "صورة بانورامية للأسنان", 2000, 15),
+      s("IMG-08", "Ostéodensitométrie", "Bone density scan", "قياس كثافة العظام", 5000, 20),
+    ],
+  },
+  {
+    code: "LAB",
+    name: { fr: "Analyses de laboratoire", en: "Laboratory tests", ar: "التحاليل المخبرية" },
+    specialty: "laboratory",
+    services: [
+      s("LAB-01", "Prélèvement sanguin", "Blood sample", "سحب الدم", 300, 10),
+      s("LAB-02", "FNS", "Full blood count", "تعداد الدم الكامل (FNS)", 800, 5),
+      s("LAB-03", "Glycémie à jeun", "Fasting blood glucose", "نسبة السكر في الدم على الريق", 300, 5),
+      s("LAB-04", "HbA1c", "HbA1c", "الهيموغلوبين السكري (HbA1c)", 1500, 5),
+      s("LAB-05", "Bilan lipidique", "Lipid panel", "تحليل الدهون", 1500, 5),
+      s("LAB-06", "Bilan rénal (urée, créatinine)", "Kidney function (urea, creatinine)", "وظائف الكلى (اليوريا، الكرياتينين)", 800, 5),
+      s("LAB-07", "Bilan hépatique", "Liver function tests", "وظائف الكبد", 1500, 5),
+      s("LAB-08", "TSH", "TSH", "هرمون TSH", 1500, 5),
+      s("LAB-09", "ECBU", "Urine culture", "زرع البول (ECBU)", 1500, 5),
+      s("LAB-10", "β-hCG", "β-hCG pregnancy test", "اختبار الحمل في الدم (β-hCG)", 1500, 5),
+    ],
+  },
+  {
+    code: "OTH",
+    name: { fr: "Consultations et actes", en: "Consultations and procedures", ar: "الاستشارات والإجراءات" },
+    specialty: "other",
+    services: [
+      s("OTH-01", "Consultation", "Consultation", "استشارة", 2000, 30),
+      s("OTH-02", "Consultation de suivi", "Follow-up consultation", "استشارة متابعة", 1500, 20),
+      s("OTH-03", "Acte au cabinet", "In-clinic procedure", "إجراء في العيادة", 2000, 30),
+    ],
+  },
+  {
     code: "MED-DOC",
     name: { fr: "Documents médicaux", en: "Medical documents", ar: "الوثائق الطبية" },
+    specialty: null,
     services: [
       s("MED-DOC-01", "Certificat médical", "Medical certificate", "شهادة طبية", 1000, 10),
       s("MED-DOC-02", "Compte rendu", "Medical report", "تقرير طبي", 1000, 15),
@@ -183,10 +358,17 @@ export const MEDICAL_STARTER_CATALOG: StarterCategory[] = [
   },
 ];
 
-/** Price lists a new clinic starts with: dental, medical or both, from its specialties. */
+/** Every starter list, dental and medical, for the catalogue's "add a starter list" action and the tests. */
+export const ALL_STARTER_CATEGORIES: readonly StarterCategory[] = [...STARTER_CATALOG, ...MEDICAL_STARTER_CATALOG];
+
+/**
+ * Price lists a clinic starts with: each of its specialties brings its own categories (in the canonical specialty
+ * order), and any medical specialty adds the shared medical documents.
+ */
 export function starterCatalogFor(specialties: readonly string[]): StarterCategory[] {
+  const chosen = PRACTICE_SPECIALTIES.filter((key) => specialties.includes(key));
   return [
-    ...(practisesDentistry(specialties) ? STARTER_CATALOG : []),
-    ...(practisesMedicine(specialties) ? MEDICAL_STARTER_CATALOG : []),
+    ...chosen.flatMap((key) => ALL_STARTER_CATEGORIES.filter((category) => category.specialty === key)),
+    ...(practisesMedicine(specialties) ? ALL_STARTER_CATEGORIES.filter((category) => category.specialty === null) : []),
   ];
 }

@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   bigint,
   boolean,
+  check,
   index,
   integer,
   jsonb,
@@ -22,11 +23,19 @@ export const serviceCategories = pgTable(
     organizationId: organizationId().references(() => organizations.id),
     code: text("code").notNull(),
     name: jsonb("name").$type<LocalizedText>().notNull(),
+    /** Specialty whose practitioners use this category; null = shared by every specialty (certificates, reports). */
+    practiceSpecialty: text("practice_specialty"),
     sortOrder: integer("sort_order").notNull().default(0),
     isActive: boolean("is_active").notNull().default(true),
     createdAt: createdAt(),
   },
-  (t) => [uniqueIndex("service_categories_org_code_uq").on(t.organizationId, t.code)],
+  (t) => [
+    uniqueIndex("service_categories_org_code_uq").on(t.organizationId, t.code),
+    check(
+      "service_categories_practice_specialty_ck",
+      sql`${t.practiceSpecialty} is null or ${t.practiceSpecialty} in ('dentistry','general_medicine','pediatrics','gynecology_obstetrics','cardiology','dermatology','ophthalmology','otolaryngology','endocrinology','physiotherapy','psychiatry','radiology','laboratory','other')`,
+    ),
+  ],
 );
 
 export const pricingUnit = pgEnum("pricing_unit", [

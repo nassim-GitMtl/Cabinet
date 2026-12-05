@@ -24,11 +24,12 @@ import { recordPerformedProcedureAction } from "../actions";
 import { ARCHES, QUADRANTS, SURFACES } from "../schemas";
 
 type Option = { id: string; name: string };
+type Provider = Option & { specialties: readonly string[] };
 
 type Props = {
   patientId: string;
   picker: ServicePickerData;
-  providers: Option[];
+  providers: Provider[];
   providerPrices: Array<{ providerId: string; serviceId: string; priceMinor: number }>;
   branches: Option[];
   defaultProviderId: string;
@@ -96,6 +97,7 @@ export function ProcedureEntryForm({
           onValueChange={selectService}
           currencySymbol={currencySymbol}
           error={fields.serviceId}
+          specialties={providers.find((provider) => provider.id === providerId)?.specialties}
         />
         {selected?.isDemoPrice ? (
           <Alert>

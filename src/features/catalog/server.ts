@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, max, ne, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { audit } from "@/server/audit";
 import { requirePermission, tenantTx, type ClinicContext } from "@/server/auth/context";
@@ -10,8 +10,12 @@ import {
   servicePrices,
   services,
 } from "@/server/db/schema";
+import type { Tx } from "@/server/db/client";
 import type { LocalizedText } from "@/server/db/schema/_shared";
 import { ConflictError } from "@/server/errors";
+import { allowsDentalAnatomy, isPracticeSpecialty, PRACTICE_SPECIALTIES, type PracticeSpecialty } from "@/lib/practice-specialties";
+import { starterCatalogFor } from "@/server/catalog/starter-catalog";
+import { seedStarterCatalog } from "@/server/services/onboarding";
 
 export type CatalogService = {
   id: string;
@@ -30,7 +34,22 @@ export type CatalogService = {
   version: number;
 };
 
-export type CatalogCategory = { id: string; code: string; name: LocalizedText; services: CatalogService[] };
+export type CatalogCategory = {
+  id: string;
+  code: string;
+  name: LocalizedText;
+  /** Specialty whose practitioners use it; null = shared by every specialty. */
+  specialty: PracticeSpecialty | null;
+  services: CatalogService[];
+};
+
+const categoryColumns = {
+  id: serviceCategories.id,
+  code: serviceCategories.code,
+  name: serviceCategories.name,
+  specialty: serviceCategories.practiceSpecialty,
+};
+const specialtyOf = (value: string | null): PracticeSpecialty | null => (isPracticeSpecialty(value) ? value : null);
 
 export type ServicePickerData = {
   categories: CatalogCategory[];
@@ -42,7 +61,7 @@ export async function listCatalog(ctx: ClinicContext, opts: { includeInactive?: 
   requirePermission(ctx, "catalog.read");
   return tenantTx(ctx, async (tx) => {
     const cats = await tx
-      .select({ id: serviceCategories.id, code: serviceCategories.code, name: serviceCategories.name })
+      .select(categoryColumns)
       .from(serviceCategories)
       .where(eq(serviceCategories.isActive, true))
       .orderBy(asc(serviceCategories.sortOrder));
@@ -65,7 +84,7 @@ export async function listCatalog(ctx: ClinicContext, opts: { includeInactive?: 
       .from(services)
       .where(opts.includeInactive ? undefined : eq(services.isActive, true))
       .orderBy(asc(services.code));
-    return cats.map<CatalogCategory>((c) => ({ ...c, services: rows.filter((r) => r.categoryId === c.id) }));
+    return cats.map<CatalogCategory>((c) => ({ ...c, specialty: specialtyOf(c.specialty), services: rows.filter((r) => r.categoryId === c.id) }));
   });
 }
 
@@ -75,7 +94,7 @@ export async function getServicePickerData(ctx: ClinicContext): Promise<ServiceP
   return tenantTx(ctx, async (tx) => {
     const [cats, rows, favorites, recentRows] = await Promise.all([
       tx
-        .select({ id: serviceCategories.id, code: serviceCategories.code, name: serviceCategories.name })
+        .select(categoryColumns)
         .from(serviceCategories)
         .where(eq(serviceCategories.isActive, true))
         .orderBy(asc(serviceCategories.sortOrder)),
@@ -123,6 +142,7 @@ export async function getServicePickerData(ctx: ClinicContext): Promise<ServiceP
     return {
       categories: cats.map<CatalogCategory>((category) => ({
         ...category,
+        specialty: specialtyOf(category.specialty),
         services: rows.filter((row) => row.categoryId === category.id),
       })),
       favoriteIds: favorites.map((row) => row.serviceId).filter((id) => activeIds.has(id)),
@@ -205,10 +225,28 @@ const nameOf = (i: ServiceInput): LocalizedText => ({
 });
 
 export class DuplicateCodeError extends Error {}
+/** Tooth, surface, arch or quadrant on a category that is not dental. */
+export class DentalAnatomyError extends Error {}
+export class UnknownCategoryError extends Error {}
+
+const DENTAL_UNITS = new Set(["tooth", "surface", "arch", "quadrant"]);
+
+/** The category must exist; dental anatomy and per-tooth pricing are kept for dental categories. */
+async function checkCategory(tx: Tx, ctx: ClinicContext, input: ServiceInput) {
+  const [category] = await tx
+    .select({ specialty: serviceCategories.practiceSpecialty })
+    .from(serviceCategories)
+    .where(eq(serviceCategories.id, input.categoryId))
+    .limit(1);
+  if (!category) throw new UnknownCategoryError();
+  const dental = input.anatomy !== "none" || DENTAL_UNITS.has(input.pricingUnit);
+  if (dental && !allowsDentalAnatomy(category.specialty, ctx.organization.practiceSpecialties)) throw new DentalAnatomyError();
+}
 
 export async function createService(ctx: ClinicContext, input: ServiceInput) {
   requirePermission(ctx, "catalog.manage");
   return tenantTx(ctx, async (tx) => {
+    await checkCategory(tx, ctx, input);
     const exists = await tx
       .select({ id: services.id })
       .from(services)
@@ -259,6 +297,7 @@ export async function updateService(ctx: ClinicContext, id: string, input: Servi
   return tenantTx(ctx, async (tx) => {
     const [current] = await tx.select().from(services).where(eq(services.id, id)).limit(1);
     if (!current) throw new ConflictError();
+    await checkCategory(tx, ctx, input);
     if (input.code !== current.code) {
       const clash = await tx.select({ id: services.id }).from(services).where(eq(services.code, input.code)).limit(1);
       if (clash.length) throw new DuplicateCodeError();
@@ -320,5 +359,149 @@ export async function setServiceActive(ctx: ClinicContext, id: string, active: b
       entityType: "service",
       entityId: id,
     });
+  });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Categories and specialties
+
+export const categoryInputSchema = z.object({
+  code: z.string().trim().min(1, "required").max(30),
+  nameFr: z.string().trim().min(1, "required").max(120),
+  nameEn: z.string().trim().max(120).optional(),
+  nameAr: z.string().trim().max(120).optional(),
+  /** "shared" = every specialty. */
+  specialty: z.enum(["shared", ...PRACTICE_SPECIALTIES]),
+});
+export type CategoryInput = z.infer<typeof categoryInputSchema>;
+
+/** A specialty the clinic does not practise (a category may keep the one it already had). */
+export class SpecialtyNotPractisedError extends Error {}
+
+const categoryName = (input: CategoryInput): LocalizedText => ({
+  fr: input.nameFr,
+  ...(input.nameEn ? { en: input.nameEn } : {}),
+  ...(input.nameAr ? { ar: input.nameAr } : {}),
+});
+
+async function categoryCodeTaken(tx: Tx, code: string, exceptId?: string) {
+  const rows = await tx
+    .select({ id: serviceCategories.id })
+    .from(serviceCategories)
+    .where(exceptId ? and(eq(serviceCategories.code, code), ne(serviceCategories.id, exceptId)) : eq(serviceCategories.code, code))
+    .limit(1);
+  return rows.length > 0;
+}
+
+export async function createCategory(ctx: ClinicContext, input: CategoryInput) {
+  requirePermission(ctx, "catalog.manage");
+  const specialty = input.specialty === "shared" ? null : input.specialty;
+  if (specialty && !ctx.organization.practiceSpecialties.includes(specialty)) throw new SpecialtyNotPractisedError();
+  return tenantTx(ctx, async (tx) => {
+    if (await categoryCodeTaken(tx, input.code)) throw new DuplicateCodeError();
+    const [last] = await tx.select({ value: max(serviceCategories.sortOrder) }).from(serviceCategories);
+    const [category] = await tx
+      .insert(serviceCategories)
+      .values({
+        organizationId: ctx.organizationId,
+        code: input.code,
+        name: categoryName(input),
+        practiceSpecialty: specialty,
+        sortOrder: (last?.value ?? -1) + 1,
+      })
+      .returning({ id: serviceCategories.id });
+    await audit(tx, {
+      organizationId: ctx.organizationId,
+      actorType: "staff",
+      actorUserId: ctx.userId,
+      action: "catalog.category.created",
+      entityType: "service_category",
+      entityId: category!.id,
+      metadata: { specialty },
+    });
+    return category!.id;
+  });
+}
+
+/**
+ * Renames a category or moves it to another specialty. A category holding services priced or recorded per tooth,
+ * surface, arch or quadrant stays dental.
+ */
+export async function updateCategory(ctx: ClinicContext, id: string, input: CategoryInput) {
+  requirePermission(ctx, "catalog.manage");
+  const specialty = input.specialty === "shared" ? null : input.specialty;
+  return tenantTx(ctx, async (tx) => {
+    const [current] = await tx
+      .select({ code: serviceCategories.code, specialty: serviceCategories.practiceSpecialty })
+      .from(serviceCategories)
+      .where(eq(serviceCategories.id, id))
+      .limit(1);
+    if (!current) throw new UnknownCategoryError();
+    if (specialty && specialty !== current.specialty && !ctx.organization.practiceSpecialties.includes(specialty)) {
+      throw new SpecialtyNotPractisedError();
+    }
+    if (input.code !== current.code && (await categoryCodeTaken(tx, input.code, id))) throw new DuplicateCodeError();
+    if (!allowsDentalAnatomy(specialty, ctx.organization.practiceSpecialties)) {
+      const [dental] = await tx
+        .select({ id: services.id })
+        .from(services)
+        .where(
+          and(
+            eq(services.categoryId, id),
+            or(ne(services.anatomy, "none"), inArray(services.pricingUnit, ["tooth", "surface", "arch", "quadrant"])),
+          ),
+        )
+        .limit(1);
+      if (dental) throw new DentalAnatomyError();
+    }
+    await tx
+      .update(serviceCategories)
+      .set({ code: input.code, name: categoryName(input), practiceSpecialty: specialty })
+      .where(eq(serviceCategories.id, id));
+    await audit(tx, {
+      organizationId: ctx.organizationId,
+      actorType: "staff",
+      actorUserId: ctx.userId,
+      action: "catalog.category.updated",
+      entityType: "service_category",
+      entityId: id,
+      metadata: current.specialty !== specialty ? { specialtyFrom: current.specialty, specialtyTo: specialty } : {},
+    });
+  });
+}
+
+export type MissingStarterCategory = { code: string; name: LocalizedText; specialty: PracticeSpecialty | null; services: number };
+
+/** Starter categories of the clinic's specialties that the clinic does not have (by code). */
+export async function getMissingStarterCategories(ctx: ClinicContext): Promise<MissingStarterCategory[]> {
+  requirePermission(ctx, "catalog.manage");
+  return tenantTx(ctx, async (tx) => {
+    const existing = new Set((await tx.select({ code: serviceCategories.code }).from(serviceCategories)).map((row) => row.code));
+    return starterCatalogFor(ctx.organization.practiceSpecialties)
+      .filter((category) => !existing.has(category.code))
+      .map((category) => ({ code: category.code, name: category.name, specialty: category.specialty, services: category.services.length }));
+  });
+}
+
+/**
+ * Adds the missing starter categories with their demonstration prices. Never changes a category or service the clinic
+ * already has (a service code already in use is skipped).
+ */
+export async function addMissingStarterCategories(ctx: ClinicContext): Promise<number> {
+  requirePermission(ctx, "catalog.manage");
+  return tenantTx(ctx, async (tx) => {
+    const existing = new Set((await tx.select({ code: serviceCategories.code }).from(serviceCategories)).map((row) => row.code));
+    const missing = starterCatalogFor(ctx.organization.practiceSpecialties).filter((category) => !existing.has(category.code));
+    if (!missing.length) return 0;
+    await seedStarterCatalog(tx, ctx.organizationId, ctx.userId, ctx.organization.defaultCurrency, ctx.organization.practiceSpecialties, existing);
+    await audit(tx, {
+      organizationId: ctx.organizationId,
+      actorType: "staff",
+      actorUserId: ctx.userId,
+      action: "catalog.starter_added",
+      entityType: "service_category",
+      metadata: { categories: missing.map((category) => category.code) },
+    });
+    return missing.length;
   });
 }

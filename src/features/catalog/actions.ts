@@ -6,13 +6,20 @@ import { parseMoneyInput } from "@/lib/money";
 import { ForbiddenError, requireClinicContext } from "@/server/auth/context";
 import { ConflictError } from "@/server/errors";
 import {
+  addMissingStarterCategories,
   CatalogItemUnavailableError,
+  categoryInputSchema,
+  createCategory,
   createService,
+  DentalAnatomyError,
   DuplicateCodeError,
   getServiceWithHistory,
   serviceInputSchema,
   setServiceFavorite,
   setServiceActive,
+  SpecialtyNotPractisedError,
+  UnknownCategoryError,
+  updateCategory,
   updateService,
 } from "./server";
 
@@ -31,6 +38,8 @@ function mapError(err: unknown, values: Record<string, string>): ActionState {
   if (err instanceof ForbiddenError) return { error: "forbidden", values };
   if (err instanceof ConflictError) return { error: "conflict", values };
   if (err instanceof DuplicateCodeError) return { fieldErrors: { code: "duplicateCode" }, values };
+  if (err instanceof UnknownCategoryError) return { fieldErrors: { categoryId: "required" }, values };
+  if (err instanceof DentalAnatomyError) return { fieldErrors: { anatomy: "dentalOnly" }, values };
   throw err;
 }
 
@@ -87,4 +96,37 @@ export async function setServiceFavoriteAction(serviceId: string, favorite: bool
     if (error instanceof ForbiddenError || error instanceof CatalogItemUnavailableError) return false;
     throw error;
   }
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export async function saveCategoryAction(categoryId: string | null, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  if (categoryId !== null && !UUID.test(categoryId)) return { error: "notFound" };
+  const ctx = await requireClinicContext();
+  const values = formValues(formData);
+  const parsed = categoryInputSchema.safeParse(values);
+  if (!parsed.success) return { fieldErrors: fieldErrorsOf(parsed.error), values };
+  try {
+    if (categoryId) await updateCategory(ctx, categoryId, parsed.data);
+    else await createCategory(ctx, parsed.data);
+  } catch (err) {
+    if (err instanceof SpecialtyNotPractisedError) return { fieldErrors: { specialty: "specialtyNotPractised" }, values };
+    if (err instanceof DentalAnatomyError) return { fieldErrors: { specialty: "categoryHasDentalServices" }, values };
+    if (err instanceof UnknownCategoryError) return { error: "notFound", values };
+    return mapError(err, values);
+  }
+  revalidatePath("/catalog");
+  return { ok: true };
+}
+
+export async function addStarterCategoriesAction(): Promise<ActionState> {
+  const ctx = await requireClinicContext();
+  try {
+    await addMissingStarterCategories(ctx);
+  } catch (err) {
+    if (err instanceof ForbiddenError) return { error: "forbidden" };
+    throw err;
+  }
+  revalidatePath("/catalog");
+  return { ok: true };
 }

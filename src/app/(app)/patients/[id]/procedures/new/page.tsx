@@ -42,6 +42,7 @@ export default async function NewProcedurePage({
   const providers = support.providers.map((provider) => ({
     id: provider.id,
     name: [provider.title, provider.displayName].filter(Boolean).join(" "),
+    specialties: provider.specialties,
   }));
   const defaultProviderId =
     providers.find((provider) => provider.id === patient.assignedProviderId)?.id ??

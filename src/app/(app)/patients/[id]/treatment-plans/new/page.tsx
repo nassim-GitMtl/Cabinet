@@ -18,6 +18,6 @@ export default async function NewTreatmentPlanPage({ params }: { params: Promise
   return <>
     <PageHeader title={t("treatmentPlans.new")} description={patientDisplayName(patient.patient)}
       back={<ButtonLink href={`/patients/${id}?tab=treatments`} variant="ghost">{t("common.back")}</ButtonLink>} />
-    <TreatmentPlanForm patientId={id} picker={picker} currencySymbol={ctx.organization.settings.currencyDisplay ?? ctx.organization.defaultCurrency} />
+    <TreatmentPlanForm patientId={id} picker={picker} currencySymbol={ctx.organization.settings.currencyDisplay ?? ctx.organization.defaultCurrency} specialties={ctx.practiceSpecialties} />
   </>;
 }

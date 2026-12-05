@@ -48,3 +48,20 @@ export function practisesDentistry(specialties: readonly string[]): boolean {
 export function practisesMedicine(specialties: readonly string[]): boolean {
   return specialties.some((key) => key !== "dentistry");
 }
+
+/**
+ * Specialties a member practises inside this clinic: their assigned ones the clinic still practises, or the clinic's
+ * whole list when none is left. Used to put a practitioner's own services first in pickers.
+ */
+export function memberPracticeSpecialties(assigned: readonly unknown[] | null | undefined, organization: readonly PracticeSpecialty[]): PracticeSpecialty[] {
+  const own = parsePracticeSpecialties(assigned).filter((key) => organization.includes(key));
+  return own.length ? own : [...organization];
+}
+
+/**
+ * Service categories whose services may be priced or recorded per tooth, surface, arch or quadrant: dental ones, and
+ * shared ones in a clinic that practises dentistry.
+ */
+export function allowsDentalAnatomy(categorySpecialty: string | null, clinicSpecialties: readonly string[]): boolean {
+  return categorySpecialty === "dentistry" || (categorySpecialty === null && practisesDentistry(clinicSpecialties));
+}

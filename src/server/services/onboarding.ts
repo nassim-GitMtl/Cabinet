@@ -240,7 +240,7 @@ export async function seedStarterCatalog(
   for (const [index, category] of categories.entries()) {
     const [cat] = await tx
       .insert(serviceCategories)
-      .values({ organizationId, code: category.code, name: category.name, sortOrder: existingCategoryCodes.size + index })
+      .values({ organizationId, code: category.code, name: category.name, practiceSpecialty: category.specialty, sortOrder: existingCategoryCodes.size + index })
       .returning({ id: serviceCategories.id });
     const created = await tx
       .insert(services)

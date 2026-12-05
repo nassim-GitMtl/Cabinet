@@ -548,6 +548,8 @@
       "cash_session_approved": "Cash day approved",
       "cash_session_closed": "Cash day closed",
       "cash_session_opened": "Cash day opened",
+      "catalog_category_created": "Service category created",
+      "catalog_category_updated": "Service category updated",
       "catalog_service_activated": "Service turned on",
       "catalog_service_created": "Service created",
       "catalog_service_deactivated": "Service turned off",
@@ -555,6 +557,7 @@
       "catalog_service_favorite_removed": "Service removed from favorites",
       "catalog_service_price_changed": "Service price changed",
       "catalog_service_updated": "Service updated",
+      "catalog_starter_added": "Starter lists added to the catalogue",
       "chair_activated": "Chair or room turned on",
       "chair_created": "Chair or room added",
       "chair_deactivated": "Chair or room turned off",
@@ -1056,6 +1059,9 @@
     "mfaInvalid": "The authenticator or recovery code is invalid.",
     "notFound": "Item not found or not accessible.",
     "duplicateCode": "This code is already used.",
+    "dentalOnly": "Per tooth, surface, arch or quadrant is for dental services only.",
+    "specialtyNotPractised": "The clinic does not practise this specialty.",
+    "categoryHasDentalServices": "This category has services priced per tooth or surface, so it stays dental.",
     "fixErrors": "Please fix the highlighted fields.",
     "notFoundTitle": "Not found",
     "backHome": "Back to dashboard"
@@ -1439,7 +1445,9 @@
       "recent": "Recent",
       "addFavorite": "Add to favorites",
       "removeFavorite": "Remove from favorites",
-      "demo": "Demo"
+      "demo": "Demo",
+      "allSpecialties": "Show other specialties ({count, plural, one {# category} other {# categories}})",
+      "ownSpecialties": "Show my specialties only"
     },
     "surfaces": {
       "mesial": "Mesial",
@@ -1533,14 +1541,27 @@
       "duration": "Default duration (min)",
       "price": "Selling price ({currency})",
       "priceReason": "Reason for price change",
-      "priceReasonHint": "Existing invoices and estimates are never changed."
+      "priceReasonHint": "Existing invoices and estimates are never changed.",
+      "specialty": "Specialty",
+      "specialtyHint": "Practitioners of this specialty see this category first when they record a procedure."
     },
     "minutes": "{n} min",
     "priceHistory": "Price history",
     "deactivate": "Deactivate",
     "activate": "Reactivate",
     "editTitle": "Edit service",
-    "empty": "No matching service."
+    "empty": "No matching service.",
+    "specialtyFilter": "Filter by specialty",
+    "allSpecialties": "All specialties",
+    "sharedSpecialty": "Shared by all specialties",
+    "newCategory": "New category",
+    "editCategory": "Edit category",
+    "categoryDescription": "A category groups services in the catalogue and in the procedure picker.",
+    "starter": {
+      "title": "Starter lists available for your specialties",
+      "body": "{count, plural, one {# service} other {# services}} with demonstration prices for you to adjust. Your existing services stay as they are.",
+      "add": "Add these lists"
+    }
   },
   "settings": {
     "title": "Settings",

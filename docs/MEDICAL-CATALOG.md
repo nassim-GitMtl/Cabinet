@@ -144,7 +144,8 @@ external connection (until it exists the product prints documents and imports fi
 - ⬜ CNAS chronic-disease coverage protocol document 📄; attending-doctor (médecin traitant) declaration 📄.
 
 ### 1.10 In-clinic procedures and nursing
-- ✅ Act catalogue with prices per practitioner; 📄 official act codes (NGAP).
+- ✅ Act catalogue with prices per practitioner; ✅ starter list per specialty, pickers scoped to the practitioner's
+  specialties, tooth/surface pricing only for dental acts (session 102); 📄 official act codes (NGAP).
 - ⬜ Procedure report templates: suture, abscess drainage, joint infiltration, ECG recording, nebulisation,
   injection, dressing, stitch removal, ear irrigation, IUD/implant insertion.
 - ⬜ Nursing worklist: care ordered by the doctor, done and signed by the nurse, consumables traced (inventory ✅).

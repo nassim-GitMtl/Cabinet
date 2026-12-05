@@ -548,6 +548,8 @@
       "cash_session_approved": "اعتماد الصندوق",
       "cash_session_closed": "إغلاق الصندوق",
       "cash_session_opened": "فتح الصندوق",
+      "catalog_category_created": "إنشاء فئة خدمات",
+      "catalog_category_updated": "تعديل فئة خدمات",
       "catalog_service_activated": "تفعيل خدمة",
       "catalog_service_created": "إنشاء خدمة",
       "catalog_service_deactivated": "إيقاف خدمة",
@@ -555,6 +557,7 @@
       "catalog_service_favorite_removed": "إزالة خدمة من المفضلة",
       "catalog_service_price_changed": "تغيير سعر خدمة",
       "catalog_service_updated": "تعديل خدمة",
+      "catalog_starter_added": "إضافة القوائم الأولية إلى الكتالوج",
       "chair_activated": "تفعيل كرسي أو غرفة",
       "chair_created": "إضافة كرسي أو غرفة",
       "chair_deactivated": "إيقاف كرسي أو غرفة",
@@ -1056,6 +1059,9 @@
     "mfaInvalid": "رمز المصادقة أو الاسترداد غير صالح.",
     "notFound": "العنصر غير موجود أو غير متاح.",
     "duplicateCode": "هذا الرمز مستخدم بالفعل.",
+    "dentalOnly": "التسعير حسب السن أو السطح أو الفك أو الربع خاص بخدمات طب الأسنان.",
+    "specialtyNotPractised": "العيادة لا تمارس هذا التخصص.",
+    "categoryHasDentalServices": "تحتوي هذه الفئة على خدمات مسعّرة حسب السن أو السطح، لذا تبقى فئة لطب الأسنان.",
     "fixErrors": "يرجى تصحيح الحقول المشار إليها.",
     "notFoundTitle": "غير موجود",
     "backHome": "العودة إلى لوحة القيادة"
@@ -1439,7 +1445,9 @@
       "recent": "الأخيرة",
       "addFavorite": "إضافة إلى المفضلة",
       "removeFavorite": "إزالة من المفضلة",
-      "demo": "تجريبي"
+      "demo": "تجريبي",
+      "allSpecialties": "عرض التخصصات الأخرى ({count, plural, one {فئة واحدة} two {فئتان} few {# فئات} many {# فئة} other {# فئة}})",
+      "ownSpecialties": "عرض تخصصاتي فقط"
     },
     "surfaces": {
       "mesial": "أنسي",
@@ -1533,14 +1541,27 @@
       "duration": "المدة الافتراضية (دقيقة)",
       "price": "سعر البيع ({currency})",
       "priceReason": "سبب تغيير السعر",
-      "priceReasonHint": "لا تتغير الفواتير والتقديرات الموجودة أبدًا."
+      "priceReasonHint": "لا تتغير الفواتير والتقديرات الموجودة أبدًا.",
+      "specialty": "التخصص",
+      "specialtyHint": "يرى ممارسو هذا التخصص هذه الفئة أولًا عند تسجيل إجراء."
     },
     "minutes": "{n} د",
     "priceHistory": "سجل الأسعار",
     "deactivate": "تعطيل",
     "activate": "إعادة التفعيل",
     "editTitle": "تعديل الخدمة",
-    "empty": "لا توجد خدمة مطابقة."
+    "empty": "لا توجد خدمة مطابقة.",
+    "specialtyFilter": "التصفية حسب التخصص",
+    "allSpecialties": "كل التخصصات",
+    "sharedSpecialty": "مشتركة بين كل التخصصات",
+    "newCategory": "فئة جديدة",
+    "editCategory": "تعديل الفئة",
+    "categoryDescription": "تجمع الفئة الخدمات في الكتالوج وفي قائمة اختيار الإجراءات.",
+    "starter": {
+      "title": "قوائم أولية متاحة لتخصصاتك",
+      "body": "{count, plural, zero {لا خدمات} one {خدمة واحدة} two {خدمتان} few {# خدمات} many {# خدمة} other {# خدمة}} بأسعار تجريبية يمكنك تعديلها لاحقًا. خدماتك الحالية لا تتغير.",
+      "add": "إضافة هذه القوائم"
+    }
   },
   "settings": {
     "title": "الإعدادات",

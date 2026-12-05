@@ -5,7 +5,7 @@ import { InfoIcon } from "lucide-react";
 import { ForbiddenState, PageHeader } from "@/components/app/page-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { CatalogBrowser } from "@/features/catalog/components/catalog-browser";
-import { listCatalog } from "@/features/catalog/server";
+import { getMissingStarterCategories, listCatalog } from "@/features/catalog/server";
 import { can, requireClinicContext } from "@/server/auth/context";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,7 +17,11 @@ export default async function CatalogPage({ searchParams }: PageProps<"/catalog"
   const t = await getTranslations();
   if (!can(ctx, "catalog.read")) return <ForbiddenState message={t("errors.forbiddenPage")} />;
   const includeInactive = (await searchParams).inactive === "1";
-  const categories = await listCatalog(ctx, { includeInactive });
+  const canManage = can(ctx, "catalog.manage");
+  const [categories, missingStarter] = await Promise.all([
+    listCatalog(ctx, { includeInactive }),
+    canManage ? getMissingStarterCategories(ctx) : [],
+  ]);
   const hasDemo = categories.some((c) => c.services.some((s) => s.isDemoPrice));
   const currency = ctx.organization.defaultCurrency;
 
@@ -37,10 +41,12 @@ export default async function CatalogPage({ searchParams }: PageProps<"/catalog"
       </p>
       <CatalogBrowser
         categories={categories}
-        canManage={can(ctx, "catalog.manage")}
+        canManage={canManage}
         currency={currency}
         currencySymbol={ctx.organization.settings.currencyDisplay ?? currency}
         timeZone={ctx.organization.timezone}
+        clinicSpecialties={ctx.organization.practiceSpecialties}
+        missingStarter={missingStarter}
       />
     </>
   );

@@ -2,6 +2,7 @@ import "server-only";
 import { planConsumptionsForProcedure } from "@/features/inventory/consumables";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { todayInZone } from "@/lib/dates";
+import { memberPracticeSpecialties } from "@/lib/practice-specialties";
 import { audit } from "@/server/audit";
 import {
   requirePermission,
@@ -70,6 +71,7 @@ export async function getProcedureEntrySupport(ctx: ClinicContext) {
           id: memberships.id,
           displayName: memberships.displayName,
           title: memberships.title,
+          practiceSpecialties: memberships.practiceSpecialties,
         })
         .from(memberships)
         .where(and(eq(memberships.isProvider, true), eq(memberships.status, "active")))
@@ -77,7 +79,14 @@ export async function getProcedureEntrySupport(ctx: ClinicContext) {
       tx.select({ providerId: providerServiceTerms.providerId, serviceId: providerServiceTerms.serviceId, priceMinor: providerServiceTerms.priceMinor })
         .from(providerServiceTerms),
     ]);
-    return { branches: clinicBranches, providers, providerPrices: providerPrices.filter((row) => row.priceMinor !== null) as Array<{ providerId: string; serviceId: string; priceMinor: number }> };
+    return {
+      branches: clinicBranches,
+      providers: providers.map(({ practiceSpecialties, ...provider }) => ({
+        ...provider,
+        specialties: memberPracticeSpecialties(practiceSpecialties, ctx.organization.practiceSpecialties),
+      })),
+      providerPrices: providerPrices.filter((row) => row.priceMinor !== null) as Array<{ providerId: string; serviceId: string; priceMinor: number }>,
+    };
   });
 }
 

@@ -21,6 +21,7 @@ import { INTL_LOCALE, isLocale } from "@/i18n/config";
 import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { setServiceFavoriteAction } from "../actions";
+import { pickerCategories } from "../picker";
 import type { CatalogService, ServicePickerData } from "../server";
 
 type Props = {
@@ -29,6 +30,8 @@ type Props = {
   onValueChange: (serviceId: string) => void;
   currencySymbol: string;
   error?: string;
+  /** The practitioner's specialties: their categories and the shared ones are listed first; the rest on request. */
+  specialties?: readonly string[];
 };
 
 const fold = (value: string) =>
@@ -37,13 +40,14 @@ const fold = (value: string) =>
     .replace(/[̀-ͯ]/g, "")
     .toLocaleLowerCase();
 
-export function ServiceCombobox({ data, value, onValueChange, currencySymbol, error }: Props) {
+export function ServiceCombobox({ data, value, onValueChange, currencySymbol, error, specialties }: Props) {
   const id = useId();
   const t = useTranslations("procedures.picker");
   const locale = useLocale();
   const errorText = useErrorText()(error);
   const intl = INTL_LOCALE[isLocale(locale) ? locale : "fr"];
   const [open, setOpen] = useState(false);
+  const [showAll, setShowAll] = useState(false);
   const [favorites, setFavorites] = useState(() => new Set(data.favoriteIds));
   const [, startTransition] = useTransition();
 
@@ -55,6 +59,8 @@ export function ServiceCombobox({ data, value, onValueChange, currencySymbol, er
     .filter((serviceId) => !favorites.has(serviceId))
     .map((serviceId) => byId.get(serviceId))
     .filter(Boolean) as CatalogService[];
+
+  const { categories, hidden } = pickerCategories(data.categories, specialties, showAll);
 
   const nameOf = (service: { name: CatalogService["name"] }) =>
     (service.name as Record<string, string | undefined>)[locale] || service.name.fr;
@@ -157,10 +163,11 @@ export function ServiceCombobox({ data, value, onValueChange, currencySymbol, er
           )}
           <ChevronsUpDownIcon className="ms-2 size-4 shrink-0 text-muted-foreground" aria-hidden />
         </PopoverTrigger>
-        <PopoverContent align="start" className="w-[min(34rem,calc(100vw-2rem))] p-0">
-          <Command filter={(itemValue, search) => (fold(itemValue).includes(fold(search.trim())) ? 1 : 0)}>
+        {/* Capped to the room on screen so the specialty toggle under the list stays reachable on small screens. */}
+        <PopoverContent align="start" className="max-h-(--available-height) w-[min(34rem,calc(100vw-2rem))] p-0">
+          <Command className="min-h-0 flex-1" filter={(itemValue, search) => (fold(itemValue).includes(fold(search.trim())) ? 1 : 0)}>
             <CommandInput placeholder={t("search")} autoFocus />
-            <CommandList className="max-h-[min(26rem,60dvh)]">
+            <CommandList className="max-h-[min(26rem,60dvh)] min-h-0 flex-1">
               <CommandEmpty>{t("empty")}</CommandEmpty>
               {favoritesList.length ? (
                 <CommandGroup heading={t("favorites")}>{favoritesList.map((service) => item(service, "favorite"))}</CommandGroup>
@@ -169,15 +176,27 @@ export function ServiceCombobox({ data, value, onValueChange, currencySymbol, er
               {recent.length ? (
                 <CommandGroup heading={t("recent")}>{recent.map((service) => item(service, "recent"))}</CommandGroup>
               ) : null}
-              {(favoritesList.length || recent.length) && data.categories.length ? <CommandSeparator /> : null}
-              {data.categories.map((category) =>
-                category.services.length ? (
-                  <CommandGroup key={category.id} heading={nameOf(category)}>
-                    {category.services.map((service) => item(service, category.id))}
-                  </CommandGroup>
-                ) : null,
-              )}
+              {(favoritesList.length || recent.length) && categories.length ? <CommandSeparator /> : null}
+              {categories.map((category) => (
+                <CommandGroup key={category.id} heading={nameOf(category)}>
+                  {category.services.map((service) => item(service, category.id))}
+                </CommandGroup>
+              ))}
             </CommandList>
+            {hidden ? (
+              <div className="border-t p-1">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="w-full justify-start text-muted-foreground"
+                  aria-pressed={showAll}
+                  onClick={() => setShowAll((current) => !current)}
+                >
+                  {showAll ? t("ownSpecialties") : t("allSpecialties", { count: hidden })}
+                </Button>
+              </div>
+            ) : null}
           </Command>
         </PopoverContent>
       </Popover>

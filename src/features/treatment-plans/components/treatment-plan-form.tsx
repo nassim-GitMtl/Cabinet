@@ -35,9 +35,11 @@ type Props = {
   initialItems?: PlanItemDraft[];
   planId?: string;
   expectedVersion?: number;
+  /** The signed-in practitioner's specialties, listed first in the service picker. */
+  specialties?: readonly string[];
 };
 
-export function TreatmentPlanForm({ patientId, picker, currencySymbol, initialTitle = "", initialNotes, initialItems = [], planId, expectedVersion }: Props) {
+export function TreatmentPlanForm({ patientId, picker, currencySymbol, initialTitle = "", initialNotes, initialItems = [], planId, expectedVersion, specialties }: Props) {
   const t = useTranslations();
   const errorText = useErrorText();
   const locale = useLocale();
@@ -85,7 +87,7 @@ export function TreatmentPlanForm({ patientId, picker, currencySymbol, initialTi
           <p className="text-sm text-muted-foreground">{t("treatmentPlans.itemsHint")}</p>
         </div>
         <div className="grid items-end gap-2 sm:grid-cols-[1fr_auto]">
-          <ServiceCombobox data={picker} value={selectedId} onValueChange={setSelectedId} currencySymbol={currencySymbol} />
+          <ServiceCombobox data={picker} value={selectedId} onValueChange={setSelectedId} currencySymbol={currencySymbol} specialties={specialties} />
           <Button type="button" variant="outline" onClick={add} disabled={!selected}>
             <PlusIcon aria-hidden />{t("treatmentPlans.addItem")}
           </Button>

@@ -548,6 +548,8 @@
       "cash_session_approved": "Caisse validée",
       "cash_session_closed": "Caisse clôturée",
       "cash_session_opened": "Caisse ouverte",
+      "catalog_category_created": "Catégorie de prestations créée",
+      "catalog_category_updated": "Catégorie de prestations modifiée",
       "catalog_service_activated": "Prestation réactivée",
       "catalog_service_created": "Prestation créée",
       "catalog_service_deactivated": "Prestation désactivée",
@@ -555,6 +557,7 @@
       "catalog_service_favorite_removed": "Prestation retirée des favoris",
       "catalog_service_price_changed": "Tarif d’une prestation modifié",
       "catalog_service_updated": "Prestation modifiée",
+      "catalog_starter_added": "Listes de départ ajoutées au catalogue",
       "chair_activated": "Fauteuil ou salle réactivé",
       "chair_created": "Fauteuil ou salle ajouté",
       "chair_deactivated": "Fauteuil ou salle désactivé",
@@ -1056,6 +1059,9 @@
     "mfaInvalid": "Le code d'authentification ou de récupération est invalide.",
     "notFound": "Élément introuvable ou inaccessible.",
     "duplicateCode": "Ce code est déjà utilisé.",
+    "dentalOnly": "Par dent, face, arcade ou quadrant : réservé aux prestations dentaires.",
+    "specialtyNotPractised": "Le cabinet ne pratique pas cette spécialité.",
+    "categoryHasDentalServices": "Cette catégorie contient des prestations par dent ou par face : elle reste dentaire.",
     "fixErrors": "Corrigez les champs indiqués.",
     "notFoundTitle": "Introuvable",
     "backHome": "Retour au tableau de bord"
@@ -1439,7 +1445,9 @@
       "recent": "Récents",
       "addFavorite": "Ajouter aux favoris",
       "removeFavorite": "Retirer des favoris",
-      "demo": "Démo"
+      "demo": "Démo",
+      "allSpecialties": "Afficher les autres spécialités ({count, plural, one {# catégorie} other {# catégories}})",
+      "ownSpecialties": "Afficher seulement mes spécialités"
     },
     "surfaces": {
       "mesial": "Mésiale",
@@ -1533,14 +1541,27 @@
       "duration": "Durée par défaut (min)",
       "price": "Prix de vente ({currency})",
       "priceReason": "Motif du changement de prix",
-      "priceReasonHint": "Les factures et devis existants ne sont jamais modifiés."
+      "priceReasonHint": "Les factures et devis existants ne sont jamais modifiés.",
+      "specialty": "Spécialité",
+      "specialtyHint": "Les praticiens de cette spécialité voient cette catégorie en premier quand ils saisissent un acte."
     },
     "minutes": "{n} min",
     "priceHistory": "Historique des prix",
     "deactivate": "Désactiver",
     "activate": "Réactiver",
     "editTitle": "Modifier la prestation",
-    "empty": "Aucune prestation ne correspond."
+    "empty": "Aucune prestation ne correspond.",
+    "specialtyFilter": "Filtrer par spécialité",
+    "allSpecialties": "Toutes les spécialités",
+    "sharedSpecialty": "Commune à toutes les spécialités",
+    "newCategory": "Nouvelle catégorie",
+    "editCategory": "Modifier la catégorie",
+    "categoryDescription": "Une catégorie regroupe des prestations dans le catalogue et dans la liste de saisie des actes.",
+    "starter": {
+      "title": "Listes de départ disponibles pour vos spécialités",
+      "body": "{count, plural, one {# prestation} other {# prestations}} avec des tarifs de démonstration, à adapter ensuite. Vos prestations existantes ne changent pas.",
+      "add": "Ajouter ces listes"
+    }
   },
   "settings": {
     "title": "Paramètres",

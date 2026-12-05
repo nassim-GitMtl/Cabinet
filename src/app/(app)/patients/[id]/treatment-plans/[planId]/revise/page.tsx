@@ -21,7 +21,7 @@ export default async function ReviseTreatmentPlanPage({ params }: { params: Prom
   return <>
     <PageHeader title={t("treatmentPlans.revise")} description={t("treatmentPlans.revisionCreatesVersion")}
       back={<ButtonLink href={`/patients/${id}/treatment-plans/${planId}`} variant="ghost">{t("common.back")}</ButtonLink>} />
-    <TreatmentPlanForm patientId={id} picker={picker} currencySymbol={ctx.organization.settings.currencyDisplay ?? ctx.organization.defaultCurrency}
+    <TreatmentPlanForm patientId={id} picker={picker} currencySymbol={ctx.organization.settings.currencyDisplay ?? ctx.organization.defaultCurrency} specialties={ctx.practiceSpecialties}
       initialTitle={plan.title} initialNotes={plan.notes} initialItems={initialItems} planId={planId} expectedVersion={plan.version} />
   </>;
 }

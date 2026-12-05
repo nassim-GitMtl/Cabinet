@@ -2,20 +2,22 @@
 
 import { useActionState, useDeferredValue, useEffect, useMemo, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { EyeOffIcon, HistoryIcon, PencilIcon, PlusIcon, PowerIcon, SearchIcon } from "lucide-react";
+import { EyeOffIcon, HistoryIcon, ListPlusIcon, PencilIcon, PlusIcon, PowerIcon, SearchIcon } from "lucide-react";
 import { FormError, SelectField, SubmitButton, TextField } from "@/components/form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { initialActionState, type ActionState } from "@/lib/action-state";
 import { formatDateTime } from "@/lib/dates";
 import { formatMoney, minorToInput } from "@/lib/money";
+import { allowsDentalAnatomy, PRACTICE_SPECIALTIES, type PracticeSpecialty } from "@/lib/practice-specialties";
 import { cn } from "@/lib/utils";
 import { INTL_LOCALE, isLocale } from "@/i18n/config";
-import type { CatalogCategory, CatalogService } from "../server";
-import { priceHistoryAction, saveServiceAction, setServiceActiveAction } from "../actions";
+import type { CatalogCategory, CatalogService, MissingStarterCategory } from "../server";
+import { addStarterCategoriesAction, priceHistoryAction, saveCategoryAction, saveServiceAction, setServiceActiveAction } from "../actions";
 
 type Props = {
   categories: CatalogCategory[];
@@ -23,10 +25,17 @@ type Props = {
   currency: string;
   currencySymbol: string;
   timeZone: string;
+  /** Specialties the clinic practises. */
+  clinicSpecialties: readonly PracticeSpecialty[];
+  /** Starter categories of those specialties the clinic does not have yet (managers only). */
+  missingStarter: MissingStarterCategory[];
 };
+
+type SpecialtyFilter = "all" | "shared" | PracticeSpecialty;
 
 const UNITS = ["procedure", "tooth", "surface", "arch", "quadrant", "session", "item"] as const;
 const ANATOMY = ["none", "tooth", "surface", "arch", "quadrant"] as const;
+const NON_DENTAL_UNITS = ["procedure", "session", "item"] as const;
 
 const fold = (s: string) =>
   s
@@ -34,22 +43,35 @@ const fold = (s: string) =>
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase();
 
-export function CatalogBrowser({ categories, canManage, currency, currencySymbol, timeZone }: Props) {
+export function CatalogBrowser({ categories, canManage, currency, currencySymbol, timeZone, clinicSpecialties, missingStarter }: Props) {
   const t = useTranslations("catalog");
+  const specialtyName = useTranslations("specialties.names");
   const locale = useLocale();
   const intl = INTL_LOCALE[isLocale(locale) ? locale : "fr"];
   const [query, setQuery] = useState("");
   const deferred = useDeferredValue(query);
   const [editing, setEditing] = useState<CatalogService | "new" | null>(null);
   const [historyFor, setHistoryFor] = useState<CatalogService | null>(null);
+  const [editingCategory, setEditingCategory] = useState<CatalogCategory | "new" | null>(null);
+  const [specialty, setSpecialty] = useState<SpecialtyFilter>("all");
+
+  // The specialty dimension appears only when the catalogue really spans several specialties.
+  const present = PRACTICE_SPECIALTIES.filter((key) => categories.some((category) => category.specialty === key));
+  const hasShared = categories.some((category) => category.specialty === null);
+  const multiSpecialty = clinicSpecialties.length > 1 || present.length > 1;
+  const specialtyLabel = (key: PracticeSpecialty | null) => (key ? specialtyName(key) : t("sharedSpecialty"));
 
   const nameOf = (s: { name: CatalogService["name"] }) =>
     (s.name as Record<string, string | undefined>)[locale] || s.name.fr;
 
   const filtered = useMemo(() => {
     const q = fold(deferred.trim());
-    if (!q) return categories;
-    return categories
+    const scoped =
+      specialty === "all"
+        ? categories
+        : categories.filter((category) => (specialty === "shared" ? category.specialty === null : category.specialty === specialty));
+    if (!q) return scoped;
+    return scoped
       .map((c) => ({
         ...c,
         services: c.services.filter((s) =>
@@ -57,12 +79,12 @@ export function CatalogBrowser({ categories, canManage, currency, currencySymbol
         ),
       }))
       .filter((c) => c.services.length > 0);
-  }, [categories, deferred]);
+  }, [categories, deferred, specialty]);
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-sm">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="relative w-full sm:w-72">
           <SearchIcon className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input
             type="search"
@@ -73,13 +95,39 @@ export function CatalogBrowser({ categories, canManage, currency, currencySymbol
             className="ps-9"
           />
         </div>
+        {multiSpecialty ? (
+          <NativeSelect
+            aria-label={t("specialtyFilter")}
+            value={specialty}
+            onChange={(event) => setSpecialty(event.target.value as SpecialtyFilter)}
+            className="w-full sm:w-52"
+          >
+            <NativeSelectOption value="all">{t("allSpecialties")}</NativeSelectOption>
+            {present.map((key) => (
+              <NativeSelectOption key={key} value={key}>
+                {specialtyName(key)}
+              </NativeSelectOption>
+            ))}
+            {hasShared ? <NativeSelectOption value="shared">{t("sharedSpecialty")}</NativeSelectOption> : null}
+          </NativeSelect>
+        ) : null}
         {canManage ? (
-          <Button onClick={() => setEditing("new")}>
-            <PlusIcon aria-hidden />
-            {t("newService")}
-          </Button>
+          <div className="flex gap-2 sm:ms-auto">
+            <Button variant="outline" onClick={() => setEditingCategory("new")}>
+              <PlusIcon aria-hidden />
+              {t("newCategory")}
+            </Button>
+            <Button onClick={() => setEditing("new")}>
+              <PlusIcon aria-hidden />
+              {t("newService")}
+            </Button>
+          </div>
         ) : null}
       </div>
+
+      {canManage && missingStarter.length ? (
+        <StarterNotice missing={missingStarter} specialtyLabel={specialtyLabel} nameOf={nameOf} />
+      ) : null}
 
       {filtered.length === 0 ? (
         <p className="rounded-xl border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">{t("empty")}</p>
@@ -87,9 +135,22 @@ export function CatalogBrowser({ categories, canManage, currency, currencySymbol
 
       {filtered.map((cat) => (
         <section key={cat.id} aria-labelledby={`cat-${cat.id}`} className="overflow-hidden rounded-xl border bg-card">
-          <h2 id={`cat-${cat.id}`} className="border-b bg-muted/50 px-4 py-2.5 text-sm font-semibold">
-            {nameOf(cat)}
-          </h2>
+          <div className="flex min-h-11 items-center gap-2 border-b bg-muted/50 py-1.5 ps-4 pe-2">
+            <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
+              <h2 id={`cat-${cat.id}`} className="text-sm font-semibold">
+                <bdi>{nameOf(cat)}</bdi>
+              </h2>
+              {/* The specialty, unless the category is already named after it. */}
+              {multiSpecialty && specialtyLabel(cat.specialty) !== nameOf(cat) ? (
+                <span className="text-xs text-muted-foreground">{specialtyLabel(cat.specialty)}</span>
+              ) : null}
+            </div>
+            {canManage ? (
+              <Button variant="ghost" size="icon-sm" aria-label={t("editCategory")} title={t("editCategory")} onClick={() => setEditingCategory(cat)}>
+                <PencilIcon aria-hidden />
+              </Button>
+            ) : null}
+          </div>
           <ul className="divide-y">
             {cat.services.map((s) => (
               <li key={s.id} className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3", !s.isActive && "opacity-60")}>
@@ -137,7 +198,17 @@ export function CatalogBrowser({ categories, canManage, currency, currencySymbol
           categories={categories}
           currency={currency}
           currencySymbol={currencySymbol}
+          clinicSpecialties={clinicSpecialties}
           onClose={() => setEditing(null)}
+          nameOf={nameOf}
+        />
+      ) : null}
+      {editingCategory ? (
+        <CategoryDialog
+          category={editingCategory === "new" ? null : editingCategory}
+          clinicSpecialties={clinicSpecialties}
+          specialtyLabel={specialtyLabel}
+          onClose={() => setEditingCategory(null)}
           nameOf={nameOf}
         />
       ) : null}
@@ -153,6 +224,7 @@ function ServiceDialog({
   categories,
   currency,
   currencySymbol,
+  clinicSpecialties,
   onClose,
   nameOf,
 }: {
@@ -160,6 +232,7 @@ function ServiceDialog({
   categories: CatalogCategory[];
   currency: string;
   currencySymbol: string;
+  clinicSpecialties: readonly PracticeSpecialty[];
   onClose: () => void;
   nameOf: (s: { name: CatalogService["name"] }) => string;
 }) {
@@ -184,6 +257,12 @@ function ServiceDialog({
     deductLabBeforeShare: service?.deductLabBeforeShare ? "on" : "",
   };
   const fe = state.fieldErrors ?? {};
+  const [categoryId, setCategoryId] = useState(d.categoryId);
+  const category = categories.find((c) => c.id === categoryId);
+  // Per tooth, face, arch or quadrant only for dental categories.
+  const dental = allowsDentalAnatomy(category?.specialty ?? null, clinicSpecialties);
+  const units = dental ? UNITS : NON_DENTAL_UNITS;
+  const unitDefault = (units as readonly string[]).includes(d.pricingUnit) ? d.pricingUnit : "procedure";
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -198,7 +277,8 @@ function ServiceDialog({
             <SelectField
               label={t("fields.category")}
               name="categoryId"
-              defaultValue={d.categoryId}
+              value={categoryId}
+              onChange={(event) => setCategoryId(event.target.value)}
               options={categories.map((c) => ({ value: c.id, label: nameOf(c) }))}
               error={fe.categoryId}
             />
@@ -206,8 +286,24 @@ function ServiceDialog({
             <TextField label={t("fields.nameFr")} name="nameFr" required defaultValue={d.nameFr} error={fe.nameFr} fieldClassName="sm:col-span-2" autoComplete="off" />
             <TextField label={t("fields.nameEn")} name="nameEn" optionalLabel defaultValue={d.nameEn} autoComplete="off" />
             <TextField label={t("fields.nameAr")} name="nameAr" optionalLabel dir="rtl" lang="ar" defaultValue={d.nameAr} autoComplete="off" />
-            <SelectField label={t("fields.unit")} name="pricingUnit" defaultValue={d.pricingUnit} options={UNITS.map((u) => ({ value: u, label: t(`units.${u}`) }))} />
-            <SelectField label={t("fields.anatomy")} name="anatomy" defaultValue={d.anatomy} options={ANATOMY.map((a) => ({ value: a, label: t(`anatomy.${a}`) }))} />
+            <SelectField
+              key={`unit-${dental}`}
+              label={t("fields.unit")}
+              name="pricingUnit"
+              defaultValue={unitDefault}
+              options={units.map((u) => ({ value: u, label: t(`units.${u}`) }))}
+            />
+            {dental ? (
+              <SelectField
+                label={t("fields.anatomy")}
+                name="anatomy"
+                defaultValue={d.anatomy}
+                options={ANATOMY.map((a) => ({ value: a, label: t(`anatomy.${a}`) }))}
+                error={fe.anatomy}
+              />
+            ) : (
+              <input type="hidden" name="anatomy" value="none" />
+            )}
             <TextField
               label={t("fields.duration")}
               name="defaultDurationMin"
@@ -267,6 +363,112 @@ function ServiceDialog({
               </Button>
             ) : null}
           </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function StarterNotice({
+  missing,
+  specialtyLabel,
+  nameOf,
+}: {
+  missing: MissingStarterCategory[];
+  specialtyLabel: (key: PracticeSpecialty | null) => string;
+  nameOf: (s: { name: CatalogService["name"] }) => string;
+}) {
+  const t = useTranslations("catalog.starter");
+  const [state, action] = useActionState(addStarterCategoriesAction, initialActionState);
+  const count = missing.reduce((total, category) => total + category.services, 0);
+  return (
+    <section aria-labelledby="starter-title" className="flex flex-col gap-3 rounded-xl border bg-card p-4 sm:flex-row sm:items-center">
+      <div className="min-w-0 flex-1">
+        <h2 id="starter-title" className="text-sm font-semibold">
+          {t("title")}
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {t("body", { count })}
+        </p>
+        <ul className="mt-2 flex flex-wrap gap-1.5">
+          {missing.map((category) => (
+            <li key={category.code}>
+              <Badge variant="secondary" title={specialtyLabel(category.specialty)}>
+                <bdi>{nameOf(category)}</bdi>
+              </Badge>
+            </li>
+          ))}
+        </ul>
+        <FormError error={state.error} />
+      </div>
+      <form action={action}>
+        <SubmitButton variant="outline">
+          <ListPlusIcon aria-hidden />
+          {t("add")}
+        </SubmitButton>
+      </form>
+    </section>
+  );
+}
+
+function CategoryDialog({
+  category,
+  clinicSpecialties,
+  specialtyLabel,
+  onClose,
+  nameOf,
+}: {
+  category: CatalogCategory | null;
+  clinicSpecialties: readonly PracticeSpecialty[];
+  specialtyLabel: (key: PracticeSpecialty | null) => string;
+  onClose: () => void;
+  nameOf: (s: { name: CatalogService["name"] }) => string;
+}) {
+  const t = useTranslations("catalog");
+  const [state, action] = useActionState(async (prev: ActionState, formData: FormData) => {
+    const result = await saveCategoryAction(category?.id ?? null, prev, formData);
+    if (result.ok) onClose();
+    return result;
+  }, initialActionState);
+  const d: Record<string, string> = state.values ?? {
+    code: category?.code ?? "",
+    nameFr: category?.name.fr ?? "",
+    nameEn: category?.name.en ?? "",
+    nameAr: category?.name.ar ?? "",
+    specialty: category ? category.specialty ?? "shared" : clinicSpecialties.length === 1 ? clinicSpecialties[0]! : "shared",
+  };
+  const fe = state.fieldErrors ?? {};
+  // A category keeps a specialty the clinic has since stopped practising until someone moves it.
+  const choices = PRACTICE_SPECIALTIES.filter((key) => clinicSpecialties.includes(key) || key === category?.specialty);
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{category ? t("editCategory") : t("newCategory")}</DialogTitle>
+          <DialogDescription>{category ? nameOf(category) : t("categoryDescription")}</DialogDescription>
+        </DialogHeader>
+        <form action={action} className="space-y-4" noValidate>
+          <FormError error={state.error} />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextField label={t("fields.nameFr")} name="nameFr" required defaultValue={d.nameFr} error={fe.nameFr} autoComplete="off" />
+            <TextField label={t("fields.code")} name="code" required defaultValue={d.code} error={fe.code} autoComplete="off" />
+            <TextField label={t("fields.nameEn")} name="nameEn" optionalLabel defaultValue={d.nameEn} autoComplete="off" />
+            <TextField label={t("fields.nameAr")} name="nameAr" optionalLabel dir="rtl" lang="ar" defaultValue={d.nameAr} autoComplete="off" />
+            <SelectField
+              label={t("fields.specialty")}
+              name="specialty"
+              defaultValue={d.specialty}
+              options={[
+                ...choices.map((key) => ({ value: key, label: specialtyLabel(key) })),
+                { value: "shared", label: specialtyLabel(null) },
+              ]}
+              hint={t("fields.specialtyHint")}
+              error={fe.specialty}
+              fieldClassName="sm:col-span-2"
+            />
+          </div>
+          <SubmitButton>{category ? t("editCategory") : t("newCategory")}</SubmitButton>
         </form>
       </DialogContent>
     </Dialog>
