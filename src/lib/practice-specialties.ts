@@ -50,6 +50,34 @@ export function practisesMedicine(specialties: readonly string[]): boolean {
 }
 
 /**
+ * Medical-doctor specialties that may also use the clinic's general-medicine catalogue.
+ * Diagnostic/support professions stay isolated: dentistry, physiotherapy, radiology and laboratory never inherit it.
+ * `other` is deliberately excluded because an unknown scope must not grant clinical services implicitly.
+ */
+export const GENERAL_MEDICINE_COMPATIBLE_SPECIALTIES: readonly PracticeSpecialty[] = [
+  "general_medicine",
+  "pediatrics",
+  "gynecology_obstetrics",
+  "cardiology",
+  "dermatology",
+  "ophthalmology",
+  "otolaryngology",
+  "endocrinology",
+  "psychiatry",
+];
+
+/** Whether practitioners in `specialties` may select a service category. Null categories are truly shared. */
+export function isServiceSpecialtyCompatible(
+  categorySpecialty: string | null,
+  specialties: readonly string[],
+): boolean {
+  if (categorySpecialty === null) return true;
+  if (specialties.includes(categorySpecialty)) return true;
+  return categorySpecialty === "general_medicine"
+    && specialties.some((specialty) => GENERAL_MEDICINE_COMPATIBLE_SPECIALTIES.includes(specialty as PracticeSpecialty));
+}
+
+/**
  * Specialties a member practises inside this clinic: their assigned ones the clinic still practises, or the clinic's
  * whole list when none is left. Used to put a practitioner's own services first in pickers.
  */

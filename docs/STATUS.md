@@ -4,7 +4,23 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-05 by Claude (session 103 — prescriptions browser pass and fixes).
+Last updated: 2026-12-06 by Codex (session 104 — strict service compatibility by specialty).
+
+Session 104 (Codex): refined **services by specialty** to match the user's clinical rule. The session 102 picker treated
+specialty as a ranking and exposed every unrelated category through “show other specialties”; favourites and recents
+also bypassed it. Specialty is now an enforced scope: catalogue, procedure picker, treatment-plan picker, favourites
+and recents show only shared categories, the practitioner's/active specialty, and compatible general-medicine
+categories. General medicine is inherited by physician specialties (paediatrics, gynaecology-obstetrics, cardiology,
+dermatology, ophthalmology, ENT, endocrinology and psychiatry), never by dentistry, physiotherapy, radiology,
+laboratory or unknown `other`. Those physician clinics are seeded with `MED-CONS` and `MED-CARE`; existing clinics see
+them in “starter lists available” and can add them without changing their own prices. Server checks refuse an
+incompatible service even if a client forges a procedure or treatment-plan request. The catalogue page is scoped to
+the device's active specialty, its copy explains the rule in FR/EN/AR, and changing the performing clinician clears a
+selection that is no longer permitted. Verification: 386/386 tests (97 files), typecheck, repository-wide lint,
+Drizzle drift check and the Webpack production build (60 static pages) are green. The required Turbopack build reaches
+only the existing runner `print.css.css` helper-port `EPERM`, normally and after escalation. The local server started
+successfully for the required unslop check, but the in-app browser security gate refused localhost observation before
+the page could be inspected; session 102 remains the latest visual browser pass for this unchanged catalogue layout.
 
 Session 103 (Claude): **Prescriptions browser pass** (owed since session 101), on the `web-localdb` preview with a
 throwaway clinic (dentistry + cardiology). **Checked** — the dialog in FR and AR (allergies box, kind, language, line
@@ -1530,9 +1546,10 @@ source plugs in when the user provides it.
    and eGFR notices (licensed database, lab values); registration number and signature image; portal/WhatsApp copy;
    weight-based dosing helper for children. Browser pass done (session 103). Use the `web-localdb` preview for local
    checks (the `web` one points at a database that is behind, see session 102).
-6b. [x] **Services by specialty** (session 102, migration 0081): starter list per specialty, pickers scoped to the
-   practitioner's specialties with "show all", tooth/surface pricing only for dental services, categories with a
-   specialty, "add starter lists". Still open: NGAP act codes and CNAS tariffs when the user provides the source.
+6b. [x] **Services by specialty** (sessions 102/104, migration 0081): starter list per specialty, strictly scoped
+   pickers and server mutations, compatible general-medicine inheritance for physician specialties, tooth/surface
+   pricing only for dental services, categories with a specialty, "add starter lists". Still open: NGAP act codes and
+   CNAS tariffs when the user provides the source.
 7. [ ] **Structured history, allergies, current medications, insurance/Chifa fields** (catalogue §1.1).
 8. [ ] **Orders/results, referrals and the correspondent directory** (catalogue §1.6–1.7).
 9. [ ] **Vaccination** (calendar source needed for the schedule; dose records can start) and **encounter closing with

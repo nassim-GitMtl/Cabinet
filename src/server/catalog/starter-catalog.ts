@@ -1,4 +1,4 @@
-import { PRACTICE_SPECIALTIES, practisesMedicine, type PracticeSpecialty } from "@/lib/practice-specialties";
+import { GENERAL_MEDICINE_COMPATIBLE_SPECIALTIES, PRACTICE_SPECIALTIES, practisesMedicine, type PracticeSpecialty } from "@/lib/practice-specialties";
 import type { LocalizedText } from "../db/schema/_shared";
 
 /**
@@ -366,7 +366,11 @@ export const ALL_STARTER_CATEGORIES: readonly StarterCategory[] = [...STARTER_CA
  * order), and any medical specialty adds the shared medical documents.
  */
 export function starterCatalogFor(specialties: readonly string[]): StarterCategory[] {
-  const chosen = PRACTICE_SPECIALTIES.filter((key) => specialties.includes(key));
+  const scope = new Set(specialties);
+  if (specialties.some((key) => GENERAL_MEDICINE_COMPATIBLE_SPECIALTIES.includes(key as PracticeSpecialty))) {
+    scope.add("general_medicine");
+  }
+  const chosen = PRACTICE_SPECIALTIES.filter((key) => scope.has(key));
   return [
     ...chosen.flatMap((key) => ALL_STARTER_CATEGORIES.filter((category) => category.specialty === key)),
     ...(practisesMedicine(specialties) ? ALL_STARTER_CATEGORIES.filter((category) => category.specialty === null) : []),

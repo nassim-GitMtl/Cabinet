@@ -30,7 +30,7 @@ type Props = {
   onValueChange: (serviceId: string) => void;
   currencySymbol: string;
   error?: string;
-  /** The practitioner's specialties: their categories and the shared ones are listed first; the rest on request. */
+  /** The practitioner's specialties: only clinically compatible categories are available. */
   specialties?: readonly string[];
 };
 
@@ -47,11 +47,11 @@ export function ServiceCombobox({ data, value, onValueChange, currencySymbol, er
   const errorText = useErrorText()(error);
   const intl = INTL_LOCALE[isLocale(locale) ? locale : "fr"];
   const [open, setOpen] = useState(false);
-  const [showAll, setShowAll] = useState(false);
   const [favorites, setFavorites] = useState(() => new Set(data.favoriteIds));
   const [, startTransition] = useTransition();
 
-  const services = useMemo(() => data.categories.flatMap((category) => category.services), [data]);
+  const { categories } = useMemo(() => pickerCategories(data.categories, specialties), [data.categories, specialties]);
+  const services = useMemo(() => categories.flatMap((category) => category.services), [categories]);
   const byId = useMemo(() => new Map(services.map((service) => [service.id, service])), [services]);
   const selected = byId.get(value);
   const favoritesList = [...favorites].map((serviceId) => byId.get(serviceId)).filter(Boolean) as CatalogService[];
@@ -59,8 +59,6 @@ export function ServiceCombobox({ data, value, onValueChange, currencySymbol, er
     .filter((serviceId) => !favorites.has(serviceId))
     .map((serviceId) => byId.get(serviceId))
     .filter(Boolean) as CatalogService[];
-
-  const { categories, hidden } = pickerCategories(data.categories, specialties, showAll);
 
   const nameOf = (service: { name: CatalogService["name"] }) =>
     (service.name as Record<string, string | undefined>)[locale] || service.name.fr;
@@ -183,20 +181,6 @@ export function ServiceCombobox({ data, value, onValueChange, currencySymbol, er
                 </CommandGroup>
               ))}
             </CommandList>
-            {hidden ? (
-              <div className="border-t p-1">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="w-full justify-start text-muted-foreground"
-                  aria-pressed={showAll}
-                  onClick={() => setShowAll((current) => !current)}
-                >
-                  {showAll ? t("ownSpecialties") : t("allSpecialties", { count: hidden })}
-                </Button>
-              </div>
-            ) : null}
           </Command>
         </PopoverContent>
       </Popover>

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { ServiceCombobox } from "@/features/catalog/components/service-combobox";
+import { pickerCategories } from "@/features/catalog/picker";
 import type { ServicePickerData } from "@/features/catalog/server";
 import { ARCHES, QUADRANTS, SURFACES } from "@/features/procedures/schemas";
 import { INTL_LOCALE, isLocale } from "@/i18n/config";
@@ -44,7 +45,10 @@ export function TreatmentPlanForm({ patientId, picker, currencySymbol, initialTi
   const errorText = useErrorText();
   const locale = useLocale();
   const intl = INTL_LOCALE[isLocale(locale) ? locale : "fr"];
-  const services = useMemo(() => picker.categories.flatMap((category) => category.services), [picker]);
+  const services = useMemo(
+    () => pickerCategories(picker.categories, specialties).categories.flatMap((category) => category.services),
+    [picker.categories, specialties],
+  );
   const action = planId && expectedVersion
     ? reviseTreatmentPlanAction.bind(null, planId, expectedVersion)
     : createTreatmentPlanAction.bind(null, patientId);

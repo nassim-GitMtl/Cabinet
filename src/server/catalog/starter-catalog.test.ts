@@ -49,8 +49,8 @@ describe("starter price lists", () => {
     const codes = (specialties: string[]) => starterCatalogFor(specialties).map((category) => category.code);
     expect(codes(["dentistry"])).toEqual(STARTER_CATALOG.map((category) => category.code));
     expect(codes(["general_medicine"])).toEqual(["MED-CONS", "MED-CARE", "MED-DOC"]);
-    expect(codes(["cardiology"])).toEqual(["CARD", "MED-DOC"]);
-    expect(codes(["pediatrics", "dentistry"])).toEqual([...STARTER_CATALOG.map((category) => category.code), "PED", "MED-DOC"]);
+    expect(codes(["cardiology"])).toEqual(["MED-CONS", "MED-CARE", "CARD", "MED-DOC"]);
+    expect(codes(["pediatrics", "dentistry"])).toEqual([...STARTER_CATALOG.map((category) => category.code), "MED-CONS", "MED-CARE", "PED", "MED-DOC"]);
     expect(codes(["laboratory", "radiology"])).toEqual(["IMG", "LAB", "MED-DOC"]);
   });
 
@@ -72,19 +72,27 @@ describe("dental anatomy on services", () => {
 
 describe("service picker", () => {
   const category = (code: string, specialty: string | null, services = 1) => ({ code, specialty, services: Array.from({ length: services }) });
-  const catalogue = [category("CONS", "dentistry"), category("CARD", "cardiology"), category("MED-DOC", null), category("EMPTY", "cardiology", 0)];
+  const catalogue = [
+    category("DENT", "dentistry"),
+    category("CONS", "general_medicine"),
+    category("CARD", "cardiology"),
+    category("LAB", "laboratory"),
+    category("MED-DOC", null),
+    category("EMPTY", "cardiology", 0),
+  ];
   const codes = (result: { categories: Array<{ code: string }> }) => result.categories.map((item) => item.code);
 
-  it("lists the practitioner's specialties and the shared categories, the others on request", () => {
-    expect(codes(pickerCategories(catalogue, ["cardiology"], false))).toEqual(["CARD", "MED-DOC"]);
-    expect(pickerCategories(catalogue, ["cardiology"], false).hidden).toBe(1);
-    expect(codes(pickerCategories(catalogue, ["cardiology"], true))).toEqual(["CONS", "CARD", "MED-DOC"]);
+  it("lists only compatible services and lets medical doctors use general medicine", () => {
+    expect(codes(pickerCategories(catalogue, ["cardiology"]))).toEqual(["CONS", "CARD", "MED-DOC"]);
+    expect(pickerCategories(catalogue, ["cardiology"]).hidden).toBe(2);
+    expect(codes(pickerCategories(catalogue, ["dentistry"]))).toEqual(["DENT", "MED-DOC"]);
+    expect(codes(pickerCategories(catalogue, ["laboratory"]))).toEqual(["LAB", "MED-DOC"]);
+    expect(codes(pickerCategories(catalogue, ["physiotherapy"]))).toEqual(["MED-DOC"]);
   });
 
-  it("shows everything when there is nothing to narrow down", () => {
-    expect(pickerCategories(catalogue, undefined, false)).toEqual({ categories: catalogue.slice(0, 3), hidden: 0 });
-    expect(pickerCategories(catalogue, ["dentistry", "cardiology"], false).hidden).toBe(0);
-    // A specialty with no category of its own falls back to the whole catalogue rather than only the shared list.
-    expect(codes(pickerCategories([category("CONS", "dentistry")], ["dermatology"], false))).toEqual(["CONS"]);
+  it("shows everything only when no specialty scope is supplied", () => {
+    expect(codes(pickerCategories(catalogue, undefined))).toEqual(["DENT", "CONS", "CARD", "LAB", "MED-DOC"]);
+    expect(codes(pickerCategories(catalogue, ["dentistry", "cardiology"]))).toEqual(["DENT", "CONS", "CARD", "MED-DOC"]);
+    expect(codes(pickerCategories([category("DENT", "dentistry")], ["dermatology"]))).toEqual([]);
   });
 });

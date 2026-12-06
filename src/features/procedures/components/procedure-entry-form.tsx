@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import type { ServicePickerData } from "@/features/catalog/server";
 import { ServiceCombobox } from "@/features/catalog/components/service-combobox";
+import { pickerCategories } from "@/features/catalog/picker";
 import { initialActionState } from "@/lib/action-state";
 import { minorToInput, parseMoneyInput } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -53,15 +54,16 @@ export function ProcedureEntryForm({
 }: Props) {
   const t = useTranslations("procedures");
   const errorText = useErrorText();
-  const services = picker.categories.flatMap((category) => category.services);
   const [state, action] = useActionState(
     recordPerformedProcedureAction.bind(null, patientId),
     initialActionState,
   );
   const initialServiceId = state.values?.serviceId ?? "";
+  const [providerId, setProviderId] = useState(state.values?.performingProviderId ?? defaultProviderId);
+  const providerSpecialties = providers.find((provider) => provider.id === providerId)?.specialties;
+  const services = pickerCategories(picker.categories, providerSpecialties).categories.flatMap((category) => category.services);
   const initialService = services.find((service) => service.id === initialServiceId) ?? null;
   const [serviceId, setServiceId] = useState(initialServiceId);
-  const [providerId, setProviderId] = useState(state.values?.performingProviderId ?? defaultProviderId);
   const [price, setPrice] = useState(
     state.values?.price ??
       (initialService ? minorToInput(initialService.priceMinor, initialService.currency) : ""),
@@ -97,7 +99,7 @@ export function ProcedureEntryForm({
           onValueChange={selectService}
           currencySymbol={currencySymbol}
           error={fields.serviceId}
-          specialties={providers.find((provider) => provider.id === providerId)?.specialties}
+          specialties={providerSpecialties}
         />
         {selected?.isDemoPrice ? (
           <Alert>
@@ -125,7 +127,17 @@ export function ProcedureEntryForm({
             onChange={(event) => {
               const nextProvider = event.target.value;
               setProviderId(nextProvider);
-              if (selected) setPrice(minorToInput(configuredPrice(serviceId, nextProvider) ?? selected.priceMinor, selected.currency));
+              if (selected) {
+                const nextSpecialties = providers.find((provider) => provider.id === nextProvider)?.specialties;
+                const remainsAvailable = pickerCategories(picker.categories, nextSpecialties).categories
+                  .some((category) => category.services.some((service) => service.id === selected.id));
+                if (!remainsAvailable) {
+                  setServiceId("");
+                  setPrice("");
+                } else {
+                  setPrice(minorToInput(configuredPrice(serviceId, nextProvider) ?? selected.priceMinor, selected.currency));
+                }
+              }
             }}
             options={providers.map((provider) => ({ value: provider.id, label: provider.name }))}
             error={fields.performingProviderId}

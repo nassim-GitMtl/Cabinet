@@ -1445,9 +1445,7 @@
       "recent": "Récents",
       "addFavorite": "Ajouter aux favoris",
       "removeFavorite": "Retirer des favoris",
-      "demo": "Démo",
-      "allSpecialties": "Afficher les autres spécialités ({count, plural, one {# catégorie} other {# catégories}})",
-      "ownSpecialties": "Afficher seulement mes spécialités"
+      "demo": "Démo"
     },
     "surfaces": {
       "mesial": "Mésiale",
@@ -1498,7 +1496,7 @@
   },
   "catalog": {
     "title": "Catalogue des prestations",
-    "subtitle": "Prix par défaut proposés lors de la saisie des actes, devis et factures.",
+    "subtitle": "Prestations et prix de la spécialité active, avec le socle médical compatible.",
     "search": "Rechercher une prestation…",
     "newService": "Nouvelle prestation",
     "demoBadge": "Tarif démo",
@@ -1543,7 +1541,7 @@
       "priceReason": "Motif du changement de prix",
       "priceReasonHint": "Les factures et devis existants ne sont jamais modifiés.",
       "specialty": "Spécialité",
-      "specialtyHint": "Les praticiens de cette spécialité voient cette catégorie en premier quand ils saisissent un acte."
+      "specialtyHint": "Seuls les praticiens autorisés pour cette spécialité peuvent sélectionner ces prestations. La médecine générale reste disponible aux spécialités médicales compatibles."
     },
     "minutes": "{n} min",
     "priceHistory": "Historique des prix",

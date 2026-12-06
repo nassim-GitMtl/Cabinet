@@ -11,6 +11,7 @@ import {
   DuplicateCodeError,
   getMissingStarterCategories,
   getServicePickerData,
+  listCatalog,
   SpecialtyNotPractisedError,
   UnknownCategoryError,
   updateCategory,
@@ -60,9 +61,11 @@ describe("services by specialty", () => {
     expect(byCode.CONS?.specialty).toBe("dentistry");
     expect(byCode.CARD?.specialty).toBe("cardiology");
     expect(byCode["MED-DOC"]?.specialty).toBeNull();
-    expect(byCode["MED-CONS"]).toBeUndefined();
+    expect(byCode["MED-CONS"]?.specialty).toBe("general_medicine");
     expect(byCode.CARD?.services.map((item) => item.code)).toContain("CARD-02");
     expect(byCode.CARD?.services.every((item) => item.isDemoPrice && item.anatomy === "none")).toBe(true);
+    const cardiologyCatalog = await listCatalog({ ...ctx, activeSpecialty: "cardiology" }, { specialties: ["cardiology"] });
+    expect(cardiologyCatalog.map((category) => category.code)).toEqual(["MED-CONS", "MED-CARE", "CARD", "MED-DOC"]);
   });
 
   it("keeps per-tooth, surface, arch and quadrant services in dental categories", async () => {
@@ -123,8 +126,11 @@ describe("services by specialty", () => {
     const eye = withSpecialties(ctx, ["dentistry", "ophthalmology"]);
 
     const missing = await getMissingStarterCategories(eye);
-    expect(missing.map((category) => [category.code, category.specialty])).toEqual([["OPH", "ophthalmology"], ["MED-DOC", null]]);
-    expect(await addMissingStarterCategories(eye)).toBe(2);
+    expect(missing.map((category) => [category.code, category.specialty])).toEqual([
+      ["MED-CONS", "general_medicine"], ["MED-CARE", "general_medicine"],
+      ["OPH", "ophthalmology"], ["MED-DOC", null],
+    ]);
+    expect(await addMissingStarterCategories(eye)).toBe(4);
     expect(await addMissingStarterCategories(eye)).toBe(0);
     expect(await getMissingStarterCategories(eye)).toEqual([]);
 
@@ -134,7 +140,7 @@ describe("services by specialty", () => {
     expect(rows.find((row) => row.code === "CONS-01")?.priceMinor).toBe(999_900);
     expect(rows.filter((row) => row.code === "OPH-05")).toEqual([{ code: "OPH-05", priceMinor: 300_000, isDemoPrice: true, specialty: "ophthalmology" }]);
     const [added] = await system(ctx.organizationId, (tx) => tx.select({ metadata: auditEvents.metadata }).from(auditEvents).where(eq(auditEvents.action, "catalog.starter_added")));
-    expect(added?.metadata).toEqual({ categories: ["OPH", "MED-DOC"] });
+    expect(added?.metadata).toEqual({ categories: ["MED-CONS", "MED-CARE", "OPH", "MED-DOC"] });
   });
 
   it("never reads or changes another clinic's categories", async () => {

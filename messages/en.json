@@ -1445,9 +1445,7 @@
       "recent": "Recent",
       "addFavorite": "Add to favorites",
       "removeFavorite": "Remove from favorites",
-      "demo": "Demo",
-      "allSpecialties": "Show other specialties ({count, plural, one {# category} other {# categories}})",
-      "ownSpecialties": "Show my specialties only"
+      "demo": "Demo"
     },
     "surfaces": {
       "mesial": "Mesial",
@@ -1498,7 +1496,7 @@
   },
   "catalog": {
     "title": "Service catalog",
-    "subtitle": "Default prices suggested when entering procedures, estimates and invoices.",
+    "subtitle": "Services and prices for the active specialty, with the compatible medical core.",
     "search": "Search services…",
     "newService": "New service",
     "demoBadge": "Demo price",
@@ -1543,7 +1541,7 @@
       "priceReason": "Reason for price change",
       "priceReasonHint": "Existing invoices and estimates are never changed.",
       "specialty": "Specialty",
-      "specialtyHint": "Practitioners of this specialty see this category first when they record a procedure."
+      "specialtyHint": "Only practitioners authorised for this specialty can select these services. General medicine remains available to compatible medical specialties."
     },
     "minutes": "{n} min",
     "priceHistory": "Price history",

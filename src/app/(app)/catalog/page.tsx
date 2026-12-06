@@ -6,6 +6,7 @@ import { ForbiddenState, PageHeader } from "@/components/app/page-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { CatalogBrowser } from "@/features/catalog/components/catalog-browser";
 import { getMissingStarterCategories, listCatalog } from "@/features/catalog/server";
+import { isServiceSpecialtyCompatible } from "@/lib/practice-specialties";
 import { can, requireClinicContext } from "@/server/auth/context";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,8 +20,8 @@ export default async function CatalogPage({ searchParams }: PageProps<"/catalog"
   const includeInactive = (await searchParams).inactive === "1";
   const canManage = can(ctx, "catalog.manage");
   const [categories, missingStarter] = await Promise.all([
-    listCatalog(ctx, { includeInactive }),
-    canManage ? getMissingStarterCategories(ctx) : [],
+    listCatalog(ctx, { includeInactive, specialties: [ctx.activeSpecialty] }),
+    canManage ? getMissingStarterCategories(ctx).then((rows) => rows.filter((row) => isServiceSpecialtyCompatible(row.specialty, [ctx.activeSpecialty]))) : [],
   ]);
   const hasDemo = categories.some((c) => c.services.some((s) => s.isDemoPrice));
   const currency = ctx.organization.defaultCurrency;

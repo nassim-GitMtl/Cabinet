@@ -150,7 +150,8 @@ tests/                    integration tests + support (global setup resets cabin
 - Anatomy is validated against the snapshotted service requirement: FDI tooth numbering, selected surfaces, arch or quadrant. Irrelevant anatomy fields are cleared server-side rather than trusted from the form.
 - A price different from the catalog default requires `price.override`, a reason, and records the approving user. The catalog price itself is not changed.
 - Completed procedures are never deleted in normal workflows. Corrections transition once to `reversed` or `entered_in_error`, retain a reason, and write an audit event without copying the clinical reason into audit metadata.
-- The reusable service picker groups active services by category and adds per-user tenant-scoped favorites plus recent completed-procedure choices. Favorites contain catalog references only, never patient data.
+- Service categories carry one practice specialty or are explicitly shared. The active specialty and performing clinician are hard scopes, not display preferences: unrelated categories never appear through search, favourites, recents or a "show all" escape hatch, and procedure/treatment-plan services are checked again on the server. General-medicine categories are compatible with physician specialties (paediatrics, gynaecology-obstetrics, cardiology, dermatology, ophthalmology, ENT, endocrinology and psychiatry), but never inherited by dentistry, physiotherapy, radiology, laboratory or an unknown `other` scope.
+- The reusable service picker groups compatible active services by category and adds per-user tenant-scoped favorites plus recent completed-procedure choices after applying that scope. Favorites contain catalog references only, never patient data.
 
 ## Scheduling and reception (§9, §10)
 

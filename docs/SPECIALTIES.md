@@ -222,8 +222,9 @@ retention policy per document type, and show storage use in the platform console
 1. Clinic specialties: a clinic has one or more specialties (`organizations.practice_specialties`); new clinics get the
    staff roles and starter price list of their specialties; the console, the trial form and registration let you pick
    them; dental-only tools are hidden for clinics without dentistry. Dental clinics unchanged. Since session 102 each
-   specialty has its own starter price list and service categories carry a specialty (null = shared), so pickers show a
-   practitioner their own acts first and per-tooth pricing stays dental.
+   specialty has its own starter price list and service categories carry a specialty (null = shared). Pickers show only
+   compatible acts; physician specialties also receive the general-medicine starter categories, while dentistry,
+   physiotherapy, radiology, laboratory and an unknown `other` scope do not. Per-tooth pricing stays dental.
 2. Module system (completed sessions 89–92): registry, manifest, boundaries check, per-module permissions, translations,
    shell/patient/visit contributions, shared alert declarations, resource vocabulary and module-scoped RLS; dentistry
    moved to `src/specialties/dental/` with zero loss of behaviour.

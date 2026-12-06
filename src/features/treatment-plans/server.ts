@@ -1,6 +1,7 @@
 import "server-only";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { todayInZone } from "@/lib/dates";
+import { isServiceSpecialtyCompatible } from "@/lib/practice-specialties";
 import { audit } from "@/server/audit";
 import { requirePermission, tenantTx, type ClinicContext } from "@/server/auth/context";
 import {
@@ -9,6 +10,7 @@ import {
   memberships,
   patients,
   performedProcedures,
+  serviceCategories,
   services,
   treatmentPlanConversions,
   treatmentPlanDecisions,
@@ -50,7 +52,14 @@ function anatomyValues(anatomy: ServiceSnapshot["anatomy"], item: TreatmentPlanI
 
 async function snapshotInput(tx: Tx, ctx: ClinicContext, input: TreatmentPlanInput) {
   const ids = [...new Set(input.items.map((item) => item.serviceId))];
-  const rows = await tx.select().from(services).where(and(inArray(services.id, ids), eq(services.isActive, true)));
+  const serviceRows = await tx
+    .select({ service: services, categorySpecialty: serviceCategories.practiceSpecialty })
+    .from(services)
+    .innerJoin(serviceCategories, eq(serviceCategories.id, services.categoryId))
+    .where(and(inArray(services.id, ids), eq(services.isActive, true)));
+  const rows = serviceRows
+    .filter((row) => isServiceSpecialtyCompatible(row.categorySpecialty, [ctx.activeSpecialty]))
+    .map((row) => row.service);
   const byId = new Map(rows.map((row) => [row.id, row]));
   if (rows.length !== ids.length) throw new TreatmentPlanReferenceError("serviceUnavailable");
   let totalMinor = 0;

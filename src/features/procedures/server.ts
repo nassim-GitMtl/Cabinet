@@ -2,7 +2,7 @@ import "server-only";
 import { planConsumptionsForProcedure } from "@/features/inventory/consumables";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { todayInZone } from "@/lib/dates";
-import { memberPracticeSpecialties } from "@/lib/practice-specialties";
+import { isServiceSpecialtyCompatible, memberPracticeSpecialties } from "@/lib/practice-specialties";
 import { audit } from "@/server/audit";
 import {
   requirePermission,
@@ -16,6 +16,7 @@ import {
   patients,
   performedProcedures,
   providerServiceTerms,
+  serviceCategories,
   services,
   type ServiceSnapshot,
 } from "@/server/db/schema";
@@ -106,15 +107,18 @@ export async function recordPerformedProcedure(
   }
 
   return tenantTx(ctx, async (tx) => {
-    const [[patient], [service], [provider], [branch]] = await Promise.all([
+    const [[patient], [serviceRow], [provider], [branch]] = await Promise.all([
       tx
         .select({ id: patients.id, status: patients.status })
         .from(patients)
         .where(eq(patients.id, patientId))
         .limit(1),
-      tx.select().from(services).where(eq(services.id, input.serviceId)).limit(1),
+      tx.select({ service: services, categorySpecialty: serviceCategories.practiceSpecialty })
+        .from(services)
+        .innerJoin(serviceCategories, eq(serviceCategories.id, services.categoryId))
+        .where(eq(services.id, input.serviceId)).limit(1),
       tx
-        .select({ id: memberships.id })
+        .select({ id: memberships.id, practiceSpecialties: memberships.practiceSpecialties })
         .from(memberships)
         .where(
           and(
@@ -134,8 +138,13 @@ export async function recordPerformedProcedure(
     if (!patient || patient.status === "archived" || patient.status === "deceased") {
       throw new ProcedureReferenceError("patientUnavailable");
     }
+    const service = serviceRow?.service;
     if (!service?.isActive) throw new ProcedureReferenceError("serviceUnavailable");
     if (!provider) throw new ProcedureReferenceError("providerUnavailable");
+    if (!isServiceSpecialtyCompatible(
+      serviceRow.categorySpecialty,
+      memberPracticeSpecialties(provider.practiceSpecialties, ctx.organization.practiceSpecialties),
+    )) throw new ProcedureReferenceError("serviceUnavailable");
     if (!branch) throw new ProcedureReferenceError("branchUnavailable");
 
     const anatomy = anatomyValues(service.anatomy, input);

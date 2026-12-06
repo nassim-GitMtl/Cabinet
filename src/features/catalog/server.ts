@@ -13,7 +13,7 @@ import {
 import type { Tx } from "@/server/db/client";
 import type { LocalizedText } from "@/server/db/schema/_shared";
 import { ConflictError } from "@/server/errors";
-import { allowsDentalAnatomy, isPracticeSpecialty, PRACTICE_SPECIALTIES, type PracticeSpecialty } from "@/lib/practice-specialties";
+import { allowsDentalAnatomy, isPracticeSpecialty, isServiceSpecialtyCompatible, PRACTICE_SPECIALTIES, type PracticeSpecialty } from "@/lib/practice-specialties";
 import { starterCatalogFor } from "@/server/catalog/starter-catalog";
 import { seedStarterCatalog } from "@/server/services/onboarding";
 
@@ -57,7 +57,7 @@ export type ServicePickerData = {
   recentIds: string[];
 };
 
-export async function listCatalog(ctx: ClinicContext, opts: { includeInactive?: boolean } = {}) {
+export async function listCatalog(ctx: ClinicContext, opts: { includeInactive?: boolean; specialties?: readonly PracticeSpecialty[] } = {}) {
   requirePermission(ctx, "catalog.read");
   return tenantTx(ctx, async (tx) => {
     const cats = await tx
@@ -84,7 +84,9 @@ export async function listCatalog(ctx: ClinicContext, opts: { includeInactive?: 
       .from(services)
       .where(opts.includeInactive ? undefined : eq(services.isActive, true))
       .orderBy(asc(services.code));
-    return cats.map<CatalogCategory>((c) => ({ ...c, specialty: specialtyOf(c.specialty), services: rows.filter((r) => r.categoryId === c.id) }));
+    return cats
+      .map<CatalogCategory>((c) => ({ ...c, specialty: specialtyOf(c.specialty), services: rows.filter((r) => r.categoryId === c.id) }))
+      .filter((category) => !opts.specialties || isServiceSpecialtyCompatible(category.specialty, opts.specialties));
   });
 }
 
