@@ -5,6 +5,7 @@ import { BrandLogo } from "@/components/app/brand-logo";
 import { AcceptWaitlistOffer } from "@/features/waitlist/components/accept-offer";
 import { getPublicWaitlistOffer } from "@/features/waitlist/server";
 import { formatDateTime } from "@/lib/dates";
+import { withTitle } from "@/lib/person-name";
 
 export const metadata: Metadata = { title: "Cuspide", robots: { index: false, follow: false } };
 
@@ -32,7 +33,7 @@ export default async function PublicWaitlistOfferPage({ params, searchParams }: 
           </header>
           <div className="grid gap-px bg-border sm:grid-cols-2">
             <Fact icon={Clock3Icon} label={t("date")} value={formatDateTime(info.slot.startsAt, info.timezone, intl)} />
-            <Fact icon={UserRoundIcon} label={t("provider")} value={[info.providerTitle, info.providerName].filter(Boolean).join(" ")} />
+            <Fact icon={UserRoundIcon} label={t("provider")} value={withTitle(info.providerTitle, info.providerName)} />
             <Fact icon={MapPinIcon} label={t("site")} value={info.branchName} />
             <Fact icon={CalendarCheck2Icon} label={t("visit")} value={label(info.typeName) || t("appointment")} />
           </div>

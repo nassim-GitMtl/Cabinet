@@ -12,6 +12,7 @@ import { getCheckoutFeeSupport } from "@/features/honoraria/server";
 import { patientDisplayName } from "@/features/patients/display";
 import { getPatient } from "@/features/patients/server";
 import { can, requireClinicContext } from "@/server/auth/context";
+import { withTitle } from "@/lib/person-name";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("billing"))("checkoutTitle") };
@@ -58,7 +59,7 @@ export default async function CheckoutPage({ params }: PageProps<"/patients/[id]
             amountMinor: i.quantity * i.unitPriceMinor,
             currency: i.currency,
             serviceDate: i.serviceDate,
-            provider: [i.providerTitle, i.providerName].filter(Boolean).join(" "),
+            provider: withTitle(i.providerTitle, i.providerName),
             providerId: i.providerId,
             serviceId: i.serviceId ?? "",
           }))}

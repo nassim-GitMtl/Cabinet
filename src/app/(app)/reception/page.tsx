@@ -8,6 +8,7 @@ import { addDays, currentTimeInZone, timeInZone, todayInZone, zonedToUtc } from 
 import { isLate } from "@/features/agenda/status";
 import { can, requireClinicContext } from "@/server/auth/context";
 import { MonitorUpIcon } from "lucide-react";
+import { withTitle } from "@/lib/person-name";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("agenda"))("receptionTitle") };
@@ -28,7 +29,7 @@ export default async function ReceptionPage() {
     chairs: rawQueueSetup.chairs.map((chair) => ({ value: chair.id, label: chair.name, branchId: chair.branchId })),
     providers: rawQueueSetup.providers.map((provider) => ({
       value: provider.id,
-      label: [provider.title, provider.name].filter(Boolean).join(" "),
+      label: withTitle(provider.title, provider.name),
       branchIds: provider.branchIds,
     })),
   };

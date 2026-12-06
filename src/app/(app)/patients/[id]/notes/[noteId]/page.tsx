@@ -10,6 +10,7 @@ import { canSign, getNote } from "@/features/notes/server";
 import { formatDateOnly, formatDateTime } from "@/lib/dates";
 import type { NoteBody } from "@/server/db/schema";
 import { can, requireClinicContext } from "@/server/auth/context";
+import { withTitle } from "@/lib/person-name";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("notes"))("title") };
@@ -60,7 +61,7 @@ export default async function NotePage({ params }: PageProps<"/patients/[id]/not
           <div>
             <h1 className="text-xl font-semibold">{t(`kinds.${note.kind}`)} · {formatDateOnly(note.serviceDate)}</h1>
             <p className="text-sm text-muted-foreground">
-              <bdi>{[data.providerTitle, data.providerName].filter(Boolean).join(" ")}</bdi> · {t("author", { name: data.authorName })}
+              <bdi>{withTitle(data.providerTitle, data.providerName)}</bdi> · {t("author", { name: data.authorName })}
               {note.templateName ? ` · ${t("fromTemplate", { name: note.templateName })}` : ""}
             </p>
           </div>

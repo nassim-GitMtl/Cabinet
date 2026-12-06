@@ -14,6 +14,7 @@ import { countPendingRequests } from "@/features/booking/server";
 import { addDays, currentTimeInZone, isoWeekday, parseDateOnly, timeInZone, todayInZone, zonedToUtc } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { can, requireClinicContext } from "@/server/auth/context";
+import { withTitle } from "@/lib/person-name";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("agenda"))("title") };
@@ -59,7 +60,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
     callCount: Number(item.callCount),
   })).map((item) => ({ ...item, late: isLate(item, today, nowTime) }));
   const setupView = {
-    providers: setup.providers.map((provider) => ({ value: provider.id, label: [provider.title, provider.displayName].filter(Boolean).join(" ") })),
+    providers: setup.providers.map((provider) => ({ value: provider.id, label: withTitle(provider.title, provider.displayName) })),
     chairs: setup.chairs.map((chair) => ({ value: chair.id, label: chair.name })),
     types: setup.types.map((type) => ({ value: type.id, label: type.name[language] ?? type.name.fr, durationMin: type.defaultDurationMin })),
   };
@@ -171,7 +172,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
             return (
               <section key={provider.id} className="min-w-0 overflow-hidden rounded-2xl border border-s-4 bg-card" style={{ borderInlineStartColor: providerAgendaColor(provider.agendaColor) }} aria-labelledby={`provider-${provider.id}`}>
                 <h2 id={`provider-${provider.id}`} className="flex items-center justify-between gap-2 border-b px-4 py-3 text-sm font-medium">
-                  <span className="flex min-w-0 items-center gap-2"><span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: providerAgendaColor(provider.agendaColor) }} aria-hidden /><bdi className="truncate">{[provider.title, provider.displayName].filter(Boolean).join(" ")}</bdi></span>
+                  <span className="flex min-w-0 items-center gap-2"><span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: providerAgendaColor(provider.agendaColor) }} aria-hidden /><bdi className="truncate">{withTitle(provider.title, provider.displayName)}</bdi></span>
                   <span className="text-xs font-normal text-muted-foreground">{t("count", { count: providerItems.length })}</span>
                 </h2>
                 {providerItems.length ? (

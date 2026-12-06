@@ -31,6 +31,7 @@ import {
   transferQueueAction,
   visitStatusAction,
 } from "../actions";
+import { withTitle } from "@/lib/person-name";
 
 export type Setup = {
   providers: Array<{ value: string; label: string }>;
@@ -294,7 +295,7 @@ export function AppointmentCard({ item, canManage, reception = false, setup, que
         <DialogContent className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{t("details")}</DialogTitle>
-            <DialogDescription><bdi dir="ltr">{item.startTime}–{item.endTime}</bdi> · <bdi>{item.providerTitle} {item.providerName}</bdi></DialogDescription>
+            <DialogDescription><bdi dir="ltr">{item.startTime}–{item.endTime}</bdi> · <bdi>{withTitle(item.providerTitle, item.providerName)}</bdi></DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="rounded-lg border p-3">

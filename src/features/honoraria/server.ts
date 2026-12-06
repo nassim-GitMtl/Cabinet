@@ -478,7 +478,7 @@ export async function getHonorariumReport(ctx: ClinicContext, f: HonorariumFilte
       : [];
     const nameOf = (id: string) => {
       const m = names.find((n) => n.id === id);
-      return m ? [m.title, m.displayName].filter(Boolean).join(" ") : "";
+      return m ? withTitle(m.title, m.displayName) : "";
     };
 
     const paidInPeriod = new Map<string, number>();

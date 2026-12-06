@@ -8,6 +8,7 @@ import { formatDateOnly } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import type { ServiceSnapshot } from "@/server/db/schema";
 import { ProcedureStatusActions } from "./procedure-status-actions";
+import { withTitle } from "@/lib/person-name";
 
 type ProcedureRow = {
   id: string;
@@ -118,7 +119,7 @@ export async function ClinicalProcedures({
                     <CalendarDaysIcon className="size-3.5" aria-hidden />
                     <time dateTime={procedure.serviceDate}>{formatDateOnly(procedure.serviceDate)}</time>
                   </span>
-                  <span><bdi>{[procedure.providerTitle, procedure.providerName].filter(Boolean).join(" ")}</bdi></span>
+                  <span><bdi>{withTitle(procedure.providerTitle, procedure.providerName)}</bdi></span>
                   {procedure.priceOverrideReason ? <span>{t("priceOverridden")}</span> : null}
                 </div>
                 {procedure.statusReason ? (

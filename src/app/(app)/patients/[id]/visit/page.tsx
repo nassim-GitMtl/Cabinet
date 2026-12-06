@@ -42,6 +42,7 @@ import { cn } from "@/lib/utils";
 import { can, requireClinicContext } from "@/server/auth/context";
 import type { LocalizedText } from "@/server/db/schema/_shared";
 import { visitSpecialtyContributions } from "@/specialties/server-registry";
+import { withTitle } from "@/lib/person-name";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("visitCockpit"))("title") };
@@ -139,7 +140,7 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
                 {localName(data.appointment.typeName, locale) ?? t("visitCockpit.appointment")}
                 {" · "}{formatDateTime(data.appointment.startsAt, ctx.organization.timezone, locale)}
               </p>
-              <p className="text-sm text-muted-foreground"><bdi>{[data.appointment.providerTitle, data.appointment.providerName].filter(Boolean).join(" ")}</bdi></p>
+              <p className="text-sm text-muted-foreground"><bdi>{withTitle(data.appointment.providerTitle, data.appointment.providerName)}</bdi></p>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -184,7 +185,7 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
             currentProviderId={ctx.membershipId}
             showChronicCare={practisesMedicine(ctx.organization.practiceSpecialties)}
             canWrite={canWrite && !!agenda?.providers.length}
-            providers={(agenda?.providers ?? []).map((provider) => ({ value: provider.id, label: [provider.title, provider.displayName].filter(Boolean).join(" ") }))}
+            providers={(agenda?.providers ?? []).map((provider) => ({ value: provider.id, label: withTitle(provider.title, provider.displayName) }))}
             today={today}
             currentTime={new Intl.DateTimeFormat("en-GB", { timeZone: ctx.organization.timezone, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date())}
             bmi={clinicalCore.bmi}
@@ -192,17 +193,17 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
               id: row.id, kind: row.kind, value: Number(row.value), secondaryValue: row.secondaryValue === null ? null : Number(row.secondaryValue),
               unit: row.unit, method: row.method, observedAt: row.observedAt.toISOString(),
               observedLabel: formatDateTime(row.observedAt, ctx.organization.timezone, locale),
-              provider: [row.providerTitle, row.providerName].filter(Boolean).join(" "), enteredBy: row.enteredBy,
+              provider: withTitle(row.providerTitle, row.providerName), enteredBy: row.enteredBy,
             }))}
             problems={clinicalCore.currentProblems.map(({ event, providerName, providerTitle, authorName }) => ({
               id: event.id, problemId: event.problemId, status: event.clinicalStatus, role: event.diagnosisRole, label: event.label,
               codeSystem: event.codeSystem, code: event.code, onsetDate: event.onsetDate, resolvedDate: event.resolvedDate,
-              recordedLabel: formatDateTime(event.recordedAt, ctx.organization.timezone, locale), provider: [providerTitle, providerName].filter(Boolean).join(" "), author: authorName,
+              recordedLabel: formatDateTime(event.recordedAt, ctx.organization.timezone, locale), provider: withTitle(providerTitle, providerName), author: authorName,
             }))}
             carePlans={clinicalCore.currentCarePlans.map(({ event, providerName, providerTitle, authorName }) => ({
               id: event.id, carePlanId: event.carePlanId, program: event.program, customLabel: event.customLabel, status: event.status,
               nextReviewDate: event.nextReviewDate, goals: event.goals, plan: event.plan,
-              recordedLabel: formatDateTime(event.recordedAt, ctx.organization.timezone, locale), provider: [providerTitle, providerName].filter(Boolean).join(" "), author: authorName,
+              recordedLabel: formatDateTime(event.recordedAt, ctx.organization.timezone, locale), provider: withTitle(providerTitle, providerName), author: authorName,
             }))}
           />
 
@@ -242,7 +243,7 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
                   {data.procedures.map((procedure) => (
                     <li key={procedure.id} className="rounded-xl bg-muted/45 p-3">
                       <p className="font-medium"><bdi>{localName(procedure.serviceSnapshot.name, locale)}</bdi></p>
-                      <p className="text-xs text-muted-foreground">{anatomy(procedure, t) || <bdi>{[procedure.providerTitle, procedure.providerName].filter(Boolean).join(" ")}</bdi>}</p>
+                      <p className="text-xs text-muted-foreground">{anatomy(procedure, t) || <bdi>{withTitle(procedure.providerTitle, procedure.providerName)}</bdi>}</p>
                     </li>
                   ))}
                 </ul>
@@ -259,7 +260,7 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
               notes={data.notes}
               canWrite={canWrite}
               templates={noteTemplates.map((template) => ({ value: template.id, label: template.name, kind: template.kind }))}
-              providers={(agenda?.providers ?? []).map((provider) => ({ value: provider.id, label: [provider.title, provider.displayName].filter(Boolean).join(" ") }))}
+              providers={(agenda?.providers ?? []).map((provider) => ({ value: provider.id, label: withTitle(provider.title, provider.displayName) }))}
               today={today}
             />
           </div>

@@ -41,6 +41,7 @@ import { formatPhone } from "@/lib/phone";
 import { cn } from "@/lib/utils";
 import { can, requireClinicContext } from "@/server/auth/context";
 import { patientSpecialtyExtensions } from "@/specialties/server-registry";
+import { withTitle } from "@/lib/person-name";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("patients"))("title") };
@@ -126,7 +127,7 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
               <bdi dir="ltr">{p.patientNumber}</bdi>
               {age ? <><span aria-hidden>·</span><span>{t(age.approximate ? "patients.ageApprox" : "patients.age", { age: age.age })}</span></> : null}
               {p.birthDate ? <><span aria-hidden>·</span><bdi dir="ltr">{formatDateOnly(p.birthDate)}</bdi></> : null}
-              {provider ? <><span aria-hidden>·</span><bdi>{[provider.title, provider.displayName].filter(Boolean).join(" ")}</bdi></> : null}
+              {provider ? <><span aria-hidden>·</span><bdi>{withTitle(provider.title, provider.displayName)}</bdi></> : null}
             </p>
             {p.phone || p.email ? <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
               {p.phone ? (
@@ -242,7 +243,7 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
                         {formatDateTime(nextAppointment.startsAt, ctx.organization.timezone)}
                       </span>
                       <span className="block truncate text-xs text-muted-foreground">
-                        <bdi>{[nextAppointment.providerTitle, nextAppointment.providerName].filter(Boolean).join(" ")}</bdi>
+                        <bdi>{withTitle(nextAppointment.providerTitle, nextAppointment.providerName)}</bdi>
                       </span>
                     </Link>
                   ) : (
@@ -354,7 +355,7 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
                 <ClinicalCorePanel
                   patientId={p.id}
                   canWrite={can(ctx, "clinical.write") && noteProviders.length > 0 && p.status !== "archived" && p.status !== "deceased"}
-                  providers={noteProviders.map((x) => ({ value: x.id, label: [x.title, x.displayName].filter(Boolean).join(" ") }))}
+                  providers={noteProviders.map((x) => ({ value: x.id, label: withTitle(x.title, x.displayName) }))}
                   currentProviderId={ctx.membershipId}
                   showChronicCare={practisesMedicine(ctx.organization.practiceSpecialties)}
                   today={today}
@@ -369,7 +370,7 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
                     method: row.method,
                     observedAt: row.observedAt.toISOString(),
                     observedLabel: formatDateTime(row.observedAt, ctx.organization.timezone),
-                    provider: [row.providerTitle, row.providerName].filter(Boolean).join(" "),
+                    provider: withTitle(row.providerTitle, row.providerName),
                     enteredBy: row.enteredBy,
                   }))}
                   problems={clinicalCore.currentProblems.map(({ event, providerName, providerTitle, authorName }) => ({
@@ -383,7 +384,7 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
                     onsetDate: event.onsetDate,
                     resolvedDate: event.resolvedDate,
                     recordedLabel: formatDateTime(event.recordedAt, ctx.organization.timezone),
-                    provider: [providerTitle, providerName].filter(Boolean).join(" "),
+                    provider: withTitle(providerTitle, providerName),
                     author: authorName,
                   }))}
                   carePlans={clinicalCore.currentCarePlans.map(({ event, providerName, providerTitle, authorName }) => ({
@@ -396,7 +397,7 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
                     goals: event.goals,
                     plan: event.plan,
                     recordedLabel: formatDateTime(event.recordedAt, ctx.organization.timezone),
-                    provider: [providerTitle, providerName].filter(Boolean).join(" "),
+                    provider: withTitle(providerTitle, providerName),
                     author: authorName,
                   }))}
                 />
@@ -406,7 +407,7 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
                 notes={notes}
                 canWrite={can(ctx, "clinical.write") && p.status !== "archived" && p.status !== "deceased"}
                 templates={noteTemplates.map((x) => ({ value: x.id, label: x.name, kind: x.kind }))}
-                providers={noteProviders.map((x) => ({ value: x.id, label: [x.title, x.displayName].filter(Boolean).join(" ") }))}
+                providers={noteProviders.map((x) => ({ value: x.id, label: withTitle(x.title, x.displayName) }))}
                 today={todayInZone(ctx.organization.timezone)}
               />
               <PrescriptionsPanel ctx={ctx} patient={p} />

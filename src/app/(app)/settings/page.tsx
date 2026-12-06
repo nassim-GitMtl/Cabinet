@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { listStaff } from "@/features/settings/server";
 import { can, requireClinicContext } from "@/server/auth/context";
 import { nodeRole } from "@/server/sync/node";
+import { withTitle } from "@/lib/person-name";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("settings"))("title") };
@@ -75,7 +76,7 @@ export default async function SettingsPage() {
               {staff.map((m) => (
                 <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                   <div className="min-w-0">
-                    <p className="font-medium">{[m.title, m.displayName].filter(Boolean).join(" ")}</p>
+                    <p className="font-medium">{withTitle(m.title, m.displayName)}</p>
                     <p className="truncate text-xs text-muted-foreground">{m.email}</p>
                   </div>
                   <div className="flex gap-1.5">

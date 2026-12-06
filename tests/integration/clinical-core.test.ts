@@ -37,7 +37,8 @@ async function setup(name: string) {
 describe("shared clinical core", () => {
   it("records immutable vitals, derives BMI and keeps the measurement author", async () => {
     const f = await setup("Cabinet constantes");
-    const observedAt = zonedToUtc(f.today, "09:15", f.ctx.organization.timezone);
+    // Yesterday morning: "today 09:15" is still in the future when the suite runs before 09:15 in Algiers.
+    const observedAt = zonedToUtc(addDays(f.today, -1), "09:15", f.ctx.organization.timezone);
     await recordVital(f.ctx, f.patientId, { kind: "height", value: 170, secondaryValue: null, unit: "cm", method: "Toise", observedAt, providerId: f.providerId });
     await recordVital(f.ctx, f.patientId, { kind: "weight", value: 68, secondaryValue: null, unit: "kg", method: "Balance", observedAt, providerId: f.providerId });
     await recordVital(f.ctx, f.patientId, { kind: "blood_pressure", value: 125, secondaryValue: 78, unit: "mmHg", method: "Bras droit", observedAt, providerId: f.providerId });

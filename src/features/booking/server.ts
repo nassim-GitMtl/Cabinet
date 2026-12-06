@@ -25,6 +25,7 @@ import { AgendaError, bookInTx, conflictFrom, validateAppointmentSlot } from "@/
 import { dateRange, freeSlots, type Interval } from "./slots";
 import type { LocalizedText } from "@/server/db/schema/_shared";
 import { subscriptionState } from "@/lib/subscription";
+import { withTitle } from "@/lib/person-name";
 
 export class BookingError extends Error {
   constructor(public readonly code: string) {
@@ -97,7 +98,7 @@ export async function getPublicBookingInfo(token: string) {
       timezone: d.org.timezone,
       label: d.link.label,
       types: d.types,
-      providers: d.providers.map((p) => ({ id: p.id, name: [p.title, p.displayName].filter(Boolean).join(" ") })),
+      providers: d.providers.map((p) => ({ id: p.id, name: withTitle(p.title, p.displayName) })),
     };
   });
 }

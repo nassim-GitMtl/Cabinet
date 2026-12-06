@@ -12,6 +12,7 @@ import { ButtonLink } from "@/components/button-link";
 import { formatDateOnly, formatDateTime } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import { requirePatientSession } from "@/server/portal/session";
+import { withTitle } from "@/lib/person-name";
 
 const localeTag = (locale: string) => locale === "ar" ? "ar-DZ" : locale === "en" ? "en-CA" : "fr-DZ";
 const localized = (value: Record<string, string> | null, locale: string, fallback: string) => value?.[locale] ?? value?.fr ?? value?.en ?? fallback;
@@ -33,7 +34,7 @@ export default async function PortalPage() {
             {clinic.appointments.slice(0, 8).map((appointment) => <div key={appointment.id} className="rounded-lg border p-3 text-sm">
               <div className="flex items-start justify-between gap-2"><span className="font-medium">{formatDateTime(appointment.startsAt, clinic.timezone, locale)}</span><Badge variant="secondary">{t(`appointmentStatus.${appointment.schedulingStatus}`)}</Badge></div>
               <p className="mt-1 text-muted-foreground"><bdi>{localized(appointment.typeName, ctx.locale, t("appointment"))}</bdi></p>
-              <p className="text-xs text-muted-foreground"><bdi>{[appointment.providerTitle, appointment.providerName].filter(Boolean).join(" ")}</bdi> · {t(`confirmationStatus.${appointment.confirmationStatus}`)}</p>
+              <p className="text-xs text-muted-foreground"><bdi>{withTitle(appointment.providerTitle, appointment.providerName)}</bdi> · {t(`confirmationStatus.${appointment.confirmationStatus}`)}</p>
             </div>)}
             {clinic.appointments.length === 0 ? <p className="text-sm text-muted-foreground">{t("noAppointments")}</p> : null}
           </CardContent></Card>

@@ -7,6 +7,7 @@ import { PatientForm } from "@/features/patients/components/patient-form";
 import { patientDisplayName, patientFormDefaults } from "@/features/patients/display";
 import { getPatient, listProviders } from "@/features/patients/server";
 import { can, requireClinicContext } from "@/server/auth/context";
+import { withTitle } from "@/lib/person-name";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("patients"))("editTitle") };
@@ -29,7 +30,7 @@ export default async function EditPatientPage({ params }: PageProps<"/patients/[
           ...patientFormDefaults(data.patient),
           referredByPatientLabel: data.referrer ? `${patientDisplayName(data.referrer)} (${data.referrer.patientNumber})` : "",
         }}
-        providers={providers.map((p) => ({ id: p.id, label: [p.title, p.displayName].filter(Boolean).join(" ") }))}
+        providers={providers.map((p) => ({ id: p.id, label: withTitle(p.title, p.displayName) }))}
         submitLabel={t("common.save")}
         cancelHref={`/patients/${id}`}
       />

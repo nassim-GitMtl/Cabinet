@@ -10,6 +10,7 @@ import { AssignLineForm } from "@/features/honoraria/components/honoraria-forms"
 import { listFeeProviders, listFeeTerms, listUnassignedLines } from "@/features/honoraria/server";
 import { formatDateOnly, parseDateOnly, todayInZone } from "@/lib/dates";
 import { can, requireClinicContext } from "@/server/auth/context";
+import { withTitle } from "@/lib/person-name";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("honoraria.assign"))("title") };
@@ -28,7 +29,7 @@ export default async function AssignOldLinesPage({ searchParams }: PageProps<"/h
   const [lines, providers, terms, fmt] = await Promise.all([listUnassignedLines(ctx, { from, to }), listFeeProviders(ctx), listFeeTerms(ctx), pageFormat(ctx)]);
   const active = providers
     .filter((p) => p.status === "active")
-    .map((p) => ({ id: p.id, name: [p.title, p.displayName].filter(Boolean).join(" "), defaultFeeRateBp: p.defaultFeeRateBp }));
+    .map((p) => ({ id: p.id, name: withTitle(p.title, p.displayName), defaultFeeRateBp: p.defaultFeeRateBp }));
   const ruleTerms = terms.map((x) => ({ providerId: x.providerId, serviceId: x.serviceId, ruleType: x.ruleType, ruleValue: x.ruleValue }));
 
   return (

@@ -20,6 +20,7 @@ import { getTreatmentPlan } from "@/features/treatment-plans/server";
 import { formatDateOnly, formatDateTime, todayInZone } from "@/lib/dates";
 import { dateOnlyDaysBetween, summarizePaymentSchedule } from "@/lib/payment-schedule";
 import { can, requireClinicContext } from "@/server/auth/context";
+import { withTitle } from "@/lib/person-name";
 
 export default async function TreatmentPlanPage({ params }: { params: Promise<{ id: string; planId: string }> }) {
   const { id, planId } = await params;
@@ -34,7 +35,7 @@ export default async function TreatmentPlanPage({ params }: { params: Promise<{ 
   const scheduleSummary = schedule ? summarizePaymentSchedule(schedule.installments, today) : null;
   const canConvert = can(ctx, "treatment_plan.convert") && can(ctx, "clinical.write") && plan.status === "accepted";
   const support = canConvert ? await getProcedureEntrySupport(ctx) : null;
-  const providers = support?.providers.map((row) => ({ id: row.id, name: [row.title, row.displayName].filter(Boolean).join(" ") })) ?? [];
+  const providers = support?.providers.map((row) => ({ id: row.id, name: withTitle(row.title, row.displayName) })) ?? [];
   const branches = support?.branches ?? [];
   const anatomy = (item: (typeof plan.items)[number]) => [
     item.toothNumber ? t("treatmentPlans.tooth", { tooth: item.toothNumber }) : null,

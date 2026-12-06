@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { initialActionState } from "@/lib/action-state";
 import { formatDateOnly } from "@/lib/dates";
 import { createNoteAction } from "../actions";
+import { withTitle } from "@/lib/person-name";
 
 type NoteRow = { id: string; kind: string; status: string; serviceDate: string; currentVersion: number; providerName: string; providerTitle: string | null };
 
@@ -59,7 +60,7 @@ export function NotesSection({
                 <span>
                   <span className="font-medium">{t(`kinds.${n.kind as "progress"}`)}</span>
                   <span className="block text-xs text-muted-foreground">
-                    {formatDateOnly(n.serviceDate)} · <bdi>{[n.providerTitle, n.providerName].filter(Boolean).join(" ")}</bdi>
+                    {formatDateOnly(n.serviceDate)} · <bdi>{withTitle(n.providerTitle, n.providerName)}</bdi>
                   </span>
                 </span>
                 <span className="flex gap-1.5">

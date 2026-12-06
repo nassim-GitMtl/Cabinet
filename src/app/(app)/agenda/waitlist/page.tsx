@@ -8,6 +8,7 @@ import { getWaitlistBoard, getWaitlistSetup } from "@/features/waitlist/server";
 import { publicOrigin } from "@/features/public-page/origin";
 import { formatDateTime } from "@/lib/dates";
 import { can, requireClinicContext } from "@/server/auth/context";
+import { withTitle } from "@/lib/person-name";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("waitlist"))("title") };
@@ -25,7 +26,7 @@ export default async function WaitlistPage() {
   const patientLabel = (patient: { number: string; firstName: string; lastName: string }) => `${patient.lastName} ${patient.firstName} · ${patient.number}`;
   const setupView = {
     patients: setup.patients.map((patient) => ({ value: patient.id, label: patientLabel(patient) })),
-    providers: setup.providers.map((provider) => ({ value: provider.id, label: [provider.title, provider.name].filter(Boolean).join(" ") })),
+    providers: setup.providers.map((provider) => ({ value: provider.id, label: withTitle(provider.title, provider.name) })),
     branches: setup.branches.map((branch) => ({ value: branch.id, label: branch.name })),
     types: setup.types.map((type) => ({ value: type.id, label: label(type.name)! })),
   };
@@ -35,7 +36,7 @@ export default async function WaitlistPage() {
     patientName: `${row.lastName} ${row.firstName}`,
     patientNumber: row.patientNumber,
     phone: row.phone,
-    providerName: row.providerName ? [row.providerTitle, row.providerName].filter(Boolean).join(" ") : null,
+    providerName: row.providerName ? withTitle(row.providerTitle, row.providerName) : null,
     branchName: row.branchName,
     typeName: label(row.typeName),
     weekdays: row.entry.preferredWeekdays,
@@ -51,7 +52,7 @@ export default async function WaitlistPage() {
     id: row.slot.id,
     when: formatDateTime(row.slot.startsAt, ctx.organization.timezone, intl),
     durationMin: Math.round((row.slot.endsAt.getTime() - row.slot.startsAt.getTime()) / 60_000),
-    providerName: [row.providerTitle, row.providerName].filter(Boolean).join(" "),
+    providerName: withTitle(row.providerTitle, row.providerName),
     branchName: row.branchName,
     typeName: label(row.typeName),
     reason: row.slot.reason,

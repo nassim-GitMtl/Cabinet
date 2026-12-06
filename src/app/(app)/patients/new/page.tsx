@@ -5,6 +5,7 @@ import { createPatientAction } from "@/features/patients/actions";
 import { PatientForm } from "@/features/patients/components/patient-form";
 import { listProviders } from "@/features/patients/server";
 import { can, requireClinicContext } from "@/server/auth/context";
+import { withTitle } from "@/lib/person-name";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("patients"))("new") };
@@ -20,7 +21,7 @@ export default async function NewPatientPage() {
       <PageHeader title={t("patients.new")} />
       <PatientForm
         action={createPatientAction}
-        providers={providers.map((p) => ({ id: p.id, label: [p.title, p.displayName].filter(Boolean).join(" ") }))}
+        providers={providers.map((p) => ({ id: p.id, label: withTitle(p.title, p.displayName) }))}
         submitLabel={t("common.create")}
         cancelHref="/patients"
       />

@@ -17,6 +17,7 @@ import {
 import type { LocalizedText } from "@/server/db/schema/_shared";
 import { invoiceCreditedSql, invoicePaidSql } from "@/features/billing/sql";
 import { getWaitlistReport } from "@/features/waitlist/server";
+import { withTitle } from "@/lib/person-name";
 
 /**
  * Report definitions (§18). Every figure is computed from ledger rows:
@@ -110,7 +111,7 @@ async function loadProcedures(ctx: ClinicContext, p: Period) {
         patientNumber: r.patientNumber,
         patientName: `${r.lastName.toUpperCase()} ${r.firstName}`,
         providerId: r.providerId,
-        providerName: [r.providerTitle, r.providerName].filter(Boolean).join(" "),
+        providerName: withTitle(r.providerTitle, r.providerName),
         siteId: r.siteId,
         invoiceId: r.invoiceId,
         invoiceNumber: r.invoiceNumber,

@@ -20,8 +20,14 @@ now say "Imprimer (A5)" / "Imprimer (A4)" (FR/EN/AR). (4) At 375 px the three ro
 medicine names; they now sit under the text on a phone, beside it from `sm`. (5) Printouts and the verification page
 said "Dr Dr …" when the doctor typed "Dr" in their own name: prescriptions and certificates now use `withTitle`, moved to
 `src/lib/person-name.ts`, which also no longer drops the title for surnames such as "Drici" or "Draoui" (the old check
-was a bare prefix); `src/lib/person-name.test.ts`. **Still open** — about 25 screens (agenda, pickers, settings, team,
-honoraria, booking) still join `title` and `displayName` by hand and can show "Dr Dr"; switch them to `withTitle`.
+was a bare prefix); `src/lib/person-name.test.ts`. (6) Then the rest of the app (user, "fix them now"): 47 places in 29
+files that joined `title` and the name by hand (agenda, requests, waitlist, reception, dashboard, patient file, visit,
+notes, procedures, odontogram, invoices and their printout, honoraria, reports, settings, team, portal, public waitlist
+and booking) now call `withTitle`; 14 screens fetched with the test clinic show no "Dr Dr". Any new display of a
+practitioner's name should use `withTitle(title, name)` from `src/lib/person-name.ts`, never a hand join. (7) Test
+fix: `tests/integration/clinical-core.test.ts` recorded vitals at "today 09:15" Algiers time, which the service
+rightly refuses as a future measurement when the suite runs before 09:15 there (it failed at 02:05); it now uses
+yesterday 09:15.
 
 Session 102 (Claude): **Services by specialty** (user, 2026-12-05: "prestations are different between dentists and
 other doctors and specialities"). Before: dentistry had the dental starter list and every medical specialty got the same

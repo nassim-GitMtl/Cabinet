@@ -20,6 +20,7 @@ import { getSetupChecklist } from "@/features/clinic-identity/server";
 import { formatDateOnly } from "@/lib/dates";
 import { INTL_LOCALE, isLocale } from "@/i18n/config";
 import { can, requireClinicContext } from "@/server/auth/context";
+import { withTitle } from "@/lib/person-name";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("dashboard"))("title") };
@@ -152,7 +153,7 @@ export default async function DashboardPage() {
                               <bdi>{name}</bdi> · <bdi>{procedure.patientNumber}</bdi>
                             </span>
                             <span className="mt-1 block text-xs text-muted-foreground tabular-nums">
-                              {formatDateOnly(procedure.serviceDate)} · {procedure.providerTitle ? <><bdi>{procedure.providerTitle}</bdi>{" "}</> : null}<bdi>{procedure.providerName}</bdi>
+                              {formatDateOnly(procedure.serviceDate)} · <bdi>{withTitle(procedure.providerTitle, procedure.providerName)}</bdi>
                             </span>
                           </span>
                           <Badge variant={procedure.status === "completed" ? "outline" : "secondary"}>

@@ -11,6 +11,7 @@ import { INTL_LOCALE, isLocale } from "@/i18n/config";
 import { formatDateTime, timeInZone, todayInZone } from "@/lib/dates";
 import { formatPhone } from "@/lib/phone";
 import { can, hasModule, requireClinicContext } from "@/server/auth/context";
+import { withTitle } from "@/lib/person-name";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("booking"))("inboxTitle") };
@@ -37,7 +38,7 @@ export default async function BookingRequestsPage() {
   const tz = ctx.organization.timezone;
   const editOptions = {
     types: setup.types.map((type) => ({ value: type.id, label: label(type.name) })),
-    providers: setup.providers.map((provider) => ({ value: provider.id, label: [provider.title, provider.displayName].filter(Boolean).join(" ") })),
+    providers: setup.providers.map((provider) => ({ value: provider.id, label: withTitle(provider.title, provider.displayName) })),
   };
 
   return (
@@ -68,7 +69,7 @@ export default async function BookingRequestsPage() {
                   contactEmail: r.contactEmail,
                   declaresExistingPatient: r.declaresExistingPatient,
                   typeName: label(typeName),
-                  providerName: [providerTitle, providerName].filter(Boolean).join(" "),
+                  providerName: withTitle(providerTitle, providerName),
                   when: formatDateTime(r.requestedStartsAt, tz, intl),
                   waiting: waitingLabel(r.createdAt, intl),
                   message: r.message,

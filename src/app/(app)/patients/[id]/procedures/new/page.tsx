@@ -14,6 +14,7 @@ import { ProcedureEntryForm } from "@/features/procedures/components/procedure-e
 import { getProcedureEntrySupport } from "@/features/procedures/server";
 import { todayInZone } from "@/lib/dates";
 import { can, requireClinicContext } from "@/server/auth/context";
+import { withTitle } from "@/lib/person-name";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("procedures"))("addTitle") };
@@ -41,7 +42,7 @@ export default async function NewProcedurePage({
   const arabic = patientArabicName(patient);
   const providers = support.providers.map((provider) => ({
     id: provider.id,
-    name: [provider.title, provider.displayName].filter(Boolean).join(" "),
+    name: withTitle(provider.title, provider.displayName),
     specialties: provider.specialties,
   }));
   const defaultProviderId =

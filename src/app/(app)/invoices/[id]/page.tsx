@@ -20,6 +20,7 @@ import { getInvoice } from "@/features/billing/server";
 import { patientDisplayName } from "@/features/patients/display";
 import { formatDateOnly, todayInZone } from "@/lib/dates";
 import { can, requireClinicContext } from "@/server/auth/context";
+import { withTitle } from "@/lib/person-name";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("billing"))("invoiceTitle") };
@@ -138,7 +139,7 @@ export default async function InvoicePage({ params }: PageProps<"/invoices/[id]"
                     <span className="block text-xs text-muted-foreground">
                       {line.description.code}
                       {line.toothNumber ? ` · ${t("billing.tooth")} ${line.toothNumber}` : ""}
-                      {providerName ? <> · <bdi>{[providerTitle, providerName].filter(Boolean).join(" ")}</bdi></> : null}
+                      {providerName ? <> · <bdi>{withTitle(providerTitle, providerName)}</bdi></> : null}
                     </span>
                   </TableCell>
                   <TableCell className="hidden tabular sm:table-cell">{formatDateOnly(line.serviceDate)}</TableCell>

@@ -8,6 +8,7 @@ import { getAgendaSettings } from "@/features/agenda/settings";
 import { INTL_LOCALE, isLocale } from "@/i18n/config";
 import { addDays, formatDateTime, todayInZone } from "@/lib/dates";
 import { can, requireClinicContext } from "@/server/auth/context";
+import { withTitle } from "@/lib/person-name";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("agendaSettings"))("title") };
@@ -26,7 +27,7 @@ export default async function AgendaSettingsPage() {
   const weekdayNames = Object.fromEntries(
     [1, 2, 3, 4, 5, 6, 7].map((wd) => [wd, new Intl.DateTimeFormat(intl, { weekday: "long", timeZone: "UTC" }).format(new Date(`${addDays("2026-11-16", wd - 1)}T12:00:00Z`))]),
   );
-  const providerName = (p: { title: string | null; displayName: string }) => [p.title, p.displayName].filter(Boolean).join(" ");
+  const providerName = (p: { title: string | null; displayName: string }) => withTitle(p.title, p.displayName);
   const manageSettings = can(ctx, "org.settings.manage");
 
   return (
@@ -64,7 +65,7 @@ export default async function AgendaSettingsPage() {
           items={s.timeOff.map(({ t: o, providerName: n, providerTitle }) => ({
             id: o.id,
             kind: o.kind,
-            who: n ? [providerTitle, n].filter(Boolean).join(" ") : t("agendaSettings.wholeClinic"),
+            who: n ? withTitle(providerTitle, n) : t("agendaSettings.wholeClinic"),
             label: `${formatDateTime(o.startsAt, tz, intl)} → ${formatDateTime(o.endsAt, tz, intl)}`,
             reason: o.reason,
           }))}

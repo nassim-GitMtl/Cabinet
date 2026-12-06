@@ -13,6 +13,7 @@ import type { ServiceSnapshot } from "@/server/db/schema";
 import { createOdontogramFindingAction, changeOdontogramFindingStatusAction } from "../actions/odontogram";
 import { FINDING_KINDS } from "../schemas/odontogram";
 import { SURFACES } from "@/features/procedures/schemas";
+import { withTitle } from "@/lib/person-name";
 
 type Finding = {
   id: string; toothNumber: string; surfaces: string[]; kind: typeof FINDING_KINDS[number];
@@ -91,7 +92,7 @@ export function OdontogramPanel({ patientId, findings, providers, planItems, pro
       <div className="space-y-3">
         <h3 className="font-semibold">{t("selectedTooth", { tooth: selectedTooth })}</h3>
         {selectedFindings.length ? selectedFindings.map((finding) => <article key={finding.id} className="rounded-xl border bg-card p-4">
-          <div className="flex flex-wrap items-start justify-between gap-2"><div><div className="flex flex-wrap items-center gap-2"><Badge className={KIND_TONE[finding.kind]} variant="outline">{t(`kinds.${finding.kind}`)}</Badge><Badge variant="secondary">{t(`status.${finding.status}`)}</Badge></div><p className="mt-1 text-xs text-muted-foreground">{finding.observedOn} · <bdi>{[finding.providerTitle, finding.providerName].filter(Boolean).join(" ")}</bdi></p></div>{finding.surfaces.length ? <span className="text-xs text-muted-foreground">{finding.surfaces.map((surface) => procedureT(`surfaces.${surface as "mesial"}`)).join(" · ")}</span> : null}</div>
+          <div className="flex flex-wrap items-start justify-between gap-2"><div><div className="flex flex-wrap items-center gap-2"><Badge className={KIND_TONE[finding.kind]} variant="outline">{t(`kinds.${finding.kind}`)}</Badge><Badge variant="secondary">{t(`status.${finding.status}`)}</Badge></div><p className="mt-1 text-xs text-muted-foreground">{finding.observedOn} · <bdi>{withTitle(finding.providerTitle, finding.providerName)}</bdi></p></div>{finding.surfaces.length ? <span className="text-xs text-muted-foreground">{finding.surfaces.map((surface) => procedureT(`surfaces.${surface as "mesial"}`)).join(" · ")}</span> : null}</div>
           {finding.note ? <p className="mt-3 whitespace-pre-line text-sm" dir="auto"><bdi>{finding.note}</bdi></p> : null}
           {finding.treatmentPlanItemId || finding.performedProcedureId ? <p className="mt-3 flex items-center gap-1 text-xs text-primary"><LinkIcon className="size-3" />{finding.performedProcedureId ? t("linkedCompleted") : t("linkedPlanned")}</p> : null}
           {finding.status === "active" && canWrite ? <FindingStatusActions findingId={finding.id} /> : null}
@@ -106,7 +107,7 @@ export function OdontogramPanel({ patientId, findings, providers, planItems, pro
           <SelectField label={t("kind")} name="kind" required defaultValue={state.values?.kind ?? "caries"} options={FINDING_KINDS.map((kind) => ({ value: kind, label: t(`kinds.${kind}`) }))} error={state.fieldErrors?.kind} />
           <div><Label>{t("surfaces")}</Label><div className="mt-2 flex flex-wrap gap-1.5">{SURFACES.map((surface) => <Button key={surface} type="button" size="sm" variant={surfaces.includes(surface) ? "secondary" : "outline"} aria-pressed={surfaces.includes(surface)} onClick={() => setSurfaces((current) => current.includes(surface) ? current.filter((item) => item !== surface) : [...current, surface])}>{procedureT(`surfaces.${surface}`)}</Button>)}</div></div>
           <TextField label={t("observedOn")} name="observedOn" type="date" required defaultValue={state.values?.observedOn ?? today} error={state.fieldErrors?.observedOn} />
-          <SelectField label={t("provider")} name="providerId" required defaultValue={state.values?.providerId ?? providers[0]?.id} options={providers.map((provider) => ({ value: provider.id, label: [provider.title, provider.displayName].filter(Boolean).join(" ") }))} error={state.fieldErrors?.providerId} />
+          <SelectField label={t("provider")} name="providerId" required defaultValue={state.values?.providerId ?? providers[0]?.id} options={providers.map((provider) => ({ value: provider.id, label: withTitle(provider.title, provider.displayName) }))} error={state.fieldErrors?.providerId} />
           <TextAreaField label={t("note")} name="note" optionalLabel rows={3} defaultValue={state.values?.note} error={state.fieldErrors?.note} />
           <SelectField label={t("plannedLink")} name="treatmentPlanItemId" optionalLabel placeholder={t("noLink")} defaultValue={state.values?.treatmentPlanItemId ?? ""} options={planItems.filter((item) => item.toothNumber === selectedTooth).map((item) => ({ value: item.id, label: `${item.planTitle} · ${serviceName(item.serviceSnapshot)}` }))} error={state.fieldErrors?.treatmentPlanItemId} />
           <SelectField label={t("completedLink")} name="performedProcedureId" optionalLabel placeholder={t("noLink")} defaultValue={state.values?.performedProcedureId ?? ""} options={procedures.filter((item) => item.toothNumber === selectedTooth).map((item) => ({ value: item.id, label: `${item.serviceDate} · ${serviceName(item.serviceSnapshot)}` }))} error={state.fieldErrors?.performedProcedureId} />

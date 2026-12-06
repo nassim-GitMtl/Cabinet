@@ -22,6 +22,7 @@ import { addDays, formatDateOnly, parseDateOnly, todayInZone } from "@/lib/dates
 import { minorToInput } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { can, requireClinicContext } from "@/server/auth/context";
+import { withTitle } from "@/lib/person-name";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("honoraria"))("title") };
@@ -57,7 +58,7 @@ export default async function HonorariaPage({ searchParams }: PageProps<"/honora
   ]);
   const currency = ctx.organization.defaultCurrency;
   const m = (v: number) => fmt.money(v, currency);
-  const nameOf = (p: { title: string | null; displayName: string }) => [p.title, p.displayName].filter(Boolean).join(" ");
+  const nameOf = (p: { title: string | null; displayName: string }) => withTitle(p.title, p.displayName);
   const providerOptions = providers.map((p) => ({ value: p.id, label: nameOf(p) + (p.status === "active" ? "" : ` (${t("honoraria.inactive")})`) }));
   const query = (extra: Record<string, string>) => new URLSearchParams({ from, to, ...(requested ? { providerId: requested } : {}), ...extra }).toString();
   const ruleText = (type: "percent" | "fixed", value: number) =>

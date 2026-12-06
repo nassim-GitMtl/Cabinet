@@ -14,6 +14,7 @@ import { patientDisplayName } from "@/features/patients/display";
 import { formatDateOnly, formatDateTime } from "@/lib/dates";
 import { formatPhone } from "@/lib/phone";
 import { can, requireClinicContext } from "@/server/auth/context";
+import { withTitle } from "@/lib/person-name";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("billing"))("invoiceTitle") };
@@ -84,7 +85,7 @@ export default async function PrintInvoicePage({ params, searchParams }: PagePro
                 <DocumentText language={language} fr={line.description.name.fr} ar={line.description.name.ar || line.description.name.fr} />
                 <span className="block text-[10px] text-neutral-600">
                   {line.description.code}
-                  {providerName ? <> · <bdi>{[providerTitle, providerName].filter(Boolean).join(" ")}</bdi></> : null}
+                  {providerName ? <> · <bdi>{withTitle(providerTitle, providerName)}</bdi></> : null}
                 </span>
               </td>
               <td>{line.toothNumber ?? ""}</td>
