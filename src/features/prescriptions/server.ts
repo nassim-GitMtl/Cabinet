@@ -15,6 +15,7 @@ import { can, requirePermission, tenantTx, type ClinicContext } from "@/server/a
 import type { Tx } from "@/server/db/client";
 import { db } from "@/server/db/client";
 import {
+  correspondents,
   legalEntities,
   memberships,
   patientAlerts,
@@ -152,6 +153,8 @@ export type PrescriptionSupport = {
   context: WarningContext;
   weighedOn: string | null;
   favourites: FavouriteOption[];
+  /** Laboratories, imaging centres and hospitals of the clinic's directory, for orders. */
+  performers: { id: string; name: string; kind: string }[];
 };
 
 export type FavouriteOption = { id: string; name: string; kind: PrescriptionKind; lines: PrescriptionLine[]; notes: string | null; isActive: boolean };
@@ -167,12 +170,20 @@ export async function getPrescriptionSupport(ctx: ClinicContext, patientId: stri
     if (!patient) throw new PrescriptionError("patientUnavailable");
     const { context, weighedOn } = await warningContext(tx, ctx, patient, todayInZone(ctx.organization.timezone));
     const favourites = doctor ? await favouritesOf(tx, ctx, false) : [];
+    const performers = doctor
+      ? await tx
+          .select({ id: correspondents.id, name: correspondents.name, kind: correspondents.kind })
+          .from(correspondents)
+          .where(and(eq(correspondents.isActive, true), inArray(correspondents.kind, ["laboratory", "imaging_centre", "hospital", "other"])))
+          .orderBy(asc(correspondents.name))
+      : [];
     return {
       doctor: doctor ? doctorLabel({ name: doctor.name, title: doctor.title?.trim() || null }) : null,
       allergies: context.allergies,
       context,
       weighedOn,
       favourites,
+      performers,
     };
   });
 }
@@ -185,7 +196,31 @@ export type IssueInput = {
   appointmentId?: string | null;
   /** The prescription this one renews, if any. */
   renewsId?: string | null;
+  /** Laboratory and imaging orders only. */
+  urgency?: string | null;
+  clinicalInfo?: string | null;
+  performerId?: string | null;
 };
+
+const ORDER_KINDS: readonly PrescriptionKind[] = ["laboratory", "imaging"];
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Urgency, clinical information and performer of a laboratory or imaging order; nothing for other kinds. */
+async function orderDetails(tx: Tx, kind: PrescriptionKind, input: IssueInput) {
+  if (!ORDER_KINDS.includes(kind)) return { urgency: null, clinicalInfo: null, performerId: null, performerName: null };
+  const urgency = input.urgency === "urgent" ? "urgent" : "routine";
+  const clinicalInfo = input.clinicalInfo?.trim() || null;
+  if (clinicalInfo && clinicalInfo.length > 1000) throw new PrescriptionError("clinicalInfoLength");
+  if (!input.performerId) return { urgency, clinicalInfo, performerId: null, performerName: null };
+  if (!UUID.test(input.performerId)) throw new PrescriptionError("performerUnavailable");
+  const [performer] = await tx
+    .select({ id: correspondents.id, name: correspondents.name, isActive: correspondents.isActive })
+    .from(correspondents)
+    .where(eq(correspondents.id, input.performerId))
+    .limit(1);
+  if (!performer || !performer.isActive) throw new PrescriptionError("performerUnavailable");
+  return { urgency, clinicalInfo, performerId: performer.id, performerName: performer.name };
+}
 
 /**
  * Issues a prescription in the name of the signed-in practitioner: numbered in the clinic's yearly register, frozen with
@@ -206,6 +241,7 @@ export async function issuePrescription(ctx: ClinicContext, patientId: string, i
       const [original] = await tx.select({ patientId: prescriptions.patientId }).from(prescriptions).where(eq(prescriptions.id, input.renewsId)).limit(1);
       if (!original || original.patientId !== patientId) throw new PrescriptionError("prescriptionUnavailable");
     }
+    const order = await orderDetails(tx, input.kind, input);
     const encounterId = input.appointmentId ? await visitEncounterFor(tx, ctx, input.appointmentId, patientId) : null;
     if (input.appointmentId && !encounterId) throw new PrescriptionError("appointmentUnavailable");
 
@@ -243,6 +279,7 @@ export async function issuePrescription(ctx: ClinicContext, patientId: string, i
         doctor: doctorSnapshot,
         issuedOn,
         renewsId: input.renewsId || null,
+        ...order,
         verificationToken: randomBytes(32).toString("base64url"),
         createdByUserId: ctx.userId,
       })
@@ -257,7 +294,10 @@ export async function issuePrescription(ctx: ClinicContext, patientId: string, i
       entityType: "prescription",
       entityId: row!.id,
       patientId,
-      metadata: { kind: input.kind, number, lines: lines.length, warnings: warnings.map((w) => w.code), renews: input.renewsId ?? null },
+      metadata: {
+        kind: input.kind, number, lines: lines.length, warnings: warnings.map((w) => w.code), renews: input.renewsId ?? null,
+        ...(order.urgency ? { urgency: order.urgency, performer: order.performerId !== null } : {}),
+      },
     });
     return { id: row!.id, number };
   });

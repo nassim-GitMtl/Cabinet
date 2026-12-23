@@ -199,6 +199,7 @@
     "apply": "Apply"
   },
   "nav": {
+    "results": "Results",
     "workspace": "Workspace",
     "followUps": "Follow-ups",
     "dashboard": "Dashboard",
@@ -510,6 +511,13 @@
       "patient_referral_report_received": "Referral report received",
       "patient_referral_report_sent": "Referral report sent",
       "patient_referral_cancelled": "Referral cancelled",
+      "diagnostic_order_performed": "Sample taken or exam done",
+      "diagnostic_order_closed": "Test order closed without a result",
+      "diagnostic_result_recorded": "Test result recorded",
+      "diagnostic_result_corrected": "Test result corrected",
+      "diagnostic_result_entered_in_error": "Test result marked as an error",
+      "diagnostic_result_reviewed": "Test result reviewed by the doctor",
+      "diagnostic_result_patient_informed": "Patient informed of a result",
       "financing_rules_updated": "Financing rules changed",
       "payment_installment_commitment_withdrawn": "Payment promise withdrawn",
       "payment_installment_commitment_replaced": "Payment promise changed",
@@ -1352,6 +1360,7 @@
     },
     "resolveAlert": "Mark as resolved",
     "tabs": {
+      "results": "Tests",
       "journey": "Patient journey",
       "overview": "Overview",
       "details": "Details",
@@ -2850,6 +2859,9 @@
       "nonSubstitutable": "Do not substitute"
     },
     "printout": {
+      "urgent": "URGENT",
+      "performer": "To:",
+      "clinicalInfo": "Clinical information:",
       "titles": {
         "medication": "Prescription",
         "laboratory": "Laboratory test request",
@@ -2874,6 +2886,8 @@
       "renews": "Renewal of prescription {number}"
     },
     "errors": {
+      "clinicalInfoLength": "The clinical information is longer than 1,000 characters.",
+      "performerUnavailable": "This laboratory or centre is no longer in the directory.",
       "invalid": "Invalid data.",
       "labelRequired": "Every line needs a name.",
       "labelLength": "A name is longer than 200 characters.",
@@ -3940,6 +3954,7 @@
     "errors": { "tooLong": "The reply cannot exceed 2,000 characters.", "notConfigured": "WhatsApp is not configured on this server.", "expired": "Meta's 24-hour reply window has ended.", "alreadyHandled": "This reply is already handled or a response is being sent.", "manualOnly": "This clinic must reply from its own computer.", "unavailable": "This reply or its recipient is no longer available.", "sendFailed": "WhatsApp did not accept the message. The request remains open; try again." }
   },
   "notifications": {
+    "resultsToReview": "{count, plural, =1 {# test result to review} other {# test results to review}}",
     "title": "Notifications",
     "hint": "Tasks requiring attention in this clinic. The list updates automatically.",
     "button": "Notifications — no pending tasks",
@@ -5082,6 +5097,7 @@
       "cancelled": "Cancelled"
     },
     "referrals": {
+      "noneOpen": "No referrals waiting.",
       "sectionTitle": "Referrals",
       "sectionDescription": "Patients referred to a colleague, received from a colleague or sent to another specialty of the clinic.",
       "new": "New referral",
@@ -5181,6 +5197,244 @@
       "fileUnavailable": "This document does not belong to this patient’s file.",
       "referralUnavailable": "This referral is no longer available.",
       "stepUnavailable": "This step is no longer possible for this referral."
+    }
+  },
+  "diagnostics": {
+    "title": "Tests and results",
+    "description": "Laboratory tests and imaging ordered, results received and how they change.",
+    "cancel": "Cancel",
+    "urgent": "Urgent",
+    "corrected": "corrected",
+    "kinds": {
+      "laboratory": "Laboratory",
+      "imaging": "Imaging"
+    },
+    "status": {
+      "ordered": "Ordered",
+      "performed": "Awaiting result",
+      "result_received": "Result to review",
+      "reviewed": "Result reviewed",
+      "closed": "Closed without a result",
+      "cancelled": "Prescription cancelled",
+      "overdue": "Overdue"
+    },
+    "performedOn": {
+      "laboratory": "sample taken on {date}",
+      "imaging": "done on {date}"
+    },
+    "actions": {
+      "newResult": "Enter a result",
+      "enterResult": "Enter the result",
+      "performed": {
+        "laboratory": "Sample taken",
+        "imaging": "Exam done"
+      },
+      "close": "Close without a result",
+      "review": "Mark as reviewed",
+      "patientInformed": "Patient informed",
+      "correct": "Correct",
+      "error": "Entered by mistake?"
+    },
+    "flags": {
+      "title": "Mark",
+      "low": "Low",
+      "high": "High",
+      "abnormal": "Abnormal",
+      "count": "{count, plural, one {# value out of range} other {# values out of range}}"
+    },
+    "review": {
+      "toReview": "To be reviewed by the doctor",
+      "reviewedBy": "Reviewed by {name}",
+      "patientInformed": "patient informed",
+      "comment": "Doctor’s comment",
+      "howInformed": "How (phone, visit…)",
+      "save": {
+        "reviewed": "Mark as reviewed",
+        "patient_informed": "Save"
+      }
+    },
+    "orderEvents": {
+      "date": "Date",
+      "note": "Note",
+      "reason": "Why no result is expected",
+      "save": "Save",
+      "saveClose": "Close the order"
+    },
+    "errorForm": {
+      "reason": "Reason",
+      "save": "Mark as an error"
+    },
+    "dialogs": {
+      "newResult": "Enter a result",
+      "correct": "Correct the result",
+      "resultDescription": "Copy the report. Low/high marks are computed from the laboratory’s ranges and are only indicative.",
+      "order": {
+        "performed": "Sample taken or exam done",
+        "closed": "Close without a result"
+      },
+      "orderDescription": {
+        "performed": "The result is expected: the order stays tracked until it arrives.",
+        "closed": "The patient did not have the test, or no result will come. The order will no longer be flagged as overdue."
+      },
+      "event": {
+        "reviewed": "Mark as reviewed",
+        "patient_informed": "Patient informed"
+      },
+      "eventDescription": {
+        "reviewed": "You have read this result. A corrected version will need to be reviewed again.",
+        "patient_informed": "The patient was told about this result."
+      },
+      "error": "Result entered by mistake",
+      "errorDescription": "It leaves the list and the curves, and stays in the history with the reason."
+    },
+    "sections": {
+      "pending": "Orders in progress",
+      "results": "Results",
+      "trends": "Trends",
+      "pastOrders": "{count, plural, one {Finished order (#)} other {Finished orders (#)}}"
+    },
+    "empty": {
+      "pending": "No pending orders. Tests and imaging are ordered with a Laboratory or Imaging prescription.",
+      "results": "No results recorded."
+    },
+    "trends": {
+      "hint": "Each test entered at least twice. The light band is the range of the latest report.",
+      "summary": "{analyte}: {count} values, latest {value} {unit} on {date}",
+      "range": "Range"
+    },
+    "form": {
+      "correctionNotice": "The current version stays readable in the history. The corrected version will need the doctor’s review.",
+      "kind": "Type",
+      "order": "Order",
+      "noOrder": "Not ordered by the clinic",
+      "orderHint": "Choosing the order marks it as received.",
+      "title": "Title",
+      "titleHint": {
+        "laboratory": "For example “Tests of 12 December” or “FBC, glucose”.",
+        "imaging": "For example “Panoramic X-ray”."
+      },
+      "laboratory": "Laboratory",
+      "imagingCentre": "Imaging centre",
+      "sameAsOrder": "The one on the order ({name})",
+      "noPerformer": "Not specified",
+      "typedPerformer": "Other (type the name)",
+      "performerName": "Laboratory or centre name",
+      "collectedOn": "Sample date",
+      "performedOn": "Exam date",
+      "reportedOn": "Report date",
+      "values": "Values",
+      "analyte": "Test",
+      "value": "Value",
+      "unit": "Unit",
+      "range": "Range",
+      "refLow": "Min",
+      "refHigh": "Max",
+      "removeRow": "Remove the line",
+      "addRow": "Add a line",
+      "valuesHint": "A value that is not a number (“positive”, “traces”) can be marked abnormal by hand.",
+      "comment": "Laboratory comment",
+      "conclusion": "Report and conclusion",
+      "file": "Scanned report",
+      "noFile": "None",
+      "noFiles": "No documents in the file",
+      "fileHint": "Add the scan or photo in the Documents tab first, then choose it here.",
+      "save": "Save result",
+      "saveCorrection": "Save correction"
+    },
+    "order": {
+      "quickAdd": "Quick add",
+      "clinicalInfo": "Clinical information",
+      "clinicalInfoHint": "Printed on the order, for the laboratory or the radiologist.",
+      "laboratory": "Laboratory",
+      "imagingCentre": "Imaging centre",
+      "patientChooses": "Patient’s choice",
+      "noPerformers": "None in the directory",
+      "performerHint": "Printed on the order. Add to the directory in Settings → Correspondents.",
+      "urgent": "Urgent"
+    },
+    "panels": {
+      "cbc": "FBC",
+      "glucose": "Glucose",
+      "hba1c": "HbA1c",
+      "lipids": "Lipid profile",
+      "renal": "Urea, creatinine",
+      "thyroid": "TSH",
+      "liver": "Liver enzymes",
+      "crp": "CRP",
+      "ferritin": "Ferritin",
+      "vit_d": "Vitamin D",
+      "coagulation": "PT, INR"
+    },
+    "exams": {
+      "chest_xray": "Chest X-ray",
+      "dental_panoramic": "Dental panoramic",
+      "cone_beam": "Cone beam",
+      "abdominal_ultrasound": "Abdominal ultrasound",
+      "pelvic_ultrasound": "Pelvic ultrasound",
+      "thyroid_ultrasound": "Thyroid ultrasound",
+      "echocardiography": "Echocardiography",
+      "ct": "CT scan",
+      "mri": "MRI",
+      "mammography": "Mammography"
+    },
+    "analytes": {
+      "hb": "Haemoglobin",
+      "wbc": "White blood cells",
+      "plt": "Platelets",
+      "hct": "Haematocrit",
+      "glucose_fasting": "Fasting glucose",
+      "hba1c": "HbA1c",
+      "chol_total": "Total cholesterol",
+      "hdl": "HDL cholesterol",
+      "ldl": "LDL cholesterol",
+      "tg": "Triglycerides",
+      "creatinine": "Creatinine",
+      "urea": "Urea",
+      "tsh": "TSH",
+      "alt": "ALT",
+      "ast": "AST",
+      "crp": "CRP",
+      "ferritin": "Ferritin",
+      "vit_d": "Vitamin D (25-OH)",
+      "inr": "INR",
+      "pt": "Prothrombin ratio"
+    },
+    "worklist": {
+      "title": "Results",
+      "description": "Results to review, tests without an answer and referrals waiting.",
+      "scope": "Show",
+      "mine": "My orders",
+      "all": "Whole clinic",
+      "toReview": "To review",
+      "overdue": "Overdue tests",
+      "overdueHint": "No result after 14 days for laboratory tests, 30 days for imaging.",
+      "referrals": "Referrals waiting",
+      "noResults": "No results to review.",
+      "noOverdue": "No overdue tests.",
+      "orderedBy": "ordered by {name}",
+      "noOrder": "brought by the patient"
+    },
+    "errors": {
+      "invalid": "A value is not valid. Check the form.",
+      "tooLong": "One of the texts is too long.",
+      "patientUnavailable": "This patient is no longer available.",
+      "orderUnavailable": "This is not a test order for this patient.",
+      "orderCancelled": "This prescription was cancelled.",
+      "orderHasResult": "A result has already arrived for this order.",
+      "dateInvalid": "The date is invalid or in the future.",
+      "dateBeforeOrder": "This date is before the order.",
+      "collectedAfterReport": "The sample cannot be after the report.",
+      "reasonRequired": "Enter the reason.",
+      "stepUnavailable": "This is already done.",
+      "titleRequired": "Give the result a title.",
+      "contentRequired": "Enter at least one value, a conclusion or the scanned report.",
+      "tooManyValues": "60 lines at most per report.",
+      "analyteRequired": "Each line needs the test name.",
+      "valueRequired": "Each test needs a value.",
+      "rangeInvalid": "Ranges must be numbers, the minimum before the maximum.",
+      "performerUnavailable": "This laboratory or centre is no longer available.",
+      "fileUnavailable": "This document does not belong to this patient’s file.",
+      "resultUnavailable": "This result changed in the meantime. Reload the page."
     }
   }
 }

@@ -41,6 +41,7 @@ import { listCoverages } from "@/features/medical-record/server";
 import { MedicalDocumentsPanel } from "@/features/medical-documents/components/medical-documents-panel";
 import { PrescriptionsPanel } from "@/features/prescriptions/components/prescriptions-panel";
 import { ReferralsPanel } from "@/features/correspondence/components/referrals-panel";
+import { DiagnosticsPanel } from "@/features/diagnostics/components/diagnostics-panel";
 import { formatDateOnly, formatDateTime, todayInZone } from "@/lib/dates";
 import { formatPhone } from "@/lib/phone";
 import { cn } from "@/lib/utils";
@@ -52,7 +53,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("patients"))("title") };
 }
 
-const TABS = ["overview", "details", "health", "clinical", "documents", "treatments", "journey", "finance"] as const;
+const TABS = ["overview", "details", "health", "clinical", "results", "documents", "treatments", "journey", "finance"] as const;
 
 function Info({ label, value, dir }: { label: string; value: React.ReactNode; dir?: "ltr" | "rtl" }) {
   return (
@@ -75,7 +76,7 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
   if (!data) notFound();
   const { patient: p, alerts, allergies, provider, referrer, referredCount } = data;
   const tabAllowed = (x: (typeof TABS)[number]) =>
-    x === "clinical" || x === "health" ? can(ctx, "clinical.read") : x === "documents" ? can(ctx, "clinical.images.read") : x === "treatments" ? can(ctx, "treatment_plan.read") : x === "journey" ? can(ctx, "patient.journey.manage") : x === "finance" ? can(ctx, "invoice.read") : true;
+    x === "clinical" || x === "health" || x === "results" ? can(ctx, "clinical.read") : x === "documents" ? can(ctx, "clinical.images.read") : x === "treatments" ? can(ctx, "treatment_plan.read") : x === "journey" ? can(ctx, "patient.journey.manage") : x === "finance" ? can(ctx, "invoice.read") : true;
   const tab = TABS.find((x) => x === sp.tab && tabAllowed(x)) ?? "overview";
   const health = await healthStatus(ctx, id);
   const age = patientAge(p, ctx.organization.timezone);
@@ -357,6 +358,8 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
               <MedicalRecordPanel ctx={ctx} patientId={p.id} editable={can(ctx, "clinical.write") && p.status !== "archived" && p.status !== "deceased"} />
               <HealthPanel ctx={ctx} patientId={p.id} editable={can(ctx, "clinical.write") && p.status !== "archived" && p.status !== "deceased"} />
             </div>
+          ) : tab === "results" ? (
+            <DiagnosticsPanel ctx={ctx} patient={p} />
           ) : tab === "journey" && journey ? (
             <JourneyPanel
               patientId={p.id}

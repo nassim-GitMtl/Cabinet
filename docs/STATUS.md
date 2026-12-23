@@ -4,13 +4,37 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-23 by Claude (session 106 — correspondent directory and referrals; orders/results in progress).
+Last updated: 2026-12-23 by Claude (session 106 — correspondent directory, referrals, laboratory/imaging orders and
+results, `/results` worklist).
 
-**In progress (session 106, Claude): Specialty step 8.** Done and committed: the correspondent directory and patient
-referrals (slice A below). Left: laboratory/imaging order tracking and results (slice B: urgency, clinical information
-and performing laboratory on lab/imaging prescriptions; sample/exam done or closed without result; structured results
-with units, ranges and informative marks, corrections as versions, review by the ordering doctor, patient informed;
-curves per analysis; `/results` worklist with results to review, overdue orders and open referrals; navigation count).
+Session 106 (Claude): Specialty step 8, slice B, **laboratory and imaging orders and their results** (catalogue §1.6).
+**Data** — migration 0084 (additive): order details on biology/imaging prescriptions (`urgency`, `clinical_info`,
+performing correspondent `performer_id` or typed `performer_name`; a check keeps them off other kinds);
+`diagnostic_order_events` (append-only, each kind once: sample/exam performed, closed without result with a reason);
+`diagnostic_results` (append-only series `result_id` + `supersedes_id`, one root and one successor: kind, linked order,
+laboratory, title, collection and report dates, conclusion, scanned report from the patient's documents, final or
+entered in error with a reason), `diagnostic_result_values` (up to 60 lines: analysis code from a list of 20 or free
+label, numeric or text value, unit, range low/high/text, informative mark low/high/abnormal) and
+`diagnostic_result_events` (reviewed, patient informed; tied to one version). Triggers check that patient, order (same
+patient and kind), laboratory, file and members belong to the same clinic. **Rules** — entering and correcting results,
+closing orders and "patient informed" need `clinical.write`; "reviewed" needs `clinical.sign`. A correction is a new
+version and asks for a new reading; an order with a result cannot be closed; dates are never in the future or before
+the order. Marks come from the laboratory's own range and never replace the reading. Overdue: 14 days for biology,
+30 for imaging, without a result. Audited `diagnostic_order.*` and `diagnostic_result.*`, no values in the metadata.
+**Screens** — prescription dialog (biology/imaging): quick-add panels or exams in the prescription language, clinical
+information, laboratory from the directory, urgent; printed on the order. Patient file → new tab **Examens**: pending
+orders with their steps, results (values table with fixed columns, marks, scanned report, read/informed lines,
+correction and "entered in error"), curves per analysis with at least two numeric points (the range as a band; a unit
+change starts a new curve), finished orders folded. **`/results`** (nav "Résultats", count of results to read for
+signers, notification): results to read in place (mine = orders I signed + results without order; or the whole
+clinic), overdue orders, open referrals (to answer, awaiting a report). Values display in the interface language
+("1,32" in French, Latin digits in Arabic) and read back through the same parser. **Verification** —
+`tests/integration/diagnostics.test.ts` (5 scenarios: order details and print, overdue, results with review/correction/
+error/append-only/audit, validation and curves, cross-tenant), `src/features/diagnostics/model.test.ts` (12 tests);
+full suite 429/429, `tsc`, `eslint`, `next build` green; browser pass on the demo clinic (urgent biology order with
+three panels → print → two older HbA1c → full answer → read from `/results`) FR 1280, EN 1280, AR 1280/390: fixed after
+review: French decimal commas, value and unit kept as one left-to-right run in Arabic, marks reduced to their arrow on
+narrow cards so nothing scrolls out of view.
 
 Session 106 (Claude): Specialty step 8, slice A, **correspondent directory and referrals** (catalogue §1.7). **Data** —
 migration 0083: `correspondents` (doctor, hospital/clinic, laboratory, imaging centre or other; name, specialty, wilaya
@@ -1623,7 +1647,11 @@ source plugs in when the user provides it.
    social, obstetric), current treatments from prescriptions and other doctors, insurance cover; allergies feed the
    header, visit and prescription notices. Still open from §1.1: patient photo, printable one-page summary, timeline;
    official insured/Chifa number formats when provided.
-8. [ ] **Orders/results, referrals and the correspondent directory** (catalogue §1.6–1.7).
+8. [x] **Orders/results, referrals and the correspondent directory** (session 106, migrations 0083–0084): private
+   correspondent directory, outgoing/incoming/internal referrals with steps and letters, order details on biology and
+   imaging prescriptions, structured results with versions, reading and patient informed, curves, `/results` worklist.
+   Still open: panels defined by the clinic, partner laboratory import (HL7/PDF) when a partner exists, results inside
+   the visit cockpit, CNAS forms when the official models are provided.
 9. [ ] **Vaccination** (calendar source needed for the schedule; dose records can start) and **encounter closing with
    co-signature** (catalogue §1.3, §1.8).
 10. [ ] **General medicine module** (catalogue §2, first medical specialty). The starter health questionnaire still asks

@@ -9,6 +9,7 @@ const KINDS_BY_NAV: Readonly<Record<string, readonly OperationalNotificationKind
   honoraria: ["honorariaPayable"],
   inventory: ["inventoryExpired", "inventoryLow", "inventoryExpiring"],
   sterilization: ["sterilizationPending"],
+  results: ["resultsToReview"],
 };
 
 export type NavigationNotificationSummary = { count: number; urgent: boolean };

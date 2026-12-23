@@ -66,6 +66,13 @@ export default async function PrintPrescriptionPage({ params, searchParams }: { 
 
       <h1 className="mb-4 text-center text-base font-bold">{label(`titles.${rx.kind}`)}</h1>
       {renewsNumber ? <p className="mb-3 text-center text-neutral-600">{label("renews", { number: isolatedNumber(renewsNumber) })}</p> : null}
+      {rx.urgency === "urgent" ? <p className="mb-3 text-center font-bold">{label("urgent")}</p> : null}
+      {rx.performerName || rx.clinicalInfo ? (
+        <div className="avoid-break mb-4 space-y-1 border-y border-neutral-300 py-2">
+          {rx.performerName ? <p><span className="text-neutral-600">{label("performer")}</span> <bdi className="font-semibold">{rx.performerName}</bdi></p> : null}
+          {rx.clinicalInfo ? <p className="whitespace-pre-line"><span className="text-neutral-600">{label("clinicalInfo")}</span> <bdi dir="auto">{rx.clinicalInfo}</bdi></p> : null}
+        </div>
+      ) : null}
 
       <ol className={a4 ? "min-h-[90mm] space-y-4" : "min-h-[60mm] space-y-3"}>
         {items.map((item) => {

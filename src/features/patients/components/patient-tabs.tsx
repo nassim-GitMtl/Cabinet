@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
-const TABS = ["overview", "details", "health", "clinical", "documents", "treatments", "journey", "finance"] as const;
+const TABS = ["overview", "details", "health", "clinical", "results", "documents", "treatments", "journey", "finance"] as const;
 export type PatientTab = (typeof TABS)[number];
 
 export function PatientTabs({ patientId, active, allowed }: { patientId: string; active: PatientTab; allowed: PatientTab[] }) {

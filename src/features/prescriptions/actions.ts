@@ -41,6 +41,9 @@ export async function issuePrescriptionAction(patientId: string, _previous: Acti
       notes: values.notes || null,
       appointmentId: values.appointmentId || null,
       renewsId: values.renewsId || null,
+      urgency: values.urgency || null,
+      clinicalInfo: values.clinicalInfo || null,
+      performerId: values.performerId || null,
     });
   } catch (error) {
     return fail(error, values);

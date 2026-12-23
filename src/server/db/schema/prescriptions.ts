@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { boolean, check, date, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid, type AnyPgColumn } from "drizzle-orm/pg-core";
 import { createdAt, id, organizationId, updatedAt } from "./_shared";
 import { encounters } from "./clinical";
+import { correspondents } from "./correspondence";
 import type { IssuerSnapshot } from "./finance";
 import { patients } from "./patients";
 import { memberships, organizations, users } from "./platform";
@@ -52,6 +53,12 @@ export const prescriptions = pgTable(
     issuedOn: date("issued_on").notNull(),
     issuedAt: timestamp("issued_at", { withTimezone: true }).notNull().defaultNow(),
     renewsId: uuid("renews_id").references((): AnyPgColumn => prescriptions.id),
+    /** Laboratory and imaging orders: urgency, what the doctor tells the laboratory, and who is asked to do it. */
+    urgency: text("urgency"),
+    clinicalInfo: text("clinical_info"),
+    performerId: uuid("performer_id").references(() => correspondents.id),
+    /** Name printed on the order (the directory entry may change later). */
+    performerName: text("performer_name"),
     /** Unguessable value behind the QR code of the printout; the public check shows no patient data and no content. */
     verificationToken: text("verification_token").notNull(),
     createdByUserId: uuid("created_by_user_id").notNull().references(() => users.id),
@@ -64,6 +71,11 @@ export const prescriptions = pgTable(
     check("prescriptions_language_ck", sql`${t.language} in ('fr', 'ar', 'en')`),
     check("prescriptions_notes_ck", sql`${t.notes} is null or length(${t.notes}) <= 2000`),
     check("prescriptions_token_ck", sql`length(${t.verificationToken}) >= 32`),
+    check(
+      "prescriptions_order_ck",
+      sql`(${t.urgency} is null or ${t.urgency} in ('routine', 'urgent')) and coalesce(length(${t.clinicalInfo}), 0) <= 1000 and coalesce(length(${t.performerName}), 0) <= 160
+        and ((${t.urgency} is null and ${t.clinicalInfo} is null and ${t.performerId} is null and ${t.performerName} is null) or ${t.kind} in ('laboratory', 'imaging'))`,
+    ),
   ],
 );
 

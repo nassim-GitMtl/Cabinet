@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowLeftRightIcon, PlusIcon } from "lucide-react";
@@ -238,7 +239,9 @@ function useCounterpart() {
       : [row.correspondent?.name, row.correspondent?.specialty].filter(Boolean).join(" · ");
 }
 
-export function ReferralItem({ row, onStep, showPatient }: { row: ReferralRow & { patientName?: string }; onStep?: (kind: ReferralEventKind) => void; showPatient?: boolean }) {
+export function ReferralItem({ row, onStep, showPatient, patientHref }: {
+  row: ReferralRow & { patientName?: string }; onStep?: (kind: ReferralEventKind) => void; showPatient?: boolean; patientHref?: string;
+}) {
   const t = useTranslations("correspondence");
   const statusLabel = useReferralStatusLabel();
   const counterpart = useCounterpart();
@@ -253,7 +256,11 @@ export function ReferralItem({ row, onStep, showPatient }: { row: ReferralRow & 
           <bdi>{counterpart(row)}</bdi>
           {row.urgency === "urgent" ? <span className="ms-2 inline-flex items-center rounded-md bg-destructive/10 px-1.5 py-0.5 text-xs font-medium text-destructive">{t("urgency.urgent")}</span> : null}
         </p>
-        {showPatient && row.patientName ? <p className="text-sm font-medium"><bdi>{row.patientName}</bdi></p> : null}
+        {showPatient && row.patientName ? (
+          <p className="text-sm font-medium">
+            {patientHref ? <Link href={patientHref} className="hover:underline"><bdi>{row.patientName}</bdi></Link> : <bdi>{row.patientName}</bdi>}
+          </p>
+        ) : null}
         <p className="mt-1 line-clamp-3 whitespace-pre-line text-sm" dir="auto">{row.reason}</p>
         <p className="mt-1 text-xs text-muted-foreground">
           <span className={cn("font-medium", row.status === "cancelled" ? "text-muted-foreground line-through decoration-1" : closed ? "text-foreground" : "text-amber-700 dark:text-amber-400")}>

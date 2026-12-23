@@ -31,6 +31,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   if (can(ctx, "appointment.read")) nav.push("agenda", "reception");
   if (can(ctx, "patient.read")) nav.push("patients");
   if (can(ctx, "patient.followup")) nav.push("followUps");
+  if (can(ctx, "clinical.read")) nav.push("results");
   if (can(ctx, "invoice.read")) nav.push("invoices");
   if (canSeeHonoraria(ctx)) nav.push("honoraria");
   if (canSeeFinancePlanning(ctx)) nav.push("finance");

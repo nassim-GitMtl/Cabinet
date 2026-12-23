@@ -112,21 +112,22 @@ external connection (until it exists the product prints documents and imports fi
 - ⬜ CNAS/CASNOS care sheet (feuille de soins) printing 📄; Chifa third-party payment 🔌.
 
 ### 1.6 Orders and results
-- ⬜ Laboratory orders with clinic panels (NFS, glycémie, HbA1c, bilan lipidique, créatinine, TSH…), urgency,
-  clinical information, chosen external laboratory.
-- ⬜ Imaging orders (X-ray, ultrasound, CT, MRI, mammography) with the clinical question.
-- ⬜ Tracking: ordered → sample/appointment → result received → reviewed by the doctor → patient informed.
-- ⬜ Result entry: structured values with unit and reference range, informative abnormal mark, PDF or photo of the
-  paper report, trends and charts per analyte.
-- ⬜ "Results to review" and "overdue results" lists; acknowledgement by the ordering doctor.
+- 🟡 Laboratory orders with panels (NFS, glycémie, HbA1c, bilan lipidique, créatinine, TSH…), urgency,
+  clinical information, chosen external laboratory (session 106: built-in panels as quick-add lines on the biology
+  prescription; panels defined by the clinic still to build).
+- ✅ Imaging orders (X-ray, ultrasound, CT, MRI, mammography) with the clinical question (session 106).
+- ✅ Tracking: ordered → sample/appointment → result received → reviewed by the doctor → patient informed (session 106).
+- ✅ Result entry: structured values with unit and reference range, informative abnormal mark, PDF or photo of the
+  paper report, trends and charts per analyte (session 106; corrections are new versions).
+- ✅ "Results to review" and "overdue results" lists; acknowledgement by the ordering doctor (session 106, `/results`).
 - 🔌 Import from partner laboratories (HL7, structured PDF, e-mail) once a real partner exists.
 
 ### 1.7 Referrals and correspondents
-- ⬜ Private directory of correspondents (doctors, hospitals, laboratories, imaging centres; specialty, wilaya,
-  contacts); distinct from the paid professional directory ✅.
-- ⬜ Outgoing referral with letter, attachments and status (sent, seen, report received).
-- ⬜ Incoming referral with scanned letter; referring doctor recorded (acquisition source ✅ exists).
-- ⬜ Internal referral between specialties of a polyclinic, report sent back.
+- ✅ Private directory of correspondents (doctors, hospitals, laboratories, imaging centres; specialty, wilaya,
+  contacts); distinct from the paid professional directory ✅ (session 106).
+- ✅ Outgoing referral with letter, attachments and status (sent, seen, report received) (session 106).
+- ✅ Incoming referral with scanned letter; referring doctor recorded (acquisition source ✅ exists) (session 106).
+- ✅ Internal referral between specialties of a polyclinic, report sent back (session 106).
 
 ### 1.8 Vaccination
 - 📄 National vaccination calendar (children and adults).
@@ -429,7 +430,8 @@ it publishes, portal publications, dashboard figures, device adapters (🔌, doc
 ## 4. Polyclinic (several specialties in one clinic)
 - ✅ One patient for all specialties; ✅ staff limited to their specialties; ✅ specialty switcher.
 - ⬜ One reception queue filtered by specialty and room; waiting-room display per specialty.
-- ⬜ Internal referrals with the report sent back; shared results and images under the viewer's rights.
+- 🟡 Internal referrals with the report sent back ✅ (session 106); results shared to every member with clinical read
+  rights ✅; images wait for the storage decision.
 - ⬜ One invoice per visit with acts from several specialties; fees per practitioner ✅.
 - ⬜ Reports and dashboards per specialty and per doctor.
 

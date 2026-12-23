@@ -17,7 +17,7 @@ export async function PrescriptionsPanel({ ctx, patient, appointmentId = null }:
     <PrescriptionsSection
       patientId={patient.id}
       appointmentId={appointmentId}
-      support={support?.doctor ? { allergies: support.allergies, context: support.context, weighedOn: support.weighedOn, favourites: support.favourites } : null}
+      support={support?.doctor ? { allergies: support.allergies, context: support.context, weighedOn: support.weighedOn, favourites: support.favourites, performers: support.performers } : null}
       canManageOthers={can(ctx, "org.settings.manage")}
       defaultLanguage={patient.preferredLocale === "ar" ? "ar" : patient.preferredLocale === "en" ? "en" : "fr"}
       prescriptions={prescriptions}

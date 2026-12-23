@@ -199,6 +199,7 @@
     "apply": "تطبيق"
   },
   "nav": {
+    "results": "النتائج",
     "workspace": "مساحة العمل",
     "followUps": "المتابعات",
     "dashboard": "لوحة القيادة",
@@ -510,6 +511,13 @@
       "patient_referral_report_received": "استلام تقرير التوجيه",
       "patient_referral_report_sent": "إرسال تقرير التوجيه",
       "patient_referral_cancelled": "إلغاء توجيه",
+      "diagnostic_order_performed": "أُخذت العينة أو أُجري الفحص",
+      "diagnostic_order_closed": "إغلاق طلب فحص دون نتيجة",
+      "diagnostic_result_recorded": "تسجيل نتيجة فحص",
+      "diagnostic_result_corrected": "تصحيح نتيجة فحص",
+      "diagnostic_result_entered_in_error": "تعليم نتيجة فحص كخطأ",
+      "diagnostic_result_reviewed": "اطّلاع الطبيب على نتيجة فحص",
+      "diagnostic_result_patient_informed": "إبلاغ المريض بنتيجة",
       "financing_rules_updated": "تعديل قواعد التمويل",
       "payment_installment_commitment_withdrawn": "سحب وعد بالدفع",
       "payment_installment_commitment_replaced": "تعديل وعد بالدفع",
@@ -1352,6 +1360,7 @@
     },
     "resolveAlert": "تحديد كمحلول",
     "tabs": {
+      "results": "الفحوص",
       "journey": "مسار المريض",
       "overview": "نظرة عامة",
       "details": "المعلومات",
@@ -2850,6 +2859,9 @@
       "nonSubstitutable": "غير قابل للاستبدال"
     },
     "printout": {
+      "urgent": "مستعجل",
+      "performer": "موجَّه إلى:",
+      "clinicalInfo": "معلومات سريرية:",
       "titles": {
         "medication": "وصفة طبية",
         "laboratory": "وصفة تحاليل مخبرية",
@@ -2874,6 +2886,8 @@
       "renews": "تجديد للوصفة {number}"
     },
     "errors": {
+      "clinicalInfoLength": "المعلومات السريرية تتجاوز 1000 حرف.",
+      "performerUnavailable": "هذا المخبر أو المركز لم يعد في الدليل.",
       "invalid": "بيانات غير صالحة.",
       "labelRequired": "يجب أن يحمل كل سطر اسمًا.",
       "labelLength": "أحد الأسماء يتجاوز 200 حرف.",
@@ -3940,6 +3954,7 @@
     "errors": { "tooLong": "لا يمكن أن يتجاوز الرد 2000 حرف.", "notConfigured": "واتساب غير مُعدّ على هذا الخادم.", "expired": "انتهت نافذة رد Meta البالغة 24 ساعة.", "alreadyHandled": "تمت معالجة هذا الرد أو يجري إرسال رد عليه.", "manualOnly": "يجب على هذه العيادة الرد من حاسوبها.", "unavailable": "لم يعد هذا الرد أو مستلمه متاحاً.", "sendFailed": "لم يقبل واتساب الرسالة. يبقى الطلب مفتوحاً؛ حاول مجدداً." }
   },
   "notifications": {
+    "resultsToReview": "{count, plural, =1 {نتيجة فحص واحدة للقراءة} =2 {نتيجتا فحص للقراءة} few {# نتائج فحص للقراءة} many {# نتيجة فحص للقراءة} other {# نتيجة فحص للقراءة}}",
     "title": "الإشعارات",
     "hint": "مهام تستدعي الانتباه في هذه العيادة. تُحدّث القائمة تلقائيًا.",
     "button": "الإشعارات — لا توجد مهام معلّقة",
@@ -5080,6 +5095,7 @@
       "cancelled": "ملغى"
     },
     "referrals": {
+      "noneOpen": "لا توجد توجيهات في الانتظار.",
       "sectionTitle": "التوجيهات",
       "sectionDescription": "مرضى موجَّهون إلى زميل، أو مستقبَلون من زميل، أو موجَّهون إلى تخصص آخر في العيادة.",
       "new": "توجيه جديد",
@@ -5179,6 +5195,244 @@
       "fileUnavailable": "هذه الوثيقة لا تنتمي إلى ملف هذا المريض.",
       "referralUnavailable": "هذا التوجيه لم يعد متاحًا.",
       "stepUnavailable": "هذه الخطوة لم تعد ممكنة لهذا التوجيه."
+    }
+  },
+  "diagnostics": {
+    "title": "الفحوص والنتائج",
+    "description": "التحاليل والأشعة المطلوبة، والنتائج المستلمة وتطورها.",
+    "cancel": "إلغاء",
+    "urgent": "مستعجل",
+    "corrected": "مصحَّح",
+    "kinds": {
+      "laboratory": "تحاليل",
+      "imaging": "أشعة"
+    },
+    "status": {
+      "ordered": "مطلوب",
+      "performed": "في انتظار النتيجة",
+      "result_received": "نتيجة للقراءة",
+      "reviewed": "قُرئت النتيجة",
+      "closed": "أُغلق دون نتيجة",
+      "cancelled": "الوصفة ملغاة",
+      "overdue": "متأخر"
+    },
+    "performedOn": {
+      "laboratory": "أُخذت العينة في {date}",
+      "imaging": "أُجري في {date}"
+    },
+    "actions": {
+      "newResult": "إدخال نتيجة",
+      "enterResult": "إدخال النتيجة",
+      "performed": {
+        "laboratory": "أُخذت العينة",
+        "imaging": "أُجري الفحص"
+      },
+      "close": "إغلاق دون نتيجة",
+      "review": "تعليم كمقروء",
+      "patientInformed": "أُبلغ المريض",
+      "correct": "تصحيح",
+      "error": "أُدخل بالخطأ؟"
+    },
+    "flags": {
+      "title": "علامة",
+      "low": "منخفض",
+      "high": "مرتفع",
+      "abnormal": "غير طبيعي",
+      "count": "{count, plural, one {قيمة واحدة خارج المعدل} two {قيمتان خارج المعدل} few {# قيم خارج المعدل} many {# قيمة خارج المعدل} other {# قيمة خارج المعدل}}"
+    },
+    "review": {
+      "toReview": "في انتظار قراءة الطبيب",
+      "reviewedBy": "قرأها {name}",
+      "patientInformed": "أُبلغ المريض",
+      "comment": "تعليق الطبيب",
+      "howInformed": "كيف (هاتف، استشارة…)",
+      "save": {
+        "reviewed": "تعليم كمقروء",
+        "patient_informed": "حفظ"
+      }
+    },
+    "orderEvents": {
+      "date": "التاريخ",
+      "note": "ملاحظة",
+      "reason": "لماذا لا تُنتظر نتيجة",
+      "save": "حفظ",
+      "saveClose": "إغلاق الطلب"
+    },
+    "errorForm": {
+      "reason": "السبب",
+      "save": "تعليم كخطأ"
+    },
+    "dialogs": {
+      "newResult": "إدخال نتيجة",
+      "correct": "تصحيح النتيجة",
+      "resultDescription": "انسخ التقرير. علامات المنخفض والمرتفع تُحسب من معدلات المخبر وهي إرشادية فقط.",
+      "order": {
+        "performed": "أُخذت العينة أو أُجري الفحص",
+        "closed": "إغلاق دون نتيجة"
+      },
+      "orderDescription": {
+        "performed": "النتيجة منتظرة: يبقى الطلب متابَعًا حتى وصولها.",
+        "closed": "لم يُجرِ المريض الفحص أو لن تصل النتيجة. لن يُشار إلى الطلب كمتأخر بعد الآن."
+      },
+      "event": {
+        "reviewed": "تعليم كمقروء",
+        "patient_informed": "أُبلغ المريض"
+      },
+      "eventDescription": {
+        "reviewed": "اطّلعتَ على هذه النتيجة. أي نسخة مصحَّحة ستحتاج إلى قراءة جديدة.",
+        "patient_informed": "أُبلغ المريض بهذه النتيجة."
+      },
+      "error": "نتيجة أُدخلت بالخطأ",
+      "errorDescription": "تخرج من القائمة والمنحنيات وتبقى في السجل مع السبب."
+    },
+    "sections": {
+      "pending": "طلبات قيد الإنجاز",
+      "results": "النتائج",
+      "trends": "التطور",
+      "pastOrders": "{count, plural, one {طلب منتهٍ (#)} other {طلبات منتهية (#)}}"
+    },
+    "empty": {
+      "pending": "لا توجد طلبات معلّقة. تُطلب التحاليل والأشعة بوصفة من نوع تحاليل أو أشعة.",
+      "results": "لا توجد نتائج مسجلة."
+    },
+    "trends": {
+      "hint": "كل تحليل أُدخل مرتين على الأقل. الشريط الفاتح هو المعدل الطبيعي لآخر تقرير.",
+      "summary": "{analyte}: {count} قيم، آخرها {value} {unit} في {date}",
+      "range": "المعدل"
+    },
+    "form": {
+      "correctionNotice": "تبقى النسخة الحالية مقروءة في السجل. ستحتاج النسخة المصحَّحة إلى قراءة الطبيب.",
+      "kind": "النوع",
+      "order": "الطلب المعني",
+      "noOrder": "دون طلب من العيادة",
+      "orderHint": "اختيار الطلب يعلّمه كمستلَم.",
+      "title": "العنوان",
+      "titleHint": {
+        "laboratory": "مثلًا «تحاليل 12 ديسمبر» أو «FNS، السكر».",
+        "imaging": "مثلًا «صورة بانورامية»."
+      },
+      "laboratory": "المخبر",
+      "imagingCentre": "مركز الأشعة",
+      "sameAsOrder": "المذكور في الطلب ({name})",
+      "noPerformer": "غير محدد",
+      "typedPerformer": "آخر (اكتب الاسم)",
+      "performerName": "اسم المخبر أو المركز",
+      "collectedOn": "تاريخ أخذ العينة",
+      "performedOn": "تاريخ الفحص",
+      "reportedOn": "تاريخ التقرير",
+      "values": "القيم",
+      "analyte": "التحليل",
+      "value": "القيمة",
+      "unit": "الوحدة",
+      "range": "المعدل الطبيعي",
+      "refLow": "الأدنى",
+      "refHigh": "الأعلى",
+      "removeRow": "حذف السطر",
+      "addRow": "إضافة سطر",
+      "valuesHint": "القيمة غير الرقمية («إيجابي»، «آثار») يمكن تعليمها يدويًا كغير طبيعية.",
+      "comment": "تعليق المخبر",
+      "conclusion": "التقرير والخلاصة",
+      "file": "التقرير الممسوح",
+      "noFile": "لا شيء",
+      "noFiles": "لا توجد وثائق في الملف",
+      "fileHint": "أضف النسخة الممسوحة أو الصورة أولًا في تبويب الوثائق ثم اخترها هنا.",
+      "save": "حفظ النتيجة",
+      "saveCorrection": "حفظ التصحيح"
+    },
+    "order": {
+      "quickAdd": "إضافة سريعة",
+      "clinicalInfo": "معلومات سريرية",
+      "clinicalInfoHint": "تُطبع على الطلب للمخبر أو لطبيب الأشعة.",
+      "laboratory": "المخبر",
+      "imagingCentre": "مركز الأشعة",
+      "patientChooses": "حسب اختيار المريض",
+      "noPerformers": "لا يوجد في الدليل",
+      "performerHint": "يُطبع على الطلب. يُكمَّل الدليل من الإعدادات ← المراسلون.",
+      "urgent": "مستعجل"
+    },
+    "panels": {
+      "cbc": "FNS",
+      "glucose": "السكر",
+      "hba1c": "HbA1c",
+      "lipids": "تحليل الدهون",
+      "renal": "اليوريا، الكرياتينين",
+      "thyroid": "TSH",
+      "liver": "إنزيمات الكبد",
+      "crp": "CRP",
+      "ferritin": "الفيريتين",
+      "vit_d": "فيتامين د",
+      "coagulation": "TP، INR"
+    },
+    "exams": {
+      "chest_xray": "أشعة الصدر",
+      "dental_panoramic": "بانورامية الأسنان",
+      "cone_beam": "Cone beam",
+      "abdominal_ultrasound": "صدى البطن",
+      "pelvic_ultrasound": "صدى الحوض",
+      "thyroid_ultrasound": "صدى الغدة الدرقية",
+      "echocardiography": "صدى القلب",
+      "ct": "سكانير",
+      "mri": "رنين مغناطيسي",
+      "mammography": "تصوير الثدي"
+    },
+    "analytes": {
+      "hb": "الهيموغلوبين",
+      "wbc": "الكريات البيضاء",
+      "plt": "الصفائح الدموية",
+      "hct": "الهيماتوكريت",
+      "glucose_fasting": "السكر على الريق",
+      "hba1c": "HbA1c",
+      "chol_total": "الكوليسترول الكلي",
+      "hdl": "كوليسترول HDL",
+      "ldl": "كوليسترول LDL",
+      "tg": "الدهون الثلاثية",
+      "creatinine": "الكرياتينين",
+      "urea": "اليوريا",
+      "tsh": "TSH",
+      "alt": "ALAT",
+      "ast": "ASAT",
+      "crp": "CRP",
+      "ferritin": "الفيريتين",
+      "vit_d": "فيتامين د (25-OH)",
+      "inr": "INR",
+      "pt": "نسبة البروثرومبين"
+    },
+    "worklist": {
+      "title": "النتائج",
+      "description": "نتائج للقراءة، وفحوص دون رد، وتوجيهات في الانتظار.",
+      "scope": "عرض",
+      "mine": "طلباتي",
+      "all": "كل العيادة",
+      "toReview": "للقراءة",
+      "overdue": "فحوص متأخرة",
+      "overdueHint": "دون نتيجة بعد 14 يومًا للتحاليل و30 يومًا للأشعة.",
+      "referrals": "توجيهات في الانتظار",
+      "noResults": "لا توجد نتائج للقراءة.",
+      "noOverdue": "لا توجد فحوص متأخرة.",
+      "orderedBy": "طلبها {name}",
+      "noOrder": "أحضرها المريض"
+    },
+    "errors": {
+      "invalid": "إحدى القيم غير صالحة. راجع الاستمارة.",
+      "tooLong": "أحد النصوص طويل جدًا.",
+      "patientUnavailable": "هذا المريض لم يعد متاحًا.",
+      "orderUnavailable": "هذا ليس طلب فحص لهذا المريض.",
+      "orderCancelled": "أُلغيت هذه الوصفة.",
+      "orderHasResult": "وصلت نتيجة لهذا الطلب بالفعل.",
+      "dateInvalid": "التاريخ غير صالح أو في المستقبل.",
+      "dateBeforeOrder": "هذا التاريخ سابق للطلب.",
+      "collectedAfterReport": "لا يمكن أن يكون أخذ العينة بعد التقرير.",
+      "reasonRequired": "أدخل السبب.",
+      "stepUnavailable": "تم ذلك بالفعل.",
+      "titleRequired": "أعطِ النتيجة عنوانًا.",
+      "contentRequired": "أدخل قيمة واحدة على الأقل أو خلاصة أو التقرير الممسوح.",
+      "tooManyValues": "60 سطرًا على الأكثر لكل تقرير.",
+      "analyteRequired": "كل سطر يحتاج إلى اسم التحليل.",
+      "valueRequired": "كل تحليل يحتاج إلى قيمة.",
+      "rangeInvalid": "يجب أن تكون المعدلات أرقامًا، والأدنى قبل الأعلى.",
+      "performerUnavailable": "هذا المخبر أو المركز لم يعد متاحًا.",
+      "fileUnavailable": "هذه الوثيقة لا تنتمي إلى ملف هذا المريض.",
+      "resultUnavailable": "تغيّرت هذه النتيجة في الأثناء. أعد تحميل الصفحة."
     }
   }
 }

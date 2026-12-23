@@ -199,6 +199,7 @@
     "apply": "Appliquer"
   },
   "nav": {
+    "results": "Résultats",
     "workspace": "Espace de travail",
     "followUps": "Relances",
     "dashboard": "Tableau de bord",
@@ -510,6 +511,13 @@
       "patient_referral_report_received": "Compte rendu d’orientation reçu",
       "patient_referral_report_sent": "Compte rendu d’orientation envoyé",
       "patient_referral_cancelled": "Orientation annulée",
+      "diagnostic_order_performed": "Prélèvement ou examen réalisé",
+      "diagnostic_order_closed": "Demande d’examen close sans résultat",
+      "diagnostic_result_recorded": "Résultat d’examen enregistré",
+      "diagnostic_result_corrected": "Résultat d’examen corrigé",
+      "diagnostic_result_entered_in_error": "Résultat d’examen marqué comme erreur",
+      "diagnostic_result_reviewed": "Résultat d’examen lu par le médecin",
+      "diagnostic_result_patient_informed": "Patient informé d’un résultat",
       "financing_rules_updated": "Règles de financement modifiées",
       "payment_installment_commitment_withdrawn": "Promesse de paiement retirée",
       "payment_installment_commitment_replaced": "Promesse de paiement modifiée",
@@ -1352,6 +1360,7 @@
     },
     "resolveAlert": "Marquer comme résolue",
     "tabs": {
+      "results": "Examens",
       "journey": "Parcours patient",
       "overview": "Vue d'ensemble",
       "details": "Informations",
@@ -2850,6 +2859,9 @@
       "nonSubstitutable": "Non substituable"
     },
     "printout": {
+      "urgent": "URGENT",
+      "performer": "Adressé à :",
+      "clinicalInfo": "Renseignements cliniques :",
       "titles": {
         "medication": "Ordonnance",
         "laboratory": "Ordonnance d’analyses biologiques",
@@ -2874,6 +2886,8 @@
       "renews": "Renouvellement de l’ordonnance {number}"
     },
     "errors": {
+      "clinicalInfoLength": "Les renseignements cliniques dépassent 1 000 caractères.",
+      "performerUnavailable": "Ce laboratoire ou centre n’est plus dans l’annuaire.",
       "invalid": "Données invalides.",
       "labelRequired": "Chaque ligne doit avoir un nom.",
       "labelLength": "Un nom dépasse 200 caractères.",
@@ -3947,6 +3961,7 @@
     "errors": { "tooLong": "La réponse ne peut pas dépasser 2 000 caractères.", "notConfigured": "WhatsApp n’est pas configuré sur ce serveur.", "expired": "La fenêtre Meta de 24 heures est terminée.", "alreadyHandled": "Cette réponse est déjà traitée ou une réponse est déjà en cours d’envoi.", "manualOnly": "Ce cabinet doit répondre depuis son ordinateur.", "unavailable": "Cette réponse ou son destinataire n’est plus disponible.", "sendFailed": "WhatsApp n’a pas accepté le message. La demande reste ouverte; réessayez." }
   },
   "notifications": {
+    "resultsToReview": "{count, plural, =1 {# résultat d’examen à lire} other {# résultats d’examen à lire}}",
     "title": "Notifications",
     "hint": "Tâches à traiter dans ce cabinet. La liste se met à jour automatiquement.",
     "button": "Notifications — aucune tâche en attente",
@@ -5133,6 +5148,7 @@
       "cancelled": "Annulée"
     },
     "referrals": {
+      "noneOpen": "Aucune orientation en attente.",
       "sectionTitle": "Orientations",
       "sectionDescription": "Patients adressés à un confrère, reçus d’un confrère ou orientés vers une autre spécialité du cabinet.",
       "new": "Nouvelle orientation",
@@ -5232,6 +5248,244 @@
       "fileUnavailable": "Ce document n’appartient pas au dossier de ce patient.",
       "referralUnavailable": "Cette orientation n’est plus disponible.",
       "stepUnavailable": "Cette étape n’est plus possible pour cette orientation."
+    }
+  },
+  "diagnostics": {
+    "title": "Examens et résultats",
+    "description": "Analyses et imagerie demandées, résultats reçus et leur évolution.",
+    "cancel": "Annuler",
+    "urgent": "Urgent",
+    "corrected": "corrigé",
+    "kinds": {
+      "laboratory": "Biologie",
+      "imaging": "Imagerie"
+    },
+    "status": {
+      "ordered": "Demandé",
+      "performed": "En attente du résultat",
+      "result_received": "Résultat à lire",
+      "reviewed": "Résultat lu",
+      "closed": "Clos sans résultat",
+      "cancelled": "Ordonnance annulée",
+      "overdue": "En retard"
+    },
+    "performedOn": {
+      "laboratory": "prélevé le {date}",
+      "imaging": "réalisé le {date}"
+    },
+    "actions": {
+      "newResult": "Saisir un résultat",
+      "enterResult": "Saisir le résultat",
+      "performed": {
+        "laboratory": "Prélèvement fait",
+        "imaging": "Examen réalisé"
+      },
+      "close": "Clore sans résultat",
+      "review": "Marquer comme lu",
+      "patientInformed": "Patient informé",
+      "correct": "Corriger",
+      "error": "Saisi par erreur ?"
+    },
+    "flags": {
+      "title": "Repère",
+      "low": "Bas",
+      "high": "Haut",
+      "abnormal": "Anormal",
+      "count": "{count, plural, one {# valeur hors normes} other {# valeurs hors normes}}"
+    },
+    "review": {
+      "toReview": "À lire par le médecin",
+      "reviewedBy": "Lu par {name}",
+      "patientInformed": "patient informé",
+      "comment": "Commentaire du médecin",
+      "howInformed": "Comment (téléphone, consultation…)",
+      "save": {
+        "reviewed": "Marquer comme lu",
+        "patient_informed": "Enregistrer"
+      }
+    },
+    "orderEvents": {
+      "date": "Date",
+      "note": "Note",
+      "reason": "Pourquoi aucun résultat n’est attendu",
+      "save": "Enregistrer",
+      "saveClose": "Clore la demande"
+    },
+    "errorForm": {
+      "reason": "Motif",
+      "save": "Marquer comme erreur"
+    },
+    "dialogs": {
+      "newResult": "Saisir un résultat",
+      "correct": "Corriger le résultat",
+      "resultDescription": "Recopiez le compte rendu. Les repères bas/haut sont calculés avec les normes du laboratoire et restent indicatifs.",
+      "order": {
+        "performed": "Prélèvement ou examen réalisé",
+        "closed": "Clore sans résultat"
+      },
+      "orderDescription": {
+        "performed": "Le résultat est attendu : la demande reste suivie jusqu’à son arrivée.",
+        "closed": "Le patient n’a pas fait l’examen, ou le résultat ne viendra pas. La demande ne sera plus signalée en retard."
+      },
+      "event": {
+        "reviewed": "Marquer comme lu",
+        "patient_informed": "Patient informé"
+      },
+      "eventDescription": {
+        "reviewed": "Vous avez pris connaissance de ce résultat. Une version corrigée devra être relue.",
+        "patient_informed": "Le patient a été informé de ce résultat."
+      },
+      "error": "Résultat saisi par erreur",
+      "errorDescription": "Il quitte la liste et les courbes, et reste dans l’historique avec le motif."
+    },
+    "sections": {
+      "pending": "Demandes en cours",
+      "results": "Résultats",
+      "trends": "Évolution",
+      "pastOrders": "{count, plural, one {Demande terminée (#)} other {Demandes terminées (#)}}"
+    },
+    "empty": {
+      "pending": "Aucune demande en attente. Les analyses et l’imagerie se demandent par une ordonnance de type Biologie ou Imagerie.",
+      "results": "Aucun résultat enregistré."
+    },
+    "trends": {
+      "hint": "Chaque analyse saisie au moins deux fois. La bande claire est la norme du dernier compte rendu.",
+      "summary": "{analyte} : {count} valeurs, dernière {value} {unit} le {date}",
+      "range": "Norme"
+    },
+    "form": {
+      "correctionNotice": "La version actuelle reste lisible dans l’historique. La version corrigée devra être relue par le médecin.",
+      "kind": "Type",
+      "order": "Demande concernée",
+      "noOrder": "Sans demande du cabinet",
+      "orderHint": "Choisir la demande la marque comme reçue.",
+      "title": "Intitulé",
+      "titleHint": {
+        "laboratory": "Par exemple « Bilan du 12 décembre » ou « FNS, glycémie ».",
+        "imaging": "Par exemple « Radiographie panoramique »."
+      },
+      "laboratory": "Laboratoire",
+      "imagingCentre": "Centre d’imagerie",
+      "sameAsOrder": "Celui de la demande ({name})",
+      "noPerformer": "Non précisé",
+      "typedPerformer": "Autre (saisir le nom)",
+      "performerName": "Nom du laboratoire ou du centre",
+      "collectedOn": "Date du prélèvement",
+      "performedOn": "Date de l’examen",
+      "reportedOn": "Date du compte rendu",
+      "values": "Valeurs",
+      "analyte": "Analyse",
+      "value": "Valeur",
+      "unit": "Unité",
+      "range": "Normes",
+      "refLow": "Min",
+      "refHigh": "Max",
+      "removeRow": "Retirer la ligne",
+      "addRow": "Ajouter une ligne",
+      "valuesHint": "Une valeur qui n’est pas un nombre (« positif », « traces ») peut être marquée anormale à la main.",
+      "comment": "Commentaire du laboratoire",
+      "conclusion": "Compte rendu et conclusion",
+      "file": "Compte rendu scanné",
+      "noFile": "Aucun",
+      "noFiles": "Aucun document dans le dossier",
+      "fileHint": "Ajoutez d’abord le scan ou la photo dans l’onglet Documents, puis choisissez-le ici.",
+      "save": "Enregistrer le résultat",
+      "saveCorrection": "Enregistrer la correction"
+    },
+    "order": {
+      "quickAdd": "Ajout rapide",
+      "clinicalInfo": "Renseignements cliniques",
+      "clinicalInfoHint": "Imprimés sur la demande, pour le laboratoire ou le radiologue.",
+      "laboratory": "Laboratoire",
+      "imagingCentre": "Centre d’imagerie",
+      "patientChooses": "Au choix du patient",
+      "noPerformers": "Aucun dans l’annuaire",
+      "performerHint": "Imprimé sur la demande. L’annuaire se complète dans Paramètres → Correspondants.",
+      "urgent": "Urgent"
+    },
+    "panels": {
+      "cbc": "FNS",
+      "glucose": "Glycémie",
+      "hba1c": "HbA1c",
+      "lipids": "Bilan lipidique",
+      "renal": "Urée, créatinine",
+      "thyroid": "TSH",
+      "liver": "Transaminases",
+      "crp": "CRP",
+      "ferritin": "Ferritine",
+      "vit_d": "Vitamine D",
+      "coagulation": "TP, INR"
+    },
+    "exams": {
+      "chest_xray": "Radio thorax",
+      "dental_panoramic": "Panoramique dentaire",
+      "cone_beam": "Cone beam",
+      "abdominal_ultrasound": "Écho abdominale",
+      "pelvic_ultrasound": "Écho pelvienne",
+      "thyroid_ultrasound": "Écho thyroïde",
+      "echocardiography": "Écho cardiaque",
+      "ct": "Scanner",
+      "mri": "IRM",
+      "mammography": "Mammographie"
+    },
+    "analytes": {
+      "hb": "Hémoglobine",
+      "wbc": "Globules blancs",
+      "plt": "Plaquettes",
+      "hct": "Hématocrite",
+      "glucose_fasting": "Glycémie à jeun",
+      "hba1c": "HbA1c",
+      "chol_total": "Cholestérol total",
+      "hdl": "HDL cholestérol",
+      "ldl": "LDL cholestérol",
+      "tg": "Triglycérides",
+      "creatinine": "Créatinine",
+      "urea": "Urée",
+      "tsh": "TSH",
+      "alt": "ALAT",
+      "ast": "ASAT",
+      "crp": "CRP",
+      "ferritin": "Ferritine",
+      "vit_d": "Vitamine D (25-OH)",
+      "inr": "INR",
+      "pt": "Taux de prothrombine"
+    },
+    "worklist": {
+      "title": "Résultats",
+      "description": "Résultats à lire, examens sans réponse et orientations en attente.",
+      "scope": "Afficher",
+      "mine": "Mes demandes",
+      "all": "Tout le cabinet",
+      "toReview": "À lire",
+      "overdue": "Examens en retard",
+      "overdueHint": "Sans résultat après 14 jours pour la biologie, 30 jours pour l’imagerie.",
+      "referrals": "Orientations en attente",
+      "noResults": "Aucun résultat à lire.",
+      "noOverdue": "Aucun examen en retard.",
+      "orderedBy": "demandé par {name}",
+      "noOrder": "apporté par le patient"
+    },
+    "errors": {
+      "invalid": "Une valeur n’est pas valide. Vérifiez le formulaire.",
+      "tooLong": "Un des textes est trop long.",
+      "patientUnavailable": "Ce patient n’est plus disponible.",
+      "orderUnavailable": "Cette demande n’est pas une demande d’examen de ce patient.",
+      "orderCancelled": "Cette ordonnance a été annulée.",
+      "orderHasResult": "Un résultat est déjà arrivé pour cette demande.",
+      "dateInvalid": "La date est invalide ou dans le futur.",
+      "dateBeforeOrder": "Cette date est antérieure à la demande.",
+      "collectedAfterReport": "Le prélèvement ne peut pas suivre le compte rendu.",
+      "reasonRequired": "Indiquez le motif.",
+      "stepUnavailable": "C’est déjà fait.",
+      "titleRequired": "Donnez un intitulé au résultat.",
+      "contentRequired": "Saisissez au moins une valeur, une conclusion ou le compte rendu scanné.",
+      "tooManyValues": "60 lignes au plus par compte rendu.",
+      "analyteRequired": "Chaque ligne a besoin du nom de l’analyse.",
+      "valueRequired": "Chaque analyse a besoin d’une valeur.",
+      "rangeInvalid": "Les normes doivent être des nombres, le minimum avant le maximum.",
+      "performerUnavailable": "Ce laboratoire ou centre n’est plus disponible.",
+      "fileUnavailable": "Ce document n’appartient pas au dossier de ce patient.",
+      "resultUnavailable": "Ce résultat a changé entre-temps. Rechargez la page."
     }
   }
 }

@@ -15,6 +15,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { initialActionState, type ActionState } from "@/lib/action-state";
 import { formatDateOnly } from "@/lib/dates";
 import { isolatedNumber } from "@/features/medical-documents/model";
+import { IMAGING_EXAM_LINES, IMAGING_EXAMS, LAB_PANEL_LINES } from "@/features/diagnostics/model";
 import { cancelPrescriptionAction, issuePrescriptionAction, saveFavouriteAction, switchOffFavouriteAction } from "../actions";
 import {
   composeLine,
@@ -58,7 +59,59 @@ export type PrescribingSupport = {
   context: WarningContext;
   weighedOn: string | null;
   favourites: Favourite[];
+  /** Directory entries that can perform a laboratory or imaging order. */
+  performers: { id: string; name: string; kind: string }[];
 };
+
+const PERFORMER_KINDS: Partial<Record<PrescriptionKind, string[]>> = {
+  laboratory: ["laboratory", "hospital", "other"],
+  imaging: ["imaging_centre", "hospital", "other"],
+};
+
+/** Laboratory and imaging orders: common requests in one click, urgency, what the laboratory should know, who does it. */
+function OrderFields({ kind, language, performers, onAdd }: {
+  kind: "laboratory" | "imaging";
+  language: PrescriptionLanguage;
+  performers: PrescribingSupport["performers"];
+  onAdd: (label: string) => void;
+}) {
+  const t = useTranslations("diagnostics");
+  const choices = kind === "laboratory"
+    ? (Object.keys(LAB_PANEL_LINES) as (keyof typeof LAB_PANEL_LINES)[]).map((key) => ({ key, label: t(`panels.${key}`), line: LAB_PANEL_LINES[key][language] }))
+    : IMAGING_EXAMS.map((key) => ({ key, label: t(`exams.${key}`), line: IMAGING_EXAM_LINES[key][language] }));
+  const options = performers.filter((p) => PERFORMER_KINDS[kind]?.includes(p.kind));
+  const [urgent, setUrgent] = useState(false);
+  return (
+    <div className="space-y-4 rounded-lg border bg-muted/20 p-3">
+      <div>
+        <p className="mb-2 text-sm font-medium">{t("order.quickAdd")}</p>
+        <div className="flex flex-wrap gap-1.5">
+          {choices.map((choice) => (
+            <Button key={choice.key} type="button" variant="outline" size="xs" onClick={() => onAdd(choice.line)}>
+              <PlusIcon aria-hidden />{choice.label}
+            </Button>
+          ))}
+        </div>
+      </div>
+      <TextAreaField label={t("order.clinicalInfo")} name="clinicalInfo" optionalLabel rows={2} hint={t("order.clinicalInfoHint")} dir="auto" />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <SelectField
+          label={kind === "laboratory" ? t("order.laboratory") : t("order.imagingCentre")}
+          name="performerId"
+          optionalLabel
+          placeholder={options.length ? t("order.patientChooses") : t("order.noPerformers")}
+          hint={t("order.performerHint")}
+          options={options.map((p) => ({ value: p.id, label: p.name }))}
+        />
+        <div className="flex items-center gap-2 sm:pt-7">
+          <Checkbox id="order-urgent" checked={urgent} onCheckedChange={(checked) => setUrgent(checked === true)} />
+          <input type="hidden" name="urgency" value={urgent ? "urgent" : "routine"} />
+          <Label htmlFor="order-urgent">{t("order.urgent")}</Label>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 const toLine = (item: PrescriptionRow["items"][number]): PrescriptionLine => ({
   label: item.label, dose: item.dose, frequencyCount: item.frequencyCount, frequencyUnit: item.frequencyUnit, asNeeded: item.asNeeded,
@@ -352,6 +405,21 @@ function IssueForm({ patientId, appointmentId, support, defaultLanguage, renewin
           </Button>
         ) : null}
       </div>
+
+      {kind === "laboratory" || kind === "imaging" ? (
+        <OrderFields
+          kind={kind}
+          language={language}
+          performers={support.performers}
+          onAdd={(label) =>
+            setLines((current) => {
+              if (current.some((line) => line.label.trim() === label)) return current;
+              const kept = current.filter((line) => line.label.trim());
+              return [...kept, { ...emptyLine(), label }].slice(0, 30);
+            })
+          }
+        />
+      ) : null}
 
       <TextAreaField label={t("fields.notes")} name="notes" optionalLabel rows={2} value={notes} onChange={(event) => setNotes(event.target.value)} dir="auto" />
 

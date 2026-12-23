@@ -5,6 +5,7 @@ import { addDays, todayInZone, zonedToUtc } from "@/lib/dates";
 import { can, requirePermission, tenantTx, type ClinicContext } from "@/server/auth/context";
 import type { Permission } from "@/server/authz/permissions";
 import { appointments, bookingRequests, sterilizationCycles, whatsappReplies } from "@/server/db/schema";
+import { countResultsToReviewIn } from "@/features/diagnostics/server";
 import type { OperationalNotification, OperationalNotificationKind } from "./types";
 
 const notificationPermissions = [
@@ -17,6 +18,7 @@ const notificationPermissions = [
   "sterilization.manage",
   "sterilization.release",
   "appointment.manage",
+  "clinical.sign",
 ] as const satisfies readonly Permission[];
 
 /**
@@ -201,6 +203,8 @@ export async function getOperationalNotifications(ctx: ClinicContext): Promise<O
       ? tx.select({ count: count() }).from(sterilizationCycles).where(eq(sterilizationCycles.status, "pending_release"))
       : Promise.resolve([]);
 
+    const resultsPromise = can(ctx, "clinical.sign") && can(ctx, "clinical.read") ? countResultsToReviewIn(tx, ctx) : Promise.resolve(0);
+
     const [
       bookingRows,
       receptionRows,
@@ -213,6 +217,7 @@ export async function getOperationalNotifications(ctx: ClinicContext): Promise<O
       honorariaRows,
       inventoryRows,
       sterilizationRows,
+      resultsToReview,
     ] = await Promise.all([
       bookingPromise,
       receptionPromise,
@@ -225,6 +230,7 @@ export async function getOperationalNotifications(ctx: ClinicContext): Promise<O
       honorariaPromise,
       inventoryPromise,
       sterilizationPromise,
+      resultsPromise,
     ]);
     const inventory = inventoryRows[0];
     const notifications: OperationalNotification[] = [];
@@ -243,6 +249,7 @@ export async function getOperationalNotifications(ctx: ClinicContext): Promise<O
     add("honorariaPayable", Number(honorariaRows[0]?.count ?? 0), "/honoraires");
     add("inventoryExpired", Number(inventory?.expired ?? 0), "/inventory", "urgent");
     add("sterilizationPending", Number(sterilizationRows[0]?.count ?? 0), "/sterilization");
+    add("resultsToReview", resultsToReview, "/results");
     add("inventoryLow", Number(inventory?.low ?? 0), "/inventory");
     add("inventoryExpiring", Number(inventory?.expiring ?? 0), "/inventory");
     return notifications;

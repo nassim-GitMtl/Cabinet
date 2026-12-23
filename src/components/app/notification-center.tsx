@@ -17,6 +17,7 @@ import {
   ReceiptIcon,
   ShieldCheckIcon,
   type LucideIcon,
+  FlaskConicalIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverHeader, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
@@ -36,6 +37,7 @@ const icons: Record<OperationalNotificationKind, LucideIcon> = {
   inventoryExpiring: CalendarClockIcon,
   inventoryExpired: AlertTriangleIcon,
   sterilizationPending: ShieldCheckIcon,
+  resultsToReview: FlaskConicalIcon,
   waitlistMatches: ListRestartIcon,
 };
 
