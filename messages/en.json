@@ -500,6 +500,16 @@
       "coverage_recorded": "Insurance cover added",
       "coverage_corrected": "Insurance cover corrected",
       "coverage_ended": "Insurance cover ended",
+      "correspondent_created": "Correspondent added to the directory",
+      "correspondent_updated": "Correspondent updated",
+      "correspondent_archived": "Correspondent archived",
+      "correspondent_restored": "Correspondent restored",
+      "patient_referral_created": "Referral recorded",
+      "patient_referral_sent": "Referral sent",
+      "patient_referral_seen": "Patient seen after a referral",
+      "patient_referral_report_received": "Referral report received",
+      "patient_referral_report_sent": "Referral report sent",
+      "patient_referral_cancelled": "Referral cancelled",
       "financing_rules_updated": "Financing rules changed",
       "payment_installment_commitment_withdrawn": "Payment promise withdrawn",
       "payment_installment_commitment_replaced": "Payment promise changed",
@@ -4998,6 +5008,179 @@
       "obstetricSex": "The patient is recorded as male: no obstetric history.",
       "obstetricTotals": "The numbers do not add up: births and losses cannot exceed pregnancies, caesareans cannot exceed births.",
       "number": "Enter a number."
+    }
+  },
+  "correspondence": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "edit": "Edit",
+    "kinds": {
+      "doctor": "Doctor",
+      "hospital": "Hospital or clinic",
+      "laboratory": "Laboratory",
+      "imaging_centre": "Imaging centre",
+      "other": "Other"
+    },
+    "kindsPlural": {
+      "doctor": "Doctors",
+      "hospital": "Hospitals and clinics",
+      "laboratory": "Laboratories",
+      "imaging_centre": "Imaging centres",
+      "other": "Other"
+    },
+    "fields": {
+      "kind": "Type",
+      "name": "Name",
+      "nameHint": "As it will appear on referrals, for example “Dr Benali, cardiologist”.",
+      "specialty": "Specialty or department",
+      "wilaya": "Wilaya",
+      "noWilaya": "Not specified",
+      "phone": "Phone",
+      "email": "Email",
+      "address": "Address",
+      "notes": "Notes",
+      "notesHint": "Opening hours, secretary, usual waiting times… Visible to the team only."
+    },
+    "directory": {
+      "link": "Correspondents",
+      "pageTitle": "Correspondents",
+      "pageDescription": "The doctors, hospitals, laboratories and imaging centres the clinic works with. This directory is private to the clinic.",
+      "back": "Settings",
+      "listTitle": "Clinic directory",
+      "listDescription": "Pick them in one click when you refer a patient or record a result.",
+      "new": "New correspondent",
+      "newTitle": "New correspondent",
+      "editTitle": "Edit correspondent",
+      "dialogDescription": "Past referrals keep the name recorded on their day.",
+      "search": "Search",
+      "showArchived": "{count, plural, one {Show the archived one} other {Show # archived}}",
+      "hideArchived": "Hide archived",
+      "archived": "Archived",
+      "archive": "Archive",
+      "restore": "Restore",
+      "referrals": "{count, plural, one {# referral} other {# referrals}}",
+      "empty": "No correspondents yet.",
+      "noMatch": "No correspondent matches the search."
+    },
+    "directions": {
+      "outgoing": "Referred to",
+      "incoming": "Referred by",
+      "internal": "Internal referral"
+    },
+    "urgency": {
+      "routine": "Routine",
+      "urgent": "Urgent"
+    },
+    "status": {
+      "created_outgoing": "To send",
+      "created_incoming": "Received",
+      "created_internal": "Waiting",
+      "sent": "Sent",
+      "seen": "Patient seen",
+      "report_received": "Report received",
+      "report_sent": "Report sent",
+      "cancelled": "Cancelled"
+    },
+    "referrals": {
+      "sectionTitle": "Referrals",
+      "sectionDescription": "Patients referred to a colleague, received from a colleague or sent to another specialty of the clinic.",
+      "new": "New referral",
+      "newTitle": "New referral",
+      "newDescription": "The follow-up (sent, patient seen, report) is added afterwards, step by step.",
+      "empty": "No referrals.",
+      "direction": "Direction",
+      "directionHint": {
+        "outgoing": "You refer the patient to a colleague or an institution.",
+        "incoming": "A colleague refers this patient to you.",
+        "internal": "You refer the patient to another specialty of the clinic."
+      },
+      "toCorrespondent": "Referred to",
+      "fromCorrespondent": "Referred by",
+      "chooseCorrespondent": "Choose from the directory",
+      "typedCorrespondent": "Other (type the name)",
+      "correspondentName": "Correspondent name",
+      "correspondentNameHint": "Recorded on this referral only.",
+      "addCorrespondent": "Add to the directory",
+      "newCorrespondentHint": "The correspondent will be added to the directory and chosen for this referral.",
+      "toSpecialty": "Specialty",
+      "toProvider": "Colleague",
+      "anyColleague": "Whole specialty",
+      "reason": "Reason and question asked",
+      "reasonIncoming": "Reason for referral",
+      "urgency": "Priority",
+      "referredOn": "Date",
+      "letter": "Referral letter",
+      "letterHint": "Write the letter first in “Certificates and letters”, then choose it here.",
+      "noLetters": "No letter issued for this patient",
+      "scannedLetter": "Letter received",
+      "scannedLetterHint": "Add the scan in the Documents tab first, then choose it here.",
+      "noFiles": "No documents in the file",
+      "noAttachment": "None",
+      "letterShort": "Letter",
+      "save": "Save referral"
+    },
+    "events": {
+      "occurredOn": "Date",
+      "note": "Note",
+      "conclusion": "Conclusion",
+      "cancelReason": "Reason for cancelling",
+      "reportFile": "Scanned report",
+      "reportDocument": "Issued report",
+      "action": {
+        "sent": "Mark sent",
+        "seen": "Patient seen",
+        "report_received": "Report received",
+        "report_sent": "Report sent",
+        "cancelled": "Cancel referral"
+      },
+      "done": {
+        "sent": "Sent",
+        "seen": "Patient seen",
+        "report_received": "Report received",
+        "report_sent": "Report sent",
+        "cancelled": "Cancelled"
+      },
+      "save": {
+        "sent": "Mark sent",
+        "seen": "Save",
+        "report_received": "Save report",
+        "report_sent": "Save",
+        "cancelled": "Cancel referral"
+      },
+      "title": {
+        "sent": "Referral sent",
+        "seen": "Patient seen",
+        "report_received": "Report received",
+        "report_sent": "Report sent",
+        "cancelled": "Cancel referral"
+      },
+      "description": {
+        "sent": "The letter was given to the patient or sent to the correspondent.",
+        "seen": "The patient was seen for this referral.",
+        "report_received": "The correspondent’s answer has arrived. Note its conclusion and attach the scan if it is in the file.",
+        "report_sent": "The answer was sent to whoever referred the patient.",
+        "cancelled": "The referral stays in the file, marked cancelled. This step is final."
+      }
+    },
+    "errors": {
+      "tooLong": "One of the texts is too long.",
+      "nameRequired": "Enter the correspondent’s name.",
+      "invalid": "A value is not valid. Check the form.",
+      "emailInvalid": "The email address is not valid.",
+      "correspondentUnavailable": "This correspondent is no longer available (archived or not found).",
+      "correspondentRequired": "Choose a correspondent or type their name.",
+      "patientUnavailable": "This patient is no longer available.",
+      "providerUnavailable": "This colleague is no longer available.",
+      "providerSpecialty": "This colleague does not practise that specialty.",
+      "specialtyRequired": "Choose a specialty practised at the clinic.",
+      "selfReferral": "You cannot refer the patient to yourself.",
+      "reasonRequired": "Enter the reason.",
+      "dateInvalid": "The date is invalid or in the future.",
+      "dateBeforeReferral": "This date is before the referral.",
+      "documentUnavailable": "This letter does not belong to this patient’s file.",
+      "fileUnavailable": "This document does not belong to this patient’s file.",
+      "referralUnavailable": "This referral is no longer available.",
+      "stepUnavailable": "This step is no longer possible for this referral."
     }
   }
 }

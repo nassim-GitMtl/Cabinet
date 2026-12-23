@@ -500,6 +500,16 @@
       "coverage_recorded": "إضافة تغطية اجتماعية",
       "coverage_corrected": "تصحيح تغطية اجتماعية",
       "coverage_ended": "إنهاء تغطية اجتماعية",
+      "correspondent_created": "إضافة مراسل إلى الدليل",
+      "correspondent_updated": "تعديل مراسل",
+      "correspondent_archived": "أرشفة مراسل",
+      "correspondent_restored": "إعادة تفعيل مراسل",
+      "patient_referral_created": "تسجيل توجيه",
+      "patient_referral_sent": "إرسال توجيه",
+      "patient_referral_seen": "فحص المريض بعد توجيه",
+      "patient_referral_report_received": "استلام تقرير التوجيه",
+      "patient_referral_report_sent": "إرسال تقرير التوجيه",
+      "patient_referral_cancelled": "إلغاء توجيه",
       "financing_rules_updated": "تعديل قواعد التمويل",
       "payment_installment_commitment_withdrawn": "سحب وعد بالدفع",
       "payment_installment_commitment_replaced": "تعديل وعد بالدفع",
@@ -4996,6 +5006,179 @@
       "obstetricSex": "المريض مسجّل كذكر: لا توجد سوابق توليدية.",
       "obstetricTotals": "الأعداد غير متناسقة: لا تتجاوز الولادات والإجهاضات عدد الحمل، ولا تتجاوز القيصريات عدد الولادات.",
       "number": "أدخل عددًا."
+    }
+  },
+  "correspondence": {
+    "cancel": "إلغاء",
+    "save": "حفظ",
+    "edit": "تعديل",
+    "kinds": {
+      "doctor": "طبيب",
+      "hospital": "مستشفى أو عيادة",
+      "laboratory": "مخبر",
+      "imaging_centre": "مركز أشعة",
+      "other": "أخرى"
+    },
+    "kindsPlural": {
+      "doctor": "الأطباء",
+      "hospital": "المستشفيات والعيادات",
+      "laboratory": "المخابر",
+      "imaging_centre": "مراكز الأشعة",
+      "other": "أخرى"
+    },
+    "fields": {
+      "kind": "النوع",
+      "name": "الاسم",
+      "nameHint": "كما سيظهر في التوجيهات، مثلًا «د. بن علي، طبيب قلب».",
+      "specialty": "التخصص أو المصلحة",
+      "wilaya": "الولاية",
+      "noWilaya": "غير محددة",
+      "phone": "الهاتف",
+      "email": "البريد الإلكتروني",
+      "address": "العنوان",
+      "notes": "ملاحظات",
+      "notesHint": "أوقات العمل، الأمانة، آجال الانتظار المعتادة… يراها الفريق فقط."
+    },
+    "directory": {
+      "link": "المراسلون",
+      "pageTitle": "المراسلون",
+      "pageDescription": "الأطباء والمستشفيات والمخابر ومراكز الأشعة التي تتعامل معها العيادة. هذا الدليل خاص بالعيادة.",
+      "back": "الإعدادات",
+      "listTitle": "دليل العيادة",
+      "listDescription": "اخترهم بنقرة واحدة عند توجيه مريض أو تسجيل نتيجة.",
+      "new": "مراسل جديد",
+      "newTitle": "مراسل جديد",
+      "editTitle": "تعديل المراسل",
+      "dialogDescription": "تحتفظ التوجيهات السابقة بالاسم المسجل يومها.",
+      "search": "بحث",
+      "showArchived": "{count, plural, one {عرض المؤرشف} other {عرض المؤرشفين (#)}}",
+      "hideArchived": "إخفاء المؤرشفين",
+      "archived": "مؤرشف",
+      "archive": "أرشفة",
+      "restore": "إعادة التفعيل",
+      "referrals": "{count, plural, one {توجيه واحد} two {توجيهان} few {# توجيهات} many {# توجيهًا} other {# توجيه}}",
+      "empty": "لا يوجد مراسلون بعد.",
+      "noMatch": "لا يوجد مراسل يطابق البحث."
+    },
+    "directions": {
+      "outgoing": "موجَّه إلى",
+      "incoming": "موجَّه من",
+      "internal": "توجيه داخلي"
+    },
+    "urgency": {
+      "routine": "عادي",
+      "urgent": "مستعجل"
+    },
+    "status": {
+      "created_outgoing": "للإرسال",
+      "created_incoming": "مستلَم",
+      "created_internal": "في الانتظار",
+      "sent": "مُرسَل",
+      "seen": "تم فحص المريض",
+      "report_received": "استُلم التقرير",
+      "report_sent": "أُرسل التقرير",
+      "cancelled": "ملغى"
+    },
+    "referrals": {
+      "sectionTitle": "التوجيهات",
+      "sectionDescription": "مرضى موجَّهون إلى زميل، أو مستقبَلون من زميل، أو موجَّهون إلى تخصص آخر في العيادة.",
+      "new": "توجيه جديد",
+      "newTitle": "توجيه جديد",
+      "newDescription": "تُضاف المتابعة (أُرسل، فُحص المريض، التقرير) لاحقًا خطوة بخطوة.",
+      "empty": "لا توجد توجيهات.",
+      "direction": "الاتجاه",
+      "directionHint": {
+        "outgoing": "توجّه المريض إلى زميل أو مؤسسة.",
+        "incoming": "زميل يوجّه إليك هذا المريض.",
+        "internal": "توجّه المريض إلى تخصص آخر في العيادة."
+      },
+      "toCorrespondent": "موجَّه إلى",
+      "fromCorrespondent": "موجَّه من",
+      "chooseCorrespondent": "اختر من الدليل",
+      "typedCorrespondent": "آخر (اكتب الاسم)",
+      "correspondentName": "اسم المراسل",
+      "correspondentNameHint": "يُسجَّل في هذا التوجيه فقط.",
+      "addCorrespondent": "إضافة إلى الدليل",
+      "newCorrespondentHint": "سيُضاف المراسل إلى الدليل ويُختار لهذا التوجيه.",
+      "toSpecialty": "التخصص",
+      "toProvider": "الزميل",
+      "anyColleague": "كل التخصص",
+      "reason": "السبب والسؤال المطروح",
+      "reasonIncoming": "سبب التوجيه",
+      "urgency": "الأولوية",
+      "referredOn": "التاريخ",
+      "letter": "رسالة التوجيه",
+      "letterHint": "حرّر الرسالة أولًا في «الشهادات والرسائل» ثم اخترها هنا.",
+      "noLetters": "لا توجد رسالة صادرة لهذا المريض",
+      "scannedLetter": "الرسالة المستلمة",
+      "scannedLetterHint": "أضف النسخة الممسوحة أولًا في تبويب الوثائق ثم اخترها هنا.",
+      "noFiles": "لا توجد وثائق في الملف",
+      "noAttachment": "لا شيء",
+      "letterShort": "رسالة",
+      "save": "حفظ التوجيه"
+    },
+    "events": {
+      "occurredOn": "التاريخ",
+      "note": "ملاحظة",
+      "conclusion": "الخلاصة",
+      "cancelReason": "سبب الإلغاء",
+      "reportFile": "التقرير الممسوح",
+      "reportDocument": "التقرير الصادر",
+      "action": {
+        "sent": "تعليم كمُرسَل",
+        "seen": "تم فحص المريض",
+        "report_received": "استُلم التقرير",
+        "report_sent": "أُرسل التقرير",
+        "cancelled": "إلغاء التوجيه"
+      },
+      "done": {
+        "sent": "أُرسل",
+        "seen": "تم فحص المريض",
+        "report_received": "استُلم التقرير",
+        "report_sent": "أُرسل التقرير",
+        "cancelled": "أُلغي"
+      },
+      "save": {
+        "sent": "تعليم كمُرسَل",
+        "seen": "حفظ",
+        "report_received": "حفظ التقرير",
+        "report_sent": "حفظ",
+        "cancelled": "إلغاء التوجيه"
+      },
+      "title": {
+        "sent": "أُرسل التوجيه",
+        "seen": "تم فحص المريض",
+        "report_received": "استُلم التقرير",
+        "report_sent": "أُرسل التقرير",
+        "cancelled": "إلغاء التوجيه"
+      },
+      "description": {
+        "sent": "سُلّمت الرسالة للمريض أو أُرسلت إلى المراسل.",
+        "seen": "فُحص المريض في إطار هذا التوجيه.",
+        "report_received": "وصل رد المراسل. دوّن خلاصته وأرفق النسخة الممسوحة إن كانت في الملف.",
+        "report_sent": "أُرسل الرد إلى من وجّه المريض.",
+        "cancelled": "يبقى التوجيه في الملف مع علامة الإلغاء. هذه الخطوة نهائية."
+      }
+    },
+    "errors": {
+      "tooLong": "أحد النصوص طويل جدًا.",
+      "nameRequired": "أدخل اسم المراسل.",
+      "invalid": "إحدى القيم غير صالحة. راجع الاستمارة.",
+      "emailInvalid": "البريد الإلكتروني غير صالح.",
+      "correspondentUnavailable": "هذا المراسل لم يعد متاحًا (مؤرشف أو غير موجود).",
+      "correspondentRequired": "اختر مراسلًا أو اكتب اسمه.",
+      "patientUnavailable": "هذا المريض لم يعد متاحًا.",
+      "providerUnavailable": "هذا الزميل لم يعد متاحًا.",
+      "providerSpecialty": "هذا الزميل لا يمارس هذا التخصص.",
+      "specialtyRequired": "اختر تخصصًا يُمارَس في العيادة.",
+      "selfReferral": "لا يمكنك توجيه المريض إلى نفسك.",
+      "reasonRequired": "أدخل السبب.",
+      "dateInvalid": "التاريخ غير صالح أو في المستقبل.",
+      "dateBeforeReferral": "هذا التاريخ سابق للتوجيه.",
+      "documentUnavailable": "هذه الرسالة لا تنتمي إلى ملف هذا المريض.",
+      "fileUnavailable": "هذه الوثيقة لا تنتمي إلى ملف هذا المريض.",
+      "referralUnavailable": "هذا التوجيه لم يعد متاحًا.",
+      "stepUnavailable": "هذه الخطوة لم تعد ممكنة لهذا التوجيه."
     }
   }
 }

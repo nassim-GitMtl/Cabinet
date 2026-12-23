@@ -4,7 +4,35 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-23 by Claude (session 105 — structured medical record and insurance cover).
+Last updated: 2026-12-23 by Claude (session 106 — correspondent directory and referrals; orders/results in progress).
+
+**In progress (session 106, Claude): Specialty step 8.** Done and committed: the correspondent directory and patient
+referrals (slice A below). Left: laboratory/imaging order tracking and results (slice B: urgency, clinical information
+and performing laboratory on lab/imaging prescriptions; sample/exam done or closed without result; structured results
+with units, ranges and informative marks, corrections as versions, review by the ordering doctor, patient informed;
+curves per analysis; `/results` worklist with results to review, overdue orders and open referrals; navigation count).
+
+Session 106 (Claude): Specialty step 8, slice A, **correspondent directory and referrals** (catalogue §1.7). **Data** —
+migration 0083: `correspondents` (doctor, hospital/clinic, laboratory, imaging centre or other; name, specialty, wilaya
+code, address, phone, e-mail, notes; archived, never deleted: registered in `no_delete_tables()`),
+`patient_referrals` (append-only: outgoing to a correspondent, incoming from one, or internal to another specialty of
+the clinic with an optional colleague; reason, urgency, date, referral letter issued from the clinic or scanned letter
+received; the correspondent's name is copied on the day) and `patient_referral_events` (append-only, each kind once:
+sent, seen, report received, report sent back, cancelled with a reason). Triggers check patient, correspondent,
+members, letters and files belong to the same clinic and patient. **Rules** — `clinical.read`/`clinical.write`
+(directory included; the settings page is linked for `clinical.read`). Steps only move forward (a step may be
+skipped): outgoing sent → seen → report received; incoming and internal seen → report sent; cancelled until the report
+closes it. No date in the future or before the referral. Internal referrals need a specialty the clinic practises and
+cannot name oneself; they appear to members of that specialty (or to the named colleague) until answered. Ids from
+forms are checked before any query. Audited `correspondent.*` and `patient_referral.*`, metadata without clinical
+content. **Screens** — Settings → Correspondants (search, grouped by kind, archive/restore, tel/mailto links); patient
+file → Dossier médical → Orientations (new referral dialog with directory or typed name, "add to the directory" inline,
+letter or scanned file picked from the patient's documents, step buttons with date, note, report attachment).
+**Verification** — `tests/integration/correspondence.test.ts` (5 scenarios incl. cross-tenant and database refusals),
+`src/features/correspondence/model.test.ts` (steps, labels for every value and error in FR/EN/AR); full suite 412/412,
+`tsc`, `eslint`, `next build` green; browser pass on the demo clinic FR/EN 1280, AR 1280/390 (directory, referral list,
+dialog): the referral rows now stack below 42rem of their card, and the cancel step reads "Annuler l’orientation".
+
 
 Session 105 (Claude): Specialty step 7, **structured history, allergies, current medications, insurance/Chifa**
 (catalogue §1.1). **Data** — migration 0082: five append-only event tables, each item a series (`*_id` + `supersedes_id`,

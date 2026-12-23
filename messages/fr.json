@@ -500,6 +500,16 @@
       "coverage_recorded": "Couverture sociale ajoutée",
       "coverage_corrected": "Couverture sociale corrigée",
       "coverage_ended": "Couverture sociale terminée",
+      "correspondent_created": "Correspondant ajouté à l’annuaire",
+      "correspondent_updated": "Correspondant modifié",
+      "correspondent_archived": "Correspondant archivé",
+      "correspondent_restored": "Correspondant réactivé",
+      "patient_referral_created": "Orientation enregistrée",
+      "patient_referral_sent": "Orientation envoyée",
+      "patient_referral_seen": "Patient vu suite à une orientation",
+      "patient_referral_report_received": "Compte rendu d’orientation reçu",
+      "patient_referral_report_sent": "Compte rendu d’orientation envoyé",
+      "patient_referral_cancelled": "Orientation annulée",
       "financing_rules_updated": "Règles de financement modifiées",
       "payment_installment_commitment_withdrawn": "Promesse de paiement retirée",
       "payment_installment_commitment_replaced": "Promesse de paiement modifiée",
@@ -5049,6 +5059,179 @@
       "obstetricSex": "Le patient est enregistré de sexe masculin : pas d’antécédents obstétricaux.",
       "obstetricTotals": "Les nombres ne concordent pas : accouchements et fausses couches ne dépassent pas les grossesses, les césariennes ne dépassent pas les accouchements.",
       "number": "Saisissez un nombre."
+    }
+  },
+  "correspondence": {
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "edit": "Modifier",
+    "kinds": {
+      "doctor": "Médecin",
+      "hospital": "Hôpital ou clinique",
+      "laboratory": "Laboratoire",
+      "imaging_centre": "Centre d’imagerie",
+      "other": "Autre"
+    },
+    "kindsPlural": {
+      "doctor": "Médecins",
+      "hospital": "Hôpitaux et cliniques",
+      "laboratory": "Laboratoires",
+      "imaging_centre": "Centres d’imagerie",
+      "other": "Autres"
+    },
+    "fields": {
+      "kind": "Type",
+      "name": "Nom",
+      "nameHint": "Tel qu’il apparaîtra sur les orientations, par exemple « Dr Benali, cardiologue ».",
+      "specialty": "Spécialité ou service",
+      "wilaya": "Wilaya",
+      "noWilaya": "Non précisée",
+      "phone": "Téléphone",
+      "email": "E-mail",
+      "address": "Adresse",
+      "notes": "Notes",
+      "notesHint": "Horaires, secrétariat, délais habituels… Visible par l’équipe uniquement."
+    },
+    "directory": {
+      "link": "Correspondants",
+      "pageTitle": "Correspondants",
+      "pageDescription": "Les médecins, hôpitaux, laboratoires et centres d’imagerie avec lesquels le cabinet travaille. Cet annuaire est privé au cabinet.",
+      "back": "Paramètres",
+      "listTitle": "Annuaire du cabinet",
+      "listDescription": "Choisissez-les en un clic quand vous orientez un patient ou enregistrez un résultat.",
+      "new": "Nouveau correspondant",
+      "newTitle": "Nouveau correspondant",
+      "editTitle": "Modifier le correspondant",
+      "dialogDescription": "Les orientations passées gardent le nom enregistré ce jour-là.",
+      "search": "Rechercher",
+      "showArchived": "{count, plural, one {Afficher l’archivé} other {Afficher les # archivés}}",
+      "hideArchived": "Masquer les archivés",
+      "archived": "Archivé",
+      "archive": "Archiver",
+      "restore": "Réactiver",
+      "referrals": "{count, plural, one {# orientation} other {# orientations}}",
+      "empty": "Aucun correspondant pour l’instant.",
+      "noMatch": "Aucun correspondant ne correspond à la recherche."
+    },
+    "directions": {
+      "outgoing": "Orientation vers",
+      "incoming": "Adressé par",
+      "internal": "Orientation interne"
+    },
+    "urgency": {
+      "routine": "Habituelle",
+      "urgent": "Urgente"
+    },
+    "status": {
+      "created_outgoing": "À envoyer",
+      "created_incoming": "Reçue",
+      "created_internal": "En attente",
+      "sent": "Envoyée",
+      "seen": "Patient vu",
+      "report_received": "Compte rendu reçu",
+      "report_sent": "Compte rendu envoyé",
+      "cancelled": "Annulée"
+    },
+    "referrals": {
+      "sectionTitle": "Orientations",
+      "sectionDescription": "Patients adressés à un confrère, reçus d’un confrère ou orientés vers une autre spécialité du cabinet.",
+      "new": "Nouvelle orientation",
+      "newTitle": "Nouvelle orientation",
+      "newDescription": "Le suivi (envoyée, patient vu, compte rendu) s’ajoute ensuite, étape par étape.",
+      "empty": "Aucune orientation.",
+      "direction": "Sens",
+      "directionHint": {
+        "outgoing": "Vous adressez le patient à un confrère ou à un établissement.",
+        "incoming": "Un confrère vous adresse ce patient.",
+        "internal": "Vous adressez le patient à une autre spécialité du cabinet."
+      },
+      "toCorrespondent": "Adressé à",
+      "fromCorrespondent": "Adressé par",
+      "chooseCorrespondent": "Choisir dans l’annuaire",
+      "typedCorrespondent": "Autre (saisir le nom)",
+      "correspondentName": "Nom du correspondant",
+      "correspondentNameHint": "Enregistré sur cette orientation seulement.",
+      "addCorrespondent": "Ajouter à l’annuaire",
+      "newCorrespondentHint": "Le correspondant sera ajouté à l’annuaire et choisi pour cette orientation.",
+      "toSpecialty": "Spécialité",
+      "toProvider": "Confrère",
+      "anyColleague": "Toute la spécialité",
+      "reason": "Motif et question posée",
+      "reasonIncoming": "Motif de l’orientation",
+      "urgency": "Priorité",
+      "referredOn": "Date",
+      "letter": "Lettre d’orientation",
+      "letterHint": "Rédigez d’abord la lettre dans « Certificats et courriers », puis choisissez-la ici.",
+      "noLetters": "Aucune lettre émise pour ce patient",
+      "scannedLetter": "Courrier reçu",
+      "scannedLetterHint": "Ajoutez d’abord le scan dans l’onglet Documents, puis choisissez-le ici.",
+      "noFiles": "Aucun document dans le dossier",
+      "noAttachment": "Aucun",
+      "letterShort": "Courrier",
+      "save": "Enregistrer l’orientation"
+    },
+    "events": {
+      "occurredOn": "Date",
+      "note": "Note",
+      "conclusion": "Conclusion",
+      "cancelReason": "Motif de l’annulation",
+      "reportFile": "Compte rendu scanné",
+      "reportDocument": "Compte rendu émis",
+      "action": {
+        "sent": "Marquer envoyée",
+        "seen": "Patient vu",
+        "report_received": "Compte rendu reçu",
+        "report_sent": "Compte rendu envoyé",
+        "cancelled": "Annuler l’orientation"
+      },
+      "done": {
+        "sent": "Envoyée",
+        "seen": "Patient vu",
+        "report_received": "Compte rendu reçu",
+        "report_sent": "Compte rendu envoyé",
+        "cancelled": "Annulée"
+      },
+      "save": {
+        "sent": "Marquer envoyée",
+        "seen": "Enregistrer",
+        "report_received": "Enregistrer le compte rendu",
+        "report_sent": "Enregistrer",
+        "cancelled": "Annuler l’orientation"
+      },
+      "title": {
+        "sent": "Orientation envoyée",
+        "seen": "Patient vu",
+        "report_received": "Compte rendu reçu",
+        "report_sent": "Compte rendu envoyé",
+        "cancelled": "Annuler l’orientation"
+      },
+      "description": {
+        "sent": "La lettre a été remise au patient ou transmise au correspondant.",
+        "seen": "Le patient a été vu pour cette orientation.",
+        "report_received": "La réponse du correspondant est arrivée. Notez sa conclusion et joignez le scan s’il est dans le dossier.",
+        "report_sent": "La réponse a été envoyée à qui a adressé le patient.",
+        "cancelled": "L’orientation reste dans le dossier, marquée annulée. Cette étape est définitive."
+      }
+    },
+    "errors": {
+      "tooLong": "Un des textes est trop long.",
+      "nameRequired": "Saisissez le nom du correspondant.",
+      "invalid": "Une valeur n’est pas valide. Vérifiez le formulaire.",
+      "emailInvalid": "L’adresse e-mail n’est pas valide.",
+      "correspondentUnavailable": "Ce correspondant n’est plus disponible (archivé ou introuvable).",
+      "correspondentRequired": "Choisissez un correspondant ou saisissez son nom.",
+      "patientUnavailable": "Ce patient n’est plus disponible.",
+      "providerUnavailable": "Ce confrère n’est plus disponible.",
+      "providerSpecialty": "Ce confrère n’exerce pas cette spécialité.",
+      "specialtyRequired": "Choisissez une spécialité pratiquée au cabinet.",
+      "selfReferral": "Vous ne pouvez pas vous adresser le patient à vous-même.",
+      "reasonRequired": "Indiquez le motif.",
+      "dateInvalid": "La date est invalide ou dans le futur.",
+      "dateBeforeReferral": "Cette date est antérieure à l’orientation.",
+      "documentUnavailable": "Ce courrier n’appartient pas au dossier de ce patient.",
+      "fileUnavailable": "Ce document n’appartient pas au dossier de ce patient.",
+      "referralUnavailable": "Cette orientation n’est plus disponible.",
+      "stepUnavailable": "Cette étape n’est plus possible pour cette orientation."
     }
   }
 }

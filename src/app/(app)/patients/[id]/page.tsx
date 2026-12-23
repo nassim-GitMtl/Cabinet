@@ -40,6 +40,7 @@ import { allergyAlertLevel } from "@/features/medical-record/model";
 import { listCoverages } from "@/features/medical-record/server";
 import { MedicalDocumentsPanel } from "@/features/medical-documents/components/medical-documents-panel";
 import { PrescriptionsPanel } from "@/features/prescriptions/components/prescriptions-panel";
+import { ReferralsPanel } from "@/features/correspondence/components/referrals-panel";
 import { formatDateOnly, formatDateTime, todayInZone } from "@/lib/dates";
 import { formatPhone } from "@/lib/phone";
 import { cn } from "@/lib/utils";
@@ -446,6 +447,7 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
               />
               <PrescriptionsPanel ctx={ctx} patient={p} />
               <MedicalDocumentsPanel ctx={ctx} patient={p} />
+              <ReferralsPanel ctx={ctx} patient={p} />
               {specialtyExtensions.filter((extension) => extension.tab === "clinical").map((extension) => (
                 <div key={extension.key}>{extension.node}</div>
               ))}
