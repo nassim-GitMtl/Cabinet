@@ -37,6 +37,7 @@ import { listNoteTemplates } from "@/features/notes/server";
 import { patientDisplayName } from "@/features/patients/display";
 import { VisitSection } from "@/features/visit-cockpit/components/visit-section";
 import { getVisitCockpit } from "@/features/visit-cockpit/server";
+import { allergyAlertLevel } from "@/features/medical-record/model";
 import { formatDateOnly, formatDateTime, todayInZone } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { can, requireClinicContext } from "@/server/auth/context";
@@ -85,6 +86,16 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
   if (!data) notFound();
 
   const { patient } = data;
+  // Structured allergies first (the most dangerous first), then the clinician-entered alerts.
+  const safetyAlerts = [
+    ...data.allergies.map((a) => ({
+      id: `allergy-${a.id}`,
+      severity: allergyAlertLevel(a.severity),
+      label: t(a.allergyType === "intolerance" ? "medicalRecord.allergies.headerIntolerance" : "medicalRecord.allergies.headerAllergy", { substance: a.substance }),
+      details: [t(`medicalRecord.allergies.severities.${a.severity}`), a.reaction].filter(Boolean).join(" — "),
+    })).sort((a, b) => (a.severity === b.severity ? 0 : a.severity === "critical" ? -1 : 1)),
+    ...data.alerts,
+  ];
   const isOpen = patient.status !== "archived" && patient.status !== "deceased";
   const canWrite = writable && isOpen;
   const locale = await getLocale();
@@ -93,7 +104,7 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
   const aftercare = careInstructionsFor(categoryIds, patientLocale, ctx.organization.settings.followUps?.aftercare);
   const unsignedNotes = data.notes.filter((note) => note.status !== "signed");
   const steps = [
-    { label: t("visitCockpit.steps.safety"), done: data.alerts.length === 0, attention: data.alerts.length > 0 },
+    { label: t("visitCockpit.steps.safety"), done: safetyAlerts.length === 0, attention: safetyAlerts.length > 0 },
     { label: t("visitCockpit.steps.plan"), done: data.plannedItems.length === 0, attention: data.plannedItems.length > 0 },
     { label: t("visitCockpit.steps.care"), done: data.procedures.length > 0, attention: data.procedures.length === 0 },
     { label: t("visitCockpit.steps.note"), done: data.notes.some((note) => note.status === "signed"), attention: unsignedNotes.length > 0 },
@@ -159,15 +170,15 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
         <main className="min-w-0 space-y-5">
           <VisitSection
             id="visit-safety"
-            icon={data.alerts.length ? <ShieldAlertIcon className="size-4" aria-hidden /> : <ShieldCheckIcon className="size-4" aria-hidden />}
+            icon={safetyAlerts.length ? <ShieldAlertIcon className="size-4" aria-hidden /> : <ShieldCheckIcon className="size-4" aria-hidden />}
             title={t("visitCockpit.safety.title")}
             description={t("visitCockpit.safety.description")}
             action={<ButtonLink href={`/patients/${id}?tab=health`} size="sm" variant="outline"><HeartPulseIcon aria-hidden />{t("visitCockpit.safety.health")}</ButtonLink>}
-            className={cn(data.alerts.some((alert) => alert.severity === "critical") && "border-destructive/40")}
+            className={cn(safetyAlerts.some((alert) => alert.severity === "critical") && "border-destructive/40")}
           >
-            {data.alerts.length ? (
+            {safetyAlerts.length ? (
               <ul className="grid gap-2">
-                {data.alerts.map((alert) => (
+                {safetyAlerts.map((alert) => (
                   <li key={alert.id} className={cn("rounded-xl border p-3", alert.severity === "critical" ? "border-destructive/30 bg-destructive/5" : alert.severity === "warning" ? "border-warning/40 bg-warning/5" : "bg-muted/40")}>
                     <div className="flex items-start gap-2">
                       {alert.severity === "critical" ? <ShieldAlertIcon className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden /> : <TriangleAlertIcon className="mt-0.5 size-4 shrink-0 text-warning-foreground" aria-hidden />}

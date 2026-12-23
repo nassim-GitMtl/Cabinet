@@ -28,14 +28,14 @@ external connection (until it exists the product prints documents and imports fi
 - ✅ Safety alerts (medical, allergy, medication, administrative) with severity, shown on every clinical screen.
 - ✅ Problem list and diagnoses (session 98); ✅ vitals with trends and BMI; ✅ chronic follow-up programmes.
 - ✅ Private documents and images with before/after comparison.
-- ⬜ Insurance: CNAS, CASNOS, military fund, private insurer or company convention; insured number, Chifa card number,
+- ✅ Insurance (session 105): CNAS, CASNOS, military fund, private insurer or company convention; insured number, Chifa card number,
   insured person vs beneficiary (ayant droit), 100 % chronic-disease coverage with its end date 📄.
-- ⬜ Structured allergies and intolerances: substance, reaction, severity, certainty, source, date.
-- ⬜ Structured history (antécédents): medical, surgical (with dates), family (relative + condition), obstetric
+- ✅ Structured allergies and intolerances: substance, reaction, severity, certainty, source, date.
+- ✅ Structured history (antécédents): medical, surgical (with dates), family (relative + condition), obstetric
   summary, lifestyle (tobacco in pack-years, chemma/smokeless tobacco, alcohol, activity, diet, sleep), occupation
   and exposures, social situation (lives alone, caregiver).
-- ⬜ Current medication list built from prescriptions plus treatments from other doctors (start, stop, prescriber).
-- ⬜ Blood group and Rh; organ/device implants list (shared with cardiology, orthopaedics).
+- ✅ Current medication list built from prescriptions plus treatments from other doctors (start, stop, prescriber).
+- ✅ Blood group and Rh; organ/device implants list (shared with cardiology, orthopaedics).
 - ⬜ Patient photo (consented) for identification.
 - ⬜ One-page printable summary (identity, alerts, problems, treatments, last vitals, vaccinations).
 - ⬜ Timeline of encounters, documents, results and prescriptions, filtered by the viewer's rights.

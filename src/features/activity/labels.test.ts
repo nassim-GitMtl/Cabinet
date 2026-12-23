@@ -27,6 +27,8 @@ const TEMPLATES: Record<string, string[]> = {
   "chronic_care.${eventKind}": [
     "chronic_care.started", "chronic_care.updated", "chronic_care.paused", "chronic_care.resumed", "chronic_care.completed",
   ],
+  "allergy.${eventKind}": ["allergy.reactivated", "allergy.inactivated", "allergy.entered_in_error"],
+  "medication.${eventKind}": ["medication.resumed", "medication.stopped", "medication.entered_in_error"],
 };
 
 describe("activity log labels", () => {

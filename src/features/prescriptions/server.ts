@@ -6,6 +6,7 @@ import { createTranslator } from "next-intl";
 import arMessages from "../../../messages/ar.json";
 import enMessages from "../../../messages/en.json";
 import frMessages from "../../../messages/fr.json";
+import { activeAllergiesFor } from "@/features/medical-record/server";
 import { visitEncounterFor } from "@/features/clinical-core/visit-encounter";
 import { patientArabicName, patientDisplayName } from "@/features/patients/display";
 import { ageOn, todayInZone } from "@/lib/dates";
@@ -100,11 +101,12 @@ async function prescriber(tx: Tx, ctx: ClinicContext) {
 
 /** What the file says about allergies, pregnancy, age and weight, read when the prescription is written. */
 async function warningContext(tx: Tx, ctx: ClinicContext, patient: { id: string; birthDate: string | null; sex: string | null }, today: string) {
-  const [alerts, [latestResponse], [weight]] = await Promise.all([
+  const [alerts, structured, [latestResponse], [weight]] = await Promise.all([
     tx
       .select({ kind: patientAlerts.kind, label: patientAlerts.label, details: patientAlerts.details })
       .from(patientAlerts)
       .where(and(eq(patientAlerts.patientId, patient.id), isNull(patientAlerts.resolvedAt))),
+    activeAllergiesFor(tx, patient.id),
     tx
       .select({ answers: questionnaireResponses.answers })
       .from(questionnaireResponses)
@@ -129,7 +131,11 @@ async function warningContext(tx: Tx, ctx: ClinicContext, patient: { id: string;
       .limit(1),
   ]);
   const age = patient.birthDate ? ageOn(patient.birthDate, today) : null;
-  const allergies = alerts.filter((a) => a.kind === "allergy").map((a) => [a.label, a.details].filter(Boolean).join(" — "));
+  // Structured allergies and intolerances (substance, reaction) and the older free-text allergy alerts.
+  const allergies = [
+    ...structured.map((a) => [a.substance, a.reaction].filter(Boolean).join(" — ")),
+    ...alerts.filter((a) => a.kind === "allergy").map((a) => [a.label, a.details].filter(Boolean).join(" — ")),
+  ];
   const pregnancy =
     patient.sex !== "male" &&
     (latestResponse?.answers?.pregnancy?.value === "yes" || alerts.some((a) => a.kind !== "administrative" && mentionsPregnancy(`${a.label} ${a.details ?? ""}`)));

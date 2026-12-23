@@ -2,6 +2,7 @@ import "server-only";
 
 import { and, asc, desc, eq, gte, isNull, lt, ne, sql } from "drizzle-orm";
 import { addDays, zonedToUtc } from "@/lib/dates";
+import { activeAllergiesFor } from "@/features/medical-record/server";
 import { can, requirePermission, tenantTx, type ClinicContext } from "@/server/auth/context";
 import {
   appointments,
@@ -59,6 +60,7 @@ export async function getVisitCockpit(ctx: ClinicContext, patientId: string, ser
       .from(patientAlerts)
       .where(and(eq(patientAlerts.patientId, patientId), isNull(patientAlerts.resolvedAt)))
       .orderBy(desc(patientAlerts.severity), desc(patientAlerts.createdAt));
+    const allergies = await activeAllergiesFor(tx, patientId);
 
     const start = zonedToUtc(serviceDate, "00:00", ctx.organization.timezone);
     const end = zonedToUtc(addDays(serviceDate, 1), "00:00", ctx.organization.timezone);
@@ -212,6 +214,7 @@ export async function getVisitCockpit(ctx: ClinicContext, patientId: string, ser
     return {
       patient,
       alerts,
+      allergies,
       appointment: activeAppointment,
       plannedItems,
       notes,

@@ -34,6 +34,10 @@ import { clinicalFilesUseDirectUpload, listClinicalFiles } from "@/features/clin
 import { ClinicalCorePanel } from "@/features/clinical-core/components/clinical-core-panel";
 import { practisesMedicine } from "@/features/clinical-core/model";
 import { getClinicalCore } from "@/features/clinical-core/server";
+import { CoverageView } from "@/features/medical-record/components/coverage-view";
+import { MedicalRecordPanel } from "@/features/medical-record/components/medical-record-panel";
+import { allergyAlertLevel } from "@/features/medical-record/model";
+import { listCoverages } from "@/features/medical-record/server";
 import { MedicalDocumentsPanel } from "@/features/medical-documents/components/medical-documents-panel";
 import { PrescriptionsPanel } from "@/features/prescriptions/components/prescriptions-panel";
 import { formatDateOnly, formatDateTime, todayInZone } from "@/lib/dates";
@@ -68,7 +72,7 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
   if (!can(ctx, "patient.read")) return <ForbiddenState message={t("errors.forbiddenPage")} />;
   const data = await getPatient(ctx, id);
   if (!data) notFound();
-  const { patient: p, alerts, provider, referrer, referredCount } = data;
+  const { patient: p, alerts, allergies, provider, referrer, referredCount } = data;
   const tabAllowed = (x: (typeof TABS)[number]) =>
     x === "clinical" || x === "health" ? can(ctx, "clinical.read") : x === "documents" ? can(ctx, "clinical.images.read") : x === "treatments" ? can(ctx, "treatment_plan.read") : x === "journey" ? can(ctx, "patient.journey.manage") : x === "finance" ? can(ctx, "invoice.read") : true;
   const tab = TABS.find((x) => x === sp.tab && tabAllowed(x)) ?? "overview";
@@ -76,13 +80,14 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
   const age = patientAge(p, ctx.organization.timezone);
   const arabic = patientArabicName(p);
   const country = ctx.organization.countryCode;
-  const criticalCount = alerts.filter((a) => a.severity === "critical").length;
+  const criticalCount = alerts.filter((a) => a.severity === "critical").length + allergies.filter((a) => allergyAlertLevel(a.severity) === "critical").length;
   const procedures = tab === "clinical" ? await listPerformedProcedures(ctx, p.id) : [];
   const notes = tab === "clinical" ? await listNotes(ctx, p.id) : [];
   const noteTemplates = tab === "clinical" && can(ctx, "clinical.write") ? await listNoteTemplates(ctx) : [];
   const noteProviders = tab === "clinical" && can(ctx, "clinical.write") ? (await getAgendaSetup(ctx)).providers : [];
   const clinicalCore = tab === "clinical" ? await getClinicalCore(ctx, p.id) : null;
   const clinicalFiles = tab === "documents" ? await listClinicalFiles(ctx, p.id) : null;
+  const coverages = tab === "details" ? await listCoverages(ctx, p.id) : null;
   const journey = tab === "journey" ? await getPatientJourney(ctx, p.id) : null;
   const account = tab === "overview" && can(ctx, "invoice.read") ? await getPatientAccount(ctx, p.id) : null;
   const patientAppointments = tab === "overview" && can(ctx, "appointment.read") ? await listPatientAppointments(ctx, p.id) : null;
@@ -95,6 +100,12 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
     canWrite: can(ctx, "clinical.write") && p.status !== "archived" && p.status !== "deceased",
     today,
   }) : [];
+  const coverageRow = (c: NonNullable<typeof coverages>["active"][number]) => ({
+    coverageId: c.coverageId, payer: c.payer, payerName: c.payerName, insuredNumber: c.insuredNumber, chifaCardNumber: c.chifaCardNumber,
+    holder: c.holder, insuredName: c.insuredName, beneficiaryRelation: c.beneficiaryRelation, fullCoverage: c.fullCoverage,
+    fullCoverageUntil: c.fullCoverageUntil, validUntil: c.validUntil, note: c.note, statusReason: c.statusReason,
+    recordedLabel: formatDateTime(c.recordedAt, ctx.organization.timezone), author: c.authorName,
+  });
   const overviewCards = (
     [
       { label: "patients.overview.nextAppointment", module: "agenda", show: patientAppointments !== null },
@@ -192,15 +203,26 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
           {can(ctx, "patient.archive") ? <ArchiveButton patientId={p.id} archived={p.status === "archived"} compact /> : null}
         </div>
 
-        {health === "none" || health === "pending_review" || alerts.length > 0 ? <div className="mt-4 space-y-2 border-t pt-4">
+        {health === "none" || health === "pending_review" || alerts.length > 0 || allergies.length > 0 ? <div className="mt-4 space-y-2 border-t pt-4">
           {health === "none" || health === "pending_review" ? (
             <Link href={`/patients/${p.id}?tab=health`} className="flex items-center gap-2 text-sm font-medium text-warning-foreground hover:underline">
               <HeartPulseIcon className="size-4" aria-hidden />
               {t(health === "none" ? "health.headerNone" : "health.headerPending")}
             </Link>
           ) : null}
-          {alerts.length > 0 ? (
+          {alerts.length > 0 || allergies.length > 0 ? (
             <ul aria-label={t("patients.alerts")} className="flex flex-wrap gap-x-5 gap-y-2">
+              {[...allergies].sort((a, b) => Number(allergyAlertLevel(b.severity) === "critical") - Number(allergyAlertLevel(a.severity) === "critical")).map((a) => {
+                const level = allergyAlertLevel(a.severity);
+                const Icon = level === "critical" ? ShieldAlertIcon : TriangleAlertIcon;
+                return (
+                  <li key={`allergy-${a.id}`} className={cn("inline-flex items-center gap-1.5 text-sm font-medium", level === "critical" ? "text-destructive" : "text-warning-foreground")}>
+                    <Icon className="size-4" aria-hidden />
+                    <span className="sr-only">{t(`patients.severity.${level}`)}: </span>
+                    <span>{t(a.allergyType === "intolerance" ? "medicalRecord.allergies.headerIntolerance" : "medicalRecord.allergies.headerAllergy", { substance: a.substance })}</span>
+                  </li>
+                );
+              })}
               {alerts.map((a) => {
                 const Icon = a.severity === "critical" ? ShieldAlertIcon : a.severity === "warning" ? TriangleAlertIcon : InfoIcon;
                 return (
@@ -290,6 +312,15 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
                   <Info label={t("patients.fields.sex")} value={p.sex ? t(`patients.sex.${p.sex}`) : null} />
                 </dl>
               </section>
+              {coverages ? (
+                <CoverageView
+                  patientId={p.id}
+                  canWrite={can(ctx, "patient.update") && p.status !== "archived" && p.status !== "deceased"}
+                  today={today}
+                  active={coverages.active.map(coverageRow)}
+                  ended={coverages.ended.map(coverageRow)}
+                />
+              ) : null}
               <section className="rounded-xl border bg-card p-4 sm:p-5">
                 <h2 className="mb-3 text-sm font-semibold">{t("patients.sections.emergency")}</h2>
                 <dl className="grid gap-4 sm:grid-cols-3">
@@ -321,7 +352,10 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
               </section>
             </div>
           ) : tab === "health" ? (
-            <HealthPanel ctx={ctx} patientId={p.id} editable={can(ctx, "clinical.write") && p.status !== "archived" && p.status !== "deceased"} />
+            <div className="space-y-8">
+              <MedicalRecordPanel ctx={ctx} patientId={p.id} editable={can(ctx, "clinical.write") && p.status !== "archived" && p.status !== "deceased"} />
+              <HealthPanel ctx={ctx} patientId={p.id} editable={can(ctx, "clinical.write") && p.status !== "archived" && p.status !== "deceased"} />
+            </div>
           ) : tab === "journey" && journey ? (
             <JourneyPanel
               patientId={p.id}

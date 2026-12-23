@@ -4,7 +4,47 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-06 by Codex (session 104 — strict service compatibility by specialty).
+Last updated: 2026-12-23 by Claude (session 105 — structured medical record and insurance cover).
+
+Session 105 (Claude): Specialty step 7, **structured history, allergies, current medications, insurance/Chifa**
+(catalogue §1.1). **Data** — migration 0082: five append-only event tables, each item a series (`*_id` + `supersedes_id`,
+one root and one successor per event, enforced by unique indexes): `patient_allergy_events` (allergy or intolerance,
+category, substance, reaction, severity unknown→life-threatening, suspected/confirmed, source, onset date; active,
+inactive or entered in error, a reason required for the last two), `patient_history_events` (medical, surgical with
+year or exact date, family with the relative, implants and devices with brand/serial in the details; removal with a
+reason), `patient_profile_events` (one series per patient, each save a full snapshot of one section: blood group and
+Rh, "no known allergies", tobacco status with pack-years and quit year, chemma/smokeless tobacco, alcohol, activity,
+diet, sleep, occupation and exposures, lives alone, caregiver, obstetric G/P, caesareans, losses, living children),
+`patient_medication_events` (current treatments: this clinic's prescription line, another doctor's or
+self-medication; stop with date and reason, resume, entered in error; a prescription line is taken once) and
+`patient_coverage_events` (CNAS, CASNOS, military fund, private insurer or company with its name, insured number, Chifa
+card number, insured person or dependant with the insured's name and relation, 100 % chronic cover with end date,
+rights valid until; ended with a reason). `app_private.validate_medical_record_links()` checks patient, series and
+prescription line (same clinic, same patient, not another patient's line). Check constraints use `coalesce`: a bare
+`length(trim(x)) >= 1` is NULL for a NULL `x`, and PostgreSQL lets a NULL check pass (found by the tests). **Rules** —
+history, allergies, profile and treatments need `clinical.read`/`clinical.write`; insurance cover is administrative
+(`patient.read`/`patient.update`: reception records it, the accountant reads it). Recording an allergy withdraws "no
+known allergies"; "no known allergies" is refused while one is active. Obstetric summary refused only for a patient
+recorded as male, with consistent totals. No date in the future; no official number format is assumed for the insured
+or Chifa numbers (said on screen). Audited `allergy.*`, `history.*`, `medical_profile.updated` (section only),
+`medication.*`, `coverage.*`, never with clinical content. **Safety** — active structured allergies join the patient
+header alerts and the visit cockpit safety card (most dangerous first, severe and life-threatening shown as critical),
+and the prescription notices (matched like the free-text allergy alerts). **Screens** — "Santé" tab: medical record
+above the questionnaire (allergies, current treatments with "prescribed here, not yet in the list" from the last 12
+months of medicine prescriptions, history in four groups, profile sections each edited alone, pack-years calculator
+with its formula); "Informations" tab: insurance cover card. Columns follow the container width (stacked next to the
+patient sidebar). **Tests** — `src/features/medical-record/model.test.ts` (pack-years, profile rules, sections, alert
+level, a label for every value and every error code in FR/EN/AR) and `tests/integration/medical-record.test.ts`
+(7 scenarios: allergy lifecycle and "no known allergies", prescription notices, history, profile sections, treatments
+from prescriptions and cancelled ones, insurance cover by reception, permissions, other clinics, RLS, immutability,
+database checks). **Browser pass** (local `web-localdb`, fictitious demo clinic, Playwright): every form filled through
+the UI, FR and EN at 1280 px, AR at 1280 and 390 px, details tab, visit cockpit; no console errors. Fixed during the
+pass: two-column cards were too narrow next to the patient sidebar (text under the buttons), the allergy list and header
+put a mild intolerance before a life-threatening allergy, and Latin user text in `dir="auto"` blocks hugged the left
+edge in Arabic (now `<bdi>`). Verification: 400/400 tests (99 files), typecheck, repository-wide lint, Drizzle drift
+check (no changes) and `next build` are green. **Not built** — patient photo, one-page printable summary and the
+timeline (the rest of §1.1), official insured/Chifa number formats, Chifa electronic claims, insurer conventions in
+billing (§1.11), structured medication codes (needs the medicine nomenclature).
 
 Session 104 (Codex): refined **services by specialty** to match the user's clinical rule. The session 102 picker treated
 specialty as a ranking and exposed every unrelated category through “show other specialties”; favourites and recents
@@ -1550,7 +1590,11 @@ source plugs in when the user provides it.
    pickers and server mutations, compatible general-medicine inheritance for physician specialties, tooth/surface
    pricing only for dental services, categories with a specialty, "add starter lists". Still open: NGAP act codes and
    CNAS tariffs when the user provides the source.
-7. [ ] **Structured history, allergies, current medications, insurance/Chifa fields** (catalogue §1.1).
+7. [x] **Structured history, allergies, current medications, insurance/Chifa fields** (session 105, migration 0082):
+   append-only allergies, history (medical, surgical, family, implants), profile (blood group, lifestyle, occupation,
+   social, obstetric), current treatments from prescriptions and other doctors, insurance cover; allergies feed the
+   header, visit and prescription notices. Still open from §1.1: patient photo, printable one-page summary, timeline;
+   official insured/Chifa number formats when provided.
 8. [ ] **Orders/results, referrals and the correspondent directory** (catalogue §1.6–1.7).
 9. [ ] **Vaccination** (calendar source needed for the schedule; dose records can start) and **encounter closing with
    co-signature** (catalogue §1.3, §1.8).

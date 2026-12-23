@@ -6,6 +6,7 @@ export * from "./clinical";
 export * from "./clinical-core";
 export * from "./medical-documents";
 export * from "./prescriptions";
+export * from "./medical-record";
 export * from "./finance";
 export * from "./honoraria";
 export * from "./cash";

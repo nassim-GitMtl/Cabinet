@@ -3,6 +3,7 @@ import { and, asc, count, desc, eq, ilike, isNull, ne, or, sql, type SQL } from 
 import { audit } from "@/server/audit";
 import { requirePermission, tenantTx, type ClinicContext } from "@/server/auth/context";
 import { memberships, patientAlerts, patients } from "@/server/db/schema";
+import { activeAllergiesFor } from "@/features/medical-record/server";
 import type { Tx } from "@/server/db/client";
 import { nextCounter } from "@/server/db/tenant";
 import { normalizePhone } from "@/lib/phone";
@@ -100,6 +101,8 @@ export async function getPatient(ctx: ClinicContext, id: string) {
           .where(and(eq(patientAlerts.patientId, id), isNull(patientAlerts.resolvedAt)))
           .orderBy(desc(patientAlerts.severity), desc(patientAlerts.createdAt))
       : [];
+    // Structured allergies are safety alerts too: shown to whoever may read alerts.
+    const allergies = ctxCanReadAlerts(ctx) ? await activeAllergiesFor(tx, id) : [];
     const provider = patient.assignedProviderId
       ? (
           await tx
@@ -123,7 +126,7 @@ export async function getPatient(ctx: ClinicContext, id: string) {
           .from(patients).where(eq(patients.id, patient.referredByPatientId)).limit(1)
       : [];
     const [referred] = await tx.select({ n: count() }).from(patients).where(eq(patients.referredByPatientId, id));
-    return { patient, alerts, provider, referrer: referrer ?? null, referredCount: Number(referred?.n ?? 0) };
+    return { patient, alerts, allergies, provider, referrer: referrer ?? null, referredCount: Number(referred?.n ?? 0) };
   });
 }
 
