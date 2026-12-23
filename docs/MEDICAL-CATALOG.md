@@ -131,9 +131,11 @@ external connection (until it exists the product prints documents and imports fi
 
 ### 1.8 Vaccination
 - 📄 National vaccination calendar (children and adults).
-- ⬜ Dose record: vaccine, lot, expiry, site, route, person who vaccinated; due/late status; catch-up plan
-  confirmed by the clinician; reminders to the patient or guardian; vaccination card and certificate.
-- ⬜ Adverse event after immunisation report (form 📄).
+- 🟡 Dose record: vaccine, lot, expiry, site, route, person who vaccinated; due/late status; catch-up plan
+  confirmed by the clinician; reminders to the patient or guardian; vaccination card and certificate (session 107:
+  doses, next dose set by the clinician with due/late status, reminders in Relances, printable card; a vaccination
+  certificate can be written as a medical document; due doses from the national calendar wait for it 📄).
+- 🟡 Adverse event after immunisation: reaction recorded on the dose ✅ (session 107); official report form 📄.
 - 🟡 Vaccine stock by lot and expiry (inventory ✅); ⬜ refrigerator temperature log (cold chain).
 
 ### 1.9 Chronic care and prevention

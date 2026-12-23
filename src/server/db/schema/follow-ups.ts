@@ -22,6 +22,8 @@ export const followUpReason = pgEnum("follow_up_reason", [
   "referral_thanks",
   /** Reminder of an upcoming or late payment-schedule installment. */
   "installment_due",
+  /** Next vaccine dose set by the clinician is near or late. The message never names the vaccine. */
+  "vaccination_due",
 ]);
 export const contactChannel = pgEnum("contact_channel", ["whatsapp", "sms", "phone", "in_person"]);
 /** `message_prepared` = staff opened WhatsApp/SMS with the message; the app cannot know it was sent. */
@@ -55,7 +57,7 @@ export const patientContacts = pgTable(
       "patient_contacts_reference",
       sql`((${t.reason}::text in ('appointment_reminder', 'no_show') and ${t.appointmentId} is not null and ${t.treatmentPlanId} is null and ${t.visitDate} is null)
        or (${t.reason}::text in ('treatment_followup', 'estimate_followup') and ${t.treatmentPlanId} is not null and ${t.appointmentId} is null and ${t.visitDate} is null)
-       or (${t.reason}::text in ('recall', 'referral_thanks') and ${t.appointmentId} is null and ${t.treatmentPlanId} is null and ${t.visitDate} is null)
+       or (${t.reason}::text in ('recall', 'referral_thanks', 'vaccination_due') and ${t.appointmentId} is null and ${t.treatmentPlanId} is null and ${t.visitDate} is null)
        or (${t.reason}::text = 'after_visit' and ${t.visitDate} is not null and ${t.appointmentId} is null and ${t.treatmentPlanId} is null)
        or (${t.reason}::text = 'installment_due' and ${t.appointmentId} is null and ${t.treatmentPlanId} is null and ${t.visitDate} is null))
        and ((${t.reason}::text = 'installment_due') = (${t.installmentId} is not null))`,

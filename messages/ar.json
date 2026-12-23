@@ -518,6 +518,10 @@
       "diagnostic_result_entered_in_error": "تعليم نتيجة فحص كخطأ",
       "diagnostic_result_reviewed": "اطّلاع الطبيب على نتيجة فحص",
       "diagnostic_result_patient_informed": "إبلاغ المريض بنتيجة",
+      "vaccination_recorded": "تسجيل جرعة لقاح",
+      "vaccination_corrected": "تصحيح جرعة لقاح",
+      "vaccination_reaction_recorded": "تسجيل تفاعل بعد التلقيح",
+      "vaccination_entered_in_error": "تعليم جرعة لقاح كخطأ",
       "financing_rules_updated": "تعديل قواعد التمويل",
       "payment_installment_commitment_withdrawn": "سحب وعد بالدفع",
       "payment_installment_commitment_replaced": "تعديل وعد بالدفع",
@@ -3318,6 +3322,7 @@
     }
   },
   "followUps": {
+    "vaccinationLine": "الجرعة القادمة يوم {date}",
     "daysLate": "{count, plural, one {تأخر يوم واحد} two {تأخر يومين} few {تأخر # أيام} many {تأخر # يومًا} other {تأخر # يوم}}",
     "commitment": {
       "none": "لا يوجد وعد بالدفع.",
@@ -3340,6 +3345,7 @@
     "title": "متابعة المرضى",
     "subtitle": "تذكير بالمواعيد والفحوصات والمتابعة: الرسالة جاهزة بلغة المريض، يكفي إرسالها عبر واتساب أو برسالة نصية.",
     "tabs": {
+      "vaccinations": "اللقاحات",
       "reminders": "تذكير المواعيد",
       "recall": "الفحوصات",
       "treatments": "العلاجات",
@@ -3350,6 +3356,7 @@
       "installments": "الأقساط"
     },
     "hints": {
+      "vaccinations": "الجرعات القادمة التي حدّدها الطبيب، خلال 7 أيام أو المتأخرة (حتى 3 أشهر). لا تذكر الرسالة اسم اللقاح.",
       "reminders": "مواعيد يوم {date}. أرسلوا التذكير ثم أكّدوا الموعد عند ردّ المريض.",
       "recall": "مرضى لم يزوروا العيادة منذ {months} أشهر أو أكثر وليس لديهم موعد قادم.",
       "treatments": "خطط علاج مقبولة لم تكتمل بعد، دون موعد قادم.",
@@ -3362,6 +3369,7 @@
       "installments": "الأقساط غير المسدّدة خلال الأيام السبعة القادمة والمتأخرة."
     },
     "empty": {
+      "vaccinations": "لا توجد جرعات لقاح للتذكير.",
       "reminders": "لا توجد مواعيد في هذا اليوم.",
       "recall": "لا توجد فحوصات لاقتراحها حالياً.",
       "treatments": "لا توجد علاجات للمتابعة.",
@@ -3444,6 +3452,7 @@
       "categoryUnavailable": "عائلة العلاجات هذه لم تعد متاحة."
     },
     "templates": {
+      "vaccination_due": "مرحباً {firstName}، جرعة لقاح مقرّرة يوم {date} في {clinic}. ردّوا على هذه الرسالة أو اتصلوا على {clinicPhone} لحجز موعد.",
       "appointment_reminder": "مرحباً {firstName}، نذكّركم بموعدكم في {clinic} يوم {date} على الساعة {time} مع {provider}. يرجى تأكيد حضوركم بالرد على هذه الرسالة. في حال تعذّر عليكم الحضور، اتصلوا بنا على {clinicPhone}.",
       "recall": "مرحباً {firstName}، مرّ أكثر من {months} أشهر على آخر زيارة لكم إلى {clinic}. الفحص المنتظم يقي من كثير من مشاكل الأسنان. ردّوا على هذه الرسالة أو اتصلوا على {clinicPhone} لحجز موعد.",
       "treatment_followup": "مرحباً {firstName}، علاجكم في {clinic} لم يكتمل بعد. لتحديد الجلسة القادمة، ردّوا على هذه الرسالة أو اتصلوا على {clinicPhone}.",
@@ -5433,6 +5442,156 @@
       "performerUnavailable": "هذا المخبر أو المركز لم يعد متاحًا.",
       "fileUnavailable": "هذه الوثيقة لا تنتمي إلى ملف هذا المريض.",
       "resultUnavailable": "تغيّرت هذه النتيجة في الأثناء. أعد تحميل الصفحة."
+    }
+  },
+  "vaccination": {
+    "title": "التطعيمات",
+    "description": "الجرعات المعطاة في العيادة أو في مكان آخر. يحدّد الطبيب تاريخ الجرعة القادمة.",
+    "add": "تسجيل جرعة",
+    "printCard": "دفتر التلقيح",
+    "empty": "لا توجد تطعيمات مسجّلة.",
+    "addTitle": "تسجيل جرعة لقاح",
+    "correctTitle": "تصحيح الجرعة",
+    "reactionTitle": "تفاعل بعد التلقيح",
+    "errorTitle": "جرعة مُدخلة بالخطأ",
+    "dialogDescription": "انسخ المعلومات من العلبة أو من دفتر التلقيح.",
+    "cancel": "إلغاء",
+    "record": "حفظ الجرعة",
+    "saveCorrection": "حفظ التصحيح",
+    "correctionKept": "تبقى النسخة السابقة في السجل.",
+    "markErrorInstead": "لم تُعطَ أبداً؟ علّمها كخطأ",
+    "recordReaction": "حفظ التفاعل",
+    "markError": "تعليم كخطأ",
+    "correct": "تصحيح",
+    "reaction": "تفاعل",
+    "reactionLabel": "التفاعل:",
+    "lotValue": "الدفعة",
+    "givenHereBy": "أُعطيت في العيادة بواسطة",
+    "givenElsewhere": "أُعطيت في مكان آخر",
+    "corrected": "مصحّحة",
+    "pending": {
+      "title": "الجرعات القادمة",
+      "late": "متأخرة منذ {date}",
+      "due_soon": "مقرّرة يوم {date}",
+      "planned": "يوم {date}",
+      "hint": "تواريخ يحدّدها الطبيب. تظهر الجرعات القريبة أو المتأخرة في المتابعات ← اللقاحات."
+    },
+    "doseLabel": {
+      "dose": "الجرعة {number}",
+      "booster": "جرعة معزّزة",
+      "boosterNumber": "الجرعة المعزّزة {number}"
+    },
+    "origins": {
+      "this_clinic": "في العيادة",
+      "elsewhere": "في مكان آخر (مركز صحي، مستشفى، طبيب آخر)"
+    },
+    "sources": {
+      "document": "دفتر التلقيح",
+      "patient": "حسب المريض",
+      "relative": "حسب أحد الأقارب",
+      "other_doctor": "طبيب آخر"
+    },
+    "routes": {
+      "intramuscular": "عضلي",
+      "subcutaneous": "تحت الجلد",
+      "intradermal": "داخل الأدمة",
+      "oral": "فموي",
+      "nasal": "أنفي"
+    },
+    "sites": {
+      "left_deltoid": "العضلة الدالية اليسرى",
+      "right_deltoid": "العضلة الدالية اليمنى",
+      "left_thigh": "الفخذ الأيسر",
+      "right_thigh": "الفخذ الأيمن",
+      "left_forearm": "الساعد الأيسر",
+      "right_forearm": "الساعد الأيمن",
+      "other": "موضع آخر"
+    },
+    "form": {
+      "vaccine": "اللقاح",
+      "chooseVaccine": "اختر لقاحاً",
+      "vaccineName": "اسم اللقاح",
+      "product": "الاسم التجاري",
+      "productHint": "الاسم التجاري كما على العلبة.",
+      "dose": "رقم الجرعة",
+      "doseUnknown": "غير محدّد",
+      "booster": "جرعة معزّزة",
+      "givenOn": "تاريخ التلقيح",
+      "origin": "مكان التلقيح",
+      "vaccinator": "لقّحه",
+      "place": "المكان",
+      "placeHint": "مثلاً «مركز حماية الأمومة والطفولة بالبليدة».",
+      "source": "مصدر المعلومة",
+      "administration": "طريقة الإعطاء",
+      "lot": "رقم الدفعة",
+      "expiresOn": "تاريخ انتهاء الصلاحية",
+      "expiredWarning": "كانت الدفعة منتهية الصلاحية يوم التلقيح. تحقّق من التواريخ قبل الحفظ.",
+      "route": "طريق الإعطاء",
+      "notSpecified": "غير محدّد",
+      "site": "موضع الحقن",
+      "nextDueOn": "الجرعة القادمة يوم",
+      "nextDueHint": "تحدّده أنت: لا يُطبَّق أي رزنامة تلقائياً. يُستعمل التاريخ في المتابعات.",
+      "note": "ملاحظة",
+      "reaction": "التفاعل الملاحَظ",
+      "reactionHint": "ما لوحظ ومتى وما تمّ فعله. يتمّ التصريح الرسمي على استمارته الخاصة.",
+      "errorReason": "لماذا تُعدّ هذه الجرعة خطأً",
+      "errorHint": "تختفي من الدفتر لكنها تبقى في السجل."
+    },
+    "vaccines": {
+      "bcg": "البي سي جي (السل)",
+      "hepatitis_b": "التهاب الكبد ب",
+      "polio_oral": "شلل الأطفال الفموي",
+      "polio_inactivated": "شلل الأطفال بالحقن",
+      "pentavalent": "اللقاح الخماسي",
+      "hexavalent": "اللقاح السداسي",
+      "pneumococcal": "المكورات الرئوية",
+      "rotavirus": "فيروس الروتا",
+      "mmr": "الحصبة والنكاف والحصبة الألمانية",
+      "dtp": "الدفتيريا والكزاز والسعال الديكي",
+      "td": "الدفتيريا والكزاز للبالغين",
+      "tetanus": "الكزاز",
+      "influenza": "الإنفلونزا الموسمية",
+      "covid19": "كوفيد-19",
+      "meningococcal_acwy": "المكورات السحائية ACYW",
+      "yellow_fever": "الحمى الصفراء",
+      "typhoid": "التيفوئيد",
+      "hepatitis_a": "التهاب الكبد أ",
+      "hpv": "فيروس الورم الحليمي البشري",
+      "varicella": "جدري الماء",
+      "rabies": "داء الكلب",
+      "other": "لقاح آخر"
+    },
+    "card": {
+      "nextTitle": "الجرعات القادمة المقرّرة",
+      "title": "دفتر التلقيح",
+      "printedOn": "طُبع يوم {date}",
+      "patient": "المريض:",
+      "born": "تاريخ الميلاد {date}",
+      "vaccine": "اللقاح",
+      "date": "التاريخ",
+      "dose": "الجرعة",
+      "productLot": "الاسم التجاري والدفعة",
+      "where": "الملقِّح أو المكان",
+      "footer": "بيان التطعيمات المسجّلة في العيادة، بما فيها المعطاة في مكان آخر والمنقولة من الدفتر."
+    },
+    "errors": {
+      "vaccineRequired": "اختر اللقاح.",
+      "vaccineNameRequired": "اكتب اسم اللقاح.",
+      "origin": "حدّد مكان إعطاء الجرعة.",
+      "givenOnRequired": "أدخل تاريخ التلقيح.",
+      "invalidDate": "تاريخ غير صالح.",
+      "futureDate": "لا يمكن أن يكون تاريخ التلقيح في المستقبل.",
+      "nextBeforeGiven": "يجب أن تكون الجرعة القادمة بعد تاريخ التلقيح.",
+      "doseNumber": "رقم جرعة غير صالح.",
+      "route": "طريق إعطاء غير معروف.",
+      "site": "موضع غير معروف.",
+      "source": "حدّد مصدر معرفة هذه الجرعة.",
+      "vaccinatorUnavailable": "هذا العضو لم يعد متاحاً.",
+      "patientUnavailable": "المريض غير موجود.",
+      "recordUnavailable": "هذه الجرعة لم تعد موجودة.",
+      "recordClosed": "عُلّمت هذه الجرعة كخطأ.",
+      "reactionRequired": "صف التفاعل الملاحَظ.",
+      "reasonRequired": "اذكر السبب."
     }
   }
 }

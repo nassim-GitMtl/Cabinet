@@ -20,13 +20,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("followUps"))("title") };
 }
 
-const TABS = ["reminders", "afterVisit", "installments", "recall", "treatments", "estimates", "noShows", "thanks"] as const;
+const TABS = ["reminders", "afterVisit", "installments", "recall", "vaccinations", "treatments", "estimates", "noShows", "thanks"] as const;
 type Tab = (typeof TABS)[number];
 const REASON: Record<Tab, FollowUpReason> = {
   reminders: "appointment_reminder", recall: "recall", treatments: "treatment_followup", estimates: "estimate_followup", noShows: "no_show",
-  afterVisit: "after_visit", thanks: "referral_thanks", installments: "installment_due",
+  afterVisit: "after_visit", thanks: "referral_thanks", installments: "installment_due", vaccinations: "vaccination_due",
 };
-const SNOOZE: Partial<Record<Tab, number>> = { recall: 30, treatments: 14, estimates: 14, noShows: 14, installments: 7 };
+const SNOOZE: Partial<Record<Tab, number>> = { recall: 30, treatments: 14, estimates: 14, noShows: 14, installments: 7, vaccinations: 14 };
 /** Tabs that list one day (with day navigation). */
 const DAY_TABS: Partial<Record<Tab, "date" | "day">> = { reminders: "date", afterVisit: "day" };
 
@@ -35,9 +35,6 @@ export default async function FollowUpsPage(props: PageProps<"/follow-ups">) {
   const t = await getTranslations("followUps");
   if (!can(ctx, "patient.followup")) return <ForbiddenState message={(await getTranslations("errors"))("forbiddenPage")} />;
   const sp = await props.searchParams;
-  // Installment amounts are financial data: the tab exists only for staff who can read payments.
-  const tabs = TABS.filter((x) => x !== "installments" || can(ctx, "payment.read"));
-  const tab: Tab = tabs.find((x) => x === sp.tab) ?? "reminders";
   const today = todayInZone(ctx.organization.timezone);
   const date = (typeof sp.date === "string" && parseDateOnly(sp.date)) || (await suggestReminderDate(ctx, today));
   // After-visit messages default to today's visits (sent at the end of the day).
@@ -45,6 +42,11 @@ export default async function FollowUpsPage(props: PageProps<"/follow-ups">) {
   const [data, messageContext, uiLocale, h, ta] = await Promise.all([
     getFollowUps(ctx, { today, reminderDate: date, visitDate: visitDay }), getMessageContext(ctx), getLocale(), headers(), getTranslations("acquisition.report"),
   ]);
+  // Installment amounts are financial data: the tab exists only for staff who can read payments. Vaccine reminders
+  // show in clinics that practise medicine, or as soon as a dose date is due anywhere.
+  const medical = ctx.organization.practiceSpecialties.some((s) => s !== "dentistry");
+  const tabs = TABS.filter((x) => (x !== "installments" || can(ctx, "payment.read")) && (x !== "vaccinations" || medical || data.vaccinations.length > 0));
+  const tab: Tab = tabs.find((x) => x === sp.tab) ?? "reminders";
   // Reminders already sent automatically by WhatsApp (status from the provider), so nobody sends them twice.
   const autoSent = tab === "reminders" ? await autoReminderStatuses(ctx, data.reminders.map((r) => r.appointmentId)) : new Map<string, { status: string; at: Date }>();
   const followUpSettings = ctx.organization.settings.followUps;
@@ -105,6 +107,12 @@ export default async function FollowUpsPage(props: PageProps<"/follow-ups">) {
           ...base(REASON.afterVisit, r, `${r.patientId}-${r.visitDate}`), visitDate: r.visitDate,
           details: careInstructionsFor(r.categoryIds, r.locale, composeContext.aftercare) ? [t("careIncluded")] : [],
         }))
+    : tab === "vaccinations"
+      ? data.vaccinations.map((r) => ({
+          ...base(REASON.vaccinations, { ...r, date: r.dueDate }, r.patientId),
+          details: [t("vaccinationLine", { date: formatDateOnly(r.dueDate) })],
+          late: r.daysLate ? t("daysLate", { count: r.daysLate }) : null,
+        }))
     : tab === "thanks"
       ? data.thanks.map((r) => ({ ...base(REASON.thanks, r, r.patientId), details: [ta("referred", { count: r.referredCount })] }))
     : tab === "reminders"
@@ -133,6 +141,7 @@ export default async function FollowUpsPage(props: PageProps<"/follow-ups">) {
     reminders: data.reminders.filter((r) => r.confirmation === "pending").length,
     recall: data.recall.length, treatments: data.treatments.length, estimates: data.estimates.length, noShows: data.noShows.length,
     afterVisit: data.afterVisit.filter((r) => !r.lastContact).length, thanks: data.thanks.length, installments: data.installments.length,
+    vaccinations: data.vaccinations.length,
   };
   const navDate = tab === "afterVisit" ? visitDay : date;
   const dayLabel = messageDate(navDate, asMessageLocale(uiLocale));

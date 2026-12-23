@@ -36,6 +36,7 @@ import { practisesMedicine } from "@/features/clinical-core/model";
 import { getClinicalCore } from "@/features/clinical-core/server";
 import { CoverageView } from "@/features/medical-record/components/coverage-view";
 import { MedicalRecordPanel } from "@/features/medical-record/components/medical-record-panel";
+import { VaccinationPanel } from "@/features/vaccination/components/vaccination-panel";
 import { allergyAlertLevel } from "@/features/medical-record/model";
 import { listCoverages } from "@/features/medical-record/server";
 import { MedicalDocumentsPanel } from "@/features/medical-documents/components/medical-documents-panel";
@@ -356,6 +357,7 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
           ) : tab === "health" ? (
             <div className="space-y-8">
               <MedicalRecordPanel ctx={ctx} patientId={p.id} editable={can(ctx, "clinical.write") && p.status !== "archived" && p.status !== "deceased"} />
+              <VaccinationPanel ctx={ctx} patientId={p.id} editable={can(ctx, "clinical.write") && p.status !== "archived" && p.status !== "deceased"} />
               <HealthPanel ctx={ctx} patientId={p.id} editable={can(ctx, "clinical.write") && p.status !== "archived" && p.status !== "deceased"} />
             </div>
           ) : tab === "results" ? (

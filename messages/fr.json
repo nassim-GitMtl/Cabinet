@@ -518,6 +518,10 @@
       "diagnostic_result_entered_in_error": "Résultat d’examen marqué comme erreur",
       "diagnostic_result_reviewed": "Résultat d’examen lu par le médecin",
       "diagnostic_result_patient_informed": "Patient informé d’un résultat",
+      "vaccination_recorded": "Dose de vaccin enregistrée",
+      "vaccination_corrected": "Dose de vaccin corrigée",
+      "vaccination_reaction_recorded": "Réaction après vaccination enregistrée",
+      "vaccination_entered_in_error": "Dose de vaccin marquée comme erreur",
       "financing_rules_updated": "Règles de financement modifiées",
       "payment_installment_commitment_withdrawn": "Promesse de paiement retirée",
       "payment_installment_commitment_replaced": "Promesse de paiement modifiée",
@@ -3325,6 +3329,7 @@
     }
   },
   "followUps": {
+    "vaccinationLine": "Prochaine dose le {date}",
     "daysLate": "{count, plural, =1 {# jour de retard} other {# jours de retard}}",
     "commitment": {
       "none": "Aucune promesse de paiement.",
@@ -3347,6 +3352,7 @@
     "title": "Relances patients",
     "subtitle": "Rappels de rendez-vous, contrôles et suivis : le message est prêt dans la langue du patient, il reste à l'envoyer depuis WhatsApp ou par SMS.",
     "tabs": {
+      "vaccinations": "Vaccins",
       "reminders": "Rappels RDV",
       "recall": "Contrôles",
       "treatments": "Traitements",
@@ -3357,6 +3363,7 @@
       "installments": "Échéances"
     },
     "hints": {
+      "vaccinations": "Prochaines doses fixées par le médecin, dans les 7 jours ou en retard (jusqu’à 3 mois). Le message ne nomme pas le vaccin.",
       "reminders": "Rendez-vous du {date}. Envoyez le rappel, puis marquez le rendez-vous confirmé quand le patient répond.",
       "recall": "Patients sans visite depuis {months} mois ou plus et sans rendez-vous prévu.",
       "treatments": "Plans de traitement acceptés mais pas terminés, sans prochain rendez-vous.",
@@ -3369,6 +3376,7 @@
       "installments": "Échéances non réglées des 7 prochains jours et en retard."
     },
     "empty": {
+      "vaccinations": "Aucune dose de vaccin à rappeler.",
       "reminders": "Aucun rendez-vous ce jour-là.",
       "recall": "Aucun contrôle à proposer pour le moment.",
       "treatments": "Aucun traitement à relancer.",
@@ -3451,6 +3459,7 @@
       "categoryUnavailable": "Cette famille de soins n'est plus disponible."
     },
     "templates": {
+      "vaccination_due": "Bonjour {firstName}, une dose de vaccin est prévue le {date} au {clinic}. Répondez à ce message ou appelez le {clinicPhone} pour prendre rendez-vous.",
       "appointment_reminder": "Bonjour {firstName}, nous vous rappelons votre rendez-vous au {clinic} le {date} à {time} avec {provider}. Merci de confirmer votre présence en répondant à ce message. En cas d'empêchement, appelez-nous au {clinicPhone}.",
       "recall": "Bonjour {firstName}, votre dernière visite au {clinic} remonte à plus de {months} mois. Un contrôle régulier permet d'éviter bien des problèmes dentaires. Répondez à ce message ou appelez le {clinicPhone} pour prendre rendez-vous.",
       "treatment_followup": "Bonjour {firstName}, votre traitement au {clinic} n'est pas encore terminé. Pour fixer votre prochaine séance, répondez à ce message ou appelez le {clinicPhone}.",
@@ -5486,6 +5495,156 @@
       "performerUnavailable": "Ce laboratoire ou centre n’est plus disponible.",
       "fileUnavailable": "Ce document n’appartient pas au dossier de ce patient.",
       "resultUnavailable": "Ce résultat a changé entre-temps. Rechargez la page."
+    }
+  },
+  "vaccination": {
+    "title": "Vaccinations",
+    "description": "Doses faites au cabinet ou ailleurs. La date de la prochaine dose est fixée par le médecin.",
+    "add": "Noter une dose",
+    "printCard": "Carnet de vaccination",
+    "empty": "Aucune vaccination enregistrée.",
+    "addTitle": "Noter une dose de vaccin",
+    "correctTitle": "Corriger la dose",
+    "reactionTitle": "Réaction après la vaccination",
+    "errorTitle": "Dose saisie par erreur",
+    "dialogDescription": "Recopiez la boîte ou le carnet de vaccination.",
+    "cancel": "Annuler",
+    "record": "Enregistrer la dose",
+    "saveCorrection": "Enregistrer la correction",
+    "correctionKept": "La version précédente reste dans l’historique.",
+    "markErrorInstead": "Dose jamais faite ? La marquer comme erreur",
+    "recordReaction": "Enregistrer la réaction",
+    "markError": "Marquer comme erreur",
+    "correct": "Corriger",
+    "reaction": "Réaction",
+    "reactionLabel": "Réaction :",
+    "lotValue": "lot",
+    "givenHereBy": "Fait au cabinet par",
+    "givenElsewhere": "Fait ailleurs",
+    "corrected": "corrigée",
+    "pending": {
+      "title": "Prochaines doses",
+      "late": "en retard depuis le {date}",
+      "due_soon": "prévue le {date}",
+      "planned": "le {date}",
+      "hint": "Dates fixées par le médecin. Les doses proches ou en retard apparaissent dans Relances → Vaccins."
+    },
+    "doseLabel": {
+      "dose": "dose {number}",
+      "booster": "rappel",
+      "boosterNumber": "rappel {number}"
+    },
+    "origins": {
+      "this_clinic": "Au cabinet",
+      "elsewhere": "Ailleurs (PMI, hôpital, autre médecin)"
+    },
+    "sources": {
+      "document": "Carnet de vaccination",
+      "patient": "Dit par le patient",
+      "relative": "Dit par un proche",
+      "other_doctor": "Autre médecin"
+    },
+    "routes": {
+      "intramuscular": "Intramusculaire",
+      "subcutaneous": "Sous-cutanée",
+      "intradermal": "Intradermique",
+      "oral": "Orale",
+      "nasal": "Nasale"
+    },
+    "sites": {
+      "left_deltoid": "Deltoïde gauche",
+      "right_deltoid": "Deltoïde droit",
+      "left_thigh": "Cuisse gauche",
+      "right_thigh": "Cuisse droite",
+      "left_forearm": "Avant-bras gauche",
+      "right_forearm": "Avant-bras droit",
+      "other": "Autre site"
+    },
+    "form": {
+      "vaccine": "Vaccin",
+      "chooseVaccine": "Choisir un vaccin",
+      "vaccineName": "Nom du vaccin",
+      "product": "Spécialité",
+      "productHint": "Le nom commercial, comme sur la boîte.",
+      "dose": "Numéro de dose",
+      "doseUnknown": "Non précisé",
+      "booster": "Rappel",
+      "givenOn": "Date de la vaccination",
+      "origin": "Fait",
+      "vaccinator": "Vacciné par",
+      "place": "Lieu",
+      "placeHint": "Par exemple « PMI de Blida ».",
+      "source": "Connu par",
+      "administration": "Administration",
+      "lot": "Numéro de lot",
+      "expiresOn": "Date de péremption",
+      "expiredWarning": "Le lot était périmé à la date de vaccination. Vérifiez les dates avant d’enregistrer.",
+      "route": "Voie",
+      "notSpecified": "Non précisée",
+      "site": "Site d’injection",
+      "nextDueOn": "Prochaine dose le",
+      "nextDueHint": "À fixer par vous : aucun calendrier n’est appliqué automatiquement. La date alimente les relances.",
+      "note": "Note",
+      "reaction": "Réaction observée",
+      "reactionHint": "Ce qui a été observé, quand, et ce qui a été fait. La déclaration officielle se fait sur son formulaire.",
+      "errorReason": "Pourquoi cette dose est une erreur",
+      "errorHint": "Elle disparaît du carnet mais reste dans l’historique."
+    },
+    "vaccines": {
+      "bcg": "BCG (tuberculose)",
+      "hepatitis_b": "Hépatite B",
+      "polio_oral": "Polio oral (VPO)",
+      "polio_inactivated": "Polio injectable (VPI)",
+      "pentavalent": "Pentavalent (DTCoq-Hib-HB)",
+      "hexavalent": "Hexavalent (DTCoq-Hib-HB-VPI)",
+      "pneumococcal": "Pneumocoque",
+      "rotavirus": "Rotavirus",
+      "mmr": "ROR (rougeole, oreillons, rubéole)",
+      "dtp": "DTCoq (diphtérie, tétanos, coqueluche)",
+      "td": "dT (diphtérie-tétanos adulte)",
+      "tetanus": "Tétanos",
+      "influenza": "Grippe saisonnière",
+      "covid19": "COVID-19",
+      "meningococcal_acwy": "Méningocoque ACYW",
+      "yellow_fever": "Fièvre jaune",
+      "typhoid": "Typhoïde",
+      "hepatitis_a": "Hépatite A",
+      "hpv": "Papillomavirus (HPV)",
+      "varicella": "Varicelle",
+      "rabies": "Rage",
+      "other": "Autre vaccin"
+    },
+    "card": {
+      "nextTitle": "Prochaines doses prévues",
+      "title": "Carnet de vaccination",
+      "printedOn": "Édité le {date}",
+      "patient": "Patient :",
+      "born": "né(e) le {date}",
+      "vaccine": "Vaccin",
+      "date": "Date",
+      "dose": "Dose",
+      "productLot": "Spécialité et lot",
+      "where": "Vacciné par ou lieu",
+      "footer": "Relevé des vaccinations enregistrées au cabinet, y compris celles faites ailleurs et recopiées depuis le carnet."
+    },
+    "errors": {
+      "vaccineRequired": "Choisissez le vaccin.",
+      "vaccineNameRequired": "Écrivez le nom du vaccin.",
+      "origin": "Indiquez où la dose a été faite.",
+      "givenOnRequired": "Indiquez la date de la vaccination.",
+      "invalidDate": "Date invalide.",
+      "futureDate": "La date de vaccination ne peut pas être dans le futur.",
+      "nextBeforeGiven": "La prochaine dose doit être après la date de vaccination.",
+      "doseNumber": "Numéro de dose invalide.",
+      "route": "Voie inconnue.",
+      "site": "Site inconnu.",
+      "source": "Indiquez comment cette dose est connue.",
+      "vaccinatorUnavailable": "Ce membre de l’équipe n’est plus disponible.",
+      "patientUnavailable": "Patient introuvable.",
+      "recordUnavailable": "Cette dose n’existe plus.",
+      "recordClosed": "Cette dose a été marquée comme erreur.",
+      "reactionRequired": "Décrivez la réaction observée.",
+      "reasonRequired": "Indiquez pourquoi."
     }
   }
 }

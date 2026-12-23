@@ -518,6 +518,10 @@
       "diagnostic_result_entered_in_error": "Test result marked as an error",
       "diagnostic_result_reviewed": "Test result reviewed by the doctor",
       "diagnostic_result_patient_informed": "Patient informed of a result",
+      "vaccination_recorded": "Vaccine dose recorded",
+      "vaccination_corrected": "Vaccine dose corrected",
+      "vaccination_reaction_recorded": "Reaction after vaccination recorded",
+      "vaccination_entered_in_error": "Vaccine dose marked as error",
       "financing_rules_updated": "Financing rules changed",
       "payment_installment_commitment_withdrawn": "Payment promise withdrawn",
       "payment_installment_commitment_replaced": "Payment promise changed",
@@ -3318,6 +3322,7 @@
     }
   },
   "followUps": {
+    "vaccinationLine": "Next dose on {date}",
     "daysLate": "{count, plural, =1 {# day late} other {# days late}}",
     "commitment": {
       "none": "No payment promise.",
@@ -3340,6 +3345,7 @@
     "title": "Patient follow-ups",
     "subtitle": "Appointment reminders, check-ups and follow-ups: the message is ready in the patient's language, you just send it from WhatsApp or by SMS.",
     "tabs": {
+      "vaccinations": "Vaccines",
       "reminders": "Reminders",
       "recall": "Check-ups",
       "treatments": "Treatments",
@@ -3350,6 +3356,7 @@
       "installments": "Installments"
     },
     "hints": {
+      "vaccinations": "Next doses set by the doctor, within 7 days or late (up to 3 months). The message does not name the vaccine.",
       "reminders": "Appointments on {date}. Send the reminder, then mark the appointment confirmed when the patient replies.",
       "recall": "Patients with no visit for {months} months or more and no upcoming appointment.",
       "treatments": "Accepted treatment plans not finished yet, with no next appointment.",
@@ -3362,6 +3369,7 @@
       "installments": "Unpaid installments due within 7 days, and late ones."
     },
     "empty": {
+      "vaccinations": "No vaccine dose to remind.",
       "reminders": "No appointments on that day.",
       "recall": "No check-ups to offer right now.",
       "treatments": "No treatment to follow up.",
@@ -3444,6 +3452,7 @@
       "categoryUnavailable": "This treatment family is no longer available."
     },
     "templates": {
+      "vaccination_due": "Hello {firstName}, a vaccine dose is planned on {date} at {clinic}. Reply to this message or call {clinicPhone} to book an appointment.",
       "appointment_reminder": "Hello {firstName}, this is a reminder of your appointment at {clinic} on {date} at {time} with {provider}. Please reply to this message to confirm. If you cannot come, call us on {clinicPhone}.",
       "recall": "Hello {firstName}, your last visit to {clinic} was more than {months} months ago. Regular check-ups prevent many dental problems. Reply to this message or call {clinicPhone} to book an appointment.",
       "treatment_followup": "Hello {firstName}, your treatment at {clinic} is not finished yet. To book your next session, reply to this message or call {clinicPhone}.",
@@ -5435,6 +5444,156 @@
       "performerUnavailable": "This laboratory or centre is no longer available.",
       "fileUnavailable": "This document does not belong to this patient’s file.",
       "resultUnavailable": "This result changed in the meantime. Reload the page."
+    }
+  },
+  "vaccination": {
+    "title": "Vaccinations",
+    "description": "Doses given here or elsewhere. The next dose date is set by the doctor.",
+    "add": "Record a dose",
+    "printCard": "Vaccination card",
+    "empty": "No vaccination recorded.",
+    "addTitle": "Record a vaccine dose",
+    "correctTitle": "Correct the dose",
+    "reactionTitle": "Reaction after vaccination",
+    "errorTitle": "Dose entered in error",
+    "dialogDescription": "Copy from the box or the vaccination booklet.",
+    "cancel": "Cancel",
+    "record": "Save the dose",
+    "saveCorrection": "Save the correction",
+    "correctionKept": "The previous version stays in the history.",
+    "markErrorInstead": "Never given? Mark it as an error",
+    "recordReaction": "Save the reaction",
+    "markError": "Mark as error",
+    "correct": "Correct",
+    "reaction": "Reaction",
+    "reactionLabel": "Reaction:",
+    "lotValue": "lot",
+    "givenHereBy": "Given here by",
+    "givenElsewhere": "Given elsewhere",
+    "corrected": "corrected",
+    "pending": {
+      "title": "Next doses",
+      "late": "late since {date}",
+      "due_soon": "due on {date}",
+      "planned": "on {date}",
+      "hint": "Dates set by the doctor. Doses due soon or late appear in Follow-ups → Vaccines."
+    },
+    "doseLabel": {
+      "dose": "dose {number}",
+      "booster": "booster",
+      "boosterNumber": "booster {number}"
+    },
+    "origins": {
+      "this_clinic": "At this clinic",
+      "elsewhere": "Elsewhere (health centre, hospital, other doctor)"
+    },
+    "sources": {
+      "document": "Vaccination booklet",
+      "patient": "Said by the patient",
+      "relative": "Said by a relative",
+      "other_doctor": "Other doctor"
+    },
+    "routes": {
+      "intramuscular": "Intramuscular",
+      "subcutaneous": "Subcutaneous",
+      "intradermal": "Intradermal",
+      "oral": "Oral",
+      "nasal": "Nasal"
+    },
+    "sites": {
+      "left_deltoid": "Left deltoid",
+      "right_deltoid": "Right deltoid",
+      "left_thigh": "Left thigh",
+      "right_thigh": "Right thigh",
+      "left_forearm": "Left forearm",
+      "right_forearm": "Right forearm",
+      "other": "Other site"
+    },
+    "form": {
+      "vaccine": "Vaccine",
+      "chooseVaccine": "Choose a vaccine",
+      "vaccineName": "Vaccine name",
+      "product": "Brand",
+      "productHint": "The trade name, as on the box.",
+      "dose": "Dose number",
+      "doseUnknown": "Not specified",
+      "booster": "Booster",
+      "givenOn": "Vaccination date",
+      "origin": "Given",
+      "vaccinator": "Vaccinated by",
+      "place": "Place",
+      "placeHint": "For example “Blida health centre”.",
+      "source": "Known from",
+      "administration": "Administration",
+      "lot": "Lot number",
+      "expiresOn": "Expiry date",
+      "expiredWarning": "The lot had expired on the vaccination date. Check the dates before saving.",
+      "route": "Route",
+      "notSpecified": "Not specified",
+      "site": "Injection site",
+      "nextDueOn": "Next dose on",
+      "nextDueHint": "Set by you: no calendar is applied automatically. The date feeds the follow-ups.",
+      "note": "Note",
+      "reaction": "Reaction observed",
+      "reactionHint": "What was observed, when, and what was done. The official report uses its own form.",
+      "errorReason": "Why this dose is an error",
+      "errorHint": "It leaves the card but stays in the history."
+    },
+    "vaccines": {
+      "bcg": "BCG (tuberculosis)",
+      "hepatitis_b": "Hepatitis B",
+      "polio_oral": "Oral polio (OPV)",
+      "polio_inactivated": "Inactivated polio (IPV)",
+      "pentavalent": "Pentavalent (DTP-Hib-HepB)",
+      "hexavalent": "Hexavalent (DTP-Hib-HepB-IPV)",
+      "pneumococcal": "Pneumococcal",
+      "rotavirus": "Rotavirus",
+      "mmr": "MMR (measles, mumps, rubella)",
+      "dtp": "DTP (diphtheria, tetanus, pertussis)",
+      "td": "Td (adult diphtheria-tetanus)",
+      "tetanus": "Tetanus",
+      "influenza": "Seasonal influenza",
+      "covid19": "COVID-19",
+      "meningococcal_acwy": "Meningococcal ACWY",
+      "yellow_fever": "Yellow fever",
+      "typhoid": "Typhoid",
+      "hepatitis_a": "Hepatitis A",
+      "hpv": "Papillomavirus (HPV)",
+      "varicella": "Chickenpox (varicella)",
+      "rabies": "Rabies",
+      "other": "Other vaccine"
+    },
+    "card": {
+      "nextTitle": "Next doses planned",
+      "title": "Vaccination card",
+      "printedOn": "Printed on {date}",
+      "patient": "Patient:",
+      "born": "born {date}",
+      "vaccine": "Vaccine",
+      "date": "Date",
+      "dose": "Dose",
+      "productLot": "Brand and lot",
+      "where": "Vaccinated by or place",
+      "footer": "Record of the vaccinations held by the clinic, including those given elsewhere and copied from the booklet."
+    },
+    "errors": {
+      "vaccineRequired": "Choose the vaccine.",
+      "vaccineNameRequired": "Write the vaccine name.",
+      "origin": "Say where the dose was given.",
+      "givenOnRequired": "Enter the vaccination date.",
+      "invalidDate": "Invalid date.",
+      "futureDate": "The vaccination date cannot be in the future.",
+      "nextBeforeGiven": "The next dose must come after the vaccination date.",
+      "doseNumber": "Invalid dose number.",
+      "route": "Unknown route.",
+      "site": "Unknown site.",
+      "source": "Say how this dose is known.",
+      "vaccinatorUnavailable": "This team member is no longer available.",
+      "patientUnavailable": "Patient not found.",
+      "recordUnavailable": "This dose no longer exists.",
+      "recordClosed": "This dose was marked as an error.",
+      "reactionRequired": "Describe the reaction observed.",
+      "reasonRequired": "Say why."
     }
   }
 }

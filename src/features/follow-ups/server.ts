@@ -7,6 +7,7 @@ import { dateOnlyDaysBetween } from "@/lib/payment-schedule";
 import { normalizePhone } from "@/lib/phone";
 import { audit } from "@/server/audit";
 import { can, requirePermission, tenantTx, type ClinicContext } from "@/server/auth/context";
+import { vaccinationDueByPatient } from "@/features/vaccination/server";
 import { appointments, bookingLinks, branches, organizations, patientContacts, patients, paymentScheduleInstallments, serviceCategories, treatmentPlans } from "@/server/db/schema";
 import type { ContactChannel, ContactOutcome, FollowUpReason, MessageLocale } from "./messages";
 import { asMessageLocale } from "./messages";
@@ -18,7 +19,7 @@ export class FollowUpError extends Error {
 
 export const DEFAULT_RECALL_MONTHS = 6;
 /** A patient contacted for the same reason is hidden for this many days (recall: longer). */
-const SNOOZE_DAYS: Record<Exclude<FollowUpReason, "appointment_reminder" | "after_visit" | "referral_thanks">, number> = { recall: 30, treatment_followup: 14, estimate_followup: 14, no_show: 14, installment_due: 7 };
+const SNOOZE_DAYS: Record<Exclude<FollowUpReason, "appointment_reminder" | "after_visit" | "referral_thanks">, number> = { recall: 30, treatment_followup: 14, estimate_followup: 14, no_show: 14, installment_due: 7, vaccination_due: 14 };
 /** Installments due within this many days (and late ones) are listed. */
 const INSTALLMENT_HORIZON_DAYS = 7;
 /** Referrers are thanked for patients created within this window. */
@@ -40,6 +41,8 @@ export type PlanRow = FollowUpPatient & { planId: string; since: string; title: 
 export type NoShowRow = FollowUpPatient & { appointmentId: string; branchId: string; date: string; time: string; provider: string };
 export type AfterVisitRow = FollowUpPatient & { visitDate: string; categoryIds: string[] };
 export type ThanksRow = FollowUpPatient & { referredCount: number; latestReferral: string };
+/** Only the date of the next dose: who handles reminders may not read the medical record. */
+export type VaccinationDueRow = FollowUpPatient & { dueDate: string; daysLate: number };
 export type InstallmentRow = FollowUpPatient & {
   installmentId: string;
   planId: string;
@@ -216,6 +219,17 @@ export async function getFollowUps(ctx: ClinicContext, opts: { today: string; re
          and (promise.promised_on < ${opts.today}::date or ${notSnoozed(SNOOZE_DAYS.installment_due)})
        order by (promise.promised_on < ${opts.today}::date) desc, i.due_date, p.last_name limit ${LIMIT}`) : [];
 
+    // Next doses set by the clinician, due within a week or late (the reminder never names the vaccine).
+    const due = await vaccinationDueByPatient(tx, opts.today);
+    const dueIds = [...due.keys()];
+    const vaccinations = dueIds.length ? await tx.execute<RawPatient>(sql`
+      select ${patientCols}
+        from patients p
+        ${lastContactJoin(tz, "vaccination_due", sql`true`)}
+       where p.id in (${sql.join(dueIds.map((id) => sql`${id}::uuid`), sql`, `)}) and p.status = 'active'
+         and ${noFutureAppointment} and ${contactAllowed} and ${notSnoozed(SNOOZE_DAYS.vaccination_due)}
+       order by p.last_name, p.first_name limit ${LIMIT}`) : [];
+
     const planRow = (r: RawPatient & { plan_id: string; since: string; title: string; total_minor: string; currency: string; remaining: number }): PlanRow => ({
       ...mapPatient(r), planId: r.plan_id, since: r.since, remaining: Number(r.remaining), currency: r.currency,
       title: showPlans ? r.title : null, totalMinor: showPlans ? Number(r.total_minor) : null,
@@ -239,6 +253,12 @@ export async function getFollowUps(ctx: ClinicContext, opts: { today: string; re
         } : null,
       })),
       afterVisit: afterVisit.map((r): AfterVisitRow => ({ ...mapPatient(r), visitDate: r.visit_date, categoryIds: r.category_ids ?? [] })),
+      vaccinations: vaccinations
+        .map((r): VaccinationDueRow => {
+          const dueDate = due.get(r.patient_id)!;
+          return { ...mapPatient(r), dueDate, daysLate: Math.max(0, dateOnlyDaysBetween(dueDate, opts.today)) };
+        })
+        .sort((a, b) => a.dueDate.localeCompare(b.dueDate)),
       thanks: thanks.map((r): ThanksRow => ({ ...mapPatient(r), referredCount: Number(r.referred_count), latestReferral: r.latest_referral })),
       noShows: noShows
         .map((r): NoShowRow => ({ ...mapPatient(r), appointmentId: r.appointment_id, branchId: r.branch_id, date: r.local_date, time: r.local_time, provider: r.provider }))

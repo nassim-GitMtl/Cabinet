@@ -4,8 +4,32 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-23 by Claude (session 106 — correspondent directory, referrals, laboratory/imaging orders and
-results, `/results` worklist).
+Last updated: 2026-12-23 by Claude (session 107 — vaccination record; encounter closing in progress).
+
+**In progress (session 107, Claude): Specialty step 9.** Done and committed: the vaccination record (slice A below).
+Left: **encounter closing with co-signature** (catalogue §1.3): close a visit's encounter once its notes are signed,
+co-signature of a note written by a member without `clinical.sign` (resident → senior: the author stays the author,
+the senior's signature is recorded as co-signature), addendum after closing, and the visit cockpit showing the state.
+Today notes already go draft → in review → signed with amendments; build on `clinical_notes.submitted_for_review_at`.
+
+Session 107 (Claude): Specialty step 9, slice A, **vaccination record** (catalogue §1.8). **Data** — migration 0085:
+`vaccination_events` (append-only series `vaccination_id` + `supersedes_id`, one root and one successor: vaccine from a
+list of 21 names or a typed one, brand, dose number or booster, date given, given here by a member or elsewhere with a
+place and how it is known (booklet, patient, relative, other doctor), lot and expiry, route and site (no site for oral
+and nasal), next dose date set by the clinician, reaction observed, note, entered in error with a reason); a trigger
+checks patient, vaccinator and superseded event belong to the same clinic; `follow_up_reason` gains
+`vaccination_due` and the `patient_contacts_reference` check accepts it like `recall`. No vaccination calendar is
+applied: the official one is still to be provided. **Rules** — `clinical.read`/`clinical.write`; no future date; next
+dose after the date given; the latest dose of a vaccine answers an earlier "next dose" date; a correction keeps where
+it was given and the reaction; audited `vaccination.*` without clinical text. **Screens** — patient file → Santé →
+Vaccinations (next doses late / due within 30 days / planned, doses grouped by vaccine, record/correct/reaction/error
+dialogs, expired-lot warning); printable vaccination card `/print/vaccinations/[patientId]` (interface language, next
+planned doses); Relances → Vaccins (shown in clinics practising medicine or when a dose is due): next doses within
+7 days or up to 90 days late, one row per patient with the date only, the message never names the vaccine, 14-day
+snooze. **Verification** — `tests/integration/vaccination.test.ts` (4 scenarios: record/next doses/events/append-only
+and database checks/audit without clinical text/card; rules and permissions; follow-ups with snooze; cross-tenant),
+`src/features/vaccination/model.test.ts`; browser pass FR 1280, EN 1280/390, AR 1280/390 (section, dialog, card,
+Relances): same-day doses now keep their first-recorded order and "corrected" shows only after a correction.
 
 Session 106 (Claude): Specialty step 8, slice B, **laboratory and imaging orders and their results** (catalogue §1.6).
 **Data** — migration 0084 (additive): order details on biology/imaging prescriptions (`urgency`, `clinical_info`,
@@ -1652,8 +1676,9 @@ source plugs in when the user provides it.
    imaging prescriptions, structured results with versions, reading and patient informed, curves, `/results` worklist.
    Still open: panels defined by the clinic, partner laboratory import (HL7/PDF) when a partner exists, results inside
    the visit cockpit, CNAS forms when the official models are provided.
-9. [ ] **Vaccination** (calendar source needed for the schedule; dose records can start) and **encounter closing with
-   co-signature** (catalogue §1.3, §1.8).
+9. [ ] **Vaccination** (session 107, migration 0085: dose record, next doses, card, reminders; done) and **encounter
+   closing with co-signature** (catalogue §1.3, §1.8; in progress). Still open for vaccination: the national calendar
+   (due doses computed from it), the adverse-event report form and the cold-chain log when their models are provided.
 10. [ ] **General medicine module** (catalogue §2, first medical specialty). The starter health questionnaire still asks
    one dental question (bleeding after an extraction): give medical clinics their own starter questionnaire here.
 11. [ ] Other specialties by demand (catalogue §3: paediatrics, gynaecology-obstetrics, cardiology, then the rest of the

@@ -9,6 +9,7 @@ export * from "./prescriptions";
 export * from "./medical-record";
 export * from "./correspondence";
 export * from "./diagnostics";
+export * from "./vaccination";
 export * from "./finance";
 export * from "./honoraria";
 export * from "./cash";

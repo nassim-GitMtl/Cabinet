@@ -1,7 +1,7 @@
 // Pure helpers for follow-up messages: template filling and one-tap WhatsApp/SMS/phone links.
 // Nothing is sent by the server: links open the staff member's own WhatsApp/SMS app with the text ready.
 
-export const FOLLOW_UP_REASONS = ["appointment_reminder", "recall", "treatment_followup", "estimate_followup", "no_show", "after_visit", "referral_thanks", "installment_due"] as const;
+export const FOLLOW_UP_REASONS = ["appointment_reminder", "recall", "treatment_followup", "estimate_followup", "no_show", "after_visit", "referral_thanks", "installment_due", "vaccination_due"] as const;
 export type FollowUpReason = (typeof FOLLOW_UP_REASONS)[number];
 export const CONTACT_CHANNELS = ["whatsapp", "sms", "phone", "in_person"] as const;
 export type ContactChannel = (typeof CONTACT_CHANNELS)[number];
