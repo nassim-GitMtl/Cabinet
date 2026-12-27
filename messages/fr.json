@@ -484,6 +484,12 @@
     "fields": "Champs :",
     "patientHistory": "Historique",
     "actions": {
+      "endodontic_treatment_opened": "Traitement canalaire ouvert",
+      "endodontic_session_recorded": "Séance canalaire enregistrée",
+      "endodontic_session_entered_in_error": "Séance canalaire marquée erronée",
+      "endodontic_treatment_completed": "Traitement canalaire terminé",
+      "endodontic_treatment_abandoned": "Traitement canalaire interrompu",
+      "endodontic_treatment_entered_in_error": "Traitement canalaire marqué erroné",
       "periodontal_chart_created": "Bilan parodontal ouvert",
       "periodontal_chart_signed": "Bilan parodontal signé",
       "periodontal_chart_discarded": "Bilan parodontal abandonné",
@@ -768,6 +774,9 @@
         "marketplace_listing_submitted": "Professionnel proposé à l’annuaire"
     },
     "tables": {
+      "dentistry_endo_treatments": "Traitements canalaires",
+      "dentistry_endo_canals": "Canaux radiculaires",
+      "dentistry_endo_sessions": "Séances canalaires",
       "dentistry_perio_charts": "Bilans parodontaux",
       "dentistry_perio_teeth": "Sondage parodontal",
       "patient_dentitions": "Denture affichée",

@@ -624,6 +624,13 @@
       "when": 1798367079848,
       "tag": "0088_perio_chart",
       "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1798369278373,
+      "tag": "0089_endodontic_record",
+      "breakpoints": true
     }
   ]
 }

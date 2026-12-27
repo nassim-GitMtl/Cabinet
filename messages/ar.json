@@ -484,6 +484,12 @@
     "fields": "الحقول:",
     "patientHistory": "السجل",
     "actions": {
+      "endodontic_treatment_opened": "فتح علاج قناة",
+      "endodontic_session_recorded": "تسجيل جلسة علاج قناة",
+      "endodontic_session_entered_in_error": "وسم جلسة علاج قناة كخاطئة",
+      "endodontic_treatment_completed": "إنهاء علاج قناة",
+      "endodontic_treatment_abandoned": "إيقاف علاج قناة",
+      "endodontic_treatment_entered_in_error": "وسم علاج قناة كخاطئ",
       "periodontal_chart_created": "فتح تقييم لثوي",
       "periodontal_chart_signed": "توقيع تقييم لثوي",
       "periodontal_chart_discarded": "ترك تقييم لثوي",
@@ -768,6 +774,9 @@
         "marketplace_listing_submitted": "اقتراح مهني للدليل"
     },
     "tables": {
+      "dentistry_endo_treatments": "علاجات القنوات",
+      "dentistry_endo_canals": "قنوات الجذور",
+      "dentistry_endo_sessions": "جلسات علاج القنوات",
       "dentistry_perio_charts": "تقييمات اللثة",
       "dentistry_perio_teeth": "السبر اللثوي",
       "patient_dentitions": "الإطباق المعروض",

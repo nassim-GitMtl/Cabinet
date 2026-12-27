@@ -484,6 +484,12 @@
     "fields": "Fields:",
     "patientHistory": "History",
     "actions": {
+      "endodontic_treatment_opened": "Root canal treatment opened",
+      "endodontic_session_recorded": "Root canal session recorded",
+      "endodontic_session_entered_in_error": "Root canal session marked in error",
+      "endodontic_treatment_completed": "Root canal treatment completed",
+      "endodontic_treatment_abandoned": "Root canal treatment stopped",
+      "endodontic_treatment_entered_in_error": "Root canal treatment marked in error",
       "periodontal_chart_created": "Periodontal chart opened",
       "periodontal_chart_signed": "Periodontal chart signed",
       "periodontal_chart_discarded": "Periodontal chart discarded",
@@ -768,6 +774,9 @@
         "marketplace_listing_submitted": "Professional proposed to the directory"
     },
     "tables": {
+      "dentistry_endo_treatments": "Root canal treatments",
+      "dentistry_endo_canals": "Root canals",
+      "dentistry_endo_sessions": "Root canal sessions",
       "dentistry_perio_charts": "Periodontal charts",
       "dentistry_perio_teeth": "Periodontal probing",
       "patient_dentitions": "Dental chart view",

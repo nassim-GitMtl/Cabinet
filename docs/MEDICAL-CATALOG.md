@@ -220,7 +220,8 @@ it publishes, portal publications, dashboard figures, device adapters (🔌, doc
   comparison between two charts; signed charts frozen, print (session 108).
 - ⬜ Orthodontics: records (photos, cephalometric uploads), appliance, monthly adjustments, aligner series, retention.
 - ⬜ Implantology: implant registry (brand, lot, diameter, length, torque, date), prosthetic components, follow-up.
-- ⬜ Endodontic chart: canals, working lengths, materials.
+- ✅ Endodontic record: canals, working lengths, master file, sessions with irrigants, medication and obturation
+  materials, linked procedures; completion marks the tooth chart (session 108).
 - ⬜ Prosthesis laboratory cases: order, shade, due date, status, cost.
 - ⬜ Dental prescriptions and certificates through the core; CBCT viewer after the storage decision.
 

@@ -21,6 +21,7 @@ export const dentalManifest = {
   patientExtensions: [
     { key: "odontogram", tab: "clinical", permission: "dentistry.read" },
     { key: "periodontal", tab: "clinical", permission: "dentistry.read" },
+    { key: "endodontic", tab: "clinical", permission: "dentistry.read" },
   ],
   // The dental module publishes only safety facts that every treating specialty must see.
   sharedAlertKinds: ["allergy", "medication", "medical"],

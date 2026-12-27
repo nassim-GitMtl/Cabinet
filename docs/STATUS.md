@@ -4,7 +4,37 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-27 by Claude (session 108 — dentistry D1 dentition chart, D2 periodontal chart).
+Last updated: 2026-12-27 by Claude (session 108 — dentistry D1 dentition, D2 periodontal chart, D3 endodontic record).
+
+Session 108 (Claude): Dentistry D3, **endodontic record** (catalogue §3.1). **Data** — migration 0089:
+`dentistry_endo_treatments` (one tooth, permanent or primary; initial or retreatment; optional pulpal and periapical
+diagnosis in AAE 2009 terms, chosen by the practitioner; start, practitioner, comment; `open → completed | abandoned`,
+`completed → entered_in_error`, reasons required; one open treatment per tooth, unique partial index),
+`dentistry_endo_canals` (code from a fixed list, reference point, working length in tenths of mm 3.0–40.0 by 0.5,
+apex locator/radiograph, ISO master file and taper; changed only while open, "removed" instead of deleted) and
+`dentistry_endo_sessions` (date, practitioner, steps, irrigants, intracanal medication, obturation technique and
+sealer, optional performed procedure of the same patient and tooth; never edited, only marked entered in error while
+open). Checks tie materials to their step (technique iff obturation, medication only with its step). Triggers refuse
+another clinic's patient, practitioner, treatment or procedure, a session before the start, any change once the
+treatment is closed; dentistry-scoped policy, full `custom_policy_tables()` and `no_delete_tables()`. Code lists live in
+`src/specialties/dental/endo.ts` (no `@/` imports: the schema reads them). **Service** — `server/endo.ts`: open
+(advisory lock per patient), update details (start cannot pass the first session), save/remove canal, record session,
+mark session in error, complete (dentistry.sign + clinical.sign, attestation, every canal with a working length and a
+valid obturation session; dated on the last obturation; adds an odontogram `root_canal` finding unless the tooth already
+shows one, linked to the obturation procedure when it is on that tooth), abandon, mark in error (the odontogram is
+left to the practitioner). Audit `endodontic.treatment_opened / session_recorded / session_entered_in_error /
+treatment_completed / treatment_abandoned / treatment_entered_in_error` (+ `odontogram.finding_created`). **UI** —
+clinical tab "Traitements canalaires" (tooth, status, canals and sessions counts, opening dialog with the patient's
+chart teeth); `/s/dentistry/patients/[id]/endodontic/[treatmentId]` (diagnoses, details form, one card per canal with
+the tooth's usual canals as shortcuts, session list and form whose medication/obturation fields follow the ticked
+steps, completion panel listing what is missing, abandon, mark in error; read-only table once closed); visit screen
+section "Traitements canalaires en cours". Forms remount with the echoed values after an error (React resets
+uncontrolled selects otherwise). FR/EN/AR strings, activity and table labels. **Verification** —
+`src/specialties/dental/tests/endo.test.ts` (usual canals, master file notation, completion gaps, obturation date,
+input rules) and `tests/integration/endo.test.ts` (full flow to completion and odontogram finding, database freeze,
+immutable sessions, abandon then retreatment without a second finding, roles, medical clinic, future date,
+cross-tenant writes, another patient's procedure, module removal). Browser pass FR/EN/AR at 1280 and 390 (opening with
+error echo, canals, sessions, completion, panel, visit section), no console errors. Gate: 464/464 tests, tsc 0, eslint 0, build 0.
 
 Session 108 (Claude): Dentistry D2, **periodontal chart** (catalogue §3.1). **Data** — migration 0088:
 `dentistry_perio_charts` (patient, examination date, practitioner, comment; `draft → signed | discarded`,
@@ -1760,7 +1790,7 @@ D1. [x] **Primary and mixed dentition chart** (session 108, migration 0087) (§3
 D2. [x] **Periodontal chart** (session 108, migration 0088) (§3.1): six sites per tooth, probing depth, recession (clinical attachment computed),
    bleeding, plaque, suppuration, mobility, furcation; immutable signed charts; comparison between two charts;
    print and patient copy.
-D3. [ ] **Endodontic chart** (§3.1): per tooth canals, working lengths with reference point, master apical file,
+D3. [x] **Endodontic chart** (session 108, migration 0089) (§3.1): per tooth canals, working lengths with reference point, master apical file,
    irrigation and obturation materials, sessions; linked to procedures.
 D4. [ ] **Implant registry and prosthetic components** (§3.1): brand, reference, lot, diameter, length, insertion
    torque, date, bone graft, healing; abutment and crown components; implant card for the patient; follow-up recall.

@@ -9,6 +9,9 @@ import { dentalManifest } from "./manifest";
 import { getCurrentOdontogramFindings, getOdontogram } from "./server/odontogram";
 import { listPerioCharts } from "./server/perio";
 import { PerioPanel } from "./components/perio-panel";
+import { EndoPanel } from "./components/endo-panel";
+import { teethOf } from "./dentition";
+import { listEndoTreatments } from "./server/endo";
 
 /** What the dentistry module adds to shared screens. Read only through src/specialties/server-registry.tsx. */
 export const dentalContributions = {
@@ -23,7 +26,9 @@ export const dentalContributions = {
     canWrite: boolean;
     today: string;
   }): Promise<Array<{ key: string; tab: "clinical"; node: ReactNode }>> {
-    const [odontogram, perioCharts] = await Promise.all([getOdontogram(ctx, patientId), listPerioCharts(ctx, patientId)]);
+    const [odontogram, perioCharts, endoTreatments] = await Promise.all([
+      getOdontogram(ctx, patientId), listPerioCharts(ctx, patientId), listEndoTreatments(ctx, patientId),
+    ]);
     const canRecord = options.canWrite && can(ctx, dentalManifest.permissions.record);
     return [{
       key: "odontogram",
@@ -49,14 +54,28 @@ export const dentalContributions = {
         today={options.today}
         currentProviderId={ctx.membershipId}
       />,
+    }, {
+      key: "endodontic",
+      tab: "clinical",
+      node: <EndoPanel
+        patientId={patientId}
+        treatments={endoTreatments}
+        teeth={[...teethOf(odontogram.dentition.value)].sort((a, b) => Number(a) - Number(b))}
+        providers={odontogram.providers}
+        canWrite={canRecord}
+        today={options.today}
+        currentProviderId={ctx.membershipId}
+      />,
     }];
   },
   async visitContributions(ctx: ClinicContext, patientId: string) {
-    const [findings, t] = await Promise.all([
+    const [findings, endoTreatments, t] = await Promise.all([
       getCurrentOdontogramFindings(ctx, patientId),
+      listEndoTreatments(ctx, patientId),
       getTranslations(dentalManifest.translationNamespace),
     ]);
-    return [{
+    const openEndo = endoTreatments.filter((treatment) => treatment.status === "open");
+    const sections = [{
       key: "odontogram",
       node: <VisitSection
         id="visit-chart"
@@ -77,5 +96,29 @@ export const dentalContributions = {
         ) : <p className="text-sm text-muted-foreground">{t("visit.empty")}</p>}
       </VisitSection>,
     }];
+    // Teeth whose root canal treatment is under way: the next session is often today's.
+    if (openEndo.length) {
+      sections.push({
+        key: "endodontic",
+        node: <VisitSection
+          id="visit-endodontic"
+          icon={<ToothIcon className="size-4" />}
+          title={t("endo.visitTitle")}
+          description={t("endo.visitDescription")}
+        >
+          <ul className="flex flex-wrap gap-2">
+            {openEndo.map((treatment) => (
+              <li key={treatment.id}>
+                <ButtonLink href={`/s/dentistry/patients/${patientId}/endodontic/${treatment.id}`} size="sm" variant="outline">
+                  <span className="font-semibold tabular-nums" dir="ltr">{treatment.toothNumber}</span>
+                  <span className="text-muted-foreground">{t("endo.sessionCount", { count: treatment.sessionCount })}</span>
+                </ButtonLink>
+              </li>
+            ))}
+          </ul>
+        </VisitSection>,
+      });
+    }
+    return sections;
   },
 } as const;
