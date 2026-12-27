@@ -12,6 +12,7 @@ export type OperationalNotificationKind =
   | "inventoryExpired"
   | "sterilizationPending"
   | "resultsToReview"
+  | "notesToCosign"
   | "waitlistMatches";
 
 export type OperationalNotification = {

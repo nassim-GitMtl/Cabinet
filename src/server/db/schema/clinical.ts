@@ -48,6 +48,8 @@ export const encounters = pgTable(
     serviceDate: date("service_date", { mode: "string" }).notNull(),
     status: encounterStatus("status").notNull().default("completed"),
     completedAt: timestamp("completed_at", { withTimezone: true }),
+    /** Who closed a visit encounter (signing practitioner). A closed visit never reopens; later records are addenda. */
+    closedByUserId: uuid("closed_by_user_id").references(() => users.id),
     createdByUserId: uuid("created_by_user_id")
       .notNull()
       .references(() => users.id),
@@ -57,6 +59,7 @@ export const encounters = pgTable(
     index("encounters_patient_date_idx").on(t.organizationId, t.patientId, t.serviceDate),
     index("encounters_provider_date_idx").on(t.organizationId, t.primaryProviderId, t.serviceDate),
     uniqueIndex("encounters_appointment_uq").on(t.appointmentId),
+    check("encounters_closed_ck", sql`${t.closedByUserId} is null or (${t.status} = 'completed' and ${t.completedAt} is not null and ${t.appointmentId} is not null)`),
   ],
 );
 

@@ -18,6 +18,7 @@ import {
   ShieldCheckIcon,
   type LucideIcon,
   FlaskConicalIcon,
+  FilePenLineIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverHeader, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
@@ -38,6 +39,7 @@ const icons: Record<OperationalNotificationKind, LucideIcon> = {
   inventoryExpired: AlertTriangleIcon,
   sterilizationPending: ShieldCheckIcon,
   resultsToReview: FlaskConicalIcon,
+  notesToCosign: FilePenLineIcon,
   waitlistMatches: ListRestartIcon,
 };
 

@@ -95,7 +95,7 @@ export default async function NotePage({ params }: PageProps<"/patients/[id]/not
               <p className="mb-3 text-xs text-muted-foreground">
                 <span className="font-medium text-foreground">{v.kind === "original" ? t("original") : t("amendmentN", { n: v.versionNo - 1 })}</span>
                 {" · "}
-                {t("signedBy", { name: signerName, date: formatDateTime(v.signedAt, tz) })}
+                {t(v.kind === "original" && v.signedByUserId !== note.authorUserId ? "cosignedBy" : "signedBy", { name: signerName, date: formatDateTime(v.signedAt, tz) })}
                 {" · "}
                 <span className="font-mono" title={v.contentHash}>#{v.contentHash.slice(0, 10)}</span>
               </p>

@@ -6,6 +6,7 @@ import { can, requirePermission, tenantTx, type ClinicContext } from "@/server/a
 import type { Permission } from "@/server/authz/permissions";
 import { appointments, bookingRequests, sterilizationCycles, whatsappReplies } from "@/server/db/schema";
 import { countResultsToReviewIn } from "@/features/diagnostics/server";
+import { countNotesToCosignIn } from "@/features/notes/server";
 import type { OperationalNotification, OperationalNotificationKind } from "./types";
 
 const notificationPermissions = [
@@ -204,6 +205,7 @@ export async function getOperationalNotifications(ctx: ClinicContext): Promise<O
       : Promise.resolve([]);
 
     const resultsPromise = can(ctx, "clinical.sign") && can(ctx, "clinical.read") ? countResultsToReviewIn(tx, ctx) : Promise.resolve(0);
+    const cosignPromise = can(ctx, "clinical.sign") && can(ctx, "clinical.read") ? countNotesToCosignIn(tx, ctx) : Promise.resolve(0);
 
     const [
       bookingRows,
@@ -218,6 +220,7 @@ export async function getOperationalNotifications(ctx: ClinicContext): Promise<O
       inventoryRows,
       sterilizationRows,
       resultsToReview,
+      notesToCosign,
     ] = await Promise.all([
       bookingPromise,
       receptionPromise,
@@ -231,6 +234,7 @@ export async function getOperationalNotifications(ctx: ClinicContext): Promise<O
       inventoryPromise,
       sterilizationPromise,
       resultsPromise,
+      cosignPromise,
     ]);
     const inventory = inventoryRows[0];
     const notifications: OperationalNotification[] = [];
@@ -250,6 +254,7 @@ export async function getOperationalNotifications(ctx: ClinicContext): Promise<O
     add("inventoryExpired", Number(inventory?.expired ?? 0), "/inventory", "urgent");
     add("sterilizationPending", Number(sterilizationRows[0]?.count ?? 0), "/sterilization");
     add("resultsToReview", resultsToReview, "/results");
+    add("notesToCosign", notesToCosign, "/results#notes-to-cosign");
     add("inventoryLow", Number(inventory?.low ?? 0), "/inventory");
     add("inventoryExpiring", Number(inventory?.expiring ?? 0), "/inventory");
     return notifications;

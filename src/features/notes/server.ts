@@ -7,6 +7,7 @@ import type { Tx } from "@/server/db/client";
 import { clinicalNotes, clinicalNoteVersions, memberships, noteTemplates, patients, users, type NoteBody } from "@/server/db/schema";
 import { todayInZone } from "@/lib/dates";
 import { visitEncounterFor } from "@/features/clinical-core/visit-encounter";
+import { withTitle } from "@/lib/person-name";
 
 export class NoteError extends Error {
   constructor(public readonly code: string) {
@@ -197,7 +198,11 @@ export async function signNote(ctx: ClinicContext, id: string, expectedVersion: 
       .update(clinicalNotes)
       .set({ status: "signed", currentVersion: 1, draftBody: null, signedByUserId: ctx.userId, signedAt: new Date(), updatedAt: new Date(), version: sql`${clinicalNotes.version} + 1` })
       .where(eq(clinicalNotes.id, id));
-    await audit(tx, { ...staff(ctx), action: "clinical_note.signed", entityType: "clinical_note", entityId: id, patientId: n.patientId });
+    // Signing a note someone else wrote is a co-signature (resident's note signed by the responsible practitioner).
+    await audit(tx, {
+      ...staff(ctx), action: "clinical_note.signed", entityType: "clinical_note", entityId: id, patientId: n.patientId,
+      metadata: n.authorUserId === ctx.userId ? undefined : { cosignature: true },
+    });
   });
 }
 
@@ -229,3 +234,48 @@ export async function discardDraft(ctx: ClinicContext, id: string) {
 }
 
 export const canSign = (ctx: ClinicContext) => can(ctx, "clinical.sign");
+
+export type NoteToCosign = {
+  id: string;
+  patientId: string;
+  patientName: string;
+  kind: NoteKind;
+  serviceDate: string;
+  submittedAt: Date | null;
+  authorName: string;
+  providerName: string;
+};
+
+/**
+ * Notes written by a member who cannot sign and sent for signature: the co-signature list of the clinic's signers.
+ * "mine" = notes naming me as the practitioner responsible. Reading needs clinical.read; signing stays signNote's.
+ */
+export async function listNotesToCosign(ctx: ClinicContext, scope: "mine" | "all"): Promise<NoteToCosign[]> {
+  requirePermission(ctx, "clinical.read");
+  return tenantTx(ctx, async (tx) => {
+    const rows = await tx
+      .select({
+        id: clinicalNotes.id, patientId: clinicalNotes.patientId, kind: clinicalNotes.kind, serviceDate: clinicalNotes.serviceDate,
+        submittedAt: clinicalNotes.submittedForReviewAt, authorName: users.fullName, providerName: memberships.displayName,
+        providerTitle: memberships.title, firstName: patients.firstName, lastName: patients.lastName,
+      })
+      .from(clinicalNotes)
+      .innerJoin(users, eq(users.id, clinicalNotes.authorUserId))
+      .innerJoin(memberships, eq(memberships.id, clinicalNotes.providerId))
+      .innerJoin(patients, eq(patients.id, clinicalNotes.patientId))
+      .where(and(eq(clinicalNotes.status, "in_review"), scope === "mine" ? eq(clinicalNotes.providerId, ctx.membershipId) : undefined))
+      .orderBy(asc(clinicalNotes.submittedForReviewAt), asc(clinicalNotes.createdAt))
+      .limit(200);
+    return rows.map((r) => ({
+      id: r.id, patientId: r.patientId, patientName: `${r.lastName.toUpperCase()} ${r.firstName}`, kind: r.kind, serviceDate: r.serviceDate,
+      submittedAt: r.submittedAt, authorName: r.authorName, providerName: withTitle(r.providerTitle, r.providerName),
+    }));
+  });
+}
+
+/** Notes waiting for my co-signature, for the notification badge. Runs inside the caller's transaction. */
+export async function countNotesToCosignIn(tx: Tx, ctx: ClinicContext): Promise<number> {
+  const [row] = await tx.select({ count: sql<number>`count(*)::int` }).from(clinicalNotes)
+    .where(and(eq(clinicalNotes.status, "in_review"), eq(clinicalNotes.providerId, ctx.membershipId)));
+  return Number(row?.count ?? 0);
+}

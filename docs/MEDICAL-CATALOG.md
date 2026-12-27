@@ -57,7 +57,8 @@ external connection (until it exists the product prints documents and imports fi
 - ⬜ Reason for visit (motif) from a clinic list plus free text.
 - ⬜ Examination by system (general, cardiovascular, respiratory, abdominal, neurological, ENT, skin,
   musculoskeletal, psychological) with a per-system "normal" shortcut the clinician confirms.
-- ⬜ Encounter closing and signature, co-signature (resident → senior), addendum after signature.
+- ✅ Encounter closing with attestation once every note is signed, co-signature of a note written by a member who
+  cannot sign (resident → senior), notes added after closing shown as addenda; a closed visit never reopens (session 107).
 - ⬜ Encounter summary printed or sent to the patient; visit billing from the encounter in one step.
 - ⬜ Informative range marks on vitals (thresholds set by the clinic, never a diagnosis).
 - ⬜ Specialty measurement types registered by modules (audiogram, refraction, fundal height…).

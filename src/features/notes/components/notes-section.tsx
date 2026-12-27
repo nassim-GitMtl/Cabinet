@@ -13,7 +13,7 @@ import { formatDateOnly } from "@/lib/dates";
 import { createNoteAction } from "../actions";
 import { withTitle } from "@/lib/person-name";
 
-type NoteRow = { id: string; kind: string; status: string; serviceDate: string; currentVersion: number; providerName: string; providerTitle: string | null };
+type NoteRow = { id: string; kind: string; status: string; serviceDate: string; currentVersion: number; providerName: string; providerTitle: string | null; addendum?: boolean };
 
 export function NotesSection({
   patientId,
@@ -64,6 +64,7 @@ export function NotesSection({
                   </span>
                 </span>
                 <span className="flex gap-1.5">
+                  {n.addendum ? <Badge variant="outline">{t("addendumBadge")}</Badge> : null}
                   {n.currentVersion > 1 ? <Badge variant="secondary">{t("amendedBadge", { count: n.currentVersion - 1 })}</Badge> : null}
                   <Badge variant={n.status === "signed" ? "default" : "outline"}>{t(`status.${n.status as "draft"}`)}</Badge>
                 </span>

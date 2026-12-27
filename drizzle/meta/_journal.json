@@ -603,6 +603,13 @@
       "when": 1798059362831,
       "tag": "0085_vaccination",
       "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1798061817152,
+      "tag": "0086_visit_closing",
+      "breakpoints": true
     }
   ]
 }

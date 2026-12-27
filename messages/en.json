@@ -484,6 +484,7 @@
     "fields": "Fields:",
     "patientHistory": "History",
     "actions": {
+      "encounter_closed": "Visit closed",
       "allergy_recorded": "Allergy recorded",
       "allergy_corrected": "Allergy corrected",
       "allergy_inactivated": "Allergy marked as past",
@@ -2398,6 +2399,8 @@
     }
   },
   "notes": {
+    "addendumBadge": "Addendum after closing",
+    "cosignedBy": "co-signed by {name} on {date}",
     "title": "Clinical notes",
     "new": "New note",
     "newHint": "The note starts as a draft; it can no longer be edited once signed.",
@@ -3963,6 +3966,7 @@
     "errors": { "tooLong": "The reply cannot exceed 2,000 characters.", "notConfigured": "WhatsApp is not configured on this server.", "expired": "Meta's 24-hour reply window has ended.", "alreadyHandled": "This reply is already handled or a response is being sent.", "manualOnly": "This clinic must reply from its own computer.", "unavailable": "This reply or its recipient is no longer available.", "sendFailed": "WhatsApp did not accept the message. The request remains open; try again." }
   },
   "notifications": {
+    "notesToCosign": "{count, plural, =1 {# note to co-sign} other {# notes to co-sign}}",
     "resultsToReview": "{count, plural, =1 {# test result to review} other {# test results to review}}",
     "title": "Notifications",
     "hint": "Tasks requiring attention in this clinic. The list updates automatically.",
@@ -4261,6 +4265,24 @@
     "errors": { "specialtyRequired": "Choose at least one specialty.", "emailTaken": "This address already belongs to an account. Use another address for this new owner.", "clinicUnavailable": "This clinic is no longer available.", "invalidTrialDays": "Choose a trial length between 1 and 120 days.", "requestUnavailable": "This trial request no longer exists.", "alreadyRewarded": "The referring clinic was already rewarded for this clinic.", "referralUnavailable": "This clinic did not come through a referral link.", "extensionUnavailable": "This extension request was already handled or is no longer available.", "invalidSubscriptionPeriod": "The subscription period is invalid.", "invalidPayment": "The payment is invalid.", "reasonRequired": "A reason is required.", "accessUnavailable": "This access state is unavailable.", "invalidPlan": "The plan version is invalid.", "planCodeTaken": "This internal plan code is already used.", "planUnavailable": "This plan is no longer available.", "invalidLimits": "One or more limits are invalid." }
   },
   "visitCockpit": {
+    "closing": {
+      "title": "Closing",
+      "description": "Once the notes are signed, the practitioner attests that the visit record is complete.",
+      "closedDescription": "The visit cannot be reopened. Anything added later shows as an addendum.",
+      "closedBy": "Closed on <d>{date}</d> by <n>{name}</n>",
+      "notStarted": "Nothing is recorded for this appointment yet. The visit opens with its first clinical record.",
+      "blocked": "{count, plural, one {# note to sign before closing} other {# notes to sign before closing}}",
+      "signerOnly": "A practitioner allowed to sign closes the visit.",
+      "attestation": "I attest that the record of this visit is complete and accurate. After closing, anything added is dated as an addendum.",
+      "close": "Close the visit",
+      "closed": "Visit closed",
+      "errors": {
+        "attestationRequired": "Tick the attestation to close.",
+        "nothingToClose": "No open visit for this appointment.",
+        "alreadyClosed": "This visit is already closed.",
+        "notesUnsigned": "Some notes of the visit are not signed."
+      }
+    },
     "title": "Clinical visit",
     "open": "Open visit",
     "subtitle": "Guided care view for {patient} · {date}",
@@ -4269,6 +4291,7 @@
     "appointment": "Today’s appointment",
     "noAppointment": "No active appointment today. You can still document unplanned care.",
     "steps": {
+      "close": "Close the visit",
       "safety": "Review alerts and health",
       "plan": "Review accepted care",
       "care": "Record completed procedures",
@@ -5409,8 +5432,11 @@
       "pt": "Prothrombin ratio"
     },
     "worklist": {
+      "toCosign": "Notes to co-sign",
+      "toCosignHint": "Written by a member who does not sign, they wait for the responsible practitioner's signature.",
+      "noneToCosign": "No notes to co-sign.",
       "title": "Results",
-      "description": "Results to review, tests without an answer and referrals waiting.",
+      "description": "Results to review, notes to co-sign, tests without an answer and referrals waiting.",
       "scope": "Show",
       "mine": "My orders",
       "all": "Whole clinic",

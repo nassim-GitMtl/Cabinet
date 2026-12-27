@@ -4,13 +4,32 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-23 by Claude (session 107 — vaccination record; encounter closing in progress).
+Last updated: 2026-12-27 by Claude (session 107 — vaccination record; visit closing and co-signature).
 
-**In progress (session 107, Claude): Specialty step 9.** Done and committed: the vaccination record (slice A below).
-Left: **encounter closing with co-signature** (catalogue §1.3): close a visit's encounter once its notes are signed,
-co-signature of a note written by a member without `clinical.sign` (resident → senior: the author stays the author,
-the senior's signature is recorded as co-signature), addendum after closing, and the visit cockpit showing the state.
-Today notes already go draft → in review → signed with amendments; build on `clinical_notes.submitted_for_review_at`.
+Session 107 (Claude): Specialty step 9, slice B, **visit closing and co-signature** (catalogue §1.3). **Data** —
+migration 0086: `encounters.closed_by_user_id` (FK users) with check `encounters_closed_ck` (a closed encounter is
+`completed`, has `completed_at` and belongs to an appointment) and trigger `app_private.guard_encounter_closing()`: a
+closed visit never changes status, completion time or closer ("closed visit cannot reopen"), and the closer must be an
+active member of the clinic. Additive only. **Service** — `closeVisit(ctx, patientId, appointmentId, attested)`
+(`clinical.sign`, attestation required, same advisory lock as the encounter's opening, `for update`): refused while a
+note of the visit is draft or in review (`notesUnsigned`), when nothing was recorded yet (`nothingToClose`) or when
+already closed; audit `encounter.closed` (metadata: appointment id only). `getVisitCockpit` returns the encounter
+(`closed`, `closedAt`, `closedBy`) and flags notes of a closed visit written after its closing as `addendum` (they still
+join the same encounter, the visit stays closed). Co-signature: `signNote` already let a signer sign an `in_review` note
+written by an assistant; the audit now carries `{ cosignature: true }` when signer ≠ author, the note page labels the
+original version "contresignée par …", `listNotesToCosign(ctx, "mine" | "all")` (clinical.read) lists notes waiting
+for signature and `countNotesToCosignIn` feeds a new `notesToCosign` notification (signers, links to
+`/results#notes-to-cosign`). **UI** — visit cockpit: a "Clôture" card in the aside (not started / notes to sign with
+links / attestation + "Clôturer la consultation" for signers / "Clôturée le … par …"), a 7th checklist step when the
+visit has an appointment, an "added after closing" badge on addendum notes; `/results` gains a "Notes à contresigner"
+section (Mine/All scope) for signers. FR/EN/AR strings, activity label `encounter_closed`. **Verification** —
+`tests/integration/visit-closing.test.ts` (3 scenarios: assistant's note co-signed then visit closed, refusals for
+attestation, permission and unsigned notes, addendum flag, audit metadata, notification count; database refuses
+reopening by status, closer or completion time; cross-tenant isolation, outside closer and the check constraint) passes.
+Browser pass on the demo clinic (local appointment copied to today) FR/EN/AR at 1280 and 390: not-started, blocked,
+ready, closed states, co-sign list and addendum badge, no console errors; the Arabic "closed by" line isolates the
+date and the Latin name. Full gate: `npm test` 440/440 (106 files), `tsc --noEmit`, `eslint src tests scripts` and
+`next build` all exit 0.
 
 Session 107 (Claude): Specialty step 9, slice A, **vaccination record** (catalogue §1.8). **Data** — migration 0085:
 `vaccination_events` (append-only series `vaccination_id` + `supersedes_id`, one root and one successor: vaccine from a
@@ -1676,9 +1695,10 @@ source plugs in when the user provides it.
    imaging prescriptions, structured results with versions, reading and patient informed, curves, `/results` worklist.
    Still open: panels defined by the clinic, partner laboratory import (HL7/PDF) when a partner exists, results inside
    the visit cockpit, CNAS forms when the official models are provided.
-9. [ ] **Vaccination** (session 107, migration 0085: dose record, next doses, card, reminders; done) and **encounter
-   closing with co-signature** (catalogue §1.3, §1.8; in progress). Still open for vaccination: the national calendar
-   (due doses computed from it), the adverse-event report form and the cold-chain log when their models are provided.
+9. [x] **Vaccination** (session 107, migration 0085: dose record, next doses, card, reminders) and **visit closing
+   with co-signature** (session 107, migration 0086; catalogue §1.3, §1.8). Still open for vaccination: the national
+   calendar (due doses computed from it), the adverse-event report form and the cold-chain log when their models are
+   provided. Still open for closing: an encounter summary printed or sent to the patient, billing the visit in one step.
 10. [ ] **General medicine module** (catalogue §2, first medical specialty). The starter health questionnaire still asks
    one dental question (bleeding after an extraction): give medical clinics their own starter questionnaire here.
 11. [ ] Other specialties by demand (catalogue §3: paediatrics, gynaecology-obstetrics, cardiology, then the rest of the

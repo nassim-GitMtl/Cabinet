@@ -484,6 +484,7 @@
     "fields": "Champs :",
     "patientHistory": "Historique",
     "actions": {
+      "encounter_closed": "Consultation clôturée",
       "allergy_recorded": "Allergie enregistrée",
       "allergy_corrected": "Allergie corrigée",
       "allergy_inactivated": "Allergie marquée comme passée",
@@ -2398,6 +2399,8 @@
     }
   },
   "notes": {
+    "addendumBadge": "Complément après clôture",
+    "cosignedBy": "contresignée par {name} le {date}",
     "title": "Notes cliniques",
     "new": "Nouvelle note",
     "newHint": "La note démarre en brouillon ; elle devient non modifiable une fois signée.",
@@ -3970,6 +3973,7 @@
     "errors": { "tooLong": "La réponse ne peut pas dépasser 2 000 caractères.", "notConfigured": "WhatsApp n’est pas configuré sur ce serveur.", "expired": "La fenêtre Meta de 24 heures est terminée.", "alreadyHandled": "Cette réponse est déjà traitée ou une réponse est déjà en cours d’envoi.", "manualOnly": "Ce cabinet doit répondre depuis son ordinateur.", "unavailable": "Cette réponse ou son destinataire n’est plus disponible.", "sendFailed": "WhatsApp n’a pas accepté le message. La demande reste ouverte; réessayez." }
   },
   "notifications": {
+    "notesToCosign": "{count, plural, =1 {# note à contresigner} other {# notes à contresigner}}",
     "resultsToReview": "{count, plural, =1 {# résultat d’examen à lire} other {# résultats d’examen à lire}}",
     "title": "Notifications",
     "hint": "Tâches à traiter dans ce cabinet. La liste se met à jour automatiquement.",
@@ -4268,6 +4272,24 @@
     "errors": { "specialtyRequired": "Choisissez au moins une spécialité.", "emailTaken": "Cette adresse appartient déjà à un compte. Utilisez une autre adresse pour ce nouveau propriétaire.", "clinicUnavailable": "Ce cabinet n'est plus disponible.", "invalidTrialDays": "Choisissez une durée d'essai entre 1 et 120 jours.", "requestUnavailable": "Cette demande d'essai n'existe plus.", "alreadyRewarded": "Le parrain a déjà été récompensé pour ce cabinet.", "referralUnavailable": "Ce cabinet n'est pas venu par un lien de recommandation.", "extensionUnavailable": "Cette demande de prolongation a déjà été traitée ou n'est plus disponible.", "invalidSubscriptionPeriod": "La période d’abonnement est invalide.", "invalidPayment": "Le règlement est invalide.", "reasonRequired": "Un motif est obligatoire.", "accessUnavailable": "Cet état d’accès n’est pas disponible.", "invalidPlan": "La version du forfait est invalide.", "planCodeTaken": "Ce code interne de forfait est déjà utilisé.", "planUnavailable": "Ce forfait n’est plus disponible.", "invalidLimits": "Une ou plusieurs limites sont invalides." }
   },
   "visitCockpit": {
+    "closing": {
+      "title": "Clôture",
+      "description": "Une fois les notes signées, le praticien atteste que le dossier de la consultation est complet.",
+      "closedDescription": "La consultation ne peut plus être rouverte. Ce qui est ajouté ensuite apparaît comme un complément.",
+      "closedBy": "Clôturée le <d>{date}</d> par <n>{name}</n>",
+      "notStarted": "Rien n’est encore enregistré pour ce rendez-vous. La consultation s’ouvre au premier élément clinique.",
+      "blocked": "{count, plural, one {# note à signer avant la clôture} other {# notes à signer avant la clôture}}",
+      "signerOnly": "Un praticien habilité à signer clôture la consultation.",
+      "attestation": "J’atteste que le dossier de cette consultation est complet et exact. Après la clôture, tout ajout sera daté comme complément.",
+      "close": "Clôturer la consultation",
+      "closed": "Consultation clôturée",
+      "errors": {
+        "attestationRequired": "Cochez l’attestation pour clôturer.",
+        "nothingToClose": "Aucune consultation ouverte pour ce rendez-vous.",
+        "alreadyClosed": "Cette consultation est déjà clôturée.",
+        "notesUnsigned": "Des notes de la consultation ne sont pas signées."
+      }
+    },
     "title": "Séance clinique",
     "open": "Ouvrir la séance",
     "subtitle": "Vue guidée du soin de {patient} · {date}",
@@ -4276,6 +4298,7 @@
     "appointment": "Rendez-vous du jour",
     "noAppointment": "Aucun rendez-vous actif aujourd’hui. Vous pouvez tout de même documenter un soin non planifié.",
     "steps": {
+      "close": "Clôturer la consultation",
       "safety": "Vérifier les alertes et la santé",
       "plan": "Relire les soins acceptés",
       "care": "Enregistrer les actes réalisés",
@@ -5460,8 +5483,11 @@
       "pt": "Taux de prothrombine"
     },
     "worklist": {
+      "toCosign": "Notes à contresigner",
+      "toCosignHint": "Rédigées par un membre qui ne signe pas, elles attendent la signature du praticien responsable.",
+      "noneToCosign": "Aucune note à contresigner.",
       "title": "Résultats",
-      "description": "Résultats à lire, examens sans réponse et orientations en attente.",
+      "description": "Résultats à lire, notes à contresigner, examens sans réponse et orientations en attente.",
       "scope": "Afficher",
       "mine": "Mes demandes",
       "all": "Tout le cabinet",

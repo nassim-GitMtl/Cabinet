@@ -11,6 +11,7 @@ import {
   FileImageIcon,
   FilePenLineIcon,
   HeartPulseIcon,
+  LockIcon,
   PackageCheckIcon,
   SendIcon,
   ShieldAlertIcon,
@@ -35,6 +36,7 @@ import { PrescriptionsPanel } from "@/features/prescriptions/components/prescrip
 import { NotesSection } from "@/features/notes/components/notes-section";
 import { listNoteTemplates } from "@/features/notes/server";
 import { patientDisplayName } from "@/features/patients/display";
+import { VisitClosingForm } from "@/features/visit-cockpit/components/visit-closing";
 import { VisitSection } from "@/features/visit-cockpit/components/visit-section";
 import { getVisitCockpit } from "@/features/visit-cockpit/server";
 import { allergyAlertLevel } from "@/features/medical-record/model";
@@ -103,6 +105,9 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
   const categoryIds = [...new Set(data.procedures.map((procedure) => procedure.categoryId))];
   const aftercare = careInstructionsFor(categoryIds, patientLocale, ctx.organization.settings.followUps?.aftercare);
   const unsignedNotes = data.notes.filter((note) => note.status !== "signed");
+  const encounter = data.encounter;
+  // The visit closes once every note of its encounter is signed; notes of the day outside the visit do not block it.
+  const closingBlockers = encounter ? unsignedNotes.filter((note) => note.encounterId === encounter.id) : [];
   const steps = [
     { label: t("visitCockpit.steps.safety"), done: safetyAlerts.length === 0, attention: safetyAlerts.length > 0 },
     { label: t("visitCockpit.steps.plan"), done: data.plannedItems.length === 0, attention: data.plannedItems.length > 0 },
@@ -110,6 +115,7 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
     { label: t("visitCockpit.steps.note"), done: data.notes.some((note) => note.status === "signed"), attention: unsignedNotes.length > 0 },
     { label: t("visitCockpit.steps.trace"), done: data.procedures.length > 0 && data.pendingConsumptions.length === 0, attention: data.pendingConsumptions.length > 0 },
     { label: t("visitCockpit.steps.aftercare"), done: false, attention: data.procedures.length > 0 },
+    ...(data.appointment ? [{ label: t("visitCockpit.steps.close"), done: !!encounter?.closed, attention: false }] : []),
   ];
 
   return (
@@ -361,7 +367,46 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
             </Card>
           ) : null}
 
-          {unsignedNotes.length ? (
+          {data.appointment ? (
+            <Card size="sm" id="visit-closing">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2"><LockIcon className="size-4 text-muted-foreground" aria-hidden />{t("visitCockpit.closing.title")}</CardTitle>
+                <CardDescription>{t(encounter?.closed ? "visitCockpit.closing.closedDescription" : "visitCockpit.closing.description")}</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3 text-sm">
+                {encounter?.closed && encounter.closedAt ? (
+                  <p className="flex items-start gap-2 text-success">
+                    <CheckCircle2Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
+                    <span>{t.rich("visitCockpit.closing.closedBy", {
+                      date: formatDateTime(encounter.closedAt, ctx.organization.timezone, locale), name: encounter.closedBy ?? "",
+                      d: (chunks) => <bdi>{chunks}</bdi>, n: (chunks) => <bdi>{chunks}</bdi>,
+                    })}</span>
+                  </p>
+                ) : !encounter ? (
+                  <p className="text-muted-foreground">{t("visitCockpit.closing.notStarted")}</p>
+                ) : closingBlockers.length ? (
+                  <div className="rounded-lg border border-warning/40 bg-warning/10 p-3">
+                    <p className="flex items-center gap-2 font-medium text-warning-foreground"><FilePenLineIcon className="size-4" aria-hidden />{t("visitCockpit.closing.blocked", { count: closingBlockers.length })}</p>
+                    <ul className="mt-2 space-y-1 text-xs">
+                      {closingBlockers.map((note) => (
+                        <li key={note.id}>
+                          <Link href={`/patients/${id}/notes/${note.id}`} className="underline underline-offset-4 hover:text-foreground">
+                            {t(`notes.kinds.${note.kind}` as never)} · {t(`notes.status.${note.status}` as never)}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : can(ctx, "clinical.sign") && isOpen ? (
+                  <VisitClosingForm patientId={id} appointmentId={data.appointment.id} />
+                ) : (
+                  <p className="text-muted-foreground">{t("visitCockpit.closing.signerOnly")}</p>
+                )}
+              </CardContent>
+            </Card>
+          ) : null}
+
+          {!data.appointment && unsignedNotes.length ? (
             <div className="rounded-xl border border-warning/40 bg-warning/10 p-3 text-sm">
               <p className="flex items-center gap-2 font-medium text-warning-foreground"><FilePenLineIcon className="size-4" aria-hidden />{t("visitCockpit.noteAttention", { count: unsignedNotes.length })}</p>
               <Link href="#visit-note" className="mt-2 inline-block text-xs font-medium underline underline-offset-4">{t("visitCockpit.goToNote")}</Link>
