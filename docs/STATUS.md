@@ -4,7 +4,29 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-27 by Claude (session 107 — vaccination record; visit closing and co-signature).
+Last updated: 2026-12-27 by Claude (session 108 — dentistry D1: primary and mixed dentition chart).
+
+Session 108 (Claude): **user changed the order** — finish every dentistry module first (D1–D7 in "Next steps"), then
+every specialty module completely, one item each. Dentistry D1, **primary and mixed dentition chart** (catalogue §3.1).
+**Data** — migration 0087: `patient_dentitions` (one row per patient, `permanent | mixed | primary`, who set it; updated
+in place, never deleted: in `no_delete_tables()`; dentistry-scoped policy like `odontogram_findings`, registered in the
+full `custom_policy_tables()`, grants SELECT/INSERT/UPDATE set by the migration; trigger refuses a patient or author
+from another clinic and a patient change); `odontogram_finding_kind` gains `unerupted`, `erupting`, `exfoliated`, and
+check `odontogram_findings_exfoliated_primary` keeps a shed tooth on a primary tooth (51–85). **Rules** —
+`src/specialties/dental/dentition.ts`: chart from the practitioner's choice, otherwise from the age (under 6 primary,
+6–12 mixed, 13+ permanent), otherwise permanent; `teethOf()` 32/20/52 teeth. **Service** — `getOdontogram` returns
+`dentition {value, source, age}`; `setPatientDentition` (dentistry.record + clinical.write, audit
+`odontogram.dentition_changed` with the chart only); shed only on a primary tooth (zod + service + database). **UI** —
+the odontogram gets a Permanente/Mixte/Temporaire switch with the reason shown (age, practitioner, unknown age); the
+mixed chart puts each primary tooth under the permanent tooth that replaces it, primary teeth are round and smaller; a
+notice lists teeth with active findings hidden by the current chart; "shed" is offered only on primary teeth; the
+tooth-number guide gains the primary teeth. FR/EN/AR strings (module messages, `errors.primaryToothOnly`, activity
+label and table label). **Verification** — `src/specialties/dental/tests/dentition.test.ts` (age rules, teeth sets,
+shed validation) and `tests/integration/dentition.test.ts` (age default and choice, audit, no delete; primary findings,
+eruption, shed refused on a permanent tooth by service and database; permissions, module removal, cross-tenant and
+outside author) pass; the existing odontogram tests still pass. Browser pass FR/EN/AR at 1280 and 390 (default,
+mixed, primary, guide), no console errors. Full gate: `npm test` 446/446 (108 files), `tsc --noEmit`, `eslint src
+tests scripts` and `next build` all exit 0.
 
 Session 107 (Claude): Specialty step 9, slice B, **visit closing and co-signature** (catalogue §1.3). **Data** —
 migration 0086: `encounters.closed_by_user_id` (FK users) with check `encounters_closed_ck` (a closed encounter is
@@ -1699,10 +1721,47 @@ source plugs in when the user provides it.
    with co-signature** (session 107, migration 0086; catalogue §1.3, §1.8). Still open for vaccination: the national
    calendar (due doses computed from it), the adverse-event report form and the cold-chain log when their models are
    provided. Still open for closing: an encounter summary printed or sent to the patient, billing the visit in one step.
+**Order changed by the user on 2026-12-27: "i need all specialities done for each and finish dentistry first".**
+Finish every dentistry module (catalogue §3.1) first, then build every specialty module completely, one per item, each
+end to end (data, services, UI, strings, tests, browser pass). Items waiting for an official source build everything
+else and mark the source 📄.
+
+D1. [x] **Primary and mixed dentition chart** (session 108, migration 0087) (§3.1): FDI 51–85 on the odontogram, permanent / mixed / primary view
+   per patient (default from age, the clinician switches), findings and treatment plans on primary teeth, exfoliation
+   and eruption recorded as findings.
+D2. [ ] **Periodontal chart** (§3.1): six sites per tooth, probing depth, recession (clinical attachment computed),
+   bleeding, plaque, suppuration, mobility, furcation; immutable signed charts; comparison between two charts;
+   print and patient copy.
+D3. [ ] **Endodontic chart** (§3.1): per tooth canals, working lengths with reference point, master apical file,
+   irrigation and obturation materials, sessions; linked to procedures.
+D4. [ ] **Implant registry and prosthetic components** (§3.1): brand, reference, lot, diameter, length, insertion
+   torque, date, bone graft, healing; abutment and crown components; implant card for the patient; follow-up recall.
+D5. [ ] **Prosthesis laboratory cases** (§3.1): lab directory, case order (teeth, work type, shade, material), due
+   date, try-in steps, status, cost against the patient's invoice; overdue list.
+D6. [ ] **Orthodontics** (§3.1): records (photos, cephalometric uploads), diagnosis summary, appliance, monthly
+   adjustments, aligner series, retention phase and recall; treatment-length estimate and staged payment plan.
+D7. [ ] **Dental documents through the core** (§3.1): dental prescription favourites and certificate templates
+   (post-extraction, dental aptitude), dental note templates per procedure. CBCT viewer waits for the storage decision.
+
 10. [ ] **General medicine module** (catalogue §2, first medical specialty). The starter health questionnaire still asks
    one dental question (bleeding after an extraction): give medical clinics their own starter questionnaire here.
-11. [ ] Other specialties by demand (catalogue §3: paediatrics, gynaecology-obstetrics, cardiology, then the rest of the
-   first wave, radiology after the storage decision, then the second wave).
+11. [ ] **Paediatrics** (§3.2).
+12. [ ] **Gynaecology and obstetrics** (§3.3).
+13. [ ] **Cardiology** (§3.4).
+14. [ ] **Dermatology, medical and aesthetic** (§3.5).
+15. [ ] **Ophthalmology** (§3.6).
+16. [ ] **ENT** (§3.7).
+17. [ ] **Endocrinology and diabetology** (§3.8).
+18. [ ] **Physiotherapy and rehabilitation** (§3.9).
+19. [ ] **Psychiatry and psychology** (§3.10).
+20. [ ] **Medical laboratory** (§3.12).
+21. [ ] **Radiology and medical imaging** (§3.11), after the imaging storage decision.
+22. [ ] **Second-wave specialties** (§3.13), one item each when started: rheumatology, pneumology, gastroenterology,
+   urology, nephrology and dialysis, neurology, orthopaedics, general and day surgery, anaesthesia, internal medicine,
+   oncology and haematology, infectious diseases, allergology, geriatrics, vascular medicine, aesthetic and plastic
+   surgery, occupational medicine, sports medicine, nutrition, speech therapy, psychomotricity, midwifery, home
+   nursing, urgent care.
+23. [ ] **Polyclinic** (§4): several specialties in one clinic, shared file, internal referrals between departments.
 
 Open questions for the user (do not guess): medical brand/domain, price per specialty module, official sources (medicine
 nomenclature, ICD-10 FR/AR labels, national vaccination calendar, NGAP), imaging storage, doctor registration number format.

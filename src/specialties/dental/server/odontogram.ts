@@ -6,11 +6,12 @@ import { audit } from "@/server/audit";
 import { requirePermission, tenantTx, type ClinicContext } from "@/server/auth/context";
 import { requireSpecialtyPermission } from "@/specialties/access";
 import {
-  memberships, odontogramFindings, patients, performedProcedures, treatmentPlanItems,
+  memberships, odontogramFindings, patientDentitions, patients, performedProcedures, treatmentPlanItems,
   treatmentPlans, treatmentPlanVersions,
 } from "@/server/db/schema";
+import { dentitionFor, isPrimaryTooth, type Dentition } from "../dentition";
 import { dentalManifest } from "../manifest";
-import type { OdontogramFindingInput, OdontogramStatusInput } from "../schemas/odontogram";
+import { PRIMARY_ONLY_KINDS, type OdontogramFindingInput, type OdontogramStatusInput } from "../schemas/odontogram";
 
 export class OdontogramReferenceError extends Error {
   constructor(public readonly code: "patientUnavailable" | "providerUnavailable" | "treatmentUnavailable" | "findingUnavailable") { super(code); }
@@ -23,7 +24,7 @@ export async function getOdontogram(ctx: ClinicContext, patientId: string) {
   requireSpecialtyPermission(ctx, dentalManifest.key, dentalManifest.permissions.read);
   requirePermission(ctx, "clinical.read");
   return tenantTx(ctx, async (tx) => {
-    const [rows, providers, planItems, procedures] = await Promise.all([
+    const [rows, providers, planItems, procedures, [patient], [chosen]] = await Promise.all([
       tx.select({
         id: odontogramFindings.id, toothNumber: odontogramFindings.toothNumber,
         surfaces: odontogramFindings.surfaces, kind: odontogramFindings.kind,
@@ -58,9 +59,12 @@ export async function getOdontogram(ctx: ClinicContext, patientId: string) {
         eq(performedProcedures.patientId, patientId), eq(performedProcedures.status, "completed"),
         isNotNull(performedProcedures.toothNumber),
       )).orderBy(desc(performedProcedures.serviceDate)),
+      tx.select({ birthDate: patients.birthDate }).from(patients).where(eq(patients.id, patientId)).limit(1),
+      tx.select({ dentition: patientDentitions.dentition }).from(patientDentitions).where(eq(patientDentitions.patientId, patientId)).limit(1),
     ]);
     const superseded = new Set(rows.flatMap((row) => row.supersedesId ? [row.supersedesId] : []));
-    return { findings: rows.filter((row) => !superseded.has(row.id)), history: rows, providers, planItems, procedures };
+    const dentition = dentitionFor(chosen?.dentition ?? null, patient?.birthDate ?? null, todayInZone(ctx.organization.timezone));
+    return { findings: rows.filter((row) => !superseded.has(row.id)), history: rows, providers, planItems, procedures, dentition };
   });
 }
 
@@ -87,6 +91,7 @@ export async function createOdontogramFinding(ctx: ClinicContext, patientId: str
   requireSpecialtyPermission(ctx, dentalManifest.key, dentalManifest.permissions.record);
   requirePermission(ctx, "clinical.write");
   if (input.observedOn > todayInZone(ctx.organization.timezone)) throw new OdontogramValidationError({ observedOn: "futureDate" });
+  if (PRIMARY_ONLY_KINDS.includes(input.kind) && !isPrimaryTooth(input.toothNumber)) throw new OdontogramValidationError({ kind: "primaryToothOnly" });
   return tenantTx(ctx, async (tx) => {
     const [[patient], [provider]] = await Promise.all([
       tx.select({ id: patients.id, status: patients.status }).from(patients).where(eq(patients.id, patientId)).limit(1),
@@ -147,5 +152,26 @@ export async function changeOdontogramFindingStatus(ctx: ClinicContext, findingI
       entityType: "odontogram_finding", entityId: event!.id, patientId: finding.patientId,
     });
     return finding.patientId;
+  });
+}
+
+/** The practitioner chooses the chart a patient's teeth are shown on (permanent, mixed or primary). */
+export async function setPatientDentition(ctx: ClinicContext, patientId: string, dentition: Dentition) {
+  requireSpecialtyPermission(ctx, dentalManifest.key, dentalManifest.permissions.record);
+  requirePermission(ctx, "clinical.write");
+  return tenantTx(ctx, async (tx) => {
+    const [patient] = await tx.select({ id: patients.id, status: patients.status }).from(patients).where(eq(patients.id, patientId)).limit(1);
+    if (!patient || patient.status === "archived" || patient.status === "deceased") throw new OdontogramReferenceError("patientUnavailable");
+    const [row] = await tx.insert(patientDentitions)
+      .values({ organizationId: ctx.organizationId, patientId, dentition, setByUserId: ctx.userId })
+      .onConflictDoUpdate({
+        target: [patientDentitions.organizationId, patientDentitions.patientId],
+        set: { dentition, setByUserId: ctx.userId, updatedAt: new Date() },
+      })
+      .returning({ id: patientDentitions.id });
+    await audit(tx, {
+      organizationId: ctx.organizationId, actorType: "staff", actorUserId: ctx.userId,
+      action: "odontogram.dentition_changed", entityType: "patient_dentition", entityId: row!.id, patientId, metadata: { dentition },
+    });
   });
 }

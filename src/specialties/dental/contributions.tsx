@@ -33,6 +33,7 @@ export const dentalContributions = {
         procedures={odontogram.procedures}
         canWrite={options.canWrite && can(ctx, dentalManifest.permissions.record)}
         today={options.today}
+        dentition={odontogram.dentition}
       />,
     }];
   },

@@ -484,6 +484,7 @@
     "fields": "الحقول:",
     "patientHistory": "السجل",
     "actions": {
+      "odontogram_dentition_changed": "تغيير الإطباق المعروض",
       "encounter_closed": "إغلاق الزيارة",
       "allergy_recorded": "تسجيل حساسية",
       "allergy_corrected": "تصحيح حساسية",
@@ -763,6 +764,7 @@
         "marketplace_listing_submitted": "اقتراح مهني للدليل"
     },
     "tables": {
+      "patient_dentitions": "الإطباق المعروض",
       "outbound_messages": "رسائل واتساب",
       "whatsapp_replies": "ردود واتساب",
       "whatsapp_staff_messages": "ردود الموظفين عبر واتساب",
@@ -1039,6 +1041,7 @@
     "trialLink": "عيادة جديدة؟ تجربة مجانية لمدة {days} يومًا"
   },
   "errors": {
+    "primaryToothOnly": "تخص هذه الملاحظة سنًا لبنية فقط (51 إلى 85).",
     "specialtyRequired": "اختر تخصصًا واحدًا على الأقل.",
     "specialtyUnavailable": "اختر تخصصًا تمارسه هذه العيادة فقط.",
     "crashTitle": "حدث خطأ",

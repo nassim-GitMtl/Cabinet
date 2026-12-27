@@ -484,6 +484,7 @@
     "fields": "Fields:",
     "patientHistory": "History",
     "actions": {
+      "odontogram_dentition_changed": "Dental chart view changed",
       "encounter_closed": "Visit closed",
       "allergy_recorded": "Allergy recorded",
       "allergy_corrected": "Allergy corrected",
@@ -763,6 +764,7 @@
         "marketplace_listing_submitted": "Professional proposed to the directory"
     },
     "tables": {
+      "patient_dentitions": "Dental chart view",
       "outbound_messages": "WhatsApp messages",
       "whatsapp_replies": "WhatsApp replies",
       "whatsapp_staff_messages": "Staff WhatsApp replies",
@@ -1039,6 +1041,7 @@
     "trialLink": "New clinic? {days}-day free trial"
   },
   "errors": {
+    "primaryToothOnly": "This finding only applies to a primary tooth (51 to 85).",
     "specialtyRequired": "Choose at least one specialty.",
     "specialtyUnavailable": "Choose only a specialty practised by this clinic.",
     "crashTitle": "Something went wrong",

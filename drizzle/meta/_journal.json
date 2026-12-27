@@ -610,6 +610,13 @@
       "when": 1798061817152,
       "tag": "0086_visit_closing",
       "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1798365333981,
+      "tag": "0087_dentition",
+      "breakpoints": true
     }
   ]
 }

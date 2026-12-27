@@ -484,6 +484,7 @@
     "fields": "Champs :",
     "patientHistory": "Historique",
     "actions": {
+      "odontogram_dentition_changed": "Denture affichée modifiée",
       "encounter_closed": "Consultation clôturée",
       "allergy_recorded": "Allergie enregistrée",
       "allergy_corrected": "Allergie corrigée",
@@ -763,6 +764,7 @@
         "marketplace_listing_submitted": "Professionnel proposé à l’annuaire"
     },
     "tables": {
+      "patient_dentitions": "Denture affichée",
       "outbound_messages": "Messages WhatsApp",
       "whatsapp_replies": "Réponses WhatsApp",
       "whatsapp_staff_messages": "Réponses WhatsApp du personnel",
@@ -1039,6 +1041,7 @@
     "trialLink": "Nouveau cabinet ? Essai gratuit de {days} jours"
   },
   "errors": {
+    "primaryToothOnly": "Cette observation ne concerne qu’une dent temporaire (51 à 85).",
     "specialtyRequired": "Choisissez au moins une spécialité.",
     "specialtyUnavailable": "Choisissez uniquement une spécialité pratiquée par ce cabinet.",
     "crashTitle": "Une erreur est survenue",

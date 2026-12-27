@@ -214,7 +214,8 @@ it publishes, portal publications, dashboard figures, device adapters (🔌, doc
 ### 3.1 Dentistry (the existing product)
 - ✅ FDI odontogram and findings, notes, treatment plans and estimates, procedures, images and before/after,
   sterilisation, recall, consumables traceability, practitioner fees, visit cockpit.
-- ⬜ Primary and mixed dentition chart.
+- ✅ Primary and mixed dentition chart: chart from the age or the practitioner's choice, eruption and shed primary
+  teeth as findings (session 108).
 - ⬜ Periodontal chart: six sites per tooth, probing depth, recession, bleeding, plaque, mobility, furcation;
   comparison between two charts.
 - ⬜ Orthodontics: records (photos, cephalometric uploads), appliance, monthly adjustments, aligner series, retention.

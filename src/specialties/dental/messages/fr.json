@@ -1,7 +1,17 @@
 {
   "odontogram": {
     "title": "Odontogramme",
-    "subtitle": "Dentition permanente, observations actuelles et historique des traitements liés.",
+    "subtitle": "Dents permanentes et temporaires, observations actuelles et traitements liés.",
+    "dentition": {
+      "label": "Denture affichée",
+      "permanent": "Permanente",
+      "mixed": "Mixte",
+      "primary": "Temporaire",
+      "fromAge": "Choisie d’après l’âge : {age, plural, one {# an} other {# ans}}. Le praticien peut la changer.",
+      "unknownAge": "Date de naissance inconnue : denture permanente par défaut.",
+      "practitioner": "Choisie par le praticien pour ce patient."
+    },
+    "hiddenFindings": "{count, plural, one {# dent avec une observation active n’est pas affichée :} other {# dents avec une observation active ne sont pas affichées :}}",
     "immutableHint": "Toute correction crée un nouvel événement",
     "chartHint": "Sélectionnez une dent pour consulter ou noter une observation. Numérotation FDI vue par le praticien.",
     "toothLabel": "Dent {tooth} : {count} observations actives",
@@ -36,7 +46,10 @@
       "root_canal": "Traitement canalaire",
       "fracture": "Fracture",
       "mobility": "Mobilité",
-      "other": "Autre"
+      "other": "Autre",
+      "unerupted": "Non érupté",
+      "erupting": "En éruption",
+      "exfoliated": "Dent de lait tombée"
     },
     "status": {
       "active": "Active",
@@ -53,7 +66,7 @@
   "toothGuide": {
     "open": "Numérotation dentaire",
     "title": "Numérotation dentaire FDI",
-    "description": "Repère de la dentition permanente. Le premier chiffre indique le quadrant et le second la dent depuis la ligne médiane.",
+    "description": "Repère des dents permanentes et temporaires. Le premier chiffre indique le quadrant et le second la dent depuis la ligne médiane.",
     "upperArch": "Arcade supérieure",
     "lowerArch": "Arcade inférieure",
     "upperRight": "Supérieur droit · quadrant 1",
@@ -63,7 +76,9 @@
     "firstDigit": "Premier chiffre :",
     "firstDigitHint": "quadrant (1 supérieur droit, 2 supérieur gauche, 3 inférieur gauche, 4 inférieur droit).",
     "secondDigit": "Second chiffre :",
-    "secondDigitHint": "position de la dent depuis la ligne médiane, de 1 à 8."
+    "secondDigitHint": "position de la dent depuis la ligne médiane, de 1 à 8.",
+    "primaryTitle": "Dents temporaires (de lait)",
+    "primaryHint": "Quadrants 5 à 8 dans le même sens que 1 à 4, dents numérotées de 1 à 5 depuis la ligne médiane."
   },
   "resources": {
     "chair": "Fauteuil"

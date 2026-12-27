@@ -90,6 +90,18 @@ export function ToothNumberGuide({ compact = false }: { compact?: boolean }) {
             </div>
           </div>
 
+          <section aria-labelledby="tooth-guide-primary" className="rounded-2xl border bg-muted/40 p-3 sm:p-5">
+            <h3 id="tooth-guide-primary" className="text-sm font-medium">{t("primaryTitle")}</h3>
+            <p className="mt-1 text-xs text-muted-foreground">{t("primaryHint")}</p>
+            <div className="mt-3 grid gap-1" dir="ltr">
+              {[[55, 54, 53, 52, 51, 61, 62, 63, 64, 65], [85, 84, 83, 82, 81, 71, 72, 73, 74, 75]].map((row, index) => (
+                <div key={index} className={cn("grid grid-cols-10 gap-1", index === 1 && "border-t pt-1")}>
+                  {row.map((number) => <ToothChip key={number} number={number} className="h-8 w-full min-w-0 bg-card px-0 sm:h-9" />)}
+                </div>
+              ))}
+            </div>
+          </section>
+
           <div className="grid gap-2 text-xs text-muted-foreground sm:grid-cols-2">
             <p className="rounded-lg bg-muted/60 p-3"><strong className="text-foreground">{t("firstDigit")}</strong> {t("firstDigitHint")}</p>
             <p className="rounded-lg bg-muted/60 p-3"><strong className="text-foreground">{t("secondDigit")}</strong> {t("secondDigitHint")}</p>

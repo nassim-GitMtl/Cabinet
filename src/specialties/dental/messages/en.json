@@ -1,7 +1,17 @@
 {
   "odontogram": {
     "title": "Odontogram",
-    "subtitle": "Permanent dentition, current findings and linked treatment history.",
+    "subtitle": "Permanent and primary teeth, current findings and linked treatments.",
+    "dentition": {
+      "label": "Chart shown",
+      "permanent": "Permanent",
+      "mixed": "Mixed",
+      "primary": "Primary",
+      "fromAge": "Chosen from the age: {age, plural, one {# year} other {# years}}. The practitioner can change it.",
+      "unknownAge": "Birth date unknown: permanent chart by default.",
+      "practitioner": "Chosen by the practitioner for this patient."
+    },
+    "hiddenFindings": "{count, plural, one {# tooth with an active finding is not shown:} other {# teeth with an active finding are not shown:}}",
     "immutableHint": "Corrections create a new event",
     "chartHint": "Select a tooth to review or record a finding. FDI numbering is shown from the clinician's view.",
     "toothLabel": "Tooth {tooth}: {count} active findings",
@@ -36,7 +46,10 @@
       "root_canal": "Root canal",
       "fracture": "Fracture",
       "mobility": "Mobility",
-      "other": "Other"
+      "other": "Other",
+      "unerupted": "Unerupted",
+      "erupting": "Erupting",
+      "exfoliated": "Primary tooth shed"
     },
     "status": {
       "active": "Active",
@@ -53,7 +66,7 @@
   "toothGuide": {
     "open": "Tooth numbering",
     "title": "FDI tooth numbering",
-    "description": "Permanent dentition reference. The first digit identifies the quadrant; the second identifies the tooth from the midline.",
+    "description": "Guide to permanent and primary teeth. The first digit is the quadrant and the second the tooth from the midline.",
     "upperArch": "Upper arch",
     "lowerArch": "Lower arch",
     "upperRight": "Upper right · quadrant 1",
@@ -63,7 +76,9 @@
     "firstDigit": "First digit:",
     "firstDigitHint": "quadrant (1 upper right, 2 upper left, 3 lower left, 4 lower right).",
     "secondDigit": "Second digit:",
-    "secondDigitHint": "tooth position from the midline, 1 through 8."
+    "secondDigitHint": "tooth position from the midline, 1 through 8.",
+    "primaryTitle": "Primary (baby) teeth",
+    "primaryHint": "Quadrants 5 to 8 in the same order as 1 to 4, teeth numbered 1 to 5 from the midline."
   },
   "resources": {
     "chair": "Chair"
