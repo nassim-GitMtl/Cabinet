@@ -484,6 +484,10 @@
     "fields": "Fields:",
     "patientHistory": "History",
     "actions": {
+      "periodontal_chart_created": "Periodontal chart opened",
+      "periodontal_chart_signed": "Periodontal chart signed",
+      "periodontal_chart_discarded": "Periodontal chart discarded",
+      "periodontal_chart_entered_in_error": "Periodontal chart marked in error",
       "odontogram_dentition_changed": "Dental chart view changed",
       "encounter_closed": "Visit closed",
       "allergy_recorded": "Allergy recorded",
@@ -764,6 +768,8 @@
         "marketplace_listing_submitted": "Professional proposed to the directory"
     },
     "tables": {
+      "dentistry_perio_charts": "Periodontal charts",
+      "dentistry_perio_teeth": "Periodontal probing",
       "patient_dentitions": "Dental chart view",
       "outbound_messages": "WhatsApp messages",
       "whatsapp_replies": "WhatsApp replies",

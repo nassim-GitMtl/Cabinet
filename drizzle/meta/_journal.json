@@ -617,6 +617,13 @@
       "when": 1798365333981,
       "tag": "0087_dentition",
       "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1798367079848,
+      "tag": "0088_perio_chart",
+      "breakpoints": true
     }
   ]
 }

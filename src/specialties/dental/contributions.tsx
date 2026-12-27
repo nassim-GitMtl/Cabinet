@@ -7,6 +7,8 @@ import { OdontogramPanel } from "./components/odontogram-panel";
 import { ToothIcon, ToothNumberGuide } from "./components/tooth-number-guide";
 import { dentalManifest } from "./manifest";
 import { getCurrentOdontogramFindings, getOdontogram } from "./server/odontogram";
+import { listPerioCharts } from "./server/perio";
+import { PerioPanel } from "./components/perio-panel";
 
 /** What the dentistry module adds to shared screens. Read only through src/specialties/server-registry.tsx. */
 export const dentalContributions = {
@@ -21,7 +23,8 @@ export const dentalContributions = {
     canWrite: boolean;
     today: string;
   }): Promise<Array<{ key: string; tab: "clinical"; node: ReactNode }>> {
-    const odontogram = await getOdontogram(ctx, patientId);
+    const [odontogram, perioCharts] = await Promise.all([getOdontogram(ctx, patientId), listPerioCharts(ctx, patientId)]);
+    const canRecord = options.canWrite && can(ctx, dentalManifest.permissions.record);
     return [{
       key: "odontogram",
       tab: "clinical",
@@ -31,9 +34,20 @@ export const dentalContributions = {
         providers={odontogram.providers}
         planItems={odontogram.planItems}
         procedures={odontogram.procedures}
-        canWrite={options.canWrite && can(ctx, dentalManifest.permissions.record)}
+        canWrite={canRecord}
         today={options.today}
         dentition={odontogram.dentition}
+      />,
+    }, {
+      key: "periodontal",
+      tab: "clinical",
+      node: <PerioPanel
+        patientId={patientId}
+        charts={perioCharts}
+        providers={odontogram.providers}
+        canWrite={canRecord}
+        today={options.today}
+        currentProviderId={ctx.membershipId}
       />,
     }];
   },

@@ -216,8 +216,8 @@ it publishes, portal publications, dashboard figures, device adapters (🔌, doc
   sterilisation, recall, consumables traceability, practitioner fees, visit cockpit.
 - ✅ Primary and mixed dentition chart: chart from the age or the practitioner's choice, eruption and shed primary
   teeth as findings (session 108).
-- ⬜ Periodontal chart: six sites per tooth, probing depth, recession, bleeding, plaque, mobility, furcation;
-  comparison between two charts.
+- ✅ Periodontal chart: six sites per tooth, probing depth, recession, bleeding, plaque, mobility, furcation;
+  comparison between two charts; signed charts frozen, print (session 108).
 - ⬜ Orthodontics: records (photos, cephalometric uploads), appliance, monthly adjustments, aligner series, retention.
 - ⬜ Implantology: implant registry (brand, lot, diameter, length, torque, date), prosthetic components, follow-up.
 - ⬜ Endodontic chart: canals, working lengths, materials.

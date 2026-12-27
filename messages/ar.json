@@ -484,6 +484,10 @@
     "fields": "الحقول:",
     "patientHistory": "السجل",
     "actions": {
+      "periodontal_chart_created": "فتح تقييم لثوي",
+      "periodontal_chart_signed": "توقيع تقييم لثوي",
+      "periodontal_chart_discarded": "ترك تقييم لثوي",
+      "periodontal_chart_entered_in_error": "وسم تقييم لثوي كخاطئ",
       "odontogram_dentition_changed": "تغيير الإطباق المعروض",
       "encounter_closed": "إغلاق الزيارة",
       "allergy_recorded": "تسجيل حساسية",
@@ -764,6 +768,8 @@
         "marketplace_listing_submitted": "اقتراح مهني للدليل"
     },
     "tables": {
+      "dentistry_perio_charts": "تقييمات اللثة",
+      "dentistry_perio_teeth": "السبر اللثوي",
       "patient_dentitions": "الإطباق المعروض",
       "outbound_messages": "رسائل واتساب",
       "whatsapp_replies": "ردود واتساب",

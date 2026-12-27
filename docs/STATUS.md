@@ -4,7 +4,35 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-27 by Claude (session 108 — dentistry D1: primary and mixed dentition chart).
+Last updated: 2026-12-27 by Claude (session 108 — dentistry D1 dentition chart, D2 periodontal chart).
+
+Session 108 (Claude): Dentistry D2, **periodontal chart** (catalogue §3.1). **Data** — migration 0088:
+`dentistry_perio_charts` (patient, examination date, practitioner, comment; `draft → signed | discarded`,
+`signed → entered_in_error` with reason) and `dentistry_perio_teeth` (one row per tooth: missing, implant, mobility,
+buccal/lingual furcation, six-site arrays for probing 0–15, recession −5–15, bleeding, plaque, suppuration; site order
+buccal D/M/M then lingual D/M/M). Checks on ranges, array sizes and "a missing tooth has no measurement"; triggers refuse
+a patient/practitioner/chart of another clinic, any change to a signed chart except marking it in error, any change to a
+closed chart, and any tooth change unless its chart is a draft. Both tables are dentistry-scoped (policy like
+`odontogram_findings`, full `custom_policy_tables()`), never deleted (`no_delete_tables()`), grants set by the migration.
+**Driver note** — postgres.js hands `NULL` items of an `int2[]` over as `NaN`; the module uses custom column types
+(`siteNumbers`, `siteFlags` in `src/specialties/dental/schema.ts`) that turn them back into null. Reuse them for any
+future numeric array. **Rules** — `src/specialties/dental/perio.ts`: viewer-left-to-right site order per quadrant,
+probing round 18→28 then 38→48, figures (bleeding and plaque % of measured sites, sites ≥ 4 and ≥ 6 mm, mean depth and
+attachment = depth + recession, never a diagnosis or stage), site-by-site comparison with a 2 mm threshold.
+**Service** — `server/perio.ts`: create (teeth missing or implanted on the odontogram start that way), save one tooth
+(draft autosave, not audited, row changes logged by the database), update draft details, sign (dentistry.sign +
+clinical.sign, attestation, at least one measured site), discard, mark in error; audit `periodontal.chart_created /
+chart_signed / chart_discarded / chart_entered_in_error`. **UI** — patient clinical tab "Bilan parodontal" (charts
+with figures, new chart dialog, "compare the last two"); `/s/dentistry/patients/[id]/periodontal/[chartId]` (live
+figures, the chart in arch halves, per-tooth editor with depth/recession inputs and bleeding/plaque/suppuration toggles,
+"save and next tooth", details, sign/discard, mark in error, compare links); `/…/periodontal/compare?from=&to=` (figures
+with "before", change row per site, counts improved/worsened); `/print/s/dentistry/periodontal/[chartId]` (signed
+charts). FR/EN/AR module strings, activity and table labels. **Verification** —
+`src/specialties/dental/tests/perio.test.ts` (site order, figures, comparison, tooth validation) and
+`tests/integration/perio.test.ts` (prefill, autosave, sign freeze by service and database, error marking, discard,
+list/compare, roles assistant/signer/receptionist/practitioner, medical clinic, cross-tenant writes, module removal)
+pass. Browser pass FR/EN/AR at 1280 and 390 (draft entry, signed chart, panel, comparison, print), no console errors.
+The local database container restarted once during the session: the Mac had about 3 GB of free disk. Gate: 453/453 tests, tsc 0, eslint 0, build 0.
 
 Session 108 (Claude): **user changed the order** — finish every dentistry module first (D1–D7 in "Next steps"), then
 every specialty module completely, one item each. Dentistry D1, **primary and mixed dentition chart** (catalogue §3.1).
@@ -1729,7 +1757,7 @@ else and mark the source 📄.
 D1. [x] **Primary and mixed dentition chart** (session 108, migration 0087) (§3.1): FDI 51–85 on the odontogram, permanent / mixed / primary view
    per patient (default from age, the clinician switches), findings and treatment plans on primary teeth, exfoliation
    and eruption recorded as findings.
-D2. [ ] **Periodontal chart** (§3.1): six sites per tooth, probing depth, recession (clinical attachment computed),
+D2. [x] **Periodontal chart** (session 108, migration 0088) (§3.1): six sites per tooth, probing depth, recession (clinical attachment computed),
    bleeding, plaque, suppuration, mobility, furcation; immutable signed charts; comparison between two charts;
    print and patient copy.
 D3. [ ] **Endodontic chart** (§3.1): per tooth canals, working lengths with reference point, master apical file,

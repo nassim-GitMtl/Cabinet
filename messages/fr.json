@@ -484,6 +484,10 @@
     "fields": "Champs :",
     "patientHistory": "Historique",
     "actions": {
+      "periodontal_chart_created": "Bilan parodontal ouvert",
+      "periodontal_chart_signed": "Bilan parodontal signé",
+      "periodontal_chart_discarded": "Bilan parodontal abandonné",
+      "periodontal_chart_entered_in_error": "Bilan parodontal marqué erroné",
       "odontogram_dentition_changed": "Denture affichée modifiée",
       "encounter_closed": "Consultation clôturée",
       "allergy_recorded": "Allergie enregistrée",
@@ -764,6 +768,8 @@
         "marketplace_listing_submitted": "Professionnel proposé à l’annuaire"
     },
     "tables": {
+      "dentistry_perio_charts": "Bilans parodontaux",
+      "dentistry_perio_teeth": "Sondage parodontal",
       "patient_dentitions": "Denture affichée",
       "outbound_messages": "Messages WhatsApp",
       "whatsapp_replies": "Réponses WhatsApp",
