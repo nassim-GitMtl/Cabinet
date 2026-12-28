@@ -4,7 +4,46 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-27 by Claude (session 108 — dentistry D1 dentition, D2 periodontal chart, D3 endodontic record).
+Last updated: 2026-12-28 by Claude (session 109 — general medicine 10A: module, scheduled checks on chronic plans,
+medical starter questionnaire).
+
+Session 109 (Claude): General medicine 10A, **module and scheduled checks on chronic follow-up plans** (catalogue §2,
+§1.9). The user asked on 2026-12-28 to "continue other specialities": dentistry D4–D7 stay open in the list. **Module**
+— `src/specialties/general_medicine/` registered (manifest, contributions, messages), permissions
+`general_medicine.read/record/sign/manage` in the practitioner (all four) and clinical assistant (read, record)
+templates; migration 0090 gives them to every clinic's existing roles as 0072 did for dentistry (owners; roles that
+read/write/sign clinical records; owner and practitioner manage; dental system roles left out) — the keys do nothing
+until the clinic practises general medicine. Module pages appear in the sidebar and the mobile "More" sheet, next to
+Results (`specialtyPages()` in `server-registry.tsx`, `navigation[].icon` in the manifest type). **Data** — migration 0090:
+`general_medicine_monitoring_checks` (patient, chronic plan `care_plan_id`, code from a fixed list or "other" with a
+name, interval 1–60 months, first due date, practitioner; `active → stopped`; one active check per code and plan) and
+`general_medicine_monitoring_records` (done date, short result ≤ 500, practitioner; never edited, only marked entered in
+error with a reason). Triggers refuse another clinic's patient, practitioner or check, a plan of another patient, a
+check created stopped, any change of owner or of a stopped check, a record on a stopped check; module-scoped policy,
+full `custom_policy_tables()` and `no_delete_tables()`. **Service** — `server/monitoring.ts`: list per patient (open
+plans, their active checks, last valid record, next date = last done + interval or the first due date, state late /
+due within 30 days / ok, the programme's usual checks not yet scheduled), add (same advisory lock as the core's plan
+changes; refused on a completed plan), change interval, stop, record (not in the future; refused once the plan is
+completed), mark record in error, and the clinic worklist (active plans only, archived/deceased patients left out,
+late only or by practitioner, 500 rows with a "first 500" note). The software suggests which checks usually belong to
+a programme and never proposes a frequency. Audit `general_medicine.check_added / check_interval_changed /
+check_stopped / check_recorded / record_entered_in_error` (no result or reason in metadata); the activity filter
+"Clinical" now also covers `periodontal.`, `endodontic.` and `general_medicine.` (dental actions were missing).
+**Starter questionnaire** — clinics without dentistry get `MEDICAL_STARTER_QUESTIONS` (bleeding question without dental
+wording); a clinic practising dentistry keeps the dental version. **UI** — clinical tab "Contrôles programmés": one
+card per open plan (paused marked and explained), check rows (frequency, last done and result, due badge), "Noter
+fait" dialog, history with entered-in-error marking, frequency change and two-step stop, usual-check shortcuts that
+open the scheduling dialog pre-filled (frequency left empty on purpose); `/s/general_medicine/monitoring` "Contrôles à
+faire" (30 days / late, all practitioners / my patients); visit screen section "Contrôles du suivi" when a check is
+late or due. Typed results without letters ("7,2 %") are set left to right so Arabic does not move the unit.
+FR/EN/AR strings, activity and table labels. **Verification** — `src/specialties/general_medicine/tests/monitoring.test.ts`
+(usual checks per programme, labels, next date and month ends, states, input rules, role templates, medical starter
+questionnaire) and `tests/integration/general-medicine-monitoring.test.ts` (full flow: scheduling, duplicates, dates out
+of range, record, error marking, immutability, no delete, interval change, stop and re-schedule, worklist filters,
+paused and completed plans, audit without clinical content; roles, dental-only clinic refused, another patient's plan,
+cross-tenant writes, module removal). Browser pass FR/EN/AR at 1280 and 390 (plan cards, scheduling with error echo,
+record, history, worklist, More sheet, visit section), no console errors, no horizontal overflow. Gate: 471/471
+tests, tsc 0, eslint 0, build 0.
 
 Session 108 (Claude): Dentistry D3, **endodontic record** (catalogue §3.1). **Data** — migration 0089:
 `dentistry_endo_treatments` (one tooth, permanent or primary; initial or retreatment; optional pulpal and periapical
@@ -1780,6 +1819,8 @@ source plugs in when the user provides it.
    calendar (due doses computed from it), the adverse-event report form and the cold-chain log when their models are
    provided. Still open for closing: an encounter summary printed or sent to the patient, billing the visit in one step.
 **Order changed by the user on 2026-12-27: "i need all specialities done for each and finish dentistry first".**
+**Then on 2026-12-28: "continue other specialities"** — work moved to the specialty items from 10 on; D4–D7 stay open
+and are taken up again when the user asks.
 Finish every dentistry module (catalogue §3.1) first, then build every specialty module completely, one per item, each
 end to end (data, services, UI, strings, tests, browser pass). Items waiting for an official source build everything
 else and mark the source 📄.
@@ -1801,8 +1842,21 @@ D6. [ ] **Orthodontics** (§3.1): records (photos, cephalometric uploads), diagn
 D7. [ ] **Dental documents through the core** (§3.1): dental prescription favourites and certificate templates
    (post-extraction, dental aptitude), dental note templates per procedure. CBCT viewer waits for the storage decision.
 
-10. [ ] **General medicine module** (catalogue §2, first medical specialty). The starter health questionnaire still asks
-   one dental question (bleeding after an extraction): give medical clinics their own starter questionnaire here.
+10. [ ] **General medicine module** (catalogue §2, first medical specialty), in slices:
+   - 10A. [x] **Module, scheduled checks on chronic plans, medical starter questionnaire** (session 109, migration 0090).
+   - 10B. [ ] **Home and treatment logs**: home blood-pressure log (hypertension), INR log with target range and next INR
+     date (vitamin K antagonists), clinician targets per plan with last values against them; eGFR trend and CKD stage
+     once a formula source is chosen 📄.
+   - 10C. [ ] **GP dashboard** (§2): today's patients, results to review, unsigned notes and encounters, chronic checks
+     due or late (10A), vaccines due, certificates issued this month, top diagnoses.
+   - 10D. [ ] **Visit and clinical templates** (§2): acute (SOAP), chronic follow-up, yearly check-up, certificate visit,
+     prescription renewal, home visit, pre-operative, travel, Ramadan fasting assessment; clinic-editable clinical
+     templates (fever, sore throat with McIsaac and its source, cough, gastroenteritis, UTI, low back pain, headache,
+     rash); diabetes education and Ramadan fasting plan; asthma exacerbation log (control questionnaire only with a
+     licence that allows it 📄).
+   - 10E. [ ] **Profile and prevention** (§2): preventive history (last screening dates), elderly falls, medicine count
+     for a polypharmacy review, licence-free autonomy scale; attending-doctor status 📄, adult vaccination schedule 📄,
+     screening reminders 📄, cardiovascular risk score 📄.
 11. [ ] **Paediatrics** (§3.2).
 12. [ ] **Gynaecology and obstetrics** (§3.3).
 13. [ ] **Cardiology** (§3.4).

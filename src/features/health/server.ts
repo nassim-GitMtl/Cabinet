@@ -15,7 +15,7 @@ import {
   type AnswerValue,
   type Question,
 } from "@/server/db/schema";
-import { STARTER_QUESTIONS, STARTER_TITLE } from "./starter-questionnaire";
+import { STARTER_TITLE, starterQuestionsFor } from "./starter-questionnaire";
 import type { QuestionnaireDraftInput } from "./schemas";
 import { questionnaireDraftToRecord } from "./schemas";
 
@@ -36,7 +36,7 @@ async function currentVersion(tx: Tx, ctx: ClinicContext) {
   if (v) return v;
   await tx
     .insert(questionnaireVersions)
-    .values({ organizationId: ctx.organizationId, key: KEY, versionNo: 1, title: STARTER_TITLE, questions: STARTER_QUESTIONS })
+    .values({ organizationId: ctx.organizationId, key: KEY, versionNo: 1, title: STARTER_TITLE, questions: starterQuestionsFor(ctx.organization.practiceSpecialties) })
     .onConflictDoNothing();
   const [created] = await tx.select().from(questionnaireVersions).where(and(eq(questionnaireVersions.key, KEY), eq(questionnaireVersions.isCurrent, true))).limit(1);
   return created!;

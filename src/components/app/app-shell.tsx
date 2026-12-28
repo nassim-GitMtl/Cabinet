@@ -28,6 +28,8 @@ import {
   WalletIcon,
   HandCoinsIcon,
   LandmarkIcon,
+  ListChecksIcon,
+  StethoscopeIcon,
   type LucideIcon,
 } from "lucide-react";
 import { ButtonLink } from "@/components/button-link";
@@ -85,8 +87,23 @@ type Props = {
   activeSpecialty: PracticeSpecialty;
   /** Specialty-owned shell slots, selected server-side through the registry. */
   specialtyTools: { desktop: ReactNode[]; mobile: ReactNode[] };
+  /** Pages of the active specialty module, already filtered and translated server-side through the registry. */
+  specialtyPages: SpecialtyPageLink[];
   children: ReactNode;
 };
+
+export type SpecialtyPageLink = { key: string; href: string; label: string; icon: "list_checks" | "stethoscope" };
+const PAGE_ICONS: Record<SpecialtyPageLink["icon"], LucideIcon> = { list_checks: ListChecksIcon, stethoscope: StethoscopeIcon };
+
+const sidebarLink = (active: boolean) => cn(
+  "group relative flex h-9 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors duration-150 pointer-coarse:h-11",
+  active
+    ? "bg-sidebar-accent text-sidebar-accent-foreground before:absolute before:inset-y-2 before:start-0 before:w-0.5 before:rounded-full before:bg-primary"
+    : "text-sidebar-foreground hover:bg-muted",
+);
+const sidebarIcon = (active: boolean) => cn("size-4.5", active ? "text-primary" : "text-muted-foreground group-hover:text-foreground");
+/** Where module pages join the menu: with the clinical worklists, after the first of these present (else at the end). */
+const PAGE_ANCHORS: NavKey[] = ["results", "followUps", "patients"];
 
 function Brand() {
   return <BrandLogo preload />;
@@ -118,13 +135,18 @@ function NavigationCountBadge({
   );
 }
 
-export function AppShell({ clinicName, userName, roleName, nav, canCreatePatient, hasMultipleClinics, isPlatformOperator, initialNotifications, sites, siteId, specialties, activeSpecialty, specialtyTools, children }: Props) {
+export function AppShell({ clinicName, userName, roleName, nav, canCreatePatient, hasMultipleClinics, isPlatformOperator, initialNotifications, sites, siteId, specialties, activeSpecialty, specialtyTools, specialtyPages, children }: Props) {
   const t = useTranslations("nav");
   const nt = useTranslations("notifications");
   const pathname = usePathname();
   const [notifications, setNotifications] = useState(initialNotifications);
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const navSummary = (key: NavKey) => navigationNotificationSummary(notifications, key);
+  const withPages = (keys: NavKey[]): Array<NavKey | SpecialtyPageLink> => {
+    if (!specialtyPages.length) return keys;
+    const anchor = PAGE_ANCHORS.map((key) => keys.indexOf(key)).find((index) => index >= 0) ?? keys.length - 1;
+    return [...keys.slice(0, anchor + 1), ...specialtyPages, ...keys.slice(anchor + 1)];
+  };
   const moreSummary = nav
     .filter((key) => !MOBILE_PRIMARY.includes(key))
     .reduce(
@@ -193,23 +215,23 @@ export function AppShell({ clinicName, userName, roleName, nav, canCreatePatient
         </div>
         <p className="px-6 pb-2 text-xs font-medium text-muted-foreground">{t("workspace")}</p>
         <nav aria-label={t("mainNavigation")} className="flex-1 space-y-0.5 overflow-y-auto px-3">
-          {nav.map((key) => {
-            const item = NAV[key];
+          {withPages(nav).map((entry) => {
+            if (typeof entry !== "string") {
+              const active = isActive(entry.href);
+              const Icon = PAGE_ICONS[entry.icon];
+              return (
+                <Link key={entry.key} href={entry.href} aria-current={active ? "page" : undefined} className={sidebarLink(active)}>
+                  <Icon className={sidebarIcon(active)} aria-hidden />
+                  {entry.label}
+                </Link>
+              );
+            }
+            const item = NAV[entry];
             const active = isActive(item.href);
-            const summary = navSummary(key);
+            const summary = navSummary(entry);
             return (
-              <Link
-                key={key}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "group relative flex h-9 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors duration-150 pointer-coarse:h-11",
-                  active
-                    ? "bg-sidebar-accent text-sidebar-accent-foreground before:absolute before:inset-y-2 before:start-0 before:w-0.5 before:rounded-full before:bg-primary"
-                    : "text-sidebar-foreground hover:bg-muted",
-                )}
-              >
-                <item.icon className={cn("size-4.5", active ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} aria-hidden />
+              <Link key={entry} href={item.href} aria-current={active ? "page" : undefined} className={sidebarLink(active)}>
+                <item.icon className={sidebarIcon(active)} aria-hidden />
                 {t(item.label as never)}
                 <NavigationCountBadge
                   {...summary}
@@ -302,13 +324,14 @@ export function AppShell({ clinicName, userName, roleName, nav, canCreatePatient
                 </li>
               );
             })}
-            {nav.some((key) => !MOBILE_PRIMARY.includes(key)) ? (
+            {nav.some((key) => !MOBILE_PRIMARY.includes(key)) || specialtyPages.length ? (
               <li className="flex-1">
                 <Sheet>
                   <SheetTrigger
                     className={cn(
                       "flex min-h-14 w-full flex-col items-center justify-center gap-1 text-xs font-medium transition-colors duration-150",
-                      nav.some((key) => !MOBILE_PRIMARY.includes(key) && isActive(NAV[key].href)) ? "text-primary" : "text-muted-foreground",
+                      nav.some((key) => !MOBILE_PRIMARY.includes(key) && isActive(NAV[key].href)) || specialtyPages.some((page) => isActive(page.href))
+                        ? "text-primary" : "text-muted-foreground",
                     )}
                   >
                     <span className="relative">
@@ -326,7 +349,18 @@ export function AppShell({ clinicName, userName, roleName, nav, canCreatePatient
                       <SheetTitle>{t("menu")}</SheetTitle>
                     </SheetHeader>
                     <ul className="grid gap-1 px-4">
-                      {nav.filter((key) => !MOBILE_PRIMARY.includes(key)).map((key) => {
+                      {withPages(nav.filter((key) => !MOBILE_PRIMARY.includes(key))).map((key) => {
+                        if (typeof key !== "string") {
+                          const Icon = PAGE_ICONS[key.icon];
+                          return (
+                            <li key={key.key}>
+                              <Link href={key.href} className="flex min-h-12 items-center gap-3 rounded-lg px-3 font-medium hover:bg-accent">
+                                <Icon className="size-5 text-primary" aria-hidden />
+                                {key.label}
+                              </Link>
+                            </li>
+                          );
+                        }
                         const item = NAV[key];
                         const summary = navSummary(key);
                         return (

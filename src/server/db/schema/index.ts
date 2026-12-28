@@ -19,6 +19,7 @@ export * from "./treatment";
 export * from "./portal";
 // Specialty modules own their tables; the shared schema re-exports them for migrations and the core.
 export * from "../../../specialties/dental/schema";
+export * from "../../../specialties/general_medicine/schema";
 export * from "./notes";
 export * from "./health";
 export * from "./inventory";

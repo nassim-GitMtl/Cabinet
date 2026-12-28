@@ -1,8 +1,9 @@
 import type { LocalizedText } from "@/server/db/schema/_shared";
+import { practisesDentistry } from "@/lib/practice-specialties";
 import type { Question } from "@/server/db/schema/health";
 
 /**
- * Starter medical-history questionnaire. Generic wording for a dental clinic;
+ * Starter medical-history questionnaire. Generic wording, in a dental and a medical version;
  * it is NOT a validated clinical instrument. A clinician approves it (or a
  * replacement version) before use — the app shows "to be approved" until then.
  */
@@ -24,3 +25,20 @@ export const STARTER_QUESTIONS: Question[] = [
   { id: "smoking", kind: "yes_no", label: { fr: "Fumez-vous ?", en: "Do you smoke?", ar: "هل تدخن؟" } },
   { id: "other", alertLabel: { fr: "Antécédents", en: "Medical history", ar: "سوابق" }, kind: "text", label: { fr: "Autres maladies, opérations ou hospitalisations", en: "Other illnesses, operations or hospital stays", ar: "أمراض أو عمليات أو إقامات أخرى في المستشفى" } },
 ];
+
+/** Clinics without dentistry ask about bleeding without the dental wording; every other question is shared. */
+export const MEDICAL_STARTER_QUESTIONS: Question[] = STARTER_QUESTIONS.map((question) => question.id === "bleeding"
+  ? {
+    ...question,
+    label: {
+      fr: "Saignez-vous longtemps après une coupure, une blessure ou une petite intervention ?",
+      en: "Do you bleed for a long time after a cut, an injury or a minor procedure?",
+      ar: "هل يستمر النزيف طويلًا بعد جرح أو إصابة أو تدخل بسيط؟",
+    },
+  }
+  : question);
+
+/** The starter version a clinic receives: the dental one when it practises dentistry, the medical one otherwise. */
+export function starterQuestionsFor(specialties: readonly string[]): Question[] {
+  return practisesDentistry(specialties) ? STARTER_QUESTIONS : MEDICAL_STARTER_QUESTIONS;
+}

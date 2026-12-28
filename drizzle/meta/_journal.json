@@ -631,6 +631,13 @@
       "when": 1798369278373,
       "tag": "0089_endodontic_record",
       "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "7",
+      "when": 1798482663841,
+      "tag": "0090_general_medicine_monitoring",
+      "breakpoints": true
     }
   ]
 }

@@ -43,6 +43,11 @@ export const PERMISSIONS = [
   "dentistry.record",
   "dentistry.sign",
   "dentistry.manage",
+  // General medicine specialty module
+  "general_medicine.read",
+  "general_medicine.record",
+  "general_medicine.sign",
+  "general_medicine.manage",
   "patient.journey.manage",
   "treatment_plan.read",
   "treatment_plan.manage",
@@ -195,6 +200,13 @@ const DENTISTRY_PRACTITIONER: Permission[] = [
   "dentistry.manage",
 ];
 
+const GENERAL_MEDICINE_PRACTITIONER: Permission[] = [
+  "general_medicine.read",
+  "general_medicine.record",
+  "general_medicine.sign",
+  "general_medicine.manage",
+];
+
 export const ROLE_TEMPLATES: Record<RoleTemplateKey, { name: string; permissions: Permission[] }> = {
   owner: { name: "Propriétaire / Gérant", permissions: ALL },
   dentist: { name: "Chirurgien-dentiste", permissions: DENTISTRY_PRACTITIONER },
@@ -204,10 +216,11 @@ export const ROLE_TEMPLATES: Record<RoleTemplateKey, { name: string; permissions
     permissions: [...CLINICAL, "dentistry.read", "dentistry.record", "appointment.manage", "booking.approve", "patient.followup", "treatment_plan.convert", "sterilization.manage"],
   },
   // Medical specialties (docs/SPECIALTIES.md): same rights as a dentist, a neutral name for any physician or therapist.
-  practitioner: { name: "Praticien(ne)", permissions: TREATING_PRACTITIONER },
+  // Module keys of a specialty the clinic does not practise are filtered out (permissionsForSpecialties).
+  practitioner: { name: "Praticien(ne)", permissions: [...TREATING_PRACTITIONER, ...GENERAL_MEDICINE_PRACTITIONER] },
   clinical_assistant: {
     name: "Assistant(e) médical(e)",
-    permissions: [...CLINICAL, "appointment.manage", "booking.approve", "patient.followup", "treatment_plan.convert", "sterilization.manage"],
+    permissions: [...CLINICAL, "general_medicine.read", "general_medicine.record", "appointment.manage", "booking.approve", "patient.followup", "treatment_plan.convert", "sterilization.manage"],
   },
   receptionist: {
     name: "Réceptionniste",

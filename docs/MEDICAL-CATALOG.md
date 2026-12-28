@@ -142,8 +142,11 @@ external connection (until it exists the product prints documents and imports fi
 ### 1.9 Chronic care and prevention
 - ✅ Follow-up programmes (hypertension, type 2 diabetes, asthma/COPD, dyslipidaemia, thyroid, other) with goals,
   plan, next review, pause/resume/complete, overdue mark.
-- ⬜ Programme indicators: targets set by the clinician, last values, checks due per programme.
-- ⬜ "Due and overdue patients" dashboard with grouped WhatsApp reminders.
+- 🟡 Programme indicators: ✅ checks due per programme (general medicine module, session 109: checks scheduled on a
+  plan, frequency chosen by the clinician, done date and short result, next date from the last check done, stop,
+  entered in error); ⬜ targets set by the clinician and last values against them.
+- 🟡 "Due and overdue patients" list: ✅ checks late or due within 30 days across the clinic, by practitioner
+  (session 109); ⬜ grouped WhatsApp reminders.
 - ⬜ Screening reminders by explainable rules (age, sex, risk) from a validated source 📄, rule shown on screen.
 - ⬜ CNAS chronic-disease coverage protocol document 📄; attending-doctor (médecin traitant) declaration 📄.
 
@@ -166,7 +169,8 @@ external connection (until it exists the product prints documents and imports fi
 - ✅ Account, appointments, questionnaires, journey, family access.
 - ⬜ Explicit publication of prescriptions, certificates, results, reports, vaccination card, growth chart,
   pregnancy timeline, images.
-- ⬜ Pre-visit questionnaire per specialty and visit type (questionnaire engine ✅).
+- ⬜ Pre-visit questionnaire per specialty and visit type (questionnaire engine ✅; medical clinics get a starter
+  health questionnaire without dental wording, session 109).
 - ⬜ Non-urgent messages to the clinic with a clear "not for emergencies" notice (optional per clinic).
 
 ### 1.13 Management, compliance and statistics
@@ -186,7 +190,8 @@ external connection (until it exists the product prints documents and imports fi
   assessment.
 - **Clinical templates editable by the clinic** (not automatic): fever, sore throat (McIsaac score with source),
   cough, gastroenteritis, urinary infection, low back pain, headache, skin rash.
-- **Chronic programmes in detail**:
+- **Chronic programmes in detail** (🟡 session 109: every programme can schedule its checks, the usual ones offered first —
+  the frequency stays the clinician's; ⬜ the logs, targets and plans below):
   - hypertension: clinician targets, home BP log, visit rhythm, yearly checklist (creatinine, potassium, lipids,
     glucose, ECG);
   - type 2 diabetes: HbA1c every 3 months, yearly foot exam (monofilament), eye exam, eGFR and UACR, lipids,
@@ -201,7 +206,7 @@ external connection (until it exists the product prints documents and imports fi
   chosen 📄.
 - **Small procedures**: from 1.10 with their reports and consumables.
 - **Documents**: all certificates and letters of 1.5; the most used ones one click away.
-- **Dashboard**: today's patients, results to review, unsigned notes and encounters, chronic patients due or late,
+- **Dashboard** (🟡 session 109: the "checks due" list; ⬜ the rest): today's patients, results to review, unsigned notes and encounters, chronic patients due or late,
   vaccines due, certificates issued this month, top diagnoses.
 - **Billing**: consultation, home visit, acts, free follow-up rule, conventions.
 

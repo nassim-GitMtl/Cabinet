@@ -8,7 +8,7 @@ import { can, requireClinicContext } from "@/server/auth/context";
 import { listMyClinics } from "@/server/services/auth";
 import { canSeeHonoraria } from "@/features/honoraria/server";
 import { canSeeFinancePlanning } from "@/features/finance-planning/server";
-import { specialtyShellTools } from "@/specialties/server-registry";
+import { specialtyPages, specialtyShellTools } from "@/specialties/server-registry";
 import { resourceKindForSpecialties } from "@/specialties/registry";
 import { ClinicalResourceProvider } from "@/components/app/clinical-resource";
 import { nodeRole } from "@/server/sync/node";
@@ -26,6 +26,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     .map((role) => t.has(role.key as never) ? t(role.key as never) : role.name)
     .join(" · ");
   const specialtyTools = specialtyShellTools(ctx);
+  const modulePages = await specialtyPages(ctx);
 
   const nav: NavKey[] = ["dashboard"];
   if (can(ctx, "appointment.read")) nav.push("agenda", "reception");
@@ -68,6 +69,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         specialties={ctx.practiceSpecialties}
         activeSpecialty={ctx.activeSpecialty}
         specialtyTools={specialtyTools}
+        specialtyPages={modulePages}
       >
         <ConnectionBanner />
         <SyncNotice ctx={ctx} />

@@ -1,10 +1,11 @@
 import type { PracticeSpecialty } from "@/lib/practice-specialties";
 import type { Permission } from "@/server/authz/permissions";
 import { dentalManifest } from "./dental/manifest";
+import { generalMedicineManifest } from "./general_medicine/manifest";
 import type { ClinicalResourceKind, SpecialtyManifest } from "./types";
 
 /** Only implemented specialty modules belong here. Planned specialties remain hidden until their vertical slice ships. */
-export const SPECIALTY_MANIFESTS = [dentalManifest] as const satisfies readonly SpecialtyManifest[];
+export const SPECIALTY_MANIFESTS = [dentalManifest, generalMedicineManifest] as const satisfies readonly SpecialtyManifest[];
 
 const manifestByKey = new Map<PracticeSpecialty, SpecialtyManifest>(
   SPECIALTY_MANIFESTS.map((manifest) => [manifest.key, manifest]),
