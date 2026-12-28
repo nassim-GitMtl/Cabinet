@@ -25,7 +25,8 @@ export function fieldErrorsOf(error: z.ZodError): Record<string, string> {
   const out: Record<string, string> = {};
   for (const issue of error.issues) {
     const key = issue.path.join(".");
-    if (!out[key]) out[key] = issue.message && /^[a-zA-Z.]+$/.test(issue.message) ? issue.message : "required";
+    // Message keys only ("tooLong", "specialtyModules.general_medicine.…"); zod's own English sentences become "required".
+    if (!out[key]) out[key] = issue.message && /^[a-zA-Z_.]+$/.test(issue.message) ? issue.message : "required";
   }
   return out;
 }

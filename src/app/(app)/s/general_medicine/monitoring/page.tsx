@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ForbiddenState, PageHeader } from "@/components/app/page-header";
 import { patientDisplayName } from "@/features/patients/display";
 import { listProviders } from "@/features/patients/server";
+import { formatResultNumber } from "@/features/diagnostics/model";
 import { formatDateOnly, todayInZone } from "@/lib/dates";
 import { withTitle } from "@/lib/person-name";
 import { formatPhone } from "@/lib/phone";
@@ -12,13 +13,17 @@ import { can, requireClinicContext } from "@/server/auth/context";
 import { hasSpecialty } from "@/specialties/access";
 import { DueLabel } from "@/specialties/general_medicine/components/monitoring-controls";
 import { DUE_SOON_DAYS } from "@/specialties/general_medicine/monitoring";
+import { listDueInr } from "@/specialties/general_medicine/server/follow-up";
 import { listDueChecks } from "@/specialties/general_medicine/server/monitoring";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("specialtyModules.general_medicine.monitoring.worklist"))("title") };
 }
 
-/** Checks of active chronic follow-up plans that are late or due within the month, across the clinic's patients. */
+/**
+ * Checks and next INR dates of active chronic follow-up plans that are late or due within the month, across the clinic's
+ * patients.
+ */
 export default async function MonitoringWorklistPage(props: PageProps<"/s/general_medicine/monitoring">) {
   const ctx = await requireClinicContext();
   if (!hasSpecialty(ctx, "general_medicine") || !can(ctx, "general_medicine.read") || !can(ctx, "clinical.read") || !can(ctx, "patient.read")) {
@@ -30,12 +35,28 @@ export default async function MonitoringWorklistPage(props: PageProps<"/s/genera
   const isProvider = (await listProviders(ctx)).some((provider) => provider.id === ctx.membershipId);
   const mine = sp.who === "mine" && isProvider;
   const today = todayInZone(ctx.organization.timezone);
-  const [t, m, core, { rows, truncated }] = await Promise.all([
+  const filters = { today, lateOnly, providerId: mine ? ctx.membershipId : null };
+  const [t, m, inrText, core, locale, checks, inr] = await Promise.all([
     getTranslations("specialtyModules.general_medicine.monitoring.worklist"),
     getTranslations("specialtyModules.general_medicine.monitoring"),
+    getTranslations("specialtyModules.general_medicine.followUp.inr"),
     getTranslations("clinicalCore.chronic"),
-    listDueChecks(ctx, { today, lateOnly, providerId: mine ? ctx.membershipId : null }),
+    getLocale(),
+    listDueChecks(ctx, filters),
+    listDueInr(ctx, filters),
   ]);
+  // One list, soonest first: a check shows its rhythm, an INR its last value.
+  const rows = [
+    ...checks.rows.map((row) => ({
+      ...row, key: `check-${row.checkId}`, label: row.code === "other" && row.customLabel ? row.customLabel : m(`codes.${row.code}`),
+      rhythm: m("every", { count: row.intervalMonths }) as string, lastOn: row.lastDoneOn, lastInr: null as number | null,
+    })),
+    ...inr.rows.map((row) => ({
+      ...row, key: `inr-${row.entryId}`, label: inrText("title"), rhythm: null as string | null, lastOn: row.measuredOn as string | null,
+      lastInr: row.lastInr as number | null,
+    })),
+  ].sort((a, b) => a.dueOn.localeCompare(b.dueOn) || a.lastName.localeCompare(b.lastName) || a.firstName.localeCompare(b.firstName));
+  const truncated = checks.truncated || inr.truncated;
   const href = (view: "due" | "late", who: "all" | "mine") => {
     const query = new URLSearchParams();
     if (view === "late") query.set("view", "late");
@@ -78,7 +99,7 @@ export default async function MonitoringWorklistPage(props: PageProps<"/s/genera
           </div>
           <ul className="divide-y">
             {rows.map((row) => (
-              <li key={row.checkId} className="grid gap-x-4 gap-y-1 px-4 py-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1.2fr)_8rem_minmax(0,0.9fr)_11rem] lg:items-center">
+              <li key={row.key} className="grid gap-x-4 gap-y-1 px-4 py-3 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1.2fr)_8rem_minmax(0,0.9fr)_11rem] lg:items-center">
                 <span className="min-w-0">
                   <Link href={`/patients/${row.patientId}?tab=clinical#monitoring`} className="font-medium hover:underline">
                     <bdi>{patientDisplayName(row)}</bdi>
@@ -89,14 +110,15 @@ export default async function MonitoringWorklistPage(props: PageProps<"/s/genera
                   </span>
                 </span>
                 <span className="min-w-0">
-                  <bdi className="text-sm">{row.code === "other" && row.customLabel ? row.customLabel : m(`codes.${row.code}`)}</bdi>
+                  <bdi className="text-sm">{row.label}</bdi>
                   <span className="block text-xs text-muted-foreground">
                     <bdi>{row.program === "other" && row.planLabel ? row.planLabel : core(`programs.${row.program}`)}</bdi>
-                    {" · "}{m("every", { count: row.intervalMonths })}
+                    {row.rhythm ? <>{" · "}{row.rhythm}</> : null}
+                    {row.lastInr !== null ? <>{" · "}{inrText("last")} <bdi dir="ltr" className="tabular-nums">{formatResultNumber(row.lastInr, locale)}</bdi></> : null}
                   </span>
                 </span>
                 <span className="text-xs text-muted-foreground tabular-nums lg:text-sm">
-                  {row.lastDoneOn ? <><span className="lg:hidden">{t("lastDone")} </span>{formatDateOnly(row.lastDoneOn)}</> : m("neverDone")}
+                  {row.lastOn ? <><span className="lg:hidden">{t("lastDone")} </span>{formatDateOnly(row.lastOn)}</> : m("neverDone")}
                 </span>
                 <span className="text-xs text-muted-foreground lg:text-sm"><bdi>{withTitle(row.providerTitle, row.providerName)}</bdi></span>
                 <DueLabel state={row.state} dueOn={row.dueOn} bare />

@@ -17,15 +17,12 @@ import {
   stopMonitoringCheckAction,
 } from "../actions/monitoring";
 import { CHECK_CODES, CHECK_INTERVALS, type CheckCode } from "../codes";
-import type { CheckState } from "../monitoring";
+import type { FollowUpPlanView } from "../server/follow-up";
 import type { MonitoringCheckView, MonitoringPlanView } from "../server/monitoring";
+import { InrSection, TargetsSection } from "./follow-up-controls";
+import { DueLabel, echoKey, PlanSection, providerOptions, textDir, type Provider } from "./shared";
 
-type Provider = { id: string; displayName: string; title: string | null };
-const providerOptions = (providers: Provider[]) => providers.map((p) => ({ value: p.id, label: withTitle(p.title, p.displayName) }));
-/** Remounts a form with the values sent back after an error: React resets uncontrolled selects to their first default. */
-const echoKey = (state: ActionState) => JSON.stringify(state.values ?? {});
-/** Typed values such as "7,2 %" have no letters: "auto" would set them right to left in Arabic and move the unit. */
-const textDir = (text: string) => (/[\u0590-\u08ff]/.test(text) ? "rtl" : "ltr");
+export { DueLabel } from "./shared";
 
 function useIntervalOptions(current?: number) {
   const t = useTranslations("specialtyModules.general_medicine.monitoring");
@@ -39,22 +36,14 @@ export function useCheckLabel() {
   return (check: { code: CheckCode; customLabel: string | null }) => check.code === "other" && check.customLabel ? check.customLabel : t(`codes.${check.code}`);
 }
 
-/** Late in red, due soon as a quiet badge, otherwise only the date. Under a "due" column header the date stands alone. */
-export function DueLabel({ state, dueOn, bare = false }: { state: CheckState; dueOn: string; bare?: boolean }) {
-  const t = useTranslations("specialtyModules.general_medicine.monitoring");
-  const date = formatDateOnly(dueOn);
-  return (
-    <span className="flex items-center gap-2 text-sm whitespace-nowrap">
-      {state === "ok" ? null : <Badge variant={state === "late" ? "destructive" : "secondary"}>{t(`state.${state}`)}</Badge>}
-      <span className={cn("tabular-nums", state === "ok" && "text-muted-foreground")}>{bare ? date : t("dueOn", { date })}</span>
-    </span>
-  );
-}
-
-/** One follow-up plan with its checks, the usual checks not scheduled yet, and the dialog to schedule one. */
-export function MonitoringPlanCard({ patientId, plan, programLabel, statusLabel, providers, defaultProviderId, canWrite, today }: {
-  patientId: string; plan: MonitoringPlanView; programLabel: string; statusLabel: string; providers: Provider[];
-  defaultProviderId?: string; canWrite: boolean; today: string;
+/**
+ * One follow-up plan: its targets against the last values, its INR log when it has one, and its scheduled checks with
+ * the usual checks not scheduled yet. Recording checks and home readings is open to assistants; targets and INR
+ * entries, which carry decisions, to practitioners (`canDecide`).
+ */
+export function MonitoringPlanCard({ patientId, plan, programLabel, statusLabel, providers, defaultProviderId, canWrite, canDecide, today }: {
+  patientId: string; plan: FollowUpPlanView; programLabel: string; statusLabel: string; providers: Provider[];
+  defaultProviderId?: string; canWrite: boolean; canDecide: boolean; today: string;
 }) {
   const t = useTranslations("specialtyModules.general_medicine.monitoring");
   const [dialog, setDialog] = useState({ open: false, code: "", stamp: 0 });
@@ -62,35 +51,42 @@ export function MonitoringPlanCard({ patientId, plan, programLabel, statusLabel,
   const headingId = `monitoring-plan-${plan.carePlanId}`;
   return (
     <article aria-labelledby={headingId} className="rounded-xl border bg-card">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <h3 id={headingId} className="font-medium"><bdi>{programLabel}</bdi></h3>
-          {plan.status === "paused" ? <Badge variant="outline">{statusLabel}</Badge> : null}
-        </div>
-        {canWrite ? (
-          <Button size="sm" variant="outline" onClick={() => openWith("")}><PlusIcon aria-hidden />{t("add")}</Button>
-        ) : null}
+      <header className="flex flex-wrap items-center gap-2 px-4 py-3">
+        <h3 id={headingId} className="font-medium"><bdi>{programLabel}</bdi></h3>
+        {plan.status === "paused" ? <Badge variant="outline">{statusLabel}</Badge> : null}
       </header>
-      {plan.status === "paused" ? <p className="px-4 pt-3 text-xs text-muted-foreground">{t("pausedHint")}</p> : null}
-      {plan.checks.length ? (
-        <ul className="divide-y">
-          {plan.checks.map((check) => (
-            <CheckRow key={check.id} check={check} providers={providers} defaultProviderId={defaultProviderId} canWrite={canWrite} today={today} />
-          ))}
-        </ul>
-      ) : <p className="px-4 py-4 text-sm text-muted-foreground">{t("noChecks")}</p>}
-      {canWrite && plan.suggestions.length ? (
-        <div className="space-y-2 border-t px-4 py-3">
-          <p className="text-xs text-muted-foreground">{t("usualChecks")}</p>
-          <div className="flex flex-wrap gap-2">
-            {plan.suggestions.map((code) => (
-              <Button key={code} type="button" size="sm" variant="outline" onClick={() => openWith(code)}>
-                <PlusIcon aria-hidden />{t(`codes.${code}`)}
-              </Button>
-            ))}
-          </div>
-        </div>
+      {plan.status === "paused" ? <p className="px-4 pb-3 text-xs text-muted-foreground">{t("pausedHint")}</p> : null}
+      <TargetsSection patientId={patientId} plan={plan} programLabel={programLabel} providers={providers} defaultProviderId={defaultProviderId}
+        canDecide={canDecide} />
+      {plan.inr ? (
+        <InrSection patientId={patientId} plan={plan} inr={plan.inr} programLabel={programLabel} providers={providers}
+          defaultProviderId={defaultProviderId} canDecide={canDecide} today={today} />
       ) : null}
+      <PlanSection
+        id={`checks-${plan.carePlanId}`}
+        title={t("checksTitle")}
+        action={canWrite ? <Button size="sm" variant="ghost" onClick={() => openWith("")}><PlusIcon aria-hidden />{t("add")}</Button> : null}
+      >
+        {plan.checks.length ? (
+          <ul className="divide-y">
+            {plan.checks.map((check) => (
+              <CheckRow key={check.id} check={check} providers={providers} defaultProviderId={defaultProviderId} canWrite={canWrite} today={today} />
+            ))}
+          </ul>
+        ) : <p className="px-4 pb-3 text-sm text-muted-foreground">{t("noChecks")}</p>}
+        {canWrite && plan.suggestions.length ? (
+          <div className="space-y-2 border-t px-4 py-3">
+            <p className="text-xs text-muted-foreground">{t("usualChecks")}</p>
+            <div className="flex flex-wrap gap-2">
+              {plan.suggestions.map((code) => (
+                <Button key={code} type="button" size="sm" variant="outline" onClick={() => openWith(code)}>
+                  <PlusIcon aria-hidden />{t(`codes.${code}`)}
+                </Button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </PlanSection>
       {canWrite ? (
         <Dialog open={dialog.open} onOpenChange={(open) => setDialog((current) => ({ ...current, open }))}>
           <DialogContent className="sm:max-w-lg">

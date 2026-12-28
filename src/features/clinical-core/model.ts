@@ -12,7 +12,8 @@ export const VITAL_KINDS = [
 ] as const;
 export type VitalKind = (typeof VITAL_KINDS)[number];
 
-export const CHRONIC_PROGRAMS = ["hypertension", "type2_diabetes", "asthma_copd", "dyslipidemia", "thyroid", "other"] as const;
+/** Follow-up programmes of the medical core. Values are only ever added: the database enum follows this list. */
+export const CHRONIC_PROGRAMS = ["hypertension", "type2_diabetes", "asthma_copd", "dyslipidemia", "thyroid", "anticoagulation", "other"] as const;
 export type ChronicProgram = (typeof CHRONIC_PROGRAMS)[number];
 export type ChronicStatus = "active" | "paused" | "completed";
 

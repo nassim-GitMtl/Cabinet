@@ -1,0 +1,95 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { fieldErrorsOf, formValues, type ActionState } from "@/lib/action-state";
+import { todayInZone } from "@/lib/dates";
+import { ForbiddenError, requireClinicContext } from "@/server/auth/context";
+import { homeBpSeriesSchema, inrEntrySchema, targetSchema } from "../schemas/follow-up";
+import { monitoringErrorSchema } from "../schemas/monitoring";
+import {
+  addHomeBpSeries, addInrEntry, endTarget, FollowUpError, markHomeBpSeriesInError, markInrEntryInError, setTarget,
+} from "../server/follow-up";
+
+const E = "specialtyModules.general_medicine.followUp.errors";
+
+function fail(error: unknown, values?: Record<string, string>): ActionState {
+  if (error instanceof ForbiddenError) return { error: "forbidden", values };
+  if (error instanceof FollowUpError) {
+    const message = error.code === "futureDate" ? "futureDate" : `${E}.${error.code}`;
+    if (error.field) return { error: "fixErrors", fieldErrors: { [error.field]: message }, values };
+    return { error: message, values };
+  }
+  throw error;
+}
+
+function refresh(patientId: string) {
+  revalidatePath(`/patients/${patientId}`);
+  revalidatePath(`/patients/${patientId}/visit`);
+  revalidatePath("/s/general_medicine/monitoring");
+}
+
+export async function setTargetAction(patientId: string, _state: ActionState, formData: FormData): Promise<ActionState> {
+  const ctx = await requireClinicContext();
+  const values = formValues(formData);
+  const parsed = targetSchema.safeParse(values);
+  if (!parsed.success) return { error: "fixErrors", fieldErrors: fieldErrorsOf(parsed.error), values };
+  try {
+    await setTarget(ctx, patientId, parsed.data);
+    refresh(patientId);
+    return { ok: true, data: Date.now() };
+  } catch (error) { return fail(error, values); }
+}
+
+export async function endTargetAction(targetId: string): Promise<ActionState> {
+  const ctx = await requireClinicContext();
+  try {
+    refresh(await endTarget(ctx, targetId));
+    return { ok: true };
+  } catch (error) { return fail(error); }
+}
+
+export async function addHomeBpSeriesAction(patientId: string, _state: ActionState, formData: FormData): Promise<ActionState> {
+  const ctx = await requireClinicContext();
+  const values = formValues(formData);
+  const parsed = homeBpSeriesSchema.safeParse(values);
+  if (!parsed.success) return { error: "fixErrors", fieldErrors: fieldErrorsOf(parsed.error), values };
+  try {
+    await addHomeBpSeries(ctx, patientId, parsed.data, todayInZone(ctx.organization.timezone));
+    refresh(patientId);
+    return { ok: true, data: Date.now() };
+  } catch (error) { return fail(error, values); }
+}
+
+export async function markHomeBpSeriesInErrorAction(seriesId: string, _state: ActionState, formData: FormData): Promise<ActionState> {
+  const ctx = await requireClinicContext();
+  const values = formValues(formData);
+  const parsed = monitoringErrorSchema.safeParse(values);
+  if (!parsed.success) return { error: "fixErrors", fieldErrors: fieldErrorsOf(parsed.error), values };
+  try {
+    refresh(await markHomeBpSeriesInError(ctx, seriesId, parsed.data.reason));
+    return { ok: true };
+  } catch (error) { return fail(error, values); }
+}
+
+export async function addInrEntryAction(patientId: string, _state: ActionState, formData: FormData): Promise<ActionState> {
+  const ctx = await requireClinicContext();
+  const values = formValues(formData);
+  const parsed = inrEntrySchema.safeParse(values);
+  if (!parsed.success) return { error: "fixErrors", fieldErrors: fieldErrorsOf(parsed.error), values };
+  try {
+    await addInrEntry(ctx, patientId, parsed.data, todayInZone(ctx.organization.timezone));
+    refresh(patientId);
+    return { ok: true, data: Date.now() };
+  } catch (error) { return fail(error, values); }
+}
+
+export async function markInrEntryInErrorAction(entryId: string, _state: ActionState, formData: FormData): Promise<ActionState> {
+  const ctx = await requireClinicContext();
+  const values = formValues(formData);
+  const parsed = monitoringErrorSchema.safeParse(values);
+  if (!parsed.success) return { error: "fixErrors", fieldErrors: fieldErrorsOf(parsed.error), values };
+  try {
+    refresh(await markInrEntryInError(ctx, entryId, parsed.data.reason));
+    return { ok: true };
+  } catch (error) { return fail(error, values); }
+}

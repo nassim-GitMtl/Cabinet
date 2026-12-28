@@ -4,8 +4,48 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-28 by Claude (session 109 — general medicine 10A: module, scheduled checks on chronic plans,
-medical starter questionnaire).
+Last updated: 2026-12-28 by Claude (session 110 — general medicine 10B: clinician targets, home blood-pressure log,
+INR log).
+
+Session 110 (Claude): General medicine 10B, **targets, home blood pressure and INR log** (catalogue §1.9, §2).
+**Data** — migration 0091: core programme `anticoagulation` added to `chronic_care_program` (before "other"; the
+module's usual checks list is empty for it, it is followed through the INR log). `general_medicine_targets` (plan,
+measure from a fixed list — office BP, home BP, HbA1c, fasting glucose, LDL, TSH, weight, INR — bounds checked per
+measure, practitioner; `active → ended`, one active target per measure and plan; setting a new one ends the old, the
+history stays), `general_medicine_home_bp_series` (patient, not tied to one plan; note ≤ 500, practitioner; only
+marked entered in error; the card shows with a hypertension plan, a home BP target or earlier series) with `general_medicine_home_bp_readings` (1–60 per series, date, morning /
+evening / other, systolic, diastolic < systolic, optional pulse; append-only and written only with their series, in
+the same transaction), and `general_medicine_inr_entries` (anticoagulation plan, date, INR 0.5–20, the plan's target
+range at that time kept on the row, optional daily dose text, next INR date ≥ test date; only marked entered in
+error). Triggers refuse another clinic's or another patient's plan, practitioner or series, a target created ended or
+changed other than ended, an entry changed other than marked in error, readings added later to a series; module-scoped
+policy, full `custom_policy_tables()`, `no_delete_tables()` and `append_only_tables()`. **Service** —
+`server/follow-up.ts`: set/end target, add/mark home series, add/mark INR entry (dates not in the future, home readings
+≤ 24 months back, next INR ≤ 6 months ahead), `getPatientFollowUp` (per open plan: active targets with the last value
+against them — newest of the vital sign, the current final lab result by analyte code, the mean of the last home
+series, the INR log, or a check result typed as a plain number with the same unit; another unit is shown as "not
+comparable", never converted — the usual targets not yet set, the INR log), and `listDueInr` for the worklist.
+Recording home series needs `general_medicine.record` + `clinical.write` (assistants can enter the patient's
+notebook); targets and INR entries need `general_medicine.sign` + `clinical.sign` (practitioners). The software offers
+which targets usually belong to a programme and never proposes a value. Audit `general_medicine.target_set /
+target_ended / home_bp_added / home_bp_entered_in_error / inr_recorded / inr_entered_in_error` (no values in
+metadata). **UI** — the clinical tab section is now "Cibles et contrôles des suivis": per plan, targets (value, last
+measure and its source, above/below/in range mark), then the INR block for anticoagulation plans (last INR, dose,
+next date, log with error marking), then the scheduled checks; a "Relevés d'automesure" card (mean of the last
+series against the home target, history with readings). The home series dialog takes up to 60 rows (date, moment,
+systolic, diastolic, pulse; empty rows ignored, live mean, error on the row concerned; two-line blocks on phones).
+`/s/general_medicine/monitoring` lists INR tests due or late with the checks; the visit section "Suivi chronique"
+adds targets out of range and INR due. **Fix** — `fieldErrorsOf` (`src/lib/action-state.ts`) refused message keys
+containing `_`, so every `specialtyModules.general_medicine.*` field error showed "required" (10A was affected too).
+eGFR trend and CKD stage stay 📄 until a formula source is chosen. **Verification** —
+`src/specialties/general_medicine/tests/follow-up.test.ts` (usual targets, comparison rules, check-result parsing,
+series mean, formatting, form validation) and `tests/integration/general-medicine-follow-up.test.ts` (full flow:
+targets against a vital, a lab result, a home series, the INR log and a check result; replacement history, error
+fallback, database guards, paused and completed plans, worklist, audits without values; roles, dental-only clinic,
+cross-tenant writes, module removal); `grants.test.ts` covers the new no-delete and append-only tables. Browser pass
+FR/EN/AR at 1280 and 390 (targets with range error, INR entry, home series with a row error kept on the right row and
+moment, worklist, visit section), no console errors, no horizontal overflow. Gate: 481/481 tests, tsc 0, eslint 0,
+build 0.
 
 Session 109 (Claude): General medicine 10A, **module and scheduled checks on chronic follow-up plans** (catalogue §2,
 §1.9). The user asked on 2026-12-28 to "continue other specialities": dentistry D4–D7 stay open in the list. **Module**
@@ -1844,9 +1884,9 @@ D7. [ ] **Dental documents through the core** (§3.1): dental prescription favou
 
 10. [ ] **General medicine module** (catalogue §2, first medical specialty), in slices:
    - 10A. [x] **Module, scheduled checks on chronic plans, medical starter questionnaire** (session 109, migration 0090).
-   - 10B. [ ] **Home and treatment logs**: home blood-pressure log (hypertension), INR log with target range and next INR
-     date (vitamin K antagonists), clinician targets per plan with last values against them; eGFR trend and CKD stage
-     once a formula source is chosen 📄.
+   - 10B. [x] **Home and treatment logs**: home blood-pressure log, INR log with target range and next INR date,
+     clinician targets per plan with last values against them (session 110, migration 0091). eGFR trend and CKD stage
+     still wait for a formula source 📄.
    - 10C. [ ] **GP dashboard** (§2): today's patients, results to review, unsigned notes and encounters, chronic checks
      due or late (10A), vaccines due, certificates issued this month, top diagnoses.
    - 10D. [ ] **Visit and clinical templates** (§2): acute (SOAP), chronic follow-up, yearly check-up, certificate visit,

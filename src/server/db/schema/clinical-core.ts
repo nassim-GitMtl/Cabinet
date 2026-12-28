@@ -93,6 +93,7 @@ export const chronicCareProgram = pgEnum("chronic_care_program", [
   "asthma_copd",
   "dyslipidemia",
   "thyroid",
+  "anticoagulation",
   "other",
 ]);
 export const chronicCareStatus = pgEnum("chronic_care_status", ["active", "paused", "completed"]);

@@ -15,3 +15,17 @@ export type CheckCode = (typeof CHECK_CODES)[number];
 export const CHECK_INTERVALS = [1, 2, 3, 4, 6, 12, 24] as const;
 export const MIN_INTERVAL_MONTHS = 1;
 export const MAX_INTERVAL_MONTHS = 60;
+
+/**
+ * Measures a clinician can set a target for on a follow-up plan. Blood pressures take upper limits (systolic and
+ * diastolic, "below"); the others a range with a lower limit, an upper limit or both, in the unit of TARGET_UNITS.
+ */
+export const TARGET_MEASURES = ["office_bp", "home_bp", "hba1c", "fasting_glucose", "ldl", "tsh", "weight", "inr"] as const;
+export type TargetMeasure = (typeof TARGET_MEASURES)[number];
+export const BP_TARGET_MEASURES = ["office_bp", "home_bp"] as const satisfies readonly TargetMeasure[];
+
+/** Moment of the day of a home blood-pressure reading. */
+export const HOME_BP_PERIODS = ["morning", "evening", "other"] as const;
+export type HomeBpPeriod = (typeof HOME_BP_PERIODS)[number];
+/** Readings one home series can hold (a three-day protocol has 18). */
+export const MAX_HOME_BP_READINGS = 60;

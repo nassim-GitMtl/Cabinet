@@ -1,15 +1,17 @@
 import type { ReactNode } from "react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ListChecksIcon } from "lucide-react";
 import { ButtonLink } from "@/components/button-link";
 import { listProviders } from "@/features/patients/server";
 import { VisitSection } from "@/features/visit-cockpit/components/visit-section";
+import { formatResultNumber } from "@/features/diagnostics/model";
 import { formatDateOnly, todayInZone } from "@/lib/dates";
 import { can, type ClinicContext } from "@/server/auth/context";
-import { DueLabel } from "./components/monitoring-controls";
 import { MonitoringPanel } from "./components/monitoring-panel";
+import { DueLabel, TargetMark } from "./components/shared";
+import { formatMeasured, formatTarget } from "./follow-up";
 import { generalMedicineManifest } from "./manifest";
-import { listPatientMonitoring } from "./server/monitoring";
+import { getPatientFollowUp } from "./server/follow-up";
 
 /** What the general medicine module adds to shared screens. Read only through src/specialties/server-registry.tsx. */
 export const generalMedicineContributions = {
@@ -22,23 +24,54 @@ export const generalMedicineContributions = {
     canWrite: boolean;
     today: string;
   }): Promise<Array<{ key: string; tab: "clinical"; node: ReactNode }>> {
-    const [plans, providers] = await Promise.all([listPatientMonitoring(ctx, patientId, options.today), listProviders(ctx)]);
-    const canRecord = options.canWrite && can(ctx, generalMedicineManifest.permissions.record) && providers.length > 0;
+    const [followUp, providers] = await Promise.all([getPatientFollowUp(ctx, patientId, options.today), listProviders(ctx)]);
+    const writable = options.canWrite && providers.length > 0;
+    const canRecord = writable && can(ctx, generalMedicineManifest.permissions.record) && can(ctx, "clinical.write");
+    const canDecide = writable && can(ctx, generalMedicineManifest.permissions.sign) && can(ctx, "clinical.sign");
     return [{
       key: "monitoring",
       tab: "clinical",
-      node: <MonitoringPanel patientId={patientId} plans={plans} providers={providers} canWrite={canRecord} today={options.today}
-        currentProviderId={ctx.membershipId} />,
+      node: <MonitoringPanel patientId={patientId} followUp={followUp} providers={providers} canWrite={canRecord} canDecide={canDecide}
+        today={options.today} currentProviderId={ctx.membershipId} />,
     }];
   },
   async visitContributions(ctx: ClinicContext, patientId: string) {
-    const [plans, t] = await Promise.all([
-      listPatientMonitoring(ctx, patientId, todayInZone(ctx.organization.timezone)),
+    const [{ plans }, t, f, locale] = await Promise.all([
+      getPatientFollowUp(ctx, patientId, todayInZone(ctx.organization.timezone)),
       getTranslations(`${generalMedicineManifest.translationNamespace}.monitoring`),
+      getTranslations(`${generalMedicineManifest.translationNamespace}.followUp`),
+      getLocale(),
     ]);
-    // Checks late or due within the month, on active plans: the visit is often the moment to order or do them.
-    const due = plans.filter((plan) => plan.status === "active").flatMap((plan) => plan.checks.filter((check) => check.state !== "ok"));
-    if (!due.length) return [];
+    // On active plans: checks and INR late or due within the month, and targets the last value does not reach. The
+    // visit is often the moment to order, do or discuss them.
+    const active = plans.filter((plan) => plan.status === "active");
+    const rows = active.flatMap((plan) => [
+      ...plan.targets.filter((target) => target.state === "above" || target.state === "below").map((target) => ({
+        key: `target-${target.id}`,
+        label: f(`targets.measures.${target.measure}`),
+        detail: <>{f("targets.targetLabel")} <bdi dir="ltr" className="tabular-nums">{formatTarget(target.measure, target.bounds, locale)}</bdi></>,
+        end: (
+          <span className="flex items-center gap-2 text-sm">
+            <bdi dir="ltr" className="tabular-nums">{formatMeasured(target.last!, locale)}</bdi>
+            <TargetMark state={target.state} />
+          </span>
+        ),
+      })),
+      ...(plan.inr?.last?.nextInrOn && plan.inr.nextState && plan.inr.nextState !== "ok" ? [{
+        key: `inr-${plan.carePlanId}`,
+        label: f("inr.title"),
+        detail: <>{f("inr.last")} <bdi dir="ltr" className="tabular-nums">{formatResultNumber(plan.inr.last.inr, locale)}</bdi>
+          {" · "}{formatDateOnly(plan.inr.last.measuredOn)}</>,
+        end: <DueLabel state={plan.inr.nextState} dueOn={plan.inr.last.nextInrOn} />,
+      }] : []),
+      ...plan.checks.filter((check) => check.state !== "ok").map((check) => ({
+        key: `check-${check.id}`,
+        label: check.code === "other" && check.customLabel ? check.customLabel : t(`codes.${check.code}`),
+        detail: <>{check.lastDoneOn ? t("lastDone", { date: formatDateOnly(check.lastDoneOn) }) : t("neverDone")}</>,
+        end: <DueLabel state={check.state} dueOn={check.dueOn} />,
+      })),
+    ]);
+    if (!rows.length) return [];
     return [{
       key: "monitoring",
       node: <VisitSection
@@ -49,15 +82,13 @@ export const generalMedicineContributions = {
         action={<ButtonLink href={`/patients/${patientId}?tab=clinical#monitoring`} size="sm" variant="outline">{t("visit.open")}</ButtonLink>}
       >
         <ul className="divide-y rounded-lg border bg-background">
-          {due.map((check) => (
-            <li key={check.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3 py-2">
+          {rows.map((row) => (
+            <li key={row.key} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3 py-2">
               <span className="min-w-0">
-                <bdi className="text-sm font-medium">{check.code === "other" && check.customLabel ? check.customLabel : t(`codes.${check.code}`)}</bdi>
-                <span className="block text-xs text-muted-foreground">
-                  {check.lastDoneOn ? t("lastDone", { date: formatDateOnly(check.lastDoneOn) }) : t("neverDone")}
-                </span>
+                <bdi className="text-sm font-medium">{row.label}</bdi>
+                <span className="block text-xs text-muted-foreground">{row.detail}</span>
               </span>
-              <DueLabel state={check.state} dueOn={check.dueOn} />
+              {row.end}
             </li>
           ))}
         </ul>

@@ -15,6 +15,8 @@ export const USUAL_CHECKS: Record<ChronicProgram, CheckCode[]> = {
   asthma_copd: ["spirometry", "peak_flow", "inhaler_technique", "influenza_vaccine", "pneumococcal_vaccine"],
   dyslipidemia: ["lipid_panel", "liver_enzymes"],
   thyroid: ["tsh", "free_t4"],
+  // Followed through the INR log of the plan (follow-up.ts), not as a scheduled check.
+  anticoagulation: [],
   other: [],
 };
 

@@ -140,13 +140,16 @@ external connection (until it exists the product prints documents and imports fi
 - 🟡 Vaccine stock by lot and expiry (inventory ✅); ⬜ refrigerator temperature log (cold chain).
 
 ### 1.9 Chronic care and prevention
-- ✅ Follow-up programmes (hypertension, type 2 diabetes, asthma/COPD, dyslipidaemia, thyroid, other) with goals,
+- ✅ Follow-up programmes (hypertension, type 2 diabetes, asthma/COPD, dyslipidaemia, thyroid, anticoagulant therapy,
+  other) with goals,
   plan, next review, pause/resume/complete, overdue mark.
-- 🟡 Programme indicators: ✅ checks due per programme (general medicine module, session 109: checks scheduled on a
+- ✅ Programme indicators: checks due per programme (general medicine module, session 109: checks scheduled on a
   plan, frequency chosen by the clinician, done date and short result, next date from the last check done, stop,
-  entered in error); ⬜ targets set by the clinician and last values against them.
-- 🟡 "Due and overdue patients" list: ✅ checks late or due within 30 days across the clinic, by practitioner
-  (session 109); ⬜ grouped WhatsApp reminders.
+  entered in error); targets set by the clinician per plan (office and home BP, HbA1c, fasting glucose, LDL, TSH,
+  weight, INR range) with the last value against them, taken from vitals, final lab results, home BP series, the INR
+  log or a check result typed as a plain number (session 110).
+- 🟡 "Due and overdue patients" list: ✅ checks and INR tests late or due within 30 days across the clinic, by
+  practitioner (sessions 109–110); ⬜ grouped WhatsApp reminders.
 - ⬜ Screening reminders by explainable rules (age, sex, risk) from a validated source 📄, rule shown on screen.
 - ⬜ CNAS chronic-disease coverage protocol document 📄; attending-doctor (médecin traitant) declaration 📄.
 
@@ -191,8 +194,10 @@ external connection (until it exists the product prints documents and imports fi
 - **Clinical templates editable by the clinic** (not automatic): fever, sore throat (McIsaac score with source),
   cough, gastroenteritis, urinary infection, low back pain, headache, skin rash.
 - **Chronic programmes in detail** (🟡 session 109: every programme can schedule its checks, the usual ones offered first —
-  the frequency stays the clinician's; ⬜ the logs, targets and plans below):
-  - hypertension: clinician targets, home BP log, visit rhythm, yearly checklist (creatinine, potassium, lipids,
+  the frequency stays the clinician's; session 110: clinician targets on every plan, the usual ones offered first;
+  ⬜ the other logs and plans below):
+  - hypertension: ✅ clinician targets (office and home), ✅ home BP log (series of readings with date, morning or
+    evening, pulse; mean against the home target), visit rhythm, yearly checklist (creatinine, potassium, lipids,
     glucose, ECG);
   - type 2 diabetes: HbA1c every 3 months, yearly foot exam (monofilament), eye exam, eGFR and UACR, lipids,
     education, Ramadan fasting plan;
@@ -200,13 +205,14 @@ external connection (until it exists the product prints documents and imports fi
     log, flu and pneumococcal vaccination;
   - dyslipidaemia, thyroid (TSH and dose changes), obesity (weight, waist, goals);
   - chronic kidney disease: eGFR trend and stage by formula, kidney warning on prescriptions;
-  - vitamin K antagonist anticoagulation: INR log, target range, next INR date;
+  - ✅ vitamin K antagonist anticoagulation (session 110): INR log with dose, target range kept with each entry,
+    next INR date in the clinic's due list;
   - elderly: falls, number of medicines (polypharmacy review), licence-free autonomy scale.
 - **Prevention**: adult vaccination 📄, screening reminders 📄, cardiovascular risk score once a validated source is
   chosen 📄.
 - **Small procedures**: from 1.10 with their reports and consumables.
 - **Documents**: all certificates and letters of 1.5; the most used ones one click away.
-- **Dashboard** (🟡 session 109: the "checks due" list; ⬜ the rest): today's patients, results to review, unsigned notes and encounters, chronic patients due or late,
+- **Dashboard** (🟡 sessions 109–110: the "checks and INR due" list; ⬜ the rest): today's patients, results to review, unsigned notes and encounters, chronic patients due or late,
   vaccines due, certificates issued this month, top diagnoses.
 - **Billing**: consultation, home visit, acts, free follow-up rule, conventions.
 

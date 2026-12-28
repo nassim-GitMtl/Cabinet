@@ -1,17 +1,25 @@
 import { getTranslations } from "next-intl/server";
-import type { MonitoringPlanView } from "../server/monitoring";
+import type { ChronicProgram } from "@/features/clinical-core/model";
+import type { PatientFollowUp } from "../server/follow-up";
+import { HomeBpCard } from "./follow-up-controls";
 import { MonitoringPlanCard } from "./monitoring-controls";
 
-/** Scheduled checks of the patient's open chronic follow-up plans, in the clinical tab under the plans themselves. */
-export async function MonitoringPanel({ patientId, plans, providers, canWrite, today, currentProviderId }: {
-  patientId: string; plans: MonitoringPlanView[]; providers: { id: string; displayName: string; title: string | null }[];
-  canWrite: boolean; today: string; currentProviderId: string;
+/**
+ * Targets, INR logs and scheduled checks of the patient's open chronic follow-up plans, and the home blood-pressure
+ * series, in the clinical tab under the plans themselves.
+ */
+export async function MonitoringPanel({ patientId, followUp, providers, canWrite, canDecide, today, currentProviderId }: {
+  patientId: string; followUp: PatientFollowUp; providers: { id: string; displayName: string; title: string | null }[];
+  canWrite: boolean; canDecide: boolean; today: string; currentProviderId: string;
 }) {
   const [t, core] = await Promise.all([
     getTranslations("specialtyModules.general_medicine.monitoring"),
     getTranslations("clinicalCore.chronic"),
   ]);
   const defaultProviderId = providers.some((p) => p.id === currentProviderId) ? currentProviderId : undefined;
+  const label = (plan: { program: ChronicProgram; customLabel: string | null }) =>
+    plan.program === "other" && plan.customLabel ? plan.customLabel : core(`programs.${plan.program}`);
+  const { plans, homeBp } = followUp;
   return (
     <section id="monitoring" className="scroll-mt-24 space-y-3" aria-labelledby="monitoring-heading">
       <div>
@@ -25,11 +33,12 @@ export async function MonitoringPanel({ patientId, plans, providers, canWrite, t
               key={plan.carePlanId}
               patientId={patientId}
               plan={plan}
-              programLabel={plan.program === "other" && plan.customLabel ? plan.customLabel : core(`programs.${plan.program}`)}
+              programLabel={label(plan)}
               statusLabel={core(`status.${plan.status}`)}
               providers={providers}
               defaultProviderId={defaultProviderId}
               canWrite={canWrite}
+              canDecide={canDecide}
               today={today}
             />
           ))}
@@ -37,6 +46,10 @@ export async function MonitoringPanel({ patientId, plans, providers, canWrite, t
       ) : (
         <p className="rounded-xl border border-dashed bg-card p-5 text-center text-sm text-muted-foreground">{t("noPlans")}</p>
       )}
+      {homeBp ? (
+        <HomeBpCard patientId={patientId} homeBp={homeBp} targetPlanLabel={homeBp.target ? label({ program: homeBp.target.program, customLabel: homeBp.target.planLabel }) : null} providers={providers}
+          defaultProviderId={defaultProviderId} canRecord={canWrite} today={today} />
+      ) : null}
     </section>
   );
 }

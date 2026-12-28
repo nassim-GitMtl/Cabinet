@@ -38,7 +38,7 @@ const recordAccess = (ctx: ClinicContext) => {
 const staff = (ctx: ClinicContext) => ({ organizationId: ctx.organizationId, actorType: "staff" as const, actorUserId: ctx.userId });
 
 /** The plan as it stands now: the latest event of its series (same order as the clinical core). */
-async function currentPlan(tx: Tx, carePlanId: string) {
+export async function currentPlan(tx: Tx, carePlanId: string) {
   const [plan] = await tx
     .select({ patientId: chronicCareEvents.patientId, program: chronicCareEvents.program, status: chronicCareEvents.status })
     .from(chronicCareEvents)
@@ -49,7 +49,7 @@ async function currentPlan(tx: Tx, carePlanId: string) {
 }
 
 /** Same lock as the clinical core's plan changes: a check is never added to a plan being closed at that moment. */
-const lockPlan = (tx: Tx, ctx: ClinicContext, carePlanId: string) =>
+export const lockPlan = (tx: Tx, ctx: ClinicContext, carePlanId: string) =>
   tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`chronic:${ctx.organizationId}:${carePlanId}`}, 0))`);
 
 async function activeProvider(tx: Tx, providerId: string) {
@@ -103,61 +103,64 @@ export type MonitoringPlanView = {
 export async function listPatientMonitoring(ctx: ClinicContext, patientId: string, today: string): Promise<MonitoringPlanView[]> {
   readAccess(ctx);
   if (!UUID.test(patientId)) return [];
-  return tenantTx(ctx, async (tx) => {
-    const events = await tx
-      .select({ carePlanId: chronicCareEvents.carePlanId, program: chronicCareEvents.program, customLabel: chronicCareEvents.customLabel, status: chronicCareEvents.status })
-      .from(chronicCareEvents)
-      .where(eq(chronicCareEvents.patientId, patientId))
-      .orderBy(desc(chronicCareEvents.recordedAt), desc(chronicCareEvents.createdAt), desc(chronicCareEvents.id))
-      .limit(500);
-    const plans = new Map<string, (typeof events)[number]>();
-    for (const event of events) if (!plans.has(event.carePlanId)) plans.set(event.carePlanId, event);
-    const open = [...plans.values()].filter((plan) => plan.status !== "completed");
-    if (!open.length) return [];
+  return tenantTx(ctx, (tx) => monitoringPlans(tx, patientId, today));
+}
 
-    const checks = await tx
-      .select({ check: monitoringChecks, providerName: memberships.displayName, providerTitle: memberships.title })
-      .from(monitoringChecks)
-      .innerJoin(memberships, eq(memberships.id, monitoringChecks.providerId))
-      .where(and(eq(monitoringChecks.patientId, patientId), eq(monitoringChecks.status, "active"),
-        inArray(monitoringChecks.carePlanId, open.map((plan) => plan.carePlanId))))
-      .orderBy(asc(monitoringChecks.createdAt));
-    const records = checks.length ? await tx
-      .select({
-        id: monitoringRecords.id, checkId: monitoringRecords.checkId, doneOn: monitoringRecords.doneOn, result: monitoringRecords.result,
-        enteredInError: monitoringRecords.enteredInError, errorReason: monitoringRecords.errorReason,
-        providerName: memberships.displayName, providerTitle: memberships.title,
-      })
-      .from(monitoringRecords)
-      .innerJoin(memberships, eq(memberships.id, monitoringRecords.providerId))
-      .where(inArray(monitoringRecords.checkId, checks.map(({ check }) => check.id)))
-      .orderBy(desc(monitoringRecords.doneOn), desc(monitoringRecords.createdAt)) : [];
+/** Open plans and their checks, inside a transaction the caller opened after checking access. */
+export async function monitoringPlans(tx: Tx, patientId: string, today: string): Promise<MonitoringPlanView[]> {
+  const events = await tx
+    .select({ carePlanId: chronicCareEvents.carePlanId, program: chronicCareEvents.program, customLabel: chronicCareEvents.customLabel, status: chronicCareEvents.status })
+    .from(chronicCareEvents)
+    .where(eq(chronicCareEvents.patientId, patientId))
+    .orderBy(desc(chronicCareEvents.recordedAt), desc(chronicCareEvents.createdAt), desc(chronicCareEvents.id))
+    .limit(500);
+  const plans = new Map<string, (typeof events)[number]>();
+  for (const event of events) if (!plans.has(event.carePlanId)) plans.set(event.carePlanId, event);
+  const open = [...plans.values()].filter((plan) => plan.status !== "completed");
+  if (!open.length) return [];
 
-    return open.map((plan) => {
-      const planChecks: MonitoringCheckView[] = checks.filter(({ check }) => check.carePlanId === plan.carePlanId).map(({ check, providerName, providerTitle }) => {
-        const own = records.filter((record) => record.checkId === check.id);
-        const last = lastDone(own);
-        const dueOn = nextDueDate(check.startedOn, check.intervalMonths, last);
-        return {
-          id: check.id, code: check.code as CheckCode, customLabel: check.customLabel, intervalMonths: check.intervalMonths,
-          startedOn: check.startedOn, providerName, providerTitle, lastDoneOn: last, dueOn, state: checkState(dueOn, today),
-          records: own.slice(0, RECORDS_SHOWN).map((record) => ({
-            id: record.id, doneOn: record.doneOn, result: record.result, providerName: record.providerName,
-            providerTitle: record.providerTitle, enteredInError: record.enteredInError, errorReason: record.errorReason,
-          })),
-          recordCount: own.length,
-        };
-      }).sort((a, b) => a.dueOn.localeCompare(b.dueOn));
-      const scheduled = new Set(planChecks.map((check) => check.code));
+  const checks = await tx
+    .select({ check: monitoringChecks, providerName: memberships.displayName, providerTitle: memberships.title })
+    .from(monitoringChecks)
+    .innerJoin(memberships, eq(memberships.id, monitoringChecks.providerId))
+    .where(and(eq(monitoringChecks.patientId, patientId), eq(monitoringChecks.status, "active"),
+      inArray(monitoringChecks.carePlanId, open.map((plan) => plan.carePlanId))))
+    .orderBy(asc(monitoringChecks.createdAt));
+  const records = checks.length ? await tx
+    .select({
+      id: monitoringRecords.id, checkId: monitoringRecords.checkId, doneOn: monitoringRecords.doneOn, result: monitoringRecords.result,
+      enteredInError: monitoringRecords.enteredInError, errorReason: monitoringRecords.errorReason,
+      providerName: memberships.displayName, providerTitle: memberships.title,
+    })
+    .from(monitoringRecords)
+    .innerJoin(memberships, eq(memberships.id, monitoringRecords.providerId))
+    .where(inArray(monitoringRecords.checkId, checks.map(({ check }) => check.id)))
+    .orderBy(desc(monitoringRecords.doneOn), desc(monitoringRecords.createdAt)) : [];
+
+  return open.map((plan) => {
+    const planChecks: MonitoringCheckView[] = checks.filter(({ check }) => check.carePlanId === plan.carePlanId).map(({ check, providerName, providerTitle }) => {
+      const own = records.filter((record) => record.checkId === check.id);
+      const last = lastDone(own);
+      const dueOn = nextDueDate(check.startedOn, check.intervalMonths, last);
       return {
-        carePlanId: plan.carePlanId,
-        program: plan.program,
-        customLabel: plan.customLabel,
-        status: plan.status as "active" | "paused",
-        checks: planChecks,
-        suggestions: USUAL_CHECKS[plan.program].filter((code) => !scheduled.has(code)),
+        id: check.id, code: check.code as CheckCode, customLabel: check.customLabel, intervalMonths: check.intervalMonths,
+        startedOn: check.startedOn, providerName, providerTitle, lastDoneOn: last, dueOn, state: checkState(dueOn, today),
+        records: own.slice(0, RECORDS_SHOWN).map((record) => ({
+          id: record.id, doneOn: record.doneOn, result: record.result, providerName: record.providerName,
+          providerTitle: record.providerTitle, enteredInError: record.enteredInError, errorReason: record.errorReason,
+        })),
+        recordCount: own.length,
       };
-    });
+    }).sort((a, b) => a.dueOn.localeCompare(b.dueOn));
+    const scheduled = new Set(planChecks.map((check) => check.code));
+    return {
+      carePlanId: plan.carePlanId,
+      program: plan.program,
+      customLabel: plan.customLabel,
+      status: plan.status as "active" | "paused",
+      checks: planChecks,
+      suggestions: USUAL_CHECKS[plan.program].filter((code) => !scheduled.has(code)),
+    };
   });
 }
 
