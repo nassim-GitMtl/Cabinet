@@ -645,6 +645,13 @@
       "when": 1798491221200,
       "tag": "0091_general_medicine_logs",
       "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "7",
+      "when": 1798534550314,
+      "tag": "0092_note_templates_by_specialty",
+      "breakpoints": true
     }
   ]
 }

@@ -6,7 +6,8 @@ import { formValues, type ActionState } from "@/lib/action-state";
 import { parseDateOnly } from "@/lib/dates";
 import type { NoteBody } from "@/server/db/schema";
 import { ForbiddenError, requireClinicContext } from "@/server/auth/context";
-import { amendNote, createNote, discardDraft, NOTE_KINDS, NoteError, saveDraft, signNote, submitForReview } from "./server";
+import { isPracticeSpecialty } from "@/lib/practice-specialties";
+import { amendNote, createNote, discardDraft, NOTE_KINDS, NOTE_TEMPLATE_SECTIONS, NoteError, saveDraft, saveNoteTemplate, signNote, submitForReview } from "./server";
 
 function fail(err: unknown, values?: Record<string, string>): ActionState {
   if (err instanceof ForbiddenError) return { error: "forbidden", values };
@@ -98,3 +99,30 @@ export async function discardDraftAction(noteId: string): Promise<ActionState> {
   revalidatePath(`/patients/${patientId}`);
   redirect(`/patients/${patientId}?tab=clinical`);
 }
+
+const TEMPLATE_FIELDS: Record<string, string> = { templateName: "name", templateSpecialty: "specialty" };
+
+/** Settings → Note templates: creates (id null) or edits a template. */
+export async function saveNoteTemplateAction(templateId: string | null, _p: ActionState, fd: FormData): Promise<ActionState> {
+  const ctx = await requireClinicContext();
+  const v = formValues(fd);
+  const kind = NOTE_KINDS.find((k) => k === v.kind);
+  if (!kind) return { fieldErrors: { kind: "required" }, values: v };
+  try {
+    await saveNoteTemplate(ctx, templateId, {
+      name: v.name ?? "",
+      kind,
+      specialty: isPracticeSpecialty(v.specialty) ? v.specialty : null,
+      body: Object.fromEntries(NOTE_TEMPLATE_SECTIONS.map((key) => [key, v[key] ?? ""])),
+      isActive: v.isActive !== "false",
+    });
+  } catch (e) {
+    if (e instanceof NoteError && TEMPLATE_FIELDS[e.code]) {
+      return { error: "fixErrors", fieldErrors: { [TEMPLATE_FIELDS[e.code]!]: `notes.errors.${e.code}` }, values: v };
+    }
+    return fail(e, v);
+  }
+  revalidatePath("/settings/note-templates");
+  return { ok: true };
+}
+

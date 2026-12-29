@@ -1,4 +1,5 @@
-import { boolean, date, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { boolean, check, date, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { createdAt, id, organizationId, updatedAt, version } from "./_shared";
 import { encounters } from "./clinical";
 import { patients } from "./patients";
@@ -26,7 +27,10 @@ export const noteKind = pgEnum("clinical_note_kind", ["consultation", "progress"
 export const noteStatus = pgEnum("clinical_note_status", ["draft", "in_review", "signed", "discarded"]);
 export const noteVersionKind = pgEnum("clinical_note_version_kind", ["original", "amendment"]);
 
-/** Clinic-editable templates. Their text is structure only — clinicians approve the content. */
+/**
+ * Clinic-editable templates (Settings → Note templates). Their text is structure only — clinicians approve the content.
+ * A template names the specialty it serves, or none for every specialty; it is switched off, never deleted.
+ */
 export const noteTemplates = pgTable(
   "note_templates",
   {
@@ -35,10 +39,16 @@ export const noteTemplates = pgTable(
     name: text("name").notNull(),
     kind: noteKind("kind").notNull().default("progress"),
     body: jsonb("body").$type<Partial<NoteBody>>().notNull(),
+    /** A practice specialty key (src/lib/practice-specialties.ts), or null for every specialty. */
+    specialty: text("specialty"),
     isActive: boolean("is_active").notNull().default(true),
     createdAt: createdAt(),
+    updatedAt: updatedAt(),
   },
-  (t) => [uniqueIndex("note_templates_org_name_uq").on(t.organizationId, t.name)],
+  (t) => [
+    uniqueIndex("note_templates_org_name_uq").on(t.organizationId, t.name),
+    check("note_templates_specialty_ck", sql`${t.specialty} is null or ${t.specialty} in ('dentistry','general_medicine','pediatrics','gynecology_obstetrics','cardiology','dermatology','ophthalmology','otolaryngology','endocrinology','physiotherapy','psychiatry','radiology','laboratory','other')`),
+  ],
 );
 
 export const clinicalNotes = pgTable(

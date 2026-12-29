@@ -188,11 +188,12 @@ external connection (until it exists the product prints documents and imports fi
 
 - **Patient profile**: everything of 1.1 plus attending-doctor status 📄, preventive history (last screening dates),
   autonomy for elderly patients.
-- **Visit templates**: acute consultation (SOAP), chronic follow-up, yearly check-up (bilan de santé), certificate
-  visit, prescription renewal (fast path), home visit, pre-operative check, travel consultation, Ramadan fasting
-  assessment.
-- **Clinical templates editable by the clinic** (not automatic): fever, sore throat (McIsaac score with source),
-  cough, gastroenteritis, urinary infection, low back pain, headache, skin rash.
+- ✅ **Visit templates** (session 112, note templates with headings only): acute consultation (SOAP), chronic
+  follow-up, yearly check-up (bilan de santé), certificate visit, prescription renewal, home visit, pre-operative
+  check, travel consultation, Ramadan fasting assessment. ⬜ A faster renewal path than a note (prescription copy).
+- 🟡 **Clinical templates editable by the clinic** (not automatic): ✅ fever, sore throat, cough, gastroenteritis,
+  urinary infection, low back pain, headache, skin rash as note templates the clinic edits in Settings → Note
+  templates (session 112); ⬜ the McIsaac score calculator with its source.
 - **Chronic programmes in detail** (🟡 session 109: every programme can schedule its checks, the usual ones offered first —
   the frequency stays the clinician's; session 110: clinician targets on every plan, the usual ones offered first;
   ⬜ the other logs and plans below):

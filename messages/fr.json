@@ -782,7 +782,9 @@
         "platform_trial_extension_approved": "Prolongation d'essai accordée",
         "platform_trial_extension_declined": "Prolongation d'essai refusée",
         "whatsapp_reply_confirm": "Rendez-vous confirmé par WhatsApp", "whatsapp_reply_cancel": "Rendez-vous annulé par WhatsApp", "whatsapp_reply_change": "Changement de rendez-vous demandé par WhatsApp", "whatsapp_reply_stop": "Messages transactionnels refusés par WhatsApp", "whatsapp_reply_text": "Message WhatsApp reçu", "whatsapp_reply_handled": "Réponse WhatsApp traitée", "whatsapp_staff_reply_queued": "Réponse WhatsApp mise en envoi", "whatsapp_staff_reply_sent": "Réponse WhatsApp envoyée", "whatsapp_staff_reply_failed": "Échec de la réponse WhatsApp",
-        "marketplace_listing_submitted": "Professionnel proposé à l’annuaire"
+        "marketplace_listing_submitted": "Professionnel proposé à l’annuaire",
+        "note_template_created": "Modèle de note créé",
+        "note_template_updated": "Modèle de note modifié"
     },
     "tables": {
       "dentistry_endo_treatments": "Traitements canalaires",
@@ -852,7 +854,8 @@
       "suppliers": "Fournisseurs",
       "time_off": "Absences",
       "treatment_plans": "Plans de traitement",
-      "working_hours": "Horaires"
+      "working_hours": "Horaires",
+      "note_templates": "Modèles de notes"
     }
   },
   "journey": {
@@ -2506,7 +2509,37 @@
       "attestationRequired": "Cochez l'attestation pour signer.",
       "reasonRequired": "Le motif de l'avenant est obligatoire.",
       "notSigned": "La note n'est pas signée.",
-      "appointmentUnavailable": "Ce rendez-vous n'est plus disponible pour ce patient."
+      "appointmentUnavailable": "Ce rendez-vous n'est plus disponible pour ce patient.",
+      "templateName": "Donnez un nom de 1 à 120 caractères.",
+      "templateKind": "Choisissez le type de note.",
+      "templateSpecialty": "Choisissez une spécialité pratiquée par la clinique.",
+      "templateTooLong": "Chaque rubrique est limitée à 4 000 caractères.",
+      "templateDuplicate": "Un modèle porte déjà ce nom.",
+      "templateUnavailable": "Ce modèle n’est plus disponible. Choisissez-en un autre."
+    },
+    "templates": {
+      "link": "Modèles de notes",
+      "pageTitle": "Modèles de notes",
+      "pageDescription": "Les rubriques qui pré-remplissent une note clinique. Elles servent de trame : le praticien écrit et valide le contenu.",
+      "back": "Paramètres",
+      "listTitle": "Modèles de la clinique",
+      "listDescription": "Un modèle désactivé n’est plus proposé ; les notes déjà rédigées gardent leur texte.",
+      "new": "Nouveau modèle",
+      "newTitle": "Nouveau modèle de note",
+      "editTitle": "Modifier le modèle",
+      "dialogDescription": "Écrivez des rubriques à compléter, pas des constatations : le texte se copie dans chaque nouvelle note.",
+      "name": "Nom du modèle",
+      "specialty": "Spécialité",
+      "allSpecialties": "Toutes les spécialités",
+      "specialtyHint": "Le modèle n’est proposé que dans cette spécialité.",
+      "sectionsTitle": "Rubriques",
+      "active": "Proposé lors de la rédaction",
+      "inactive": "Désactivé",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "edit": "Modifier",
+      "empty": "Aucun modèle pour l’instant.",
+      "count": "{count, plural, one {# modèle} other {# modèles}}"
     }
   },
   "medicalDocuments": {

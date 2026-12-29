@@ -782,7 +782,9 @@
         "platform_trial_extension_approved": "الموافقة على تمديد التجربة",
         "platform_trial_extension_declined": "رفض تمديد التجربة",
         "whatsapp_reply_confirm": "تأكيد الموعد عبر واتساب", "whatsapp_reply_cancel": "إلغاء الموعد عبر واتساب", "whatsapp_reply_change": "طلب تغيير الموعد عبر واتساب", "whatsapp_reply_stop": "رفض الرسائل المعاملاتية عبر واتساب", "whatsapp_reply_text": "استلام رسالة واتساب", "whatsapp_reply_handled": "معالجة رد واتساب", "whatsapp_staff_reply_queued": "وضع رد واتساب في قائمة الإرسال", "whatsapp_staff_reply_sent": "إرسال رد واتساب", "whatsapp_staff_reply_failed": "فشل إرسال رد واتساب",
-        "marketplace_listing_submitted": "اقتراح مهني للدليل"
+        "marketplace_listing_submitted": "اقتراح مهني للدليل",
+        "note_template_created": "إنشاء نموذج ملاحظة",
+        "note_template_updated": "تعديل نموذج ملاحظة"
     },
     "tables": {
       "dentistry_endo_treatments": "علاجات القنوات",
@@ -852,7 +854,8 @@
       "suppliers": "الموردون",
       "time_off": "العطل",
       "treatment_plans": "خطط العلاج",
-      "working_hours": "ساعات العمل"
+      "working_hours": "ساعات العمل",
+      "note_templates": "نماذج الملاحظات"
     }
   },
   "journey": {
@@ -2506,7 +2509,37 @@
       "attestationRequired": "حدّد خانة الإشهاد للتوقيع.",
       "reasonRequired": "سبب الملحق إلزامي.",
       "notSigned": "الملاحظة غير موقّعة.",
-      "appointmentUnavailable": "هذا الموعد لم يعد متاحًا لهذا المريض."
+      "appointmentUnavailable": "هذا الموعد لم يعد متاحًا لهذا المريض.",
+      "templateName": "أدخل اسمًا من 1 إلى 120 حرفًا.",
+      "templateKind": "اختر نوع الملاحظة.",
+      "templateSpecialty": "اختر تخصصًا تمارسه العيادة.",
+      "templateTooLong": "كل قسم محدود بـ 4000 حرف.",
+      "templateDuplicate": "يوجد نموذج بهذا الاسم.",
+      "templateUnavailable": "هذا النموذج لم يعد متاحًا. اختر نموذجًا آخر."
+    },
+    "templates": {
+      "link": "نماذج الملاحظات",
+      "pageTitle": "نماذج الملاحظات",
+      "pageDescription": "العناوين التي تُملأ بها الملاحظة السريرية مسبقًا. هي إطار فقط: الطبيب يكتب المحتوى ويصادق عليه.",
+      "back": "الإعدادات",
+      "listTitle": "نماذج العيادة",
+      "listDescription": "النموذج المعطّل لا يُقترح بعد الآن؛ الملاحظات المكتوبة تحتفظ بنصها.",
+      "new": "نموذج جديد",
+      "newTitle": "نموذج ملاحظة جديد",
+      "editTitle": "تعديل النموذج",
+      "dialogDescription": "اكتب عناوين للملء وليس نتائج فحص: يُنسخ النص في كل ملاحظة جديدة.",
+      "name": "اسم النموذج",
+      "specialty": "التخصص",
+      "allSpecialties": "كل التخصصات",
+      "specialtyHint": "لا يُقترح النموذج إلا في هذا التخصص.",
+      "sectionsTitle": "الأقسام",
+      "active": "مقترح عند كتابة الملاحظة",
+      "inactive": "معطّل",
+      "save": "حفظ",
+      "cancel": "إلغاء",
+      "edit": "تعديل",
+      "empty": "لا نماذج حاليًا.",
+      "count": "{count, plural, one {نموذج واحد} two {نموذجان} few {# نماذج} other {# نموذج}}"
     }
   },
   "medicalDocuments": {

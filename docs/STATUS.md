@@ -4,7 +4,35 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-29 by Claude (session 111 — general medicine 10C: the practitioner's day on the dashboard).
+Last updated: 2026-12-29 by Claude (session 112 — general medicine 10D1: note templates the clinic edits, general
+medicine visit and complaint templates).
+
+Session 112 (Claude): General medicine 10D1, **note templates by specialty, edited by the clinic** (catalogue §2 visit
+and clinical templates). 10D is split in three (see Next steps). **Data** — migration 0092: `note_templates` gains
+`specialty` (a practice specialty key, null = every specialty, checked) and `updated_at`; the dental starters
+("Consultation" with the dental exam headings, "Soins conservateurs", "Extraction", "Détartrage") move to dentistry, a
+template a clinic rewrote stays for every specialty; clinics already practising general medicine receive its 15
+starter templates (`ON CONFLICT (organization_id, name) DO NOTHING`); `note_templates` joins `no_delete_tables()`
+(full list redefined): templates are switched off, never deleted. **Starters** — `src/features/notes/
+starter-templates.ts` holds every list (moved out of onboarding): dental, shared medical (SOAP, chronic follow-up…),
+and general medicine visit types (yearly check-up, certificate visit, prescription renewal, home visit, pre-operative,
+travel, before Ramadan) and complaints (fever, sore throat, cough, gastroenteritis, urinary infection, low back pain,
+headache, skin rash) — headings to fill in, no findings, doses or advice. A unit test checks the general medicine
+lines are headings and that migration 0092 holds exactly the same templates. **Service** — `features/notes/server.ts`:
+`listNoteTemplates` offers active templates for every specialty or the member's active one; `listAllNoteTemplates` and
+`saveNoteTemplate` (create/edit/switch off; name 1–120 and unique, kind, specialty practised by the clinic, sections
+≤ 4 000 characters, trailing blank lines dropped) need `clinical.sign`; audit `note_template.created/updated` (kind,
+specialty, active — no text); names sorted ignoring accents and case. `createNote` now refuses a template switched off
+(or of another clinic) instead of using it silently. **UI** — Settings → "Modèles de notes" (`/settings/note-templates`,
+link next to the document templates): grouped by specialty when there are several, dialog with name, type, specialty,
+the five sections, "offered when writing". FR/EN/AR strings, activity and table labels. **Verification** —
+`src/features/notes/starter-templates.test.ts`; `tests/integration/note-templates.test.ts` (dentistry vs general
+medicine pickers in a clinic practising both, create/edit/switch off, copied headings, switched-off and foreign
+templates refused, duplicate/empty/unpractised specialty/too long, no delete, assistant and receptionist refused,
+another clinic, a dental clinic taking up general medicine); `practice-specialties` and `grants` tests updated. Browser
+pass FR/EN/AR at 1280 and 390 (settings list and groups, edit with an empty-name error, note created from the edited
+"Mal de gorge" in general medicine mode with no dental template offered), no console errors, no horizontal overflow.
+Gate: 489/489 tests, tsc 0, eslint 0, build 0.
 
 Session 111 (Claude): General medicine 10C, **GP dashboard** (catalogue §2). No migration. **Registry** — manifests
 declare `dashboard` sections (`SpecialtyManifest.dashboard`, dentistry none yet); `specialtyDashboardSections(ctx,
@@ -1915,11 +1943,14 @@ D7. [ ] **Dental documents through the core** (§3.1): dental prescription favou
    - 10C. [x] **GP dashboard** (§2): today's patients, results to review, unsigned notes and consultations (closing a
      past one from the dashboard), checks and INR due, vaccine reminders, documents issued this month, frequent
      diagnoses (session 111, no migration). A "whole clinic" switch for practitioners is not built (the worklists have it).
-   - 10D. [ ] **Visit and clinical templates** (§2): acute (SOAP), chronic follow-up, yearly check-up, certificate visit,
-     prescription renewal, home visit, pre-operative, travel, Ramadan fasting assessment; clinic-editable clinical
-     templates (fever, sore throat with McIsaac and its source, cough, gastroenteritis, UTI, low back pain, headache,
-     rash); diabetes education and Ramadan fasting plan; asthma exacerbation log (control questionnaire only with a
-     licence that allows it 📄).
+   - 10D1. [x] **Visit and clinical templates** (§2): note templates by specialty edited in Settings, general medicine
+     visit types and common complaints as headings (session 112, migration 0092).
+   - 10D2. [ ] **Scores and logs**: McIsaac score for sore throat (formula and published source shown, inputs kept with
+     the visit), asthma exacerbation log (control questionnaire only with a licence that allows it 📄). Also hide the
+     note editor's "teeth" field outside dentistry (it shows in medical notes today).
+   - 10D3. [ ] **Diabetes education and Ramadan fasting plan**: education sessions given (topics, date), a fasting plan
+     per Ramadan (risk category chosen by the clinician with its source 📄, treatment changes, monitoring, when to break
+     the fast).
    - 10E. [ ] **Profile and prevention** (§2): preventive history (last screening dates), elderly falls, medicine count
      for a polypharmacy review, licence-free autonomy scale; attending-doctor status 📄, adult vaccination schedule 📄,
      screening reminders 📄, cardiovascular risk score 📄.

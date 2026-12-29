@@ -51,7 +51,10 @@ describe("clinic specialties", () => {
     expect(medical.services.map((s) => s.code)).toContain("MED-CONS-01");
     expect(medical.types).toEqual(["CARE", "CONSULT", "FOLLOWUP", "URGENT"]);
     expect(medical.chairs).toEqual(["Salle 1"]);
-    expect(medical.notes).toEqual(["Consultation médicale", "SOAP", "Suivi chronique", "Suivi médical"]);
+    // The templates every medical specialty shares, then the general practitioner's visit and complaint templates.
+    expect(medical.notes).toEqual(expect.arrayContaining(["Consultation médicale", "SOAP", "Suivi chronique", "Suivi médical", "Bilan de santé annuel", "Fièvre"]));
+    expect(medical.notes).toHaveLength(4 + 15);
+    expect(medical.notes).not.toContain("Extraction");
 
     // A clinic practising both keeps both, without code clashes (normalized order, duplicates dropped).
     const both = await starterSetup((await register("Specialites Mixte", ["pediatrics", "dentistry", "pediatrics"])).organizationId);

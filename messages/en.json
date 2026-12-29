@@ -782,7 +782,9 @@
         "platform_trial_extension_approved": "Trial extension approved",
         "platform_trial_extension_declined": "Trial extension declined",
         "whatsapp_reply_confirm": "Appointment confirmed through WhatsApp", "whatsapp_reply_cancel": "Appointment cancelled through WhatsApp", "whatsapp_reply_change": "Appointment change requested through WhatsApp", "whatsapp_reply_stop": "Transactional messages declined through WhatsApp", "whatsapp_reply_text": "WhatsApp message received", "whatsapp_reply_handled": "WhatsApp reply handled", "whatsapp_staff_reply_queued": "WhatsApp reply queued", "whatsapp_staff_reply_sent": "WhatsApp reply sent", "whatsapp_staff_reply_failed": "WhatsApp reply failed",
-        "marketplace_listing_submitted": "Professional proposed to the directory"
+        "marketplace_listing_submitted": "Professional proposed to the directory",
+        "note_template_created": "Note template created",
+        "note_template_updated": "Note template edited"
     },
     "tables": {
       "dentistry_endo_treatments": "Root canal treatments",
@@ -852,7 +854,8 @@
       "suppliers": "Suppliers",
       "time_off": "Time off",
       "treatment_plans": "Treatment plans",
-      "working_hours": "Working hours"
+      "working_hours": "Working hours",
+      "note_templates": "Note templates"
     }
   },
   "journey": {
@@ -2506,7 +2509,37 @@
       "attestationRequired": "Tick the attestation to sign.",
       "reasonRequired": "A reason for the amendment is required.",
       "notSigned": "The note is not signed.",
-      "appointmentUnavailable": "This appointment is no longer available for this patient."
+      "appointmentUnavailable": "This appointment is no longer available for this patient.",
+      "templateName": "Give a name of 1 to 120 characters.",
+      "templateKind": "Choose the note type.",
+      "templateSpecialty": "Choose a specialty the clinic practises.",
+      "templateTooLong": "Each section is limited to 4,000 characters.",
+      "templateDuplicate": "A template already has this name.",
+      "templateUnavailable": "This template is no longer available. Choose another one."
+    },
+    "templates": {
+      "link": "Note templates",
+      "pageTitle": "Note templates",
+      "pageDescription": "The headings that pre-fill a clinical note. They are a frame: the practitioner writes and approves the content.",
+      "back": "Settings",
+      "listTitle": "The clinic's templates",
+      "listDescription": "A switched-off template is no longer offered; notes already written keep their text.",
+      "new": "New template",
+      "newTitle": "New note template",
+      "editTitle": "Edit the template",
+      "dialogDescription": "Write headings to fill in, not findings: the text is copied into every new note.",
+      "name": "Template name",
+      "specialty": "Specialty",
+      "allSpecialties": "All specialties",
+      "specialtyHint": "The template is only offered in this specialty.",
+      "sectionsTitle": "Sections",
+      "active": "Offered when writing a note",
+      "inactive": "Switched off",
+      "save": "Save",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "empty": "No templates yet.",
+      "count": "{count, plural, one {# template} other {# templates}}"
     }
   },
   "medicalDocuments": {

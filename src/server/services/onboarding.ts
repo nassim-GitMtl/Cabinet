@@ -23,7 +23,8 @@ import { setTxOrganization } from "../db/tenant";
 import { hashPassword } from "../auth/password";
 import { currencyExponent } from "@/lib/money";
 import { PRODUCT_MODULES } from "../authz/modules";
-import { normalizePracticeSpecialties, practisesDentistry, practisesMedicine, type PracticeSpecialty } from "@/lib/practice-specialties";
+import { normalizePracticeSpecialties, practisesDentistry, type PracticeSpecialty } from "@/lib/practice-specialties";
+import { starterNoteTemplates } from "@/features/notes/starter-templates";
 
 export type RegisterClinicInput = {
   clinicName: string;
@@ -162,26 +163,6 @@ export async function registerClinic(
     await afterCreate?.(tx, created);
     return created;
   });
-}
-
-/** Structure-only starter note templates (clinics adapt the wording). */
-const DENTAL_NOTE_TEMPLATES = [
-  { name: "Consultation", kind: "consultation" as const, body: { chiefComplaint: "", observations: "Examen exobuccal :\nExamen endobuccal :", assessment: "", plan: "" } },
-  { name: "Soins conservateurs", kind: "procedure" as const, body: { performedWork: "Anesthésie :\nPréparation :\nObturation :", plan: "Contrôle :" } },
-  { name: "Extraction", kind: "procedure" as const, body: { performedWork: "Anesthésie :\nAvulsion :\nHémostase :", plan: "Conseils post-opératoires remis :\nContrôle :" } },
-  { name: "Détartrage", kind: "procedure" as const, body: { performedWork: "Détartrage sus- et sous-gingival :\nPolissage :", plan: "Prochain détartrage :" } },
-  { name: "Contrôle", kind: "progress" as const, body: { observations: "", assessment: "", plan: "" } },
-];
-
-const MEDICAL_NOTE_TEMPLATES = [
-  { name: "Consultation médicale", kind: "consultation" as const, body: { chiefComplaint: "", observations: "Examen clinique :", assessment: "", plan: "" } },
-  { name: "SOAP", kind: "consultation" as const, body: { chiefComplaint: "", observations: "Subjectif :\nObjectif :", assessment: "", plan: "" } },
-  { name: "Suivi médical", kind: "progress" as const, body: { observations: "", assessment: "", plan: "" } },
-  { name: "Suivi chronique", kind: "progress" as const, body: { chiefComplaint: "Évolution depuis le dernier suivi :", observations: "Constantes et résultats revus :", assessment: "", plan: "Prochain contrôle :" } },
-];
-
-export function starterNoteTemplates(specialties: readonly PracticeSpecialty[]) {
-  return [...(practisesDentistry(specialties) ? DENTAL_NOTE_TEMPLATES : []), ...(practisesMedicine(specialties) ? MEDICAL_NOTE_TEMPLATES : [])];
 }
 
 /** Editable defaults: one chair (or consultation room), common appointment types, Sun–Thu working hours. */

@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, or, sql } from "drizzle-orm";
 import { audit } from "@/server/audit";
 import { can, requirePermission, tenantTx, type ClinicContext } from "@/server/auth/context";
 import type { Tx } from "@/server/db/client";
@@ -8,6 +8,7 @@ import { clinicalNotes, clinicalNoteVersions, memberships, noteTemplates, patien
 import { todayInZone } from "@/lib/dates";
 import { visitEncounterFor } from "@/features/clinical-core/visit-encounter";
 import { withTitle } from "@/lib/person-name";
+import type { PracticeSpecialty } from "@/lib/practice-specialties";
 
 export class NoteError extends Error {
   constructor(public readonly code: string) {
@@ -45,9 +46,74 @@ export function versionHash(v: { noteId: string; versionNo: number; kind: string
 
 const staff = (ctx: ClinicContext) => ({ organizationId: ctx.organizationId, actorType: "staff" as const, actorUserId: ctx.userId });
 
+/** Accents and case do not move a name ("Éruption" sits with the E's), whatever the database collation. */
+const byName = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
+
+/** Templates offered when writing a note: active, for every specialty or for the one the member is working in. */
 export async function listNoteTemplates(ctx: ClinicContext) {
   requirePermission(ctx, "clinical.read");
-  return tenantTx(ctx, (tx) => tx.select().from(noteTemplates).where(eq(noteTemplates.isActive, true)).orderBy(asc(noteTemplates.name)));
+  const rows = await tenantTx(ctx, (tx) => tx.select().from(noteTemplates)
+    .where(and(eq(noteTemplates.isActive, true), or(isNull(noteTemplates.specialty), eq(noteTemplates.specialty, ctx.activeSpecialty)))));
+  return rows.sort((a, b) => byName.compare(a.name, b.name));
+}
+
+/** Every template of the clinic, switched-off ones last (Settings → Note templates). */
+export async function listAllNoteTemplates(ctx: ClinicContext) {
+  requirePermission(ctx, "clinical.read");
+  requirePermission(ctx, "clinical.sign");
+  const rows = await tenantTx(ctx, (tx) => tx.select().from(noteTemplates));
+  return rows.sort((a, b) => Number(b.isActive) - Number(a.isActive) || byName.compare(a.name, b.name));
+}
+
+export type NoteTemplateSection = (typeof SECTIONS)[number];
+export const NOTE_TEMPLATE_SECTIONS = SECTIONS;
+export type NoteTemplateInput = {
+  name: string;
+  kind: NoteKind;
+  /** null: offered in every specialty. */
+  specialty: PracticeSpecialty | null;
+  body: Partial<Record<NoteTemplateSection, string>>;
+  isActive: boolean;
+};
+const TEMPLATE_SECTION_MAX = 4000;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const isUniqueViolation = (error: unknown) => {
+  const e = error as { code?: string; cause?: { code?: string } };
+  return e.code === "23505" || e.cause?.code === "23505";
+};
+
+/**
+ * Creates (id null) or edits a clinic template. Templates hold headings for the clinician to fill, not findings; they
+ * are switched off, never deleted, so notes keep naming the template they started from.
+ */
+export async function saveNoteTemplate(ctx: ClinicContext, id: string | null, input: NoteTemplateInput): Promise<string> {
+  requirePermission(ctx, "clinical.sign");
+  const name = input.name.trim();
+  if (!name || name.length > 120) throw new NoteError("templateName");
+  if (!NOTE_KINDS.includes(input.kind)) throw new NoteError("templateKind");
+  if (input.specialty !== null && !ctx.organization.practiceSpecialties.includes(input.specialty)) throw new NoteError("templateSpecialty");
+  const body = Object.fromEntries(SECTIONS.map((key) => [key, String(input.body[key] ?? "").replace(/\s+$/, "")])) as Record<NoteTemplateSection, string>;
+  if (SECTIONS.some((key) => body[key].length > TEMPLATE_SECTION_MAX)) throw new NoteError("templateTooLong");
+  if (id !== null && !UUID.test(id)) throw new NoteError("templateUnavailable");
+  const values = { name, kind: input.kind, specialty: input.specialty, body, isActive: input.isActive };
+  const metadata = { kind: values.kind, specialty: values.specialty, isActive: values.isActive };
+  try {
+    return await tenantTx(ctx, async (tx) => {
+      if (id) {
+        const [row] = await tx.update(noteTemplates).set({ ...values, updatedAt: new Date() }).where(eq(noteTemplates.id, id))
+          .returning({ id: noteTemplates.id });
+        if (!row) throw new NoteError("templateUnavailable");
+        await audit(tx, { ...staff(ctx), action: "note_template.updated", entityType: "note_template", entityId: row.id, metadata });
+        return row.id;
+      }
+      const [row] = await tx.insert(noteTemplates).values({ organizationId: ctx.organizationId, ...values }).returning({ id: noteTemplates.id });
+      await audit(tx, { ...staff(ctx), action: "note_template.created", entityType: "note_template", entityId: row!.id, metadata });
+      return row!.id;
+    });
+  } catch (error) {
+    if (isUniqueViolation(error)) throw new NoteError("templateDuplicate");
+    throw error;
+  }
 }
 
 export async function listNotes(ctx: ClinicContext, patientId: string) {
@@ -120,7 +186,11 @@ export async function createNote(
     if (!provider) throw new NoteError("providerUnavailable");
     const encounterId = input.appointmentId ? await visitEncounterFor(tx, ctx, input.appointmentId, patientId) : null;
     if (input.appointmentId && !encounterId) throw new NoteError("appointmentUnavailable");
-    const [template] = input.templateId ? await tx.select().from(noteTemplates).where(eq(noteTemplates.id, input.templateId)) : [];
+    const [template] = input.templateId && UUID.test(input.templateId)
+      ? await tx.select().from(noteTemplates).where(eq(noteTemplates.id, input.templateId))
+      : [];
+    // A template switched off since the page was opened is not used silently.
+    if (input.templateId && (!template || !template.isActive)) throw new NoteError("templateUnavailable");
     const [note] = await tx
       .insert(clinicalNotes)
       .values({
