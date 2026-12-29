@@ -792,7 +792,11 @@
         "general_medicine_education_recorded": "Séance d’éducation notée",
         "general_medicine_education_entered_in_error": "Séance d’éducation marquée erronée",
         "general_medicine_ramadan_plan_recorded": "Plan du Ramadan noté",
-        "general_medicine_ramadan_plan_entered_in_error": "Plan du Ramadan marqué erroné"
+        "general_medicine_ramadan_plan_entered_in_error": "Plan du Ramadan marqué erroné",
+        "general_medicine_screening_recorded": "Dépistage noté",
+        "general_medicine_screening_entered_in_error": "Dépistage marqué erroné",
+        "general_medicine_medication_review_recorded": "Revue des traitements notée",
+        "general_medicine_medication_review_entered_in_error": "Revue des traitements marquée erronée"
     },
     "tables": {
       "dentistry_endo_treatments": "Traitements canalaires",
@@ -867,7 +871,9 @@
       "general_medicine_sore_throat_scores": "Scores de McIsaac",
       "general_medicine_exacerbations": "Exacerbations",
       "general_medicine_education_sessions": "Séances d’éducation thérapeutique",
-      "general_medicine_ramadan_plans": "Plans de jeûne du Ramadan"
+      "general_medicine_ramadan_plans": "Plans de jeûne du Ramadan",
+      "general_medicine_screening_records": "Dépistages",
+      "general_medicine_medication_reviews": "Revues des traitements"
     }
   },
   "journey": {

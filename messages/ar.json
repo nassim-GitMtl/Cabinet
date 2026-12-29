@@ -792,7 +792,11 @@
         "general_medicine_education_recorded": "تسجيل جلسة تثقيف",
         "general_medicine_education_entered_in_error": "وسم جلسة تثقيف كخطأ",
         "general_medicine_ramadan_plan_recorded": "تسجيل خطة رمضان",
-        "general_medicine_ramadan_plan_entered_in_error": "وسم خطة رمضان كخطأ"
+        "general_medicine_ramadan_plan_entered_in_error": "وسم خطة رمضان كخطأ",
+        "general_medicine_screening_recorded": "تسجيل فحص كشف مبكر",
+        "general_medicine_screening_entered_in_error": "وسم فحص كشف مبكر كخطأ",
+        "general_medicine_medication_review_recorded": "تسجيل مراجعة الأدوية",
+        "general_medicine_medication_review_entered_in_error": "وسم مراجعة الأدوية كخطأ"
     },
     "tables": {
       "dentistry_endo_treatments": "علاجات القنوات",
@@ -867,7 +871,9 @@
       "general_medicine_sore_throat_scores": "نتائج مقياس ماك آيزك",
       "general_medicine_exacerbations": "النوبات الحادة",
       "general_medicine_education_sessions": "جلسات التثقيف العلاجي",
-      "general_medicine_ramadan_plans": "خطط الصيام في رمضان"
+      "general_medicine_ramadan_plans": "خطط الصيام في رمضان",
+      "general_medicine_screening_records": "فحوص الكشف المبكر",
+      "general_medicine_medication_reviews": "مراجعات الأدوية"
     }
   },
   "journey": {

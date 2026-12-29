@@ -254,7 +254,8 @@
       "scoreNotApplicable": "The score does not apply under 3 years of age.",
       "notDiabetesPlan": "Education and the Ramadan plan are recorded on a diabetes follow-up.",
       "ramadanYear": "Choose the coming Ramadan or the one after.",
-      "noTopic": "Tick at least one topic."
+      "noTopic": "Tick at least one topic.",
+      "nextBeforeReview": "The next review must come after the review date."
     },
     "exacerbations": {
       "title": "Exacerbations",
@@ -454,6 +455,76 @@
       "none": "No score recorded.",
       "older": "{count, plural, one {# older score not shown} other {# older scores not shown}}",
       "markedError": "Score marked as an error"
+    }
+  },
+  "prevention": {
+    "title": "Prevention",
+    "subtitle": "Screenings already done and review of current treatments",
+    "screenings": {
+      "title": "Screenings",
+      "subtitle": "Last date of each test, as recorded or reported",
+      "add": "Record a screening",
+      "none": "No screening recorded.",
+      "codes": {
+        "mammography": "Mammogram",
+        "cervical_screening": "Cervical smear or HPV test",
+        "colorectal_fit": "Faecal immunochemical test",
+        "colonoscopy": "Colonoscopy",
+        "lipid_panel": "Lipid panel",
+        "fasting_glucose": "Fasting glucose",
+        "bone_density": "Bone density scan",
+        "eye_exam": "Eye examination",
+        "psa": "PSA test",
+        "hearing_test": "Hearing test",
+        "dental_check": "Dental check-up",
+        "skin_exam": "Skin examination",
+        "other": "Other test"
+      },
+      "approximate": "approximate date",
+      "times": "{count, plural, one {recorded once} other {recorded # times}}",
+      "log": "{count, plural, one {History (#)} other {History (#)}}",
+      "older": "{count, plural, one {# older screening not shown} other {# older screenings not shown}}",
+      "addTitle": "Record a screening",
+      "addDescription": "A test already done, here or elsewhere, with its date and result as the report or the patient gives them.",
+      "code": "Test",
+      "customLabel": "Name of the test",
+      "doneOn": "Done on",
+      "approximateLabel": "Approximate date",
+      "approximateHint": "The patient only remembers the month or the year.",
+      "result": "Result",
+      "resultHint": "As written on the report.",
+      "provider": "Practitioner",
+      "save": "Save",
+      "saved": "Screening saved",
+      "markedError": "Screening marked as an error"
+    },
+    "medication": {
+      "title": "Medication review",
+      "subtitle": "Current treatments gone over with the patient",
+      "add": "Record a review",
+      "none": "No review recorded.",
+      "current": "{count, plural, =0 {No current treatment} one {# current treatment} other {# current treatments}}",
+      "last": "Last review on {date}",
+      "never": "never reviewed",
+      "countAtReview": "{count, plural, =0 {no treatment at the time} one {# treatment at the time} other {# treatments at the time}}",
+      "next": "Next review",
+      "nextOn": "next on {date}",
+      "changes": "Changes",
+      "polypharmacy": "Five or more medicines taken together: this is polypharmacy, for which a regular review of treatments is recommended.",
+      "source": "Source",
+      "log": "{count, plural, one {Reviews (#)} other {Reviews (#)}}",
+      "older": "{count, plural, one {# older review not shown} other {# older reviews not shown}}",
+      "addTitle": "Medication review",
+      "addDescription": "{count, plural, =0 {No current treatment is listed in the record: the review notes it as it is.} one {The current treatment listed in the record (#) is noted with the review.} other {The # current treatments listed in the record are noted with the review.}}",
+      "reviewedOn": "Reviewed on",
+      "nextReviewOn": "Next review",
+      "nextReviewHint": "Within 24 months of the review.",
+      "changesHint": "Treatments stopped, dose or form changes agreed with the patient; the treatment list is kept up to date separately.",
+      "provider": "Practitioner",
+      "save": "Save",
+      "saved": "Review saved",
+      "markedError": "Review marked as an error",
+      "visitDue": "Review to do"
     }
   }
 }

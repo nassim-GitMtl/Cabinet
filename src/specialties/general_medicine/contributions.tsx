@@ -10,15 +10,18 @@ import { can, type ClinicContext } from "@/server/auth/context";
 import type { VisitContext } from "@/specialties/types";
 import { PracticeDashboardSection } from "./components/dashboard";
 import { MonitoringPanel } from "./components/monitoring-panel";
+import { PreventionPanel } from "./components/prevention-panel";
 import { SoreThroatScoreButton, SoreThroatScoreList, SourceNote } from "./components/score-controls";
 import { ScoresPanel } from "./components/scores-panel";
 import { DueLabel, TargetMark } from "./components/shared";
 import { ramadanPlanDue } from "./diabetes";
 import { formatMeasured, formatTarget } from "./follow-up";
+import { medicationReviewDue } from "./prevention";
 import { generalMedicineManifest } from "./manifest";
 import { getPracticeDashboard } from "./server/dashboard";
 import { getDiabetesLogs } from "./server/diabetes";
 import { getPatientFollowUp } from "./server/follow-up";
+import { getPrevention } from "./server/prevention";
 import { getSoreThroatScores } from "./server/scores";
 
 /** What the general medicine module adds to shared screens. Read only through src/specialties/server-registry.tsx. */
@@ -42,9 +45,10 @@ export const generalMedicineContributions = {
     canWrite: boolean;
     today: string;
   }): Promise<Array<{ key: string; tab: "clinical"; node: ReactNode }>> {
-    const [followUp, scores, providers] = await Promise.all([
+    const [followUp, scores, prevention, providers] = await Promise.all([
       getPatientFollowUp(ctx, patientId, options.today),
       getSoreThroatScores(ctx, patientId, options.today),
+      getPrevention(ctx, patientId, options.today),
       listProviders(ctx),
     ]);
     const diabetes = await getDiabetesLogs(ctx, patientId, options.today, followUp.plans);
@@ -60,18 +64,25 @@ export const generalMedicineContributions = {
       key: "scores",
       tab: "clinical",
       node: <ScoresPanel patientId={patientId} data={scores} providers={providers} canRecord={canRecord} currentProviderId={ctx.membershipId} />,
+    }, {
+      key: "prevention",
+      tab: "clinical",
+      node: <PreventionPanel patientId={patientId} data={prevention} providers={providers} canRecord={canRecord} canDecide={canDecide}
+        today={options.today} currentProviderId={ctx.membershipId} />,
     }];
   },
   async visitContributions(ctx: ClinicContext, visit: VisitContext) {
     const { patientId } = visit;
     const today = todayInZone(ctx.organization.timezone);
-    const [{ plans }, scores, providers, t, f, s, locale] = await Promise.all([
+    const [{ plans }, scores, prevention, providers, t, f, s, p, locale] = await Promise.all([
       getPatientFollowUp(ctx, patientId, today),
       getSoreThroatScores(ctx, patientId, today),
+      getPrevention(ctx, patientId, today),
       listProviders(ctx),
       getTranslations(`${generalMedicineManifest.translationNamespace}.monitoring`),
       getTranslations(`${generalMedicineManifest.translationNamespace}.followUp`),
       getTranslations(`${generalMedicineManifest.translationNamespace}.scores`),
+      getTranslations(`${generalMedicineManifest.translationNamespace}.prevention.medication`),
       getLocale(),
     ]);
     const diabetes = await getDiabetesLogs(ctx, patientId, today, plans);
@@ -87,6 +98,18 @@ export const generalMedicineContributions = {
         end: <span className="text-sm">{f("ramadan.visitDue")}</span>,
       }];
     };
+    // Five or more current treatments never reviewed, or whose next review is late or within the month.
+    const { medicines, reviews } = prevention;
+    const review = medicationReviewDue(medicines.count, reviews.last?.nextReviewOn ?? null, !!reviews.last, today);
+    const reviewRows = review.due ? [{
+      key: "medication-review",
+      label: p("title"),
+      detail: <>{p("current", { count: medicines.count })}{" · "}
+        {reviews.last ? p("last", { date: formatDateOnly(reviews.last.reviewedOn) }) : p("never")}</>,
+      end: review.state === "never" || !reviews.last?.nextReviewOn
+        ? <span className="text-sm">{p("visitDue")}</span>
+        : <DueLabel state={review.state} dueOn={reviews.last.nextReviewOn} />,
+    }] : [];
     // On active plans: checks and INR late or due within the month, and targets the last value does not reach. The
     // visit is often the moment to order, do or discuss them.
     const active = plans.filter((plan) => plan.status === "active");
@@ -147,6 +170,7 @@ export const generalMedicineContributions = {
         ) : <p className="text-sm text-muted-foreground">{s("visitNone")}</p>}
       </VisitSection>,
     }] : [];
+    rows.push(...reviewRows);
     if (!rows.length) return scoreSection;
     return [...scoreSection, {
       key: "monitoring",

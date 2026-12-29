@@ -7,7 +7,7 @@ import { patients } from "../../server/db/schema/patients";
 import { memberships, organizations, users } from "../../server/db/schema/platform";
 import {
   BP_TARGET_MEASURES, CHECK_CODES, EDUCATION_TOPICS, EXACERBATION_SEVERITIES, HOME_BP_PERIODS, MAX_HOME_BP_READINGS, MAX_INTERVAL_MONTHS, MIN_INTERVAL_MONTHS,
-  RAMADAN_DECISIONS, RAMADAN_RISK_CATEGORIES, SORE_THROAT_AGE_BANDS, TARGET_MEASURES,
+  RAMADAN_DECISIONS, RAMADAN_RISK_CATEGORIES, SCREENING_CODES, SORE_THROAT_AGE_BANDS, TARGET_MEASURES,
 } from "./codes";
 
 const codes = (values: readonly string[]) => sql.raw(values.map((value) => `'${value}'`).join(", "));
@@ -293,4 +293,58 @@ export const ramadanPlans = pgTable("general_medicine_ramadan_plans", {
   check("general_medicine_ramadan_plans_text_ck", sql`(${t.treatmentChanges} is null or length(${t.treatmentChanges}) <= 1000)
     and (${t.monitoring} is null or length(${t.monitoring}) <= 500) and (${t.breakFast} is null or length(${t.breakFast}) <= 500)`),
   check("general_medicine_ramadan_plans_error_ck", sql`${t.enteredInError} = (coalesce(length(trim(${t.errorReason})), 0) > 0)`),
+]);
+
+/**
+ * A screening or preventive check the patient had, here or elsewhere: what, when (approximate when the patient only
+ * remembers roughly), and the result as reported. The latest valid record of each test is its last date. Never edited:
+ * marked entered in error.
+ */
+export const screeningRecords = pgTable("general_medicine_screening_records", {
+  id: id(),
+  organizationId: organizationId().references(() => organizations.id),
+  patientId: uuid("patient_id").notNull().references(() => patients.id),
+  code: text("code").notNull(),
+  customLabel: text("custom_label"),
+  doneOn: date("done_on", { mode: "string" }).notNull(),
+  approximate: boolean("approximate").notNull().default(false),
+  result: text("result"),
+  providerId: uuid("provider_id").notNull().references(() => memberships.id),
+  enteredInError: boolean("entered_in_error").notNull().default(false),
+  errorReason: text("error_reason"),
+  createdByUserId: uuid("created_by_user_id").notNull().references(() => users.id),
+  createdAt: createdAt(),
+}, (t) => [
+  index("general_medicine_screening_records_patient_idx").on(t.organizationId, t.patientId, t.code, t.doneOn),
+  check("general_medicine_screening_records_code_ck", sql`${t.code} in (${codes(SCREENING_CODES)})`),
+  check("general_medicine_screening_records_label_ck", sql`(${t.code} = 'other') = (coalesce(length(trim(${t.customLabel})), 0) > 0)
+    and (${t.customLabel} is null or length(${t.customLabel}) <= 120)`),
+  check("general_medicine_screening_records_result_ck", sql`${t.result} is null or length(${t.result}) <= 300`),
+  check("general_medicine_screening_records_error_ck", sql`${t.enteredInError} = (coalesce(length(trim(${t.errorReason})), 0) > 0)`),
+]);
+
+/**
+ * A review of the patient's current treatments by a practitioner: the date, how many medicines were current then
+ * (counted by the server), what was changed, and the next review date the practitioner chose. Never edited: marked
+ * entered in error.
+ */
+export const medicationReviews = pgTable("general_medicine_medication_reviews", {
+  id: id(),
+  organizationId: organizationId().references(() => organizations.id),
+  patientId: uuid("patient_id").notNull().references(() => patients.id),
+  reviewedOn: date("reviewed_on", { mode: "string" }).notNull(),
+  medicineCount: smallint("medicine_count").notNull(),
+  changes: text("changes"),
+  nextReviewOn: date("next_review_on", { mode: "string" }),
+  providerId: uuid("provider_id").notNull().references(() => memberships.id),
+  enteredInError: boolean("entered_in_error").notNull().default(false),
+  errorReason: text("error_reason"),
+  createdByUserId: uuid("created_by_user_id").notNull().references(() => users.id),
+  createdAt: createdAt(),
+}, (t) => [
+  index("general_medicine_medication_reviews_patient_idx").on(t.organizationId, t.patientId, t.reviewedOn),
+  check("general_medicine_medication_reviews_count_ck", sql`${t.medicineCount} between 0 and 200`),
+  check("general_medicine_medication_reviews_changes_ck", sql`${t.changes} is null or length(${t.changes}) <= 1000`),
+  check("general_medicine_medication_reviews_next_ck", sql`${t.nextReviewOn} is null or ${t.nextReviewOn} > ${t.reviewedOn}`),
+  check("general_medicine_medication_reviews_error_ck", sql`${t.enteredInError} = (coalesce(length(trim(${t.errorReason})), 0) > 0)`),
 ]);

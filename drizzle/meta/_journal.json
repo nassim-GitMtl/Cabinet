@@ -666,6 +666,13 @@
       "when": 1798543788853,
       "tag": "0094_general_medicine_education_ramadan",
       "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1798548962611,
+      "tag": "0095_general_medicine_prevention",
+      "breakpoints": true
     }
   ]
 }

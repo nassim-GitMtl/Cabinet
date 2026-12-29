@@ -254,7 +254,8 @@
       "scoreNotApplicable": "Le score ne s’applique pas avant 3 ans.",
       "notDiabetesPlan": "L’éducation et le plan du Ramadan se notent sur un suivi diabète.",
       "ramadanYear": "Choisissez le Ramadan qui vient ou le suivant.",
-      "noTopic": "Cochez au moins un thème."
+      "noTopic": "Cochez au moins un thème.",
+      "nextBeforeReview": "La prochaine revue doit venir après la date de la revue."
     },
     "exacerbations": {
       "title": "Exacerbations",
@@ -454,6 +455,76 @@
       "none": "Aucun score enregistré.",
       "older": "{count, plural, one {# score plus ancien non affiché} other {# scores plus anciens non affichés}}",
       "markedError": "Score marqué comme erreur"
+    }
+  },
+  "prevention": {
+    "title": "Prévention",
+    "subtitle": "Dépistages déjà faits et revue des traitements en cours",
+    "screenings": {
+      "title": "Dépistages",
+      "subtitle": "Dernière date de chaque examen, telle que notée ou rapportée",
+      "add": "Noter un dépistage",
+      "none": "Aucun dépistage noté.",
+      "codes": {
+        "mammography": "Mammographie",
+        "cervical_screening": "Frottis ou test HPV",
+        "colorectal_fit": "Test immunologique fécal",
+        "colonoscopy": "Coloscopie",
+        "lipid_panel": "Bilan lipidique",
+        "fasting_glucose": "Glycémie à jeun",
+        "bone_density": "Ostéodensitométrie",
+        "eye_exam": "Examen ophtalmologique",
+        "psa": "Dosage du PSA",
+        "hearing_test": "Audiogramme",
+        "dental_check": "Contrôle dentaire",
+        "skin_exam": "Examen de la peau",
+        "other": "Autre examen"
+      },
+      "approximate": "date approximative",
+      "times": "{count, plural, one {noté # fois} other {noté # fois}}",
+      "log": "{count, plural, one {Historique (#)} other {Historique (#)}}",
+      "older": "{count, plural, one {# dépistage plus ancien non affiché} other {# dépistages plus anciens non affichés}}",
+      "addTitle": "Noter un dépistage",
+      "addDescription": "Un examen déjà fait, ici ou ailleurs, avec sa date et son résultat tels que le compte rendu ou le patient les donne.",
+      "code": "Examen",
+      "customLabel": "Nom de l’examen",
+      "doneOn": "Fait le",
+      "approximateLabel": "Date approximative",
+      "approximateHint": "Le patient ne se souvient que du mois ou de l’année.",
+      "result": "Résultat",
+      "resultHint": "Tel qu’il figure sur le compte rendu.",
+      "provider": "Praticien",
+      "save": "Enregistrer",
+      "saved": "Dépistage enregistré",
+      "markedError": "Dépistage marqué comme erreur"
+    },
+    "medication": {
+      "title": "Revue des traitements",
+      "subtitle": "Traitements en cours repris avec le patient",
+      "add": "Noter une revue",
+      "none": "Aucune revue notée.",
+      "current": "{count, plural, =0 {Aucun traitement en cours} one {# traitement en cours} other {# traitements en cours}}",
+      "last": "Dernière revue le {date}",
+      "never": "jamais revus",
+      "countAtReview": "{count, plural, =0 {aucun traitement à ce moment} one {# traitement à ce moment} other {# traitements à ce moment}}",
+      "next": "Prochaine revue",
+      "nextOn": "prochaine le {date}",
+      "changes": "Changements",
+      "polypharmacy": "Cinq traitements ou plus pris ensemble : c’est la polymédication, pour laquelle une revue régulière des traitements est recommandée.",
+      "source": "Source",
+      "log": "{count, plural, one {Revues (#)} other {Revues (#)}}",
+      "older": "{count, plural, one {# revue plus ancienne non affichée} other {# revues plus anciennes non affichées}}",
+      "addTitle": "Revue des traitements",
+      "addDescription": "{count, plural, =0 {Aucun traitement en cours n’est inscrit au dossier : la revue le relève tel quel.} one {Le traitement en cours inscrit au dossier (#) est relevé avec la revue.} other {Les # traitements en cours inscrits au dossier sont relevés avec la revue.}}",
+      "reviewedOn": "Revue le",
+      "nextReviewOn": "Prochaine revue",
+      "nextReviewHint": "Dans les 24 mois qui suivent la revue.",
+      "changesHint": "Arrêts, changements de dose ou de forme décidés avec le patient ; la liste des traitements se tient à jour à part.",
+      "provider": "Praticien",
+      "save": "Enregistrer",
+      "saved": "Revue enregistrée",
+      "markedError": "Revue marquée comme erreur",
+      "visitDue": "Revue à faire"
     }
   }
 }

@@ -3,7 +3,7 @@ import { parseNumber } from "@/features/diagnostics/model";
 import { parseDateOnly } from "@/lib/dates";
 import {
   EDUCATION_TOPICS, EXACERBATION_SEVERITIES, HOME_BP_PERIODS, MAX_HOME_BP_READINGS, RAMADAN_DECISIONS, RAMADAN_RISK_CATEGORIES,
-  TARGET_MEASURES, type TargetMeasure,
+  SCREENING_CODES, TARGET_MEASURES, type TargetMeasure,
 } from "../codes";
 import { BP_TARGET_LIMITS, HOME_BP_LIMITS, INR_LIMITS, TARGET_RULES } from "../follow-up";
 
@@ -190,9 +190,33 @@ export const ramadanPlanSchema = z.object({
   providerId: z.uuid("required"),
 });
 
+export const screeningRecordSchema = z.object({
+  code: z.enum(SCREENING_CODES, "required"),
+  customLabel: optionalText(120),
+  doneOn: dateOnly,
+  approximate: flag,
+  result: optionalText(300),
+  providerId: z.uuid("required"),
+}).superRefine((value, ctx) => {
+  if (value.code === "other" && !value.customLabel) ctx.addIssue({ code: "custom", path: ["customLabel"], message: "required" });
+}).transform((value) => ({ ...value, customLabel: value.code === "other" ? value.customLabel : null }));
+
+export const medicationReviewSchema = z.object({
+  reviewedOn: dateOnly,
+  changes: optionalText(1000),
+  nextReviewOn: optionalDate,
+  providerId: z.uuid("required"),
+}).superRefine((value, ctx) => {
+  if (value.nextReviewOn && value.nextReviewOn <= value.reviewedOn) {
+    ctx.addIssue({ code: "custom", path: ["nextReviewOn"], message: `${E}.nextBeforeReview` });
+  }
+});
+
 export type TargetInput = z.infer<typeof targetSchema>;
 export type HomeBpSeriesInput = z.infer<typeof homeBpSeriesSchema>;
 export type InrEntryInput = z.infer<typeof inrEntrySchema>;
 export type ExacerbationInput = z.infer<typeof exacerbationSchema>;
 export type EducationSessionInput = z.infer<typeof educationSessionSchema>;
 export type RamadanPlanInput = z.infer<typeof ramadanPlanSchema>;
+export type ScreeningRecordInput = z.infer<typeof screeningRecordSchema>;
+export type MedicationReviewInput = z.infer<typeof medicationReviewSchema>;

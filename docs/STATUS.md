@@ -4,8 +4,42 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-29 by Claude (session 114 — general medicine 10D3: diabetes education sessions and Ramadan
-fasting plans).
+Last updated: 2026-12-29 by Claude (session 115 — general medicine 10E1: screening history and medication review).
+
+Session 115 (Claude): General medicine 10E1, **screening history and medication review** (catalogue §2, patient
+profile, elderly and prevention). 10E was split: 10E1 (this), 10E2 (elderly falls and a licence-free autonomy scale) and
+the 📄 items waiting for sources. **Data** — migration 0095: `general_medicine_screening_records` (test from a fixed list
+checked by the database, a name required with "other" and refused otherwise, date done, "approximate date" flag, result
+as reported) and `general_medicine_medication_reviews` (review date, number of current treatments at that moment, changes
+decided, next review date after the review), both per patient (no plan), module-scoped (custom-policy list), in
+`no_delete_tables()` (full list redefined), guarded by `guard_follow_up_entry()` (owner, patient of the clinic, only
+"entered in error" after insertion). **Logic** — `general_medicine/prevention.ts`: last record of each test (others
+grouped by their name, case and spaces ignored) and how many; polypharmacy threshold 5 with its source (WHO, Medication
+Safety in Polypharmacy, 2019) shown under the note; `medicationReviewDue` (from 5 treatments: never reviewed, or the next
+review date the practitioner chose late or within the month). No screening schedule is proposed (that waits for the
+official calendar 📄). **Services** — `server/prevention.ts`: `addScreeningRecord` / `markScreeningRecordInError` (module
+record + `clinical.write`: assistants record what the patient reports; date not in the future and at most 40 years
+back), `addMedicationReview` / `markMedicationReviewInError` (module sign + `clinical.sign`; the treatment count is taken
+by the server from the current-treatment list — latest event of each medicine, active — never typed; next review within
+24 months), `getPrevention` (one line per test, full log, current count, last valid review and state of its next date).
+Audit `general_medicine.screening_*` and `general_medicine.medication_review_*` (ids only). **UI** — clinical tab,
+"Prévention" panel under the scores: "Dépistages" card (one line per test: name, result, last date with "date
+approximative", how many times; log with entered-in-error; dialog with the test list, a name field for "other", the
+approximate-date box) and "Revue des traitements" card (current count, last review and its count at the time, next review
+with its due state, changes, the polypharmacy note with its source from 5 treatments; log; dialog that says how many
+treatments will be noted). The visit's follow-up section lists a review to do (5+ treatments never reviewed, or next
+review late or within the month). FR/EN/AR strings, activity and table labels. **Verification** —
+`src/specialties/general_medicine/tests/prevention.test.ts` (last screenings, grouping of other tests, entered in error,
+review due states, both schemas, labels); `tests/integration/general-medicine-prevention.test.ts` (screenings with
+approximate date and result, future and too-old dates, entered in error once, database code/name checks, no update or
+delete, audit without content; current count following stopped, entered-in-error and resumed treatments, review count
+taken at the time, next state late/ok, the previous review back when the last is marked in error, 24-month limit,
+database count and next-date checks; assistants record screenings but no review, receptionist and dental-only refused,
+another clinic); `grants` test lists the two tables. Browser pass FR/EN/AR at 1280 and 390 (visit lists "5 traitements en
+cours · jamais revus — Revue à faire" before the review and nothing after; empty forms and next-before-review show their
+errors; other test with its name; Arabic cards and dialogs), no console errors, no horizontal overflow. Local demo data:
+five current treatments, two screenings and one review on the demo patient. Gate: 521/521 tests, tsc 0, eslint 0,
+build 0.
 
 Session 114 (Claude): General medicine 10D3, **diabetes education and Ramadan fasting plan** (catalogue §2, type 2
 diabetes). **Data** — migration 0094: `general_medicine_education_sessions` (date, topics from a fixed list checked by
@@ -2018,9 +2052,14 @@ D7. [ ] **Dental documents through the core** (§3.1): dental prescription favou
      Ramadan (risk category chosen by the practitioner with the reference they used, advice, treatment changes,
      monitoring, when to break the fast) (session 114, migration 0094). An official risk score waits for a source 📄;
      a printed plan for the patient is not built.
-   - 10E. [ ] **Profile and prevention** (§2): preventive history (last screening dates), elderly falls, medicine count
-     for a polypharmacy review, licence-free autonomy scale; attending-doctor status 📄, adult vaccination schedule 📄,
-     screening reminders 📄, cardiovascular risk score 📄.
+   - 10E1. [x] **Screening history and medication review** (§2): last date and result of each screening as reported,
+     current-treatment count with a review log and next date, polypharmacy note with its source (session 115,
+     migration 0095).
+   - 10E2. [ ] **Elderly falls and autonomy** (§2): falls log (date, place, injury, circumstances) and a licence-free
+     autonomy scale (Katz ADL is a candidate: check its licence before building; the Barthel index needs permission for
+     commercial use).
+   - 10E3. 📄 Waiting for the user's sources: attending-doctor status, adult vaccination schedule, screening reminders,
+     cardiovascular risk score.
 11. [ ] **Paediatrics** (§3.2).
 12. [ ] **Gynaecology and obstetrics** (§3.3).
 13. [ ] **Cardiology** (§3.4).

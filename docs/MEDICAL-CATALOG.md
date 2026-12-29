@@ -186,8 +186,8 @@ external connection (until it exists the product prints documents and imports fi
 
 ## 2. General medicine module (médecine générale)
 
-- **Patient profile**: everything of 1.1 plus attending-doctor status 📄, preventive history (last screening dates),
-  autonomy for elderly patients.
+- **Patient profile**: everything of 1.1 plus attending-doctor status 📄, ✅ preventive history (session 115: last date
+  and result of each screening as reported, approximate dates, log), autonomy for elderly patients.
 - ✅ **Visit templates** (session 112, note templates with headings only): acute consultation (SOAP), chronic
   follow-up, yearly check-up (bilan de santé), certificate visit, prescription renewal, home visit, pre-operative
   check, travel consultation, Ramadan fasting assessment. ⬜ A faster renewal path than a note (prescription copy).
@@ -212,7 +212,9 @@ external connection (until it exists the product prints documents and imports fi
   - chronic kidney disease: eGFR trend and stage by formula, kidney warning on prescriptions;
   - ✅ vitamin K antagonist anticoagulation (session 110): INR log with dose, target range kept with each entry,
     next INR date in the clinic's due list;
-  - elderly: falls, number of medicines (polypharmacy review), licence-free autonomy scale.
+  - elderly: falls, ✅ number of medicines and medication review (session 115: current-treatment count taken from the
+    list, review log with changes and next date, polypharmacy note from 5 treatments with its WHO source, reminder in
+    the visit), licence-free autonomy scale.
 - **Prevention**: adult vaccination 📄, screening reminders 📄, cardiovascular risk score once a validated source is
   chosen 📄.
 - **Small procedures**: from 1.10 with their reports and consumables.

@@ -57,3 +57,10 @@ export type RamadanRiskCategory = (typeof RAMADAN_RISK_CATEGORIES)[number];
 /** What the clinician advised about fasting. */
 export const RAMADAN_DECISIONS = ["may_fast", "may_fast_with_changes", "advised_not_to_fast"] as const;
 export type RamadanDecision = (typeof RAMADAN_DECISIONS)[number];
+
+/** Screenings and preventive checks whose last date the file keeps. "other" carries a label typed by the clinician. */
+export const SCREENING_CODES = [
+  "mammography", "cervical_screening", "colorectal_fit", "colonoscopy", "lipid_panel", "fasting_glucose", "bone_density",
+  "eye_exam", "psa", "hearing_test", "dental_check", "skin_exam", "other",
+] as const;
+export type ScreeningCode = (typeof SCREENING_CODES)[number];
