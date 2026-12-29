@@ -788,7 +788,11 @@
         "general_medicine_sore_throat_scored": "تسجيل مقياس ماك آيزك",
         "general_medicine_sore_throat_score_entered_in_error": "وسم مقياس ماك آيزك كخطأ",
         "general_medicine_exacerbation_recorded": "تسجيل نوبة حادة",
-        "general_medicine_exacerbation_entered_in_error": "وسم نوبة حادة كخطأ"
+        "general_medicine_exacerbation_entered_in_error": "وسم نوبة حادة كخطأ",
+        "general_medicine_education_recorded": "تسجيل جلسة تثقيف",
+        "general_medicine_education_entered_in_error": "وسم جلسة تثقيف كخطأ",
+        "general_medicine_ramadan_plan_recorded": "تسجيل خطة رمضان",
+        "general_medicine_ramadan_plan_entered_in_error": "وسم خطة رمضان كخطأ"
     },
     "tables": {
       "dentistry_endo_treatments": "علاجات القنوات",
@@ -861,7 +865,9 @@
       "working_hours": "ساعات العمل",
       "note_templates": "نماذج الملاحظات",
       "general_medicine_sore_throat_scores": "نتائج مقياس ماك آيزك",
-      "general_medicine_exacerbations": "النوبات الحادة"
+      "general_medicine_exacerbations": "النوبات الحادة",
+      "general_medicine_education_sessions": "جلسات التثقيف العلاجي",
+      "general_medicine_ramadan_plans": "خطط الصيام في رمضان"
     }
   },
   "journey": {

@@ -659,6 +659,13 @@
       "when": 1798536910993,
       "tag": "0093_general_medicine_scores_exacerbations",
       "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "7",
+      "when": 1798543788853,
+      "tag": "0094_general_medicine_education_ramadan",
+      "breakpoints": true
     }
   ]
 }

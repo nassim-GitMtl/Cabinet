@@ -6,8 +6,8 @@ import { encounters } from "../../server/db/schema/clinical";
 import { patients } from "../../server/db/schema/patients";
 import { memberships, organizations, users } from "../../server/db/schema/platform";
 import {
-  BP_TARGET_MEASURES, CHECK_CODES, EXACERBATION_SEVERITIES, HOME_BP_PERIODS, MAX_HOME_BP_READINGS, MAX_INTERVAL_MONTHS, MIN_INTERVAL_MONTHS,
-  SORE_THROAT_AGE_BANDS, TARGET_MEASURES,
+  BP_TARGET_MEASURES, CHECK_CODES, EDUCATION_TOPICS, EXACERBATION_SEVERITIES, HOME_BP_PERIODS, MAX_HOME_BP_READINGS, MAX_INTERVAL_MONTHS, MIN_INTERVAL_MONTHS,
+  RAMADAN_DECISIONS, RAMADAN_RISK_CATEGORIES, SORE_THROAT_AGE_BANDS, TARGET_MEASURES,
 } from "./codes";
 
 const codes = (values: readonly string[]) => sql.raw(values.map((value) => `'${value}'`).join(", "));
@@ -231,4 +231,66 @@ export const exacerbations = pgTable("general_medicine_exacerbations", {
   check("general_medicine_exacerbations_text_ck", sql`(${t.triggers} is null or length(${t.triggers}) <= 300)
     and (${t.treatment} is null or length(${t.treatment}) <= 500)`),
   check("general_medicine_exacerbations_error_ck", sql`${t.enteredInError} = (coalesce(length(trim(${t.errorReason})), 0) > 0)`),
+]);
+
+/**
+ * A diabetes education session given on a follow-up plan: the date, the topics covered and a short note. Never edited:
+ * marked entered in error.
+ */
+export const educationSessions = pgTable("general_medicine_education_sessions", {
+  id: id(),
+  organizationId: organizationId().references(() => organizations.id),
+  patientId: uuid("patient_id").notNull().references(() => patients.id),
+  carePlanId: uuid("care_plan_id").notNull(),
+  givenOn: date("given_on", { mode: "string" }).notNull(),
+  topics: text("topics").array().notNull(),
+  otherTopic: text("other_topic"),
+  note: text("note"),
+  providerId: uuid("provider_id").notNull().references(() => memberships.id),
+  enteredInError: boolean("entered_in_error").notNull().default(false),
+  errorReason: text("error_reason"),
+  createdByUserId: uuid("created_by_user_id").notNull().references(() => users.id),
+  createdAt: createdAt(),
+}, (t) => [
+  index("general_medicine_education_sessions_plan_idx").on(t.organizationId, t.carePlanId, t.givenOn),
+  check("general_medicine_education_sessions_topics_ck", sql`cardinality(${t.topics}) between 1 and ${sql.raw(String(EDUCATION_TOPICS.length))}
+    and ${t.topics} <@ array[${codes(EDUCATION_TOPICS)}]::text[]`),
+  check("general_medicine_education_sessions_other_ck", sql`('other' = any(${t.topics})) = (coalesce(length(trim(${t.otherTopic})), 0) > 0)
+    and (${t.otherTopic} is null or length(${t.otherTopic}) <= 120)`),
+  check("general_medicine_education_sessions_note_ck", sql`${t.note} is null or length(${t.note}) <= 500`),
+  check("general_medicine_education_sessions_error_ck", sql`${t.enteredInError} = (coalesce(length(trim(${t.errorReason})), 0) > 0)`),
+]);
+
+/**
+ * The fasting plan of one Ramadan (Hijri year) on a diabetes follow-up plan, decided by the practitioner: the risk
+ * category they chose and the reference they used, their advice, the treatment changes, the monitoring, and when to break
+ * the fast. Never edited: a new plan for the same Ramadan replaces it, a wrong one is marked entered in error.
+ */
+export const ramadanPlans = pgTable("general_medicine_ramadan_plans", {
+  id: id(),
+  organizationId: organizationId().references(() => organizations.id),
+  patientId: uuid("patient_id").notNull().references(() => patients.id),
+  carePlanId: uuid("care_plan_id").notNull(),
+  hijriYear: smallint("hijri_year").notNull(),
+  discussedOn: date("discussed_on", { mode: "string" }).notNull(),
+  riskCategory: text("risk_category").notNull(),
+  riskSource: text("risk_source").notNull(),
+  decision: text("decision").notNull(),
+  treatmentChanges: text("treatment_changes"),
+  monitoring: text("monitoring"),
+  breakFast: text("break_fast"),
+  providerId: uuid("provider_id").notNull().references(() => memberships.id),
+  enteredInError: boolean("entered_in_error").notNull().default(false),
+  errorReason: text("error_reason"),
+  createdByUserId: uuid("created_by_user_id").notNull().references(() => users.id),
+  createdAt: createdAt(),
+}, (t) => [
+  index("general_medicine_ramadan_plans_plan_idx").on(t.organizationId, t.carePlanId, t.hijriYear),
+  check("general_medicine_ramadan_plans_year_ck", sql`${t.hijriYear} between 1440 and 1600`),
+  check("general_medicine_ramadan_plans_risk_ck", sql`${t.riskCategory} in (${codes(RAMADAN_RISK_CATEGORIES)})
+    and length(trim(${t.riskSource})) between 1 and 300`),
+  check("general_medicine_ramadan_plans_decision_ck", sql`${t.decision} in (${codes(RAMADAN_DECISIONS)})`),
+  check("general_medicine_ramadan_plans_text_ck", sql`(${t.treatmentChanges} is null or length(${t.treatmentChanges}) <= 1000)
+    and (${t.monitoring} is null or length(${t.monitoring}) <= 500) and (${t.breakFast} is null or length(${t.breakFast}) <= 500)`),
+  check("general_medicine_ramadan_plans_error_ck", sql`${t.enteredInError} = (coalesce(length(trim(${t.errorReason})), 0) > 0)`),
 ]);

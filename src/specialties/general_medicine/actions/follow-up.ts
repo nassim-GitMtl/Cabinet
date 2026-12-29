@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { fieldErrorsOf, formValues, type ActionState } from "@/lib/action-state";
 import { todayInZone } from "@/lib/dates";
 import { ForbiddenError, requireClinicContext } from "@/server/auth/context";
-import { exacerbationSchema, homeBpSeriesSchema, inrEntrySchema, targetSchema } from "../schemas/follow-up";
+import {
+  educationSessionSchema, exacerbationSchema, homeBpSeriesSchema, inrEntrySchema, ramadanPlanSchema, targetSchema,
+} from "../schemas/follow-up";
 import { monitoringErrorSchema } from "../schemas/monitoring";
 import { soreThroatScoreSchema } from "../schemas/scores";
 import {
@@ -12,6 +14,7 @@ import {
   markInrEntryInError, setTarget,
 } from "../server/follow-up";
 import { addSoreThroatScore, markSoreThroatScoreInError } from "../server/scores";
+import { addEducationSession, addRamadanPlan, markEducationSessionInError, markRamadanPlanInError } from "../server/diabetes";
 
 const E = "specialtyModules.general_medicine.followUp.errors";
 
@@ -139,6 +142,52 @@ export async function markSoreThroatScoreInErrorAction(scoreId: string, _state: 
   if (!parsed.success) return { error: "fixErrors", fieldErrors: fieldErrorsOf(parsed.error), values };
   try {
     refresh(await markSoreThroatScoreInError(ctx, scoreId, parsed.data.reason));
+    return { ok: true };
+  } catch (error) { return fail(error, values); }
+}
+
+export async function addEducationSessionAction(patientId: string, _state: ActionState, formData: FormData): Promise<ActionState> {
+  const ctx = await requireClinicContext();
+  const values = formValues(formData);
+  const parsed = educationSessionSchema.safeParse(values);
+  if (!parsed.success) return { error: "fixErrors", fieldErrors: fieldErrorsOf(parsed.error), values };
+  try {
+    await addEducationSession(ctx, patientId, parsed.data, todayInZone(ctx.organization.timezone));
+    refresh(patientId);
+    return { ok: true, data: Date.now() };
+  } catch (error) { return fail(error, values); }
+}
+
+export async function markEducationSessionInErrorAction(id: string, _state: ActionState, formData: FormData): Promise<ActionState> {
+  const ctx = await requireClinicContext();
+  const values = formValues(formData);
+  const parsed = monitoringErrorSchema.safeParse(values);
+  if (!parsed.success) return { error: "fixErrors", fieldErrors: fieldErrorsOf(parsed.error), values };
+  try {
+    refresh(await markEducationSessionInError(ctx, id, parsed.data.reason));
+    return { ok: true };
+  } catch (error) { return fail(error, values); }
+}
+
+export async function addRamadanPlanAction(patientId: string, _state: ActionState, formData: FormData): Promise<ActionState> {
+  const ctx = await requireClinicContext();
+  const values = formValues(formData);
+  const parsed = ramadanPlanSchema.safeParse(values);
+  if (!parsed.success) return { error: "fixErrors", fieldErrors: fieldErrorsOf(parsed.error), values };
+  try {
+    await addRamadanPlan(ctx, patientId, parsed.data, todayInZone(ctx.organization.timezone));
+    refresh(patientId);
+    return { ok: true, data: Date.now() };
+  } catch (error) { return fail(error, values); }
+}
+
+export async function markRamadanPlanInErrorAction(id: string, _state: ActionState, formData: FormData): Promise<ActionState> {
+  const ctx = await requireClinicContext();
+  const values = formValues(formData);
+  const parsed = monitoringErrorSchema.safeParse(values);
+  if (!parsed.success) return { error: "fixErrors", fieldErrors: fieldErrorsOf(parsed.error), values };
+  try {
+    refresh(await markRamadanPlanInError(ctx, id, parsed.data.reason));
     return { ok: true };
   } catch (error) { return fail(error, values); }
 }

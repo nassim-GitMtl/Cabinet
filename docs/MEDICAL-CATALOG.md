@@ -202,7 +202,9 @@ external connection (until it exists the product prints documents and imports fi
     evening, pulse; mean against the home target), visit rhythm, yearly checklist (creatinine, potassium, lipids,
     glucose, ECG);
   - type 2 diabetes: HbA1c every 3 months, yearly foot exam (monofilament), eye exam, eGFR and UACR, lipids,
-    education, Ramadan fasting plan;
+    ✅ education (session 114: sessions with topics, topics covered), ✅ Ramadan fasting plan (session 114: per Hijri
+    year, risk category chosen with its reference, advice, treatment changes, monitoring, when to break the fast; dates
+    from the Umm al-Qura calendar; reminder in the visit) — official risk score 📄, printed plan ⬜;
   - asthma/COPD: control questionnaire whose licence allows it 📄, peak flow, inhaler technique check, ✅ exacerbation
     log (session 113: severity, trigger, treatment, oral corticosteroids, emergency visit, hospital stay; 12-month
     count), flu and pneumococcal vaccination;

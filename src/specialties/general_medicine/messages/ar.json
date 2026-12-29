@@ -111,7 +111,7 @@
     },
     "visit": {
       "title": "المتابعة المزمنة",
-      "description": "فحوص وتحاليل INR مستحقة هذا الشهر، وأهداف لم تتحقق",
+      "description": "ما يجب القيام به أو مراجعته في المتابعات المزمنة",
       "open": "فتح الملف"
     },
     "checksTitle": "الفحوص المبرمجة"
@@ -251,7 +251,10 @@
       "notExacerbationPlan": "تُسجَّل النوبات الحادة في متابعة الربو أو الانسداد الرئوي المزمن.",
       "appointmentUnavailable": "لم يعد هذا الموعد متاحًا.",
       "ageBandRequired": "اختر الفئة العمرية.",
-      "scoreNotApplicable": "لا يُطبَّق المقياس قبل سن 3 سنوات."
+      "scoreNotApplicable": "لا يُطبَّق المقياس قبل سن 3 سنوات.",
+      "notDiabetesPlan": "يُسجَّل التثقيف وخطة رمضان في متابعة داء السكري.",
+      "ramadanYear": "اختر رمضان القادم أو الذي يليه.",
+      "noTopic": "حدِّد موضوعًا واحدًا على الأقل."
     },
     "exacerbations": {
       "title": "النوبات الحادة",
@@ -283,6 +286,84 @@
       "log": "{count, plural, one {سجل النوبات الحادة (#)} other {سجل النوبات الحادة (#)}}",
       "older": "{count, plural, one {نوبة أقدم غير معروضة} two {نوبتان أقدم غير معروضتين} few {# نوبات أقدم غير معروضة} many {# نوبة أقدم غير معروضة} other {# نوبة أقدم غير معروضة}}",
       "markedError": "تم وسم النوبة الحادة كخطأ"
+    },
+    "education": {
+      "title": "التثقيف العلاجي",
+      "add": "تسجيل جلسة",
+      "addTitle": "جلسة تثقيف علاجي",
+      "last": "آخر جلسة في {date}",
+      "none": "لم تُسجَّل أي جلسة.",
+      "covered": "{count, plural, =0 {لم يُتناوَل أي موضوع} one {موضوع واحد من {total}} two {موضوعان من {total}} few {# مواضيع من {total}} many {# موضوعًا من {total}} other {# موضوع من {total}}}",
+      "topics": {
+        "disease": "فهم داء السكري",
+        "nutrition": "التغذية",
+        "physical_activity": "النشاط البدني",
+        "glucose_monitoring": "المراقبة الذاتية لسكر الدم",
+        "hypoglycaemia": "انخفاض سكر الدم",
+        "medication": "العلاج الفموي",
+        "insulin": "الأنسولين وطريقة الحقن",
+        "foot_care": "العناية بالقدمين",
+        "sick_days": "أيام المرض",
+        "ramadan": "رمضان والصيام",
+        "other": "موضوع آخر"
+      },
+      "topicsLegend": "المواضيع المتناولة",
+      "otherTopic": "حدِّد الموضوع",
+      "givenOn": "التاريخ",
+      "note": "ملاحظة",
+      "noteHint": "ما فهمه المريض والنقاط التي تجب مراجعتها.",
+      "provider": "الطبيب",
+      "save": "حفظ",
+      "saved": "تم حفظ الجلسة",
+      "log": "{count, plural, one {الجلسات (#)} other {الجلسات (#)}}",
+      "older": "{count, plural, one {جلسة أقدم غير معروضة} two {جلستان أقدم غير معروضتين} few {# جلسات أقدم غير معروضة} many {# جلسة أقدم غير معروضة} other {# جلسة أقدم غير معروضة}}",
+      "markedError": "تم وسم الجلسة كخطأ",
+      "coveredMark": "تم تناوله",
+      "notCoveredMark": "لم يُتناوَل بعد"
+    },
+    "ramadan": {
+      "title": "رمضان",
+      "year": "رمضان {year}",
+      "period": "من {start} إلى {end}",
+      "periodNote": "تواريخ تقويم أم القرى؛ يتبع البدء الرسمي رؤية الهلال.",
+      "ongoing": "جارٍ",
+      "add": "إعداد الخطة",
+      "replace": "خطة جديدة",
+      "addTitle": "خطة الصيام في رمضان",
+      "none": "لا توجد خطة صيام لرمضان {year}.",
+      "hijriYear": "رمضان",
+      "yearOption": "رمضان {year}",
+      "discussedOn": "نوقشت في",
+      "riskCategory": "خطر الصيام",
+      "risks": {
+        "low": "منخفض",
+        "moderate": "متوسط",
+        "high": "مرتفع"
+      },
+      "riskSource": "المرجع المعتمد",
+      "riskSourceHint": "التوصية التي استُخدمت لتصنيف الخطر؛ لا يحسبه التطبيق.",
+      "reference": "المرجع",
+      "decision": "رأي الطبيب",
+      "decisions": {
+        "may_fast": "يمكنه الصيام",
+        "may_fast_with_changes": "يمكنه الصيام مع تعديلات",
+        "advised_not_to_fast": "يُنصح بعدم الصيام"
+      },
+      "treatmentChanges": "تعديلات العلاج",
+      "treatmentHint": "كما تُبلَّغ للمريض: الجرعات عند السحور والإفطار والجرعات المعدلة.",
+      "monitoring": "المراقبة",
+      "monitoringHint": "متى يُقاس سكر الدم أثناء الصيام.",
+      "breakFast": "يُفطر إذا",
+      "breakFastHint": "العتبات والعلامات المُبلَّغة للمريض.",
+      "provider": "الطبيب",
+      "save": "حفظ الخطة",
+      "saved": "تم حفظ الخطة",
+      "log": "{count, plural, one {الخطط المسجلة (#)} other {الخطط المسجلة (#)}}",
+      "replaced": "مستبدَلة",
+      "markedError": "تم وسم الخطة كخطأ",
+      "visitDue": "خطة الصيام لم تُعدّ بعد",
+      "visitStarts": "يبدأ نحو {date}",
+      "visitOngoing": "رمضان جارٍ"
     }
   },
   "dashboard": {

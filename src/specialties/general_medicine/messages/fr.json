@@ -111,7 +111,7 @@
     },
     "visit": {
       "title": "Suivi chronique",
-      "description": "Contrôles et INR à faire dans le mois, cibles non atteintes",
+      "description": "Ce qui est à faire ou à revoir sur les suivis chroniques",
       "open": "Ouvrir le dossier"
     },
     "checksTitle": "Contrôles programmés"
@@ -251,7 +251,10 @@
       "notExacerbationPlan": "Les exacerbations se notent sur un suivi asthme ou BPCO.",
       "appointmentUnavailable": "Ce rendez-vous n’est plus disponible.",
       "ageBandRequired": "Choisissez la tranche d’âge.",
-      "scoreNotApplicable": "Le score ne s’applique pas avant 3 ans."
+      "scoreNotApplicable": "Le score ne s’applique pas avant 3 ans.",
+      "notDiabetesPlan": "L’éducation et le plan du Ramadan se notent sur un suivi diabète.",
+      "ramadanYear": "Choisissez le Ramadan qui vient ou le suivant.",
+      "noTopic": "Cochez au moins un thème."
     },
     "exacerbations": {
       "title": "Exacerbations",
@@ -283,6 +286,84 @@
       "log": "{count, plural, one {Journal des exacerbations (#)} other {Journal des exacerbations (#)}}",
       "older": "{count, plural, one {# exacerbation plus ancienne non affichée} other {# exacerbations plus anciennes non affichées}}",
       "markedError": "Exacerbation marquée comme erreur"
+    },
+    "education": {
+      "title": "Éducation thérapeutique",
+      "add": "Noter une séance",
+      "addTitle": "Séance d’éducation thérapeutique",
+      "last": "Dernière séance le {date}",
+      "none": "Aucune séance notée.",
+      "covered": "{count, plural, =0 {Aucun thème abordé} one {# thème abordé sur {total}} other {# thèmes abordés sur {total}}}",
+      "topics": {
+        "disease": "Comprendre le diabète",
+        "nutrition": "Alimentation",
+        "physical_activity": "Activité physique",
+        "glucose_monitoring": "Autosurveillance glycémique",
+        "hypoglycaemia": "Hypoglycémie",
+        "medication": "Traitement oral",
+        "insulin": "Insuline et injection",
+        "foot_care": "Soins des pieds",
+        "sick_days": "Jours de maladie",
+        "ramadan": "Ramadan et jeûne",
+        "other": "Autre thème"
+      },
+      "topicsLegend": "Thèmes abordés",
+      "otherTopic": "Préciser le thème",
+      "givenOn": "Date",
+      "note": "Remarque",
+      "noteHint": "Ce que le patient a retenu, les points à revoir.",
+      "provider": "Praticien",
+      "save": "Enregistrer",
+      "saved": "Séance enregistrée",
+      "log": "{count, plural, one {Séances (#)} other {Séances (#)}}",
+      "older": "{count, plural, one {# séance plus ancienne non affichée} other {# séances plus anciennes non affichées}}",
+      "markedError": "Séance marquée comme erreur",
+      "coveredMark": "abordé",
+      "notCoveredMark": "pas encore abordé"
+    },
+    "ramadan": {
+      "title": "Ramadan",
+      "year": "Ramadan {year}",
+      "period": "du {start} au {end}",
+      "periodNote": "Dates du calendrier Umm al-Qura ; le début officiel suit l’observation du croissant.",
+      "ongoing": "En cours",
+      "add": "Établir le plan",
+      "replace": "Nouveau plan",
+      "addTitle": "Plan de jeûne du Ramadan",
+      "none": "Aucun plan de jeûne pour le Ramadan {year}.",
+      "hijriYear": "Ramadan",
+      "yearOption": "Ramadan {year}",
+      "discussedOn": "Discuté le",
+      "riskCategory": "Risque lié au jeûne",
+      "risks": {
+        "low": "Faible",
+        "moderate": "Modéré",
+        "high": "Élevé"
+      },
+      "riskSource": "Référence utilisée",
+      "riskSourceHint": "La recommandation qui a servi à classer le risque ; l’application ne le calcule pas.",
+      "reference": "Référence",
+      "decision": "Avis du praticien",
+      "decisions": {
+        "may_fast": "Peut jeûner",
+        "may_fast_with_changes": "Peut jeûner avec adaptations",
+        "advised_not_to_fast": "Jeûne déconseillé"
+      },
+      "treatmentChanges": "Adaptations du traitement",
+      "treatmentHint": "Telles que transmises au patient : prises au shour et à l’iftar, doses modifiées.",
+      "monitoring": "Surveillance",
+      "monitoringHint": "Quand contrôler la glycémie pendant le jeûne.",
+      "breakFast": "Rompre le jeûne si",
+      "breakFastHint": "Les seuils et les signes donnés au patient.",
+      "provider": "Praticien",
+      "save": "Enregistrer le plan",
+      "saved": "Plan enregistré",
+      "log": "{count, plural, one {Plans enregistrés (#)} other {Plans enregistrés (#)}}",
+      "replaced": "Remplacé",
+      "markedError": "Plan marqué comme erreur",
+      "visitDue": "Plan de jeûne à établir",
+      "visitStarts": "début vers le {date}",
+      "visitOngoing": "Ramadan en cours"
     }
   },
   "dashboard": {

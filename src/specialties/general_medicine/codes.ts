@@ -40,3 +40,20 @@ export type SoreThroatAgeBand = (typeof SORE_THROAT_AGE_BANDS)[number];
 /** Severity of an asthma or COPD exacerbation, as the clinician records it. */
 export const EXACERBATION_SEVERITIES = ["mild", "moderate", "severe"] as const;
 export type ExacerbationSeverity = (typeof EXACERBATION_SEVERITIES)[number];
+
+/** Topics of a diabetes education session. "other" carries a topic typed by the educator. */
+export const EDUCATION_TOPICS = [
+  "disease", "nutrition", "physical_activity", "glucose_monitoring", "hypoglycaemia", "medication", "insulin", "foot_care",
+  "sick_days", "ramadan", "other",
+] as const;
+export type EducationTopic = (typeof EDUCATION_TOPICS)[number];
+
+/**
+ * Fasting risk category of a Ramadan plan, chosen by the clinician from the reference they name on the plan. The
+ * software computes no risk score.
+ */
+export const RAMADAN_RISK_CATEGORIES = ["low", "moderate", "high"] as const;
+export type RamadanRiskCategory = (typeof RAMADAN_RISK_CATEGORIES)[number];
+/** What the clinician advised about fasting. */
+export const RAMADAN_DECISIONS = ["may_fast", "may_fast_with_changes", "advised_not_to_fast"] as const;
+export type RamadanDecision = (typeof RAMADAN_DECISIONS)[number];

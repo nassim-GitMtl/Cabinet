@@ -13,9 +13,11 @@ import { MonitoringPanel } from "./components/monitoring-panel";
 import { SoreThroatScoreButton, SoreThroatScoreList, SourceNote } from "./components/score-controls";
 import { ScoresPanel } from "./components/scores-panel";
 import { DueLabel, TargetMark } from "./components/shared";
+import { ramadanPlanDue } from "./diabetes";
 import { formatMeasured, formatTarget } from "./follow-up";
 import { generalMedicineManifest } from "./manifest";
 import { getPracticeDashboard } from "./server/dashboard";
+import { getDiabetesLogs } from "./server/diabetes";
 import { getPatientFollowUp } from "./server/follow-up";
 import { getSoreThroatScores } from "./server/scores";
 
@@ -45,13 +47,14 @@ export const generalMedicineContributions = {
       getSoreThroatScores(ctx, patientId, options.today),
       listProviders(ctx),
     ]);
+    const diabetes = await getDiabetesLogs(ctx, patientId, options.today, followUp.plans);
     const writable = options.canWrite && providers.length > 0;
     const canRecord = writable && can(ctx, generalMedicineManifest.permissions.record) && can(ctx, "clinical.write");
     const canDecide = writable && can(ctx, generalMedicineManifest.permissions.sign) && can(ctx, "clinical.sign");
     return [{
       key: "monitoring",
       tab: "clinical",
-      node: <MonitoringPanel patientId={patientId} followUp={followUp} providers={providers} canWrite={canRecord} canDecide={canDecide}
+      node: <MonitoringPanel patientId={patientId} followUp={followUp} diabetes={diabetes} providers={providers} canWrite={canRecord} canDecide={canDecide}
         today={options.today} currentProviderId={ctx.membershipId} />,
     }, {
       key: "scores",
@@ -71,6 +74,19 @@ export const generalMedicineContributions = {
       getTranslations(`${generalMedicineManifest.translationNamespace}.scores`),
       getLocale(),
     ]);
+    const diabetes = await getDiabetesLogs(ctx, patientId, today, plans);
+    // A diabetes plan without a fasting plan for the coming Ramadan, from two months before it.
+    const { period } = diabetes;
+    const ramadanRows = (carePlanId: string) => {
+      const logs = diabetes.byPlan[carePlanId];
+      if (!logs || !ramadanPlanDue(period, today, !!logs.ramadan.current)) return [];
+      return [{
+        key: `ramadan-${carePlanId}`,
+        label: f("ramadan.year", { year: period.year }),
+        detail: <>{period.ongoing ? f("ramadan.visitOngoing") : f("ramadan.visitStarts", { date: formatDateOnly(period.startsOn) })}</>,
+        end: <span className="text-sm">{f("ramadan.visitDue")}</span>,
+      }];
+    };
     // On active plans: checks and INR late or due within the month, and targets the last value does not reach. The
     // visit is often the moment to order, do or discuss them.
     const active = plans.filter((plan) => plan.status === "active");
@@ -99,6 +115,7 @@ export const generalMedicineContributions = {
         detail: <>{f("exacerbations.last", { date: formatDateOnly(plan.exacerbations.last.startedOn) })}</>,
         end: <span className="text-sm">{f("exacerbations.recent", { count: plan.exacerbations.recent.count })}</span>,
       }] : []),
+      ...ramadanRows(plan.carePlanId),
       ...plan.checks.filter((check) => check.state !== "ok").map((check) => ({
         key: `check-${check.id}`,
         label: check.code === "other" && check.customLabel ? check.customLabel : t(`codes.${check.code}`),

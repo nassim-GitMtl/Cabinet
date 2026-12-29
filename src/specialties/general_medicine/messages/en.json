@@ -111,7 +111,7 @@
     },
     "visit": {
       "title": "Chronic follow-up",
-      "description": "Checks and INRs due this month, targets not reached",
+      "description": "What is due or to review on chronic follow-ups",
       "open": "Open the file"
     },
     "checksTitle": "Scheduled checks"
@@ -251,7 +251,10 @@
       "notExacerbationPlan": "Exacerbations are recorded on an asthma or COPD follow-up.",
       "appointmentUnavailable": "This appointment is no longer available.",
       "ageBandRequired": "Choose the age band.",
-      "scoreNotApplicable": "The score does not apply under 3 years of age."
+      "scoreNotApplicable": "The score does not apply under 3 years of age.",
+      "notDiabetesPlan": "Education and the Ramadan plan are recorded on a diabetes follow-up.",
+      "ramadanYear": "Choose the coming Ramadan or the one after.",
+      "noTopic": "Tick at least one topic."
     },
     "exacerbations": {
       "title": "Exacerbations",
@@ -283,6 +286,84 @@
       "log": "{count, plural, one {Exacerbation log (#)} other {Exacerbation log (#)}}",
       "older": "{count, plural, one {# older exacerbation not shown} other {# older exacerbations not shown}}",
       "markedError": "Exacerbation marked as an error"
+    },
+    "education": {
+      "title": "Diabetes education",
+      "add": "Record a session",
+      "addTitle": "Education session",
+      "last": "Last session on {date}",
+      "none": "No session recorded.",
+      "covered": "{count, plural, =0 {No topic covered} one {# topic covered out of {total}} other {# topics covered out of {total}}}",
+      "topics": {
+        "disease": "Understanding diabetes",
+        "nutrition": "Eating",
+        "physical_activity": "Physical activity",
+        "glucose_monitoring": "Blood glucose self-monitoring",
+        "hypoglycaemia": "Hypoglycaemia",
+        "medication": "Tablets",
+        "insulin": "Insulin and injecting",
+        "foot_care": "Foot care",
+        "sick_days": "Sick days",
+        "ramadan": "Ramadan and fasting",
+        "other": "Other topic"
+      },
+      "topicsLegend": "Topics covered",
+      "otherTopic": "Which topic",
+      "givenOn": "Date",
+      "note": "Remark",
+      "noteHint": "What the patient took in, points to go over again.",
+      "provider": "Practitioner",
+      "save": "Save",
+      "saved": "Session saved",
+      "log": "{count, plural, one {Sessions (#)} other {Sessions (#)}}",
+      "older": "{count, plural, one {# older session not shown} other {# older sessions not shown}}",
+      "markedError": "Session marked as an error",
+      "coveredMark": "covered",
+      "notCoveredMark": "not covered yet"
+    },
+    "ramadan": {
+      "title": "Ramadan",
+      "year": "Ramadan {year}",
+      "period": "{start} to {end}",
+      "periodNote": "Umm al-Qura calendar dates; the official start follows the sighting of the crescent.",
+      "ongoing": "Under way",
+      "add": "Make the plan",
+      "replace": "New plan",
+      "addTitle": "Ramadan fasting plan",
+      "none": "No fasting plan for Ramadan {year}.",
+      "hijriYear": "Ramadan",
+      "yearOption": "Ramadan {year}",
+      "discussedOn": "Discussed on",
+      "riskCategory": "Fasting risk",
+      "risks": {
+        "low": "Low",
+        "moderate": "Moderate",
+        "high": "High"
+      },
+      "riskSource": "Reference used",
+      "riskSourceHint": "The guideline used to classify the risk; the app does not compute it.",
+      "reference": "Reference",
+      "decision": "Practitioner’s advice",
+      "decisions": {
+        "may_fast": "May fast",
+        "may_fast_with_changes": "May fast with changes",
+        "advised_not_to_fast": "Advised not to fast"
+      },
+      "treatmentChanges": "Treatment changes",
+      "treatmentHint": "As given to the patient: doses at suhoor and iftar, changed doses.",
+      "monitoring": "Monitoring",
+      "monitoringHint": "When to check blood glucose while fasting.",
+      "breakFast": "Break the fast if",
+      "breakFastHint": "The thresholds and signs given to the patient.",
+      "provider": "Practitioner",
+      "save": "Save the plan",
+      "saved": "Plan saved",
+      "log": "{count, plural, one {Plans recorded (#)} other {Plans recorded (#)}}",
+      "replaced": "Replaced",
+      "markedError": "Plan marked as an error",
+      "visitDue": "Fasting plan to make",
+      "visitStarts": "starts around {date}",
+      "visitOngoing": "Ramadan under way"
     }
   },
   "dashboard": {

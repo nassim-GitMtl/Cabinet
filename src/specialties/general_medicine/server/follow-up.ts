@@ -27,7 +27,7 @@ export class FollowUpError extends Error {
     public readonly code:
       "patientUnavailable" | "providerUnavailable" | "carePlanUnavailable" | "carePlanClosed" | "targetUnavailable" | "sameTarget"
       | "entryUnavailable" | "futureDate" | "dateOutOfRange" | "notExacerbationPlan" | "appointmentUnavailable" | "ageBandRequired"
-      | "scoreNotApplicable",
+      | "scoreNotApplicable" | "notDiabetesPlan" | "ramadanYear",
     /** The form field the error belongs to, when it is one ("readings.2.measuredOn"). */
     public readonly field?: string,
   ) {
@@ -45,31 +45,31 @@ const EXACERBATIONS_SHOWN = 8;
 const WORKLIST_LIMIT = 500;
 
 const { key, permissions } = generalMedicineManifest;
-const readAccess = (ctx: ClinicContext) => {
+export const readAccess = (ctx: ClinicContext) => {
   requireSpecialtyPermission(ctx, key, permissions.read);
   requirePermission(ctx, "clinical.read");
 };
 /** Typing what the patient measured at home: assistants too. */
-const recordAccess = (ctx: ClinicContext) => {
+export const recordAccess = (ctx: ClinicContext) => {
   requireSpecialtyPermission(ctx, key, permissions.record);
   requirePermission(ctx, "clinical.write");
 };
 /** Targets, INR values with the dose and next date: decisions of a practitioner. */
-const decideAccess = (ctx: ClinicContext) => {
+export const decideAccess = (ctx: ClinicContext) => {
   requireSpecialtyPermission(ctx, key, permissions.sign);
   requirePermission(ctx, "clinical.sign");
 };
-const staff = (ctx: ClinicContext) => ({ organizationId: ctx.organizationId, actorType: "staff" as const, actorUserId: ctx.userId });
+export const staff = (ctx: ClinicContext) => ({ organizationId: ctx.organizationId, actorType: "staff" as const, actorUserId: ctx.userId });
 const num = (value: string | null) => (value === null ? null : Number(value));
 
-async function activeProvider(tx: Tx, providerId: string) {
+export async function activeProvider(tx: Tx, providerId: string) {
   const [provider] = await tx.select({ id: memberships.id }).from(memberships)
     .where(and(eq(memberships.id, providerId), eq(memberships.isProvider, true), eq(memberships.status, "active"))).limit(1);
   if (!provider) throw new FollowUpError("providerUnavailable");
 }
 
 /** An open plan of this patient, locked against a concurrent close. */
-async function openPlan(tx: Tx, ctx: ClinicContext, patientId: string, carePlanId: string) {
+export async function openPlan(tx: Tx, ctx: ClinicContext, patientId: string, carePlanId: string) {
   if (!UUID.test(patientId) || !UUID.test(carePlanId)) throw new FollowUpError("carePlanUnavailable");
   await lockPlan(tx, ctx, carePlanId);
   const plan = await currentPlan(tx, carePlanId);
@@ -136,7 +136,7 @@ export async function endTarget(ctx: ClinicContext, targetId: string) {
   });
 }
 
-function checkPastDate(date: string, today: string, field: string) {
+export function checkPastDate(date: string, today: string, field: string) {
   if (date > today) throw new FollowUpError("futureDate", field);
   if (date < addMonths(today, -PAST_RANGE_MONTHS)) throw new FollowUpError("dateOutOfRange", field);
 }

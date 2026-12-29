@@ -4,8 +4,40 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-29 by Claude (session 113 — general medicine 10D2: McIsaac score, asthma/COPD exacerbation log,
-teeth field only in dentistry).
+Last updated: 2026-12-29 by Claude (session 114 — general medicine 10D3: diabetes education sessions and Ramadan
+fasting plans).
+
+Session 114 (Claude): General medicine 10D3, **diabetes education and Ramadan fasting plan** (catalogue §2, type 2
+diabetes). **Data** — migration 0094: `general_medicine_education_sessions` (date, topics from a fixed list checked by
+the database, a free topic required with "other", note) and `general_medicine_ramadan_plans` (Hijri year, date
+discussed, risk category low/moderate/high chosen by the practitioner with the reference they used — required, the app
+computes no risk — advice: may fast / may fast with changes / advised not to fast, treatment changes, monitoring, when to
+break the fast), both on a follow-up plan, module-scoped (custom-policy list), in `no_delete_tables()` (full list
+redefined), guarded by the 0093 `guard_follow_up_entry()` (owner, plan of the patient, only "entered in error" after
+insertion). **Calendar** — `general_medicine/diabetes.ts`: Ramadan dates from the Umm al-Qura calendar through `Intl`
+(`islamic-umalqura`; shown with a note that the official start follows the crescent sighting), the Ramadan under way or
+next, years a plan can be made for (that one and the next), the reminder window (60 days before and during), topics
+covered, the plan in force per year (latest valid; earlier ones "replaced"). **Services** — `server/diabetes.ts`:
+`addEducationSession` / `markEducationSessionInError` (module record + `clinical.write`: educators and assistants),
+`addRamadanPlan` / `markRamadanPlanInError` (module sign + `clinical.sign`), diabetes plans only (`notDiabetesPlan`),
+dates checked like the other logs, Hijri year limited (`ramadanYear`); `getDiabetesLogs` gives per plan the sessions,
+the last, the topics covered, and the Ramadan period, plan in force and history. Audit `general_medicine.education_*`
+and `general_medicine.ramadan_plan_*` (plan id and Hijri year or topic count only). The follow-up helpers
+(`openPlan`, `activeProvider`, `checkPastDate`, access checks) are now exported from `server/follow-up.ts`. **UI** —
+diabetes plan cards gain "Éducation thérapeutique" (last session, the ten topics with covered ones ticked, log, dialog
+with one checkbox per topic) and "Ramadan 1448" (dates, plan in force as a definition list, other years and replaced
+plans in a log, dialog); the visit's chronic follow-up section lists a diabetes plan without a plan for the coming
+Ramadan (its description now reads "what is due or to review"). FR/EN/AR strings, activity and table labels. Not built:
+a printed fasting plan for the patient, an official fasting-risk score (📄). **Verification** —
+`src/specialties/general_medicine/tests/diabetes.test.ts` (Hijri dates and Ramadan 1447/1448 bounds, reminder window,
+covered topics, plan in force, schemas, labels); `tests/integration/general-medicine-diabetes.test.ts` (sessions and
+covered topics, non-diabetes plan, future date, entered in error once, database topic/other/owner checks, no update or
+delete, audit without content; plans per year with replacement, out-of-range years, the previous plan back in force when
+the current one is marked in error, risk reference required by the database; assistants record education but no plan,
+receptionist and dental-only refused, another clinic); `grants` test lists the two tables. Browser pass FR/EN/AR at
+1280 and 390 (visit flags Ramadan 1448 before the plan and not after, empty forms show their errors, session with a
+free topic, full plan, Arabic dialogs and logs), no console errors, no horizontal overflow. Gate: 509/509 tests, tsc 0,
+eslint 0, build 0.
 
 Session 113 (Claude): General medicine 10D2, **McIsaac score and exacerbation log** (catalogue §2). **Data** — migration
 0093: `general_medicine_sore_throat_scores` (the four signs, the age band, whether the band came from an exact birth
@@ -1982,9 +2014,10 @@ D7. [ ] **Dental documents through the core** (§3.1): dental prescription favou
    - 10D2. [x] **Scores and logs**: McIsaac score (formula and source shown, kept with the visit), asthma/COPD
      exacerbation log, teeth field only in dentistry (session 113, migration 0093). The asthma control questionnaire
      waits for a licence that allows it 📄.
-   - 10D3. [ ] **Diabetes education and Ramadan fasting plan**: education sessions given (topics, date), a fasting plan
-     per Ramadan (risk category chosen by the clinician with its source 📄, treatment changes, monitoring, when to break
-     the fast).
+   - 10D3. [x] **Diabetes education and Ramadan fasting plan**: education sessions (topics, date) and a fasting plan per
+     Ramadan (risk category chosen by the practitioner with the reference they used, advice, treatment changes,
+     monitoring, when to break the fast) (session 114, migration 0094). An official risk score waits for a source 📄;
+     a printed plan for the patient is not built.
    - 10E. [ ] **Profile and prevention** (§2): preventive history (last screening dates), elderly falls, medicine count
      for a polypharmacy review, licence-free autonomy scale; attending-doctor status 📄, adult vaccination schedule 📄,
      screening reminders 📄, cardiovascular risk score 📄.

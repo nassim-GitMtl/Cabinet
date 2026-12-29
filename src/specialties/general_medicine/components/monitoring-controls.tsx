@@ -21,6 +21,8 @@ import type { FollowUpPlanView } from "../server/follow-up";
 import type { MonitoringCheckView, MonitoringPlanView } from "../server/monitoring";
 import { InrSection, TargetsSection } from "./follow-up-controls";
 import { ExacerbationSection } from "./score-controls";
+import { EducationSection, RamadanSection } from "./diabetes-controls";
+import type { DiabetesLogsView } from "../server/diabetes";
 import { DueLabel, echoKey, PlanSection, providerOptions, textDir, type Provider } from "./shared";
 
 export { DueLabel } from "./shared";
@@ -42,8 +44,8 @@ export function useCheckLabel() {
  * the usual checks not scheduled yet. Recording checks and home readings is open to assistants; targets and INR
  * entries, which carry decisions, to practitioners (`canDecide`).
  */
-export function MonitoringPlanCard({ patientId, plan, programLabel, statusLabel, providers, defaultProviderId, canWrite, canDecide, today }: {
-  patientId: string; plan: FollowUpPlanView; programLabel: string; statusLabel: string; providers: Provider[];
+export function MonitoringPlanCard({ patientId, plan, diabetes, programLabel, statusLabel, providers, defaultProviderId, canWrite, canDecide, today }: {
+  patientId: string; plan: FollowUpPlanView; diabetes?: DiabetesLogsView; programLabel: string; statusLabel: string; providers: Provider[];
   defaultProviderId?: string; canWrite: boolean; canDecide: boolean; today: string;
 }) {
   const t = useTranslations("specialtyModules.general_medicine.monitoring");
@@ -66,6 +68,14 @@ export function MonitoringPlanCard({ patientId, plan, programLabel, statusLabel,
       {plan.exacerbations ? (
         <ExacerbationSection patientId={patientId} plan={plan} log={plan.exacerbations} programLabel={programLabel} providers={providers}
           defaultProviderId={defaultProviderId} canRecord={canWrite} today={today} />
+      ) : null}
+      {diabetes ? (
+        <>
+          <EducationSection patientId={patientId} carePlanId={plan.carePlanId} programLabel={programLabel} providers={providers}
+            defaultProviderId={defaultProviderId} today={today} education={diabetes.education} canRecord={canWrite} />
+          <RamadanSection patientId={patientId} carePlanId={plan.carePlanId} programLabel={programLabel} providers={providers}
+            defaultProviderId={defaultProviderId} today={today} ramadan={diabetes.ramadan} canDecide={canDecide} />
+        </>
       ) : null}
       <PlanSection
         id={`checks-${plan.carePlanId}`}

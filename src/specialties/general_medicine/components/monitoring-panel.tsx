@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import type { ChronicProgram } from "@/features/clinical-core/model";
+import type { PatientDiabetesLogs } from "../server/diabetes";
 import type { PatientFollowUp } from "../server/follow-up";
 import { HomeBpCard } from "./follow-up-controls";
 import { MonitoringPlanCard } from "./monitoring-controls";
@@ -8,8 +9,8 @@ import { MonitoringPlanCard } from "./monitoring-controls";
  * Targets, INR logs and scheduled checks of the patient's open chronic follow-up plans, and the home blood-pressure
  * series, in the clinical tab under the plans themselves.
  */
-export async function MonitoringPanel({ patientId, followUp, providers, canWrite, canDecide, today, currentProviderId }: {
-  patientId: string; followUp: PatientFollowUp; providers: { id: string; displayName: string; title: string | null }[];
+export async function MonitoringPanel({ patientId, followUp, diabetes, providers, canWrite, canDecide, today, currentProviderId }: {
+  patientId: string; followUp: PatientFollowUp; diabetes: PatientDiabetesLogs; providers: { id: string; displayName: string; title: string | null }[];
   canWrite: boolean; canDecide: boolean; today: string; currentProviderId: string;
 }) {
   const [t, core] = await Promise.all([
@@ -33,6 +34,7 @@ export async function MonitoringPanel({ patientId, followUp, providers, canWrite
               key={plan.carePlanId}
               patientId={patientId}
               plan={plan}
+              diabetes={diabetes.byPlan[plan.carePlanId]}
               programLabel={label(plan)}
               statusLabel={core(`status.${plan.status}`)}
               providers={providers}

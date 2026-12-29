@@ -1,7 +1,10 @@
 import { z } from "zod";
 import { parseNumber } from "@/features/diagnostics/model";
 import { parseDateOnly } from "@/lib/dates";
-import { EXACERBATION_SEVERITIES, HOME_BP_PERIODS, MAX_HOME_BP_READINGS, TARGET_MEASURES, type TargetMeasure } from "../codes";
+import {
+  EDUCATION_TOPICS, EXACERBATION_SEVERITIES, HOME_BP_PERIODS, MAX_HOME_BP_READINGS, RAMADAN_DECISIONS, RAMADAN_RISK_CATEGORIES,
+  TARGET_MEASURES, type TargetMeasure,
+} from "../codes";
 import { BP_TARGET_LIMITS, HOME_BP_LIMITS, INR_LIMITS, TARGET_RULES } from "../follow-up";
 
 /** Input contracts of targets, home blood-pressure series and INR entries. Form values arrive as strings. */
@@ -159,7 +162,37 @@ export const exacerbationSchema = z.object({
   providerId: z.uuid("required"),
 });
 
+/** Each topic is its own checkbox, `topic_<code>`: a form sends repeated names as one value. */
+export const educationSessionSchema = z.preprocess((raw) => {
+  const values = (raw ?? {}) as Record<string, unknown>;
+  return { ...values, topics: EDUCATION_TOPICS.filter((topic) => values[`topic_${topic}`] === "on") };
+}, z.object({
+  carePlanId: z.uuid("required"),
+  givenOn: dateOnly,
+  topics: z.array(z.enum(EDUCATION_TOPICS)).min(1, `${E}.noTopic`),
+  otherTopic: optionalText(120),
+  note: optionalText(500),
+  providerId: z.uuid("required"),
+}).superRefine((value, ctx) => {
+  if (value.topics.includes("other") && !value.otherTopic) ctx.addIssue({ code: "custom", path: ["otherTopic"], message: "required" });
+}).transform((value) => ({ ...value, otherTopic: value.topics.includes("other") ? value.otherTopic : null })));
+
+export const ramadanPlanSchema = z.object({
+  carePlanId: z.uuid("required"),
+  hijriYear: z.string().regex(/^\d{4}$/, "required").transform(Number),
+  discussedOn: dateOnly,
+  riskCategory: z.enum(RAMADAN_RISK_CATEGORIES, "required"),
+  riskSource: z.string().trim().min(1, "required").max(300, "tooLong"),
+  decision: z.enum(RAMADAN_DECISIONS, "required"),
+  treatmentChanges: optionalText(1000),
+  monitoring: optionalText(500),
+  breakFast: optionalText(500),
+  providerId: z.uuid("required"),
+});
+
 export type TargetInput = z.infer<typeof targetSchema>;
 export type HomeBpSeriesInput = z.infer<typeof homeBpSeriesSchema>;
 export type InrEntryInput = z.infer<typeof inrEntrySchema>;
 export type ExacerbationInput = z.infer<typeof exacerbationSchema>;
+export type EducationSessionInput = z.infer<typeof educationSessionSchema>;
+export type RamadanPlanInput = z.infer<typeof ramadanPlanSchema>;

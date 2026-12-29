@@ -788,7 +788,11 @@
         "general_medicine_sore_throat_scored": "McIsaac score recorded",
         "general_medicine_sore_throat_score_entered_in_error": "McIsaac score marked as an error",
         "general_medicine_exacerbation_recorded": "Exacerbation recorded",
-        "general_medicine_exacerbation_entered_in_error": "Exacerbation marked as an error"
+        "general_medicine_exacerbation_entered_in_error": "Exacerbation marked as an error",
+        "general_medicine_education_recorded": "Education session recorded",
+        "general_medicine_education_entered_in_error": "Education session marked as an error",
+        "general_medicine_ramadan_plan_recorded": "Ramadan plan recorded",
+        "general_medicine_ramadan_plan_entered_in_error": "Ramadan plan marked as an error"
     },
     "tables": {
       "dentistry_endo_treatments": "Root canal treatments",
@@ -861,7 +865,9 @@
       "working_hours": "Working hours",
       "note_templates": "Note templates",
       "general_medicine_sore_throat_scores": "McIsaac scores",
-      "general_medicine_exacerbations": "Exacerbations"
+      "general_medicine_exacerbations": "Exacerbations",
+      "general_medicine_education_sessions": "Diabetes education sessions",
+      "general_medicine_ramadan_plans": "Ramadan fasting plans"
     }
   },
   "journey": {
