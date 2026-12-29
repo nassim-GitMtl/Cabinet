@@ -22,6 +22,9 @@ export const generalMedicineManifest = {
   patientExtensions: [
     { key: "monitoring", tab: "clinical", permission: "general_medicine.read" },
   ],
+  dashboard: [
+    { key: "practice", permission: "general_medicine.read" },
+  ],
   sharedAlertKinds: ["allergy", "medication", "medical"],
   resources: { kind: "consultation_room", translationKey: "specialtyModules.general_medicine.resources.room" },
 } as const satisfies SpecialtyManifest;

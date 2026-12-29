@@ -7,10 +7,12 @@ import { VisitSection } from "@/features/visit-cockpit/components/visit-section"
 import { formatResultNumber } from "@/features/diagnostics/model";
 import { formatDateOnly, todayInZone } from "@/lib/dates";
 import { can, type ClinicContext } from "@/server/auth/context";
+import { PracticeDashboardSection } from "./components/dashboard";
 import { MonitoringPanel } from "./components/monitoring-panel";
 import { DueLabel, TargetMark } from "./components/shared";
 import { formatMeasured, formatTarget } from "./follow-up";
 import { generalMedicineManifest } from "./manifest";
+import { getPracticeDashboard } from "./server/dashboard";
 import { getPatientFollowUp } from "./server/follow-up";
 
 /** What the general medicine module adds to shared screens. Read only through src/specialties/server-registry.tsx. */
@@ -19,6 +21,16 @@ export const generalMedicineContributions = {
   /** The module has no shell tool (its manifest declares none): never called. */
   shellTools(): { desktop: ReactNode; mobile: ReactNode } {
     return { desktop: null, mobile: null };
+  },
+  /** The practitioner's day, shown on the clinic dashboard. Needs clinical and patient reading besides the module key. */
+  async dashboardSections(ctx: ClinicContext, today: string): Promise<Array<{ key: string; node: ReactNode }>> {
+    if (!can(ctx, "clinical.read") || !can(ctx, "patient.read")) return [];
+    const [data, locale] = await Promise.all([getPracticeDashboard(ctx, today), getLocale()]);
+    const language = locale === "ar" || locale === "en" ? locale : "fr";
+    return [{
+      key: "practice",
+      node: <PracticeDashboardSection data={data} today={today} language={language} canClose={can(ctx, "clinical.sign")} />,
+    }];
   },
   async patientExtensions(ctx: ClinicContext, patientId: string, options: {
     canWrite: boolean;

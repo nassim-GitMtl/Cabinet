@@ -212,8 +212,9 @@ external connection (until it exists the product prints documents and imports fi
   chosen 📄.
 - **Small procedures**: from 1.10 with their reports and consumables.
 - **Documents**: all certificates and letters of 1.5; the most used ones one click away.
-- **Dashboard** (🟡 sessions 109–110: the "checks and INR due" list; ⬜ the rest): today's patients, results to review, unsigned notes and encounters, chronic patients due or late,
-  vaccines due, certificates issued this month, top diagnoses.
+- ✅ **Dashboard** (session 111, on the clinic dashboard while general medicine is the active specialty): today's
+  patients, results to review, notes to co-sign and drafts, consultations left open (closable there), chronic checks
+  and INR due or late, vaccine reminders, documents issued this month by kind, frequent visit diagnoses over 90 days.
 - **Billing**: consultation, home visit, acts, free follow-up rule, conventions.
 
 ## 3. Specialty modules

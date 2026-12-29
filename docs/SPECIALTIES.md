@@ -89,8 +89,8 @@ Folder: `src/specialties/<key>/`
   `/s/<key>/…` plus contributions to shared screens through the registry, `print/`, `messages/{fr,en,ar}.json`
   (namespace `specialtyModules.<key>`, registered in `src/specialties/messages.ts`, merged at load, parity tested),
   `tests/`. The dentistry module lives in `src/specialties/dental/` (key `dentistry`).
-- `src/specialties/server-registry.tsx` is the only shared runtime composer for shell tools, patient extensions and visit
-  sections. Shared resource vocabulary is derived from manifest metadata in `registry.ts`; core screens never switch on
+- `src/specialties/server-registry.tsx` is the only shared runtime composer for shell tools, patient extensions, visit
+  sections and dashboard sections (`manifest.dashboard`, rendered on `/dashboard` for the active module). Shared resource vocabulary is derived from manifest metadata in `registry.ts`; core screens never switch on
   dentistry themselves.
 - Access is checked twice: in services (module enabled + permission + member specialty) and in the database (RLS +
   clinic module check). The active-specialty cookie only chooses navigation contributions and never grants access.

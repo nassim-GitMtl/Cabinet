@@ -23,6 +23,7 @@ export const dentalManifest = {
     { key: "periodontal", tab: "clinical", permission: "dentistry.read" },
     { key: "endodontic", tab: "clinical", permission: "dentistry.read" },
   ],
+  dashboard: [],
   // The dental module publishes only safety facts that every treating specialty must see.
   sharedAlertKinds: ["allergy", "medication", "medical"],
   resources: { kind: "chair", translationKey: "specialtyModules.dentistry.resources.chair" },

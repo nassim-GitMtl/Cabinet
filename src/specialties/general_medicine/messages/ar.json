@@ -249,5 +249,54 @@
       "tooManyReadings": "تضم السلسلة 60 قياسًا على الأكثر.",
       "nextBeforeMeasured": "لا يمكن أن يسبق موعدُ INR القادم تاريخَ أخذ العينة."
     }
+  },
+  "dashboard": {
+    "titleMine": "يوم استشاراتك",
+    "titleClinic": "استشارات اليوم",
+    "clinicScope": "كل أطباء العيادة",
+    "today": {
+      "title": "مرضى اليوم",
+      "progress": "{completed, plural, =0 {لم ينتهِ أي موعد} other {انتهى #}} من {total}",
+      "empty": "لا مواعيد اليوم.",
+      "openAgenda": "فتح جدول المواعيد"
+    },
+    "todo": {
+      "title": "للمعالجة",
+      "results": "نتائج للمراجعة",
+      "resultsDetail": "طلبتها أنت أو وصلت دون طلب",
+      "cosign": "ملاحظات للتوقيع المشترك",
+      "cosignDetail": "كتبها الفريق باسمك",
+      "followUps": "الفحوص وINR",
+      "late": "{count, plural, =0 {لا شيء متأخر} other {# متأخر}}",
+      "soon": "{count, plural, =0 {لا شيء خلال 30 يومًا} other {# خلال 30 يومًا}}",
+      "vaccinations": "تذكيرات اللقاحات",
+      "vaccinationsDetail": "مرضى يجب الاتصال بهم لجرعة مقررة",
+      "truncated": "{count}+"
+    },
+    "sign": {
+      "openVisits": "زيارات للإغلاق",
+      "openVisitsEmpty": "لا زيارات مفتوحة.",
+      "unsignedNotes": "{count, plural, =1 {ملاحظة واحدة للتوقيع} =2 {ملاحظتان للتوقيع} few {# ملاحظات للتوقيع} other {# ملاحظة للتوقيع}}",
+      "close": "إغلاق",
+      "closeTitle": "إغلاق الزيارة",
+      "closeHint": "ملاحظات هذه الزيارة موقعة. راجع الملف قبل الإغلاق: لا يمكن إعادة فتح الزيارة.",
+      "openFile": "فتح الملف",
+      "drafts": "مسودات الملاحظات",
+      "draftsEmpty": "لا مسودات.",
+      "more": "{count, plural, one {واحدة أخرى} other {# أخرى}}",
+      "todayLabel": "اليوم"
+    },
+    "documents": {
+      "title": "الوثائق الصادرة",
+      "period": "هذا الشهر",
+      "total": "{count, plural, one {وثيقة واحدة} two {وثيقتان} few {# وثائق} other {# وثيقة}}",
+      "empty": "لم تصدر أي شهادة أو رسالة هذا الشهر."
+    },
+    "diagnoses": {
+      "title": "التشخيصات الأكثر تكرارًا",
+      "period": "آخر {days} يومًا",
+      "empty": "لا تشخيصات استشارة مسجلة في هذه الفترة.",
+      "count": "{count, plural, one {مرة واحدة} two {مرتان} few {# مرات} other {# مرة}}"
+    }
   }
 }

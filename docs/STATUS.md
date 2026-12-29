@@ -4,8 +4,33 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-28 by Claude (session 110 — general medicine 10B: clinician targets, home blood-pressure log,
-INR log).
+Last updated: 2026-12-29 by Claude (session 111 — general medicine 10C: the practitioner's day on the dashboard).
+
+Session 111 (Claude): General medicine 10C, **GP dashboard** (catalogue §2). No migration. **Registry** — manifests
+declare `dashboard` sections (`SpecialtyManifest.dashboard`, dentistry none yet); `specialtyDashboardSections(ctx,
+today)` in `server-registry.tsx` renders those of the active module on `/dashboard`, above the clinic's own blocks.
+**Service** — `src/specialties/general_medicine/server/dashboard.ts` `getPracticeDashboard`: module read +
+`clinical.read` + `patient.read`, each block behind its own key. A practitioner sees their own day; a member who is not
+a practitioner (assistant, manager) sees the whole clinic. Blocks: today's appointments at the current site (agenda
+service, Reception's lateness rule), consultations opened by a clinical record and not closed — earlier days
+included — with their unsigned notes (`clinical.sign`), my draft notes (`clinical.write`), results to review and notes
+to co-sign (the badge counts, practitioners only), checks and INR late or due within 30 days (10A/10B worklists),
+vaccine reminders (`countVaccinationReminders` in `features/follow-ups/server.ts`: same rule as the follow-up tab,
+shared through `vaccinationReminderWhere`), documents issued since the 1st and not cancelled by kind (a replaced
+certificate counts once), visit diagnoses (primary/secondary, current snapshot, first recorded within 90 days) grouped
+by code system + code or by label, top 5. **UI** — `components/dashboard.tsx`: "Votre journée de consultation":
+"Patients du jour" (time, patient, type, status, link to the visit screen), "À traiter" (figures that open the page
+counting the same thing), "Consultations à clôturer" / "Brouillons de notes", then "Documents délivrés" and
+"Diagnostics fréquents" as ranked lists with thin bars. The visit screen only covers today, so a consultation left open
+on an earlier day closes from the dashboard (`close-visit-dialog.tsx`: same attestation form and `closeVisit` service);
+one with unsigned notes points to the file instead. FR/EN/AR strings, wording aligned with the visit screen
+("consultation" in French). **Verification** — `tests/integration/general-medicine-dashboard.test.ts` (today's list,
+open consultations oldest first with unsigned notes, closing one from an earlier day, drafts, co-signature, result
+without order, INR late/soon, vaccine figure equal to the follow-up tab, documents with a replacement, diagnoses grouped
+by code across wordings and system case, chronic problems left out; assistant sees the clinic without signer blocks;
+receptionist and dental-only clinic refused; another clinic sees nothing). Browser pass FR/EN/AR at 1280 and 390 on the
+demo clinic, a consultation left open on 04/12 closed from the dashboard, no console errors, no horizontal overflow.
+Gate: 483/483 tests, tsc 0, eslint 0, build 0.
 
 Session 110 (Claude): General medicine 10B, **targets, home blood pressure and INR log** (catalogue §1.9, §2).
 **Data** — migration 0091: core programme `anticoagulation` added to `chronic_care_program` (before "other"; the
@@ -1887,8 +1912,9 @@ D7. [ ] **Dental documents through the core** (§3.1): dental prescription favou
    - 10B. [x] **Home and treatment logs**: home blood-pressure log, INR log with target range and next INR date,
      clinician targets per plan with last values against them (session 110, migration 0091). eGFR trend and CKD stage
      still wait for a formula source 📄.
-   - 10C. [ ] **GP dashboard** (§2): today's patients, results to review, unsigned notes and encounters, chronic checks
-     due or late (10A), vaccines due, certificates issued this month, top diagnoses.
+   - 10C. [x] **GP dashboard** (§2): today's patients, results to review, unsigned notes and consultations (closing a
+     past one from the dashboard), checks and INR due, vaccine reminders, documents issued this month, frequent
+     diagnoses (session 111, no migration). A "whole clinic" switch for practitioners is not built (the worklists have it).
    - 10D. [ ] **Visit and clinical templates** (§2): acute (SOAP), chronic follow-up, yearly check-up, certificate visit,
      prescription renewal, home visit, pre-operative, travel, Ramadan fasting assessment; clinic-editable clinical
      templates (fever, sore throat with McIsaac and its source, cough, gastroenteritis, UTI, low back pain, headache,

@@ -24,6 +24,8 @@ export type SpecialtyManifest = Readonly<{
   /** A "page" item becomes a sidebar link labelled `<translationNamespace>.nav.<key>`. */
   navigation: readonly Readonly<{ key: string; surface: "shell_tool" | "page"; href?: string; icon?: "list_checks" | "stethoscope"; permission: Permission }>[];
   patientExtensions: readonly Readonly<{ key: string; tab: "clinical" | "health" | "documents"; permission: Permission }>[];
+  /** Sections the module adds to the clinic dashboard while it is the active specialty. */
+  dashboard: readonly Readonly<{ key: string; permission: Permission }>[];
   sharedAlertKinds: readonly ("allergy" | "medication" | "medical")[];
   resources: Readonly<{ kind: "chair" | "consultation_room"; translationKey: string }>;
 }>;

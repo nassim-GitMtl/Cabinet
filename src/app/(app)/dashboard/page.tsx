@@ -17,10 +17,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { getDashboardStats } from "@/features/dashboard/server";
 import { SetupChecklist } from "@/features/clinic-identity/components/setup-checklist";
 import { getSetupChecklist } from "@/features/clinic-identity/server";
-import { formatDateOnly } from "@/lib/dates";
+import { formatDateOnly, todayInZone } from "@/lib/dates";
 import { INTL_LOCALE, isLocale } from "@/i18n/config";
 import { can, requireClinicContext } from "@/server/auth/context";
 import { withTitle } from "@/lib/person-name";
+import { specialtyDashboardSections } from "@/specialties/server-registry";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("dashboard"))("title") };
@@ -44,11 +45,12 @@ function MetricRow({ items }: { items: Metric[] }) {
 
 export default async function DashboardPage() {
   const ctx = await requireClinicContext();
-  const [t, proceduresT, locale, stats] = await Promise.all([
+  const [t, proceduresT, locale, stats, specialtySections] = await Promise.all([
     getTranslations("dashboard"),
     getTranslations("procedures"),
     getLocale(),
     getDashboardStats(ctx),
+    specialtyDashboardSections(ctx, todayInZone(ctx.organization.timezone)),
   ]);
   const setup = can(ctx, "org.settings.manage") ? await getSetupChecklist(ctx) : null;
   const activeLocale = isLocale(locale) ? locale : "fr";
@@ -98,6 +100,8 @@ export default async function DashboardPage() {
       />
 
       {setup ? <SetupChecklist items={setup} /> : null}
+
+      {specialtySections.map((section) => <div key={section.key}>{section.node}</div>)}
 
       {todayMetrics.length ? (
         <section className="mb-8 space-y-3" aria-labelledby="today-activity-heading">

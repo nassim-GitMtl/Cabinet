@@ -249,5 +249,54 @@
       "tooManyReadings": "A series holds 60 readings at most.",
       "nextBeforeMeasured": "The next INR cannot come before the sample."
     }
+  },
+  "dashboard": {
+    "titleMine": "Your consultation day",
+    "titleClinic": "Today's consultations",
+    "clinicScope": "All the clinic's practitioners",
+    "today": {
+      "title": "Today's patients",
+      "progress": "{completed, plural, =0 {None finished} other {# finished}} of {total}",
+      "empty": "No appointments today.",
+      "openAgenda": "Open the schedule"
+    },
+    "todo": {
+      "title": "To handle",
+      "results": "Results to review",
+      "resultsDetail": "Ordered by you or received without an order",
+      "cosign": "Notes to co-sign",
+      "cosignDetail": "Written by the team in your name",
+      "followUps": "Checks and INR",
+      "late": "{count, plural, =0 {None late} other {# late}}",
+      "soon": "{count, plural, =0 {none within 30 days} other {# within 30 days}}",
+      "vaccinations": "Vaccine reminders",
+      "vaccinationsDetail": "Patients to contact for a planned dose",
+      "truncated": "{count}+"
+    },
+    "sign": {
+      "openVisits": "Visits to close",
+      "openVisitsEmpty": "No open visits.",
+      "unsignedNotes": "{count, plural, one {# note to sign} other {# notes to sign}}",
+      "close": "Close",
+      "closeTitle": "Close the visit",
+      "closeHint": "The notes of this visit are signed. Read the record before closing: the visit cannot be reopened.",
+      "openFile": "Open the record",
+      "drafts": "Draft notes",
+      "draftsEmpty": "No drafts.",
+      "more": "{count, plural, one {# more} other {# more}}",
+      "todayLabel": "Today"
+    },
+    "documents": {
+      "title": "Documents issued",
+      "period": "This month",
+      "total": "{count, plural, one {# document} other {# documents}}",
+      "empty": "No certificates or letters issued this month."
+    },
+    "diagnoses": {
+      "title": "Frequent diagnoses",
+      "period": "Last {days} days",
+      "empty": "No visit diagnoses recorded in this period.",
+      "count": "{count, plural, one {# time} other {# times}}"
+    }
   }
 }

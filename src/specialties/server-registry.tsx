@@ -52,6 +52,15 @@ export async function patientSpecialtyExtensions(
   return groups.flat();
 }
 
+/** Sections of the active specialty module on the clinic dashboard, in manifest order. */
+export async function specialtyDashboardSections(ctx: ClinicContext, today: string): Promise<{ key: string; node: ReactNode }[]> {
+  const groups = await Promise.all(enabled(ctx).map((entry) => {
+    const manifest: SpecialtyManifest = entry.manifest;
+    return manifest.dashboard.some((item) => can(ctx, item.permission)) ? entry.dashboardSections(ctx, today) : [];
+  }));
+  return groups.flat();
+}
+
 export async function visitSpecialtyContributions(ctx: ClinicContext, patientId: string) {
   const groups = await Promise.all(enabled(ctx).map((entry) => entry.visitContributions(ctx, patientId)));
   return groups.flat();

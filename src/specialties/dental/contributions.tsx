@@ -22,6 +22,10 @@ export const dentalContributions = {
       mobile: <ToothNumberGuide compact />,
     };
   },
+  /** No dashboard section yet (the manifest declares none): never called. */
+  async dashboardSections(): Promise<Array<{ key: string; node: ReactNode }>> {
+    return [];
+  },
   async patientExtensions(ctx: ClinicContext, patientId: string, options: {
     canWrite: boolean;
     today: string;

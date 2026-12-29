@@ -249,5 +249,54 @@
       "tooManyReadings": "Un relevé compte 60 mesures au plus.",
       "nextBeforeMeasured": "Le prochain INR ne peut pas précéder le prélèvement."
     }
+  },
+  "dashboard": {
+    "titleMine": "Votre journée de consultation",
+    "titleClinic": "Consultations du jour",
+    "clinicScope": "Tous les praticiens de la clinique",
+    "today": {
+      "title": "Patients du jour",
+      "progress": "{completed, plural, =0 {Aucun terminé} one {# terminé} other {# terminés}} sur {total}",
+      "empty": "Aucun rendez-vous aujourd’hui.",
+      "openAgenda": "Ouvrir l’agenda"
+    },
+    "todo": {
+      "title": "À traiter",
+      "results": "Résultats à revoir",
+      "resultsDetail": "Prescrits par vous ou arrivés sans ordonnance",
+      "cosign": "Notes à co-signer",
+      "cosignDetail": "Rédigées par l’équipe à votre nom",
+      "followUps": "Contrôles et INR",
+      "late": "{count, plural, =0 {Aucun en retard} one {# en retard} other {# en retard}}",
+      "soon": "{count, plural, =0 {aucun dans les 30 jours} other {# dans les 30 jours}}",
+      "vaccinations": "Vaccins à rappeler",
+      "vaccinationsDetail": "Patients à contacter pour une dose prévue",
+      "truncated": "{count}+"
+    },
+    "sign": {
+      "openVisits": "Consultations à clôturer",
+      "openVisitsEmpty": "Aucune consultation ouverte.",
+      "unsignedNotes": "{count, plural, one {# note à signer} other {# notes à signer}}",
+      "close": "Clôturer",
+      "closeTitle": "Clôturer la consultation",
+      "closeHint": "Les notes de cette consultation sont signées. Relisez le dossier avant de clôturer : la consultation ne pourra plus être rouverte.",
+      "openFile": "Ouvrir le dossier",
+      "drafts": "Brouillons de notes",
+      "draftsEmpty": "Aucun brouillon.",
+      "more": "{count, plural, one {# autre} other {# autres}}",
+      "todayLabel": "Aujourd’hui"
+    },
+    "documents": {
+      "title": "Documents délivrés",
+      "period": "Ce mois-ci",
+      "total": "{count, plural, one {# document} other {# documents}}",
+      "empty": "Aucun certificat ni courrier délivré ce mois-ci."
+    },
+    "diagnoses": {
+      "title": "Diagnostics fréquents",
+      "period": "{days} derniers jours",
+      "empty": "Aucun diagnostic de consultation enregistré sur cette période.",
+      "count": "{count, plural, one {# fois} other {# fois}}"
+    }
   }
 }

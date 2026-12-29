@@ -84,6 +84,10 @@ const noFutureAppointment = sql`not exists (select 1 from appointments fa
   where fa.patient_id = p.id and fa.scheduling_status = 'booked' and fa.starts_at >= now())`;
 const contactAllowed = sql`coalesce((p.communication_prefs->>'transactionalAllowed')::boolean, true)`;
 
+/** Who the vaccination tab lists: a next dose due (vaccination service), active, nothing booked, reachable, not snoozed. */
+const vaccinationReminderWhere = (dueIds: string[]) => sql`p.id in (${sql.join(dueIds.map((id) => sql`${id}::uuid`), sql`, `)})
+  and p.status = 'active' and ${noFutureAppointment} and ${contactAllowed} and ${notSnoozed(SNOOZE_DAYS.vaccination_due)}`;
+
 function mapPatient(r: RawPatient): FollowUpPatient {
   return {
     patientId: r.patient_id, patientNumber: r.patient_number, firstName: r.first_name, lastName: r.last_name,
@@ -102,6 +106,21 @@ export async function suggestReminderDate(ctx: ClinicContext, today: string) {
     select to_char(min(starts_at) at time zone ${tz}, 'YYYY-MM-DD') as day from appointments
      where scheduling_status = 'booked' and starts_at >= ${from}::timestamptz and starts_at < ${to}::timestamptz`));
   return row?.day ?? addDays(today, 1);
+}
+
+/** Number of patients the vaccination tab lists today, with the same rules (dashboard figure). */
+export async function countVaccinationReminders(ctx: ClinicContext, today: string): Promise<number> {
+  requirePermission(ctx, "patient.followup");
+  return tenantTx(ctx, async (tx) => {
+    const dueIds = [...(await vaccinationDueByPatient(tx, today)).keys()];
+    if (!dueIds.length) return 0;
+    const [row] = await tx.execute<{ count: number }>(sql`
+      select count(*)::int as count
+        from patients p
+        ${lastContactJoin(ctx.organization.timezone, "vaccination_due", sql`true`)}
+       where ${vaccinationReminderWhere(dueIds)}`);
+    return Number(row?.count ?? 0);
+  });
 }
 
 export async function getFollowUps(ctx: ClinicContext, opts: { today: string; reminderDate: string; visitDate?: string }) {
@@ -226,8 +245,7 @@ export async function getFollowUps(ctx: ClinicContext, opts: { today: string; re
       select ${patientCols}
         from patients p
         ${lastContactJoin(tz, "vaccination_due", sql`true`)}
-       where p.id in (${sql.join(dueIds.map((id) => sql`${id}::uuid`), sql`, `)}) and p.status = 'active'
-         and ${noFutureAppointment} and ${contactAllowed} and ${notSnoozed(SNOOZE_DAYS.vaccination_due)}
+       where ${vaccinationReminderWhere(dueIds)}
        order by p.last_name, p.first_name limit ${LIMIT}`) : [];
 
     const planRow = (r: RawPatient & { plan_id: string; since: string; title: string; total_minor: string; currency: string; remaining: number }): PlanRow => ({
