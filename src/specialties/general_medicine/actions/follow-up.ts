@@ -4,11 +4,14 @@ import { revalidatePath } from "next/cache";
 import { fieldErrorsOf, formValues, type ActionState } from "@/lib/action-state";
 import { todayInZone } from "@/lib/dates";
 import { ForbiddenError, requireClinicContext } from "@/server/auth/context";
-import { homeBpSeriesSchema, inrEntrySchema, targetSchema } from "../schemas/follow-up";
+import { exacerbationSchema, homeBpSeriesSchema, inrEntrySchema, targetSchema } from "../schemas/follow-up";
 import { monitoringErrorSchema } from "../schemas/monitoring";
+import { soreThroatScoreSchema } from "../schemas/scores";
 import {
-  addHomeBpSeries, addInrEntry, endTarget, FollowUpError, markHomeBpSeriesInError, markInrEntryInError, setTarget,
+  addExacerbation, addHomeBpSeries, addInrEntry, endTarget, FollowUpError, markExacerbationInError, markHomeBpSeriesInError,
+  markInrEntryInError, setTarget,
 } from "../server/follow-up";
+import { addSoreThroatScore, markSoreThroatScoreInError } from "../server/scores";
 
 const E = "specialtyModules.general_medicine.followUp.errors";
 
@@ -90,6 +93,52 @@ export async function markInrEntryInErrorAction(entryId: string, _state: ActionS
   if (!parsed.success) return { error: "fixErrors", fieldErrors: fieldErrorsOf(parsed.error), values };
   try {
     refresh(await markInrEntryInError(ctx, entryId, parsed.data.reason));
+    return { ok: true };
+  } catch (error) { return fail(error, values); }
+}
+
+export async function addExacerbationAction(patientId: string, _state: ActionState, formData: FormData): Promise<ActionState> {
+  const ctx = await requireClinicContext();
+  const values = formValues(formData);
+  const parsed = exacerbationSchema.safeParse(values);
+  if (!parsed.success) return { error: "fixErrors", fieldErrors: fieldErrorsOf(parsed.error), values };
+  try {
+    await addExacerbation(ctx, patientId, parsed.data, todayInZone(ctx.organization.timezone));
+    refresh(patientId);
+    return { ok: true, data: Date.now() };
+  } catch (error) { return fail(error, values); }
+}
+
+export async function markExacerbationInErrorAction(entryId: string, _state: ActionState, formData: FormData): Promise<ActionState> {
+  const ctx = await requireClinicContext();
+  const values = formValues(formData);
+  const parsed = monitoringErrorSchema.safeParse(values);
+  if (!parsed.success) return { error: "fixErrors", fieldErrors: fieldErrorsOf(parsed.error), values };
+  try {
+    refresh(await markExacerbationInError(ctx, entryId, parsed.data.reason));
+    return { ok: true };
+  } catch (error) { return fail(error, values); }
+}
+
+export async function addSoreThroatScoreAction(patientId: string, _state: ActionState, formData: FormData): Promise<ActionState> {
+  const ctx = await requireClinicContext();
+  const values = formValues(formData);
+  const parsed = soreThroatScoreSchema.safeParse(values);
+  if (!parsed.success) return { error: "fixErrors", fieldErrors: fieldErrorsOf(parsed.error), values };
+  try {
+    await addSoreThroatScore(ctx, patientId, parsed.data, todayInZone(ctx.organization.timezone));
+    refresh(patientId);
+    return { ok: true, data: Date.now() };
+  } catch (error) { return fail(error, values); }
+}
+
+export async function markSoreThroatScoreInErrorAction(scoreId: string, _state: ActionState, formData: FormData): Promise<ActionState> {
+  const ctx = await requireClinicContext();
+  const values = formValues(formData);
+  const parsed = monitoringErrorSchema.safeParse(values);
+  if (!parsed.success) return { error: "fixErrors", fieldErrors: fieldErrorsOf(parsed.error), values };
+  try {
+    refresh(await markSoreThroatScoreInError(ctx, scoreId, parsed.data.reason));
     return { ok: true };
   } catch (error) { return fail(error, values); }
 }

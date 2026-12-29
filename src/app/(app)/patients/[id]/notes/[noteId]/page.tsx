@@ -87,6 +87,7 @@ export default async function NotePage({ params }: PageProps<"/patients/[id]/not
           initialVersion={note.version}
           status={note.status as "draft" | "in_review"}
           canSign={canSign(ctx)}
+          showTeeth={ctx.activeSpecialty === "dentistry" || note.draftBody!.teeth.length > 0}
         />
       ) : (
         <div className="space-y-4">
@@ -103,7 +104,8 @@ export default async function NotePage({ params }: PageProps<"/patients/[id]/not
               <BodyView body={v.body} t={tt} />
             </article>
           ))}
-          {note.status === "signed" && canSign(ctx) && latest ? <AmendForm noteId={note.id} patientId={id} current={latest} /> : null}
+          {note.status === "signed" && canSign(ctx) && latest ? <AmendForm noteId={note.id} patientId={id} current={latest}
+            showTeeth={ctx.activeSpecialty === "dentistry" || latest.teeth.length > 0} /> : null}
           {note.status === "in_review" && !can(ctx, "clinical.write") ? <p className="text-sm text-muted-foreground">{t("awaitingSignature")}</p> : null}
         </div>
       )}

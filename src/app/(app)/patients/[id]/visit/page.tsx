@@ -78,14 +78,20 @@ export default async function VisitCockpitPage({ params }: VisitPageProps) {
 
   const today = todayInZone(ctx.organization.timezone);
   const writable = can(ctx, "clinical.write");
-  const [data, noteTemplates, agenda, specialtyContributions, clinicalCore] = await Promise.all([
+  const [data, noteTemplates, agenda, clinicalCore] = await Promise.all([
     getVisitCockpit(ctx, id, today),
     writable ? listNoteTemplates(ctx) : Promise.resolve([]),
     writable ? getAgendaSetup(ctx) : Promise.resolve(null),
-    visitSpecialtyContributions(ctx, id),
     getClinicalCore(ctx, id),
   ]);
   if (!data) notFound();
+  // Modules attach what they record during the visit to its appointment, so they need the visit first.
+  const specialtyContributions = await visitSpecialtyContributions(ctx, {
+    patientId: id,
+    appointmentId: data.appointment?.id ?? null,
+    encounterId: data.encounter?.id ?? null,
+    encounterClosed: !!data.encounter?.closed,
+  });
 
   const { patient } = data;
   // Structured allergies first (the most dangerous first), then the clinician-entered alerts.

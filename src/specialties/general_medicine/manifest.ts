@@ -21,6 +21,7 @@ export const generalMedicineManifest = {
   ],
   patientExtensions: [
     { key: "monitoring", tab: "clinical", permission: "general_medicine.read" },
+    { key: "scores", tab: "clinical", permission: "general_medicine.read" },
   ],
   dashboard: [
     { key: "practice", permission: "general_medicine.read" },

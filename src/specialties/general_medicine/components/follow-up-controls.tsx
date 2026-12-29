@@ -25,7 +25,7 @@ import { DueLabel, echoKey, PlanSection, providerOptions, TargetMark, textDir, t
 
 const NS = "specialtyModules.general_medicine.followUp";
 
-function useSuccess(action: (state: ActionState, formData: FormData) => Promise<ActionState>, message: string, onDone?: () => void) {
+export function useSuccess(action: (state: ActionState, formData: FormData) => Promise<ActionState>, message: string, onDone?: () => void) {
   return useActionState(async (previous: ActionState, formData: FormData) => {
     const result = await action(previous, formData);
     if (result.ok) {
@@ -37,7 +37,7 @@ function useSuccess(action: (state: ActionState, formData: FormData) => Promise<
 }
 
 /** A wrong entry is never edited or deleted: it is marked entered in error with the reason, and stops counting. */
-function MarkErrorForm({ action, done }: { action: (state: ActionState, formData: FormData) => Promise<ActionState>; done: string }) {
+export function MarkErrorForm({ action, done }: { action: (state: ActionState, formData: FormData) => Promise<ActionState>; done: string }) {
   const t = useTranslations("specialtyModules.general_medicine.monitoring");
   const [state, submit] = useSuccess(action, done);
   return (
@@ -53,7 +53,7 @@ function MarkErrorForm({ action, done }: { action: (state: ActionState, formData
   );
 }
 
-function ErrorMark({ reason }: { reason: string | null }) {
+export function ErrorMark({ reason }: { reason: string | null }) {
   const t = useTranslations("specialtyModules.general_medicine.monitoring");
   return (
     <span className="flex flex-wrap items-baseline gap-2">

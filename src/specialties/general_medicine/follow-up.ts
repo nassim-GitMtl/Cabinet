@@ -1,5 +1,6 @@
 import type { ChronicProgram } from "@/features/clinical-core/model";
 import { ANALYTES, formatResultNumber, type AnalyteCode } from "@/features/diagnostics/model";
+import { addMonths } from "@/lib/dates";
 import type { CheckCode, HomeBpPeriod, TargetMeasure } from "./codes";
 
 /**
@@ -58,6 +59,28 @@ export function parseCheckResult(text: string | null, unit: string): number | nu
 
 /** Plans whose card shows the INR log even before an INR target or entry exists. */
 export const INR_PROGRAMS: readonly ChronicProgram[] = ["anticoagulation"];
+/** Plans whose card shows the exacerbation log even before one is recorded. */
+export const EXACERBATION_PROGRAMS: readonly ChronicProgram[] = ["asthma_copd"];
+/** Exacerbations are counted over the last twelve months, the period follow-up reviews look at. */
+export const EXACERBATION_WINDOW_MONTHS = 12;
+
+/**
+ * Valid exacerbations that started within the last twelve months (today included), and how many of them needed oral
+ * corticosteroids, an emergency visit or a hospital stay.
+ */
+export function recentExacerbations(
+  entries: ReadonlyArray<{ startedOn: string; enteredInError: boolean; oralCorticosteroids: boolean; emergencyVisit: boolean; hospitalised: boolean }>,
+  today: string,
+) {
+  const from = addMonths(today, -EXACERBATION_WINDOW_MONTHS);
+  const recent = entries.filter((entry) => !entry.enteredInError && entry.startedOn > from && entry.startedOn <= today);
+  return {
+    count: recent.length,
+    oralCorticosteroids: recent.filter((entry) => entry.oralCorticosteroids).length,
+    emergencyOrHospital: recent.filter((entry) => entry.emergencyVisit || entry.hospitalised).length,
+  };
+}
+
 /** The home blood-pressure card is shown to a patient with one of these plans, a home target or a series. */
 export const HOME_BP_PROGRAMS: readonly ChronicProgram[] = ["hypertension"];
 

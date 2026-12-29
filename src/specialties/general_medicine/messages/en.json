@@ -247,7 +247,42 @@
       "diastolicAboveSystolic": "The diastolic must be below the systolic.",
       "noReadings": "Type at least one reading.",
       "tooManyReadings": "A series holds 60 readings at most.",
-      "nextBeforeMeasured": "The next INR cannot come before the sample."
+      "nextBeforeMeasured": "The next INR cannot come before the sample.",
+      "notExacerbationPlan": "Exacerbations are recorded on an asthma or COPD follow-up.",
+      "appointmentUnavailable": "This appointment is no longer available.",
+      "ageBandRequired": "Choose the age band.",
+      "scoreNotApplicable": "The score does not apply under 3 years of age."
+    },
+    "exacerbations": {
+      "title": "Exacerbations",
+      "add": "Record an exacerbation",
+      "addTitle": "Record an exacerbation",
+      "recent": "{count, plural, =0 {No exacerbation in 12 months} one {# exacerbation in 12 months} other {# exacerbations in 12 months}}",
+      "recentSteroids": "{count, plural, one {# on oral corticosteroids} other {# on oral corticosteroids}}",
+      "recentUrgent": "{count, plural, one {# with an emergency visit or hospital stay} other {# with an emergency visit or hospital stay}}",
+      "last": "Last on {date}",
+      "none": "No exacerbation recorded.",
+      "startedOn": "Start",
+      "severity": "Severity",
+      "severityHint": "As judged by the practitioner.",
+      "severities": {
+        "mild": "Mild",
+        "moderate": "Moderate",
+        "severe": "Severe"
+      },
+      "triggers": "Trigger",
+      "triggersHint": "For example “viral infection”, “pollen”, “treatment stopped”.",
+      "treatment": "Treatment",
+      "care": "Care needed",
+      "oralCorticosteroids": "Oral corticosteroids",
+      "emergencyVisit": "Emergency visit",
+      "hospitalised": "Hospital stay",
+      "provider": "Practitioner",
+      "save": "Save",
+      "saved": "Exacerbation saved",
+      "log": "{count, plural, one {Exacerbation log (#)} other {Exacerbation log (#)}}",
+      "older": "{count, plural, one {# older exacerbation not shown} other {# older exacerbations not shown}}",
+      "markedError": "Exacerbation marked as an error"
     }
   },
   "dashboard": {
@@ -297,6 +332,47 @@
       "period": "Last {days} days",
       "empty": "No visit diagnoses recorded in this period.",
       "count": "{count, plural, one {# time} other {# times}}"
+    }
+  },
+  "scores": {
+    "title": "Clinical scores",
+    "subtitle": "Worked out from the signs the practitioner records; they do not replace clinical judgement.",
+    "visitDescription": "McIsaac score for a sore throat",
+    "visitNone": "No score during this consultation.",
+    "mcisaac": {
+      "name": "McIsaac score",
+      "context": "Sore throat",
+      "add": "McIsaac score",
+      "addTitle": "McIsaac score, sore throat",
+      "addDescription": "Tick the signs present: one point a sign, plus the age points.",
+      "signs": {
+        "fever": "Temperature above 38 °C, measured or reported",
+        "noCough": "No cough",
+        "tenderNodes": "Tender or swollen anterior cervical nodes",
+        "tonsils": "Tonsillar swelling or exudate"
+      },
+      "signsLegend": "Signs",
+      "age": "Age",
+      "ageBands": {
+        "3_14": "3 to 14 years",
+        "15_44": "15 to 44 years",
+        "45_plus": "45 years and over"
+      },
+      "ageFromBirthDate": "From the date of birth",
+      "ageChosen": "Band chosen by the practitioner",
+      "ageChoose": "No exact date of birth on file: choose the age band.",
+      "underThree": "The score does not apply under 3 years of age.",
+      "total": "Score",
+      "formula": "One point a sign; age 3 to 14 years +1, 15 to 44 years 0, 45 years and over −1. Total from −1 to 5.",
+      "source": "Source",
+      "save": "Save the score",
+      "saved": "Score saved",
+      "noSigns": "No sign",
+      "provider": "Practitioner",
+      "thisVisit": "This consultation",
+      "none": "No score recorded.",
+      "older": "{count, plural, one {# older score not shown} other {# older scores not shown}}",
+      "markedError": "Score marked as an error"
     }
   }
 }

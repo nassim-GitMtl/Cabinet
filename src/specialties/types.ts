@@ -29,3 +29,6 @@ export type SpecialtyManifest = Readonly<{
   sharedAlertKinds: readonly ("allergy" | "medication" | "medical")[];
   resources: Readonly<{ kind: "chair" | "consultation_room"; translationKey: string }>;
 }>;
+
+/** Today's visit as the visit screen knows it: the patient, its appointment and the encounter opened for it, if any. */
+export type VisitContext = Readonly<{ patientId: string; appointmentId: string | null; encounterId: string | null; encounterClosed: boolean }>;

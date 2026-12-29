@@ -12,6 +12,7 @@ import { PerioPanel } from "./components/perio-panel";
 import { EndoPanel } from "./components/endo-panel";
 import { teethOf } from "./dentition";
 import { listEndoTreatments } from "./server/endo";
+import type { VisitContext } from "../types";
 
 /** What the dentistry module adds to shared screens. Read only through src/specialties/server-registry.tsx. */
 export const dentalContributions = {
@@ -72,7 +73,8 @@ export const dentalContributions = {
       />,
     }];
   },
-  async visitContributions(ctx: ClinicContext, patientId: string) {
+  /** Dental sections read the patient's chart, not the visit itself. */
+  async visitContributions(ctx: ClinicContext, { patientId }: VisitContext) {
     const [findings, endoTreatments, t] = await Promise.all([
       getCurrentOdontogramFindings(ctx, patientId),
       listEndoTreatments(ctx, patientId),

@@ -784,7 +784,11 @@
         "whatsapp_reply_confirm": "Appointment confirmed through WhatsApp", "whatsapp_reply_cancel": "Appointment cancelled through WhatsApp", "whatsapp_reply_change": "Appointment change requested through WhatsApp", "whatsapp_reply_stop": "Transactional messages declined through WhatsApp", "whatsapp_reply_text": "WhatsApp message received", "whatsapp_reply_handled": "WhatsApp reply handled", "whatsapp_staff_reply_queued": "WhatsApp reply queued", "whatsapp_staff_reply_sent": "WhatsApp reply sent", "whatsapp_staff_reply_failed": "WhatsApp reply failed",
         "marketplace_listing_submitted": "Professional proposed to the directory",
         "note_template_created": "Note template created",
-        "note_template_updated": "Note template edited"
+        "note_template_updated": "Note template edited",
+        "general_medicine_sore_throat_scored": "McIsaac score recorded",
+        "general_medicine_sore_throat_score_entered_in_error": "McIsaac score marked as an error",
+        "general_medicine_exacerbation_recorded": "Exacerbation recorded",
+        "general_medicine_exacerbation_entered_in_error": "Exacerbation marked as an error"
     },
     "tables": {
       "dentistry_endo_treatments": "Root canal treatments",
@@ -855,7 +859,9 @@
       "time_off": "Time off",
       "treatment_plans": "Treatment plans",
       "working_hours": "Working hours",
-      "note_templates": "Note templates"
+      "note_templates": "Note templates",
+      "general_medicine_sore_throat_scores": "McIsaac scores",
+      "general_medicine_exacerbations": "Exacerbations"
     }
   },
   "journey": {

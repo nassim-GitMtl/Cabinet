@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { can, type ClinicContext } from "@/server/auth/context";
 import { dentalContributions } from "./dental/contributions";
 import { generalMedicineContributions } from "./general_medicine/contributions";
-import type { SpecialtyManifest } from "./types";
+import type { SpecialtyManifest, VisitContext } from "./types";
 
 /** Runtime contributions of implemented modules (manifests alone live in registry.ts). The core reads modules only here. */
 const CONTRIBUTIONS = [dentalContributions, generalMedicineContributions] as const;
@@ -61,7 +61,8 @@ export async function specialtyDashboardSections(ctx: ClinicContext, today: stri
   return groups.flat();
 }
 
-export async function visitSpecialtyContributions(ctx: ClinicContext, patientId: string) {
-  const groups = await Promise.all(enabled(ctx).map((entry) => entry.visitContributions(ctx, patientId)));
+/** Sections of the active specialty module in the visit screen, for today's visit of the patient. */
+export async function visitSpecialtyContributions(ctx: ClinicContext, visit: VisitContext) {
+  const groups = await Promise.all(enabled(ctx).map((entry) => entry.visitContributions(ctx, visit)));
   return groups.flat();
 }

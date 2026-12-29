@@ -7,26 +7,27 @@ import { audit } from "@/server/audit";
 import { requirePermission, tenantTx, type ClinicContext } from "@/server/auth/context";
 import type { Tx } from "@/server/db/client";
 import {
-  chronicCareEvents, diagnosticResults, diagnosticResultValues, followUpTargets, homeBpReadings, homeBpSeries, inrEntries, memberships,
-  patients, vitalObservations,
+  chronicCareEvents, diagnosticResults, diagnosticResultValues, exacerbations, followUpTargets, homeBpReadings, homeBpSeries, inrEntries,
+  memberships, patients, vitalObservations,
 } from "@/server/db/schema";
 import { requireSpecialtyPermission } from "@/specialties/access";
-import type { HomeBpPeriod, TargetMeasure } from "../codes";
+import type { ExacerbationSeverity, HomeBpPeriod, TargetMeasure } from "../codes";
 import {
-  CHECK_FOR_MEASURE, compareToTarget, HOME_BP_PROGRAMS, inrAgainstRange, INR_PROGRAMS, parseCheckResult, seriesMean, TARGET_RULES,
-  USUAL_TARGETS,
+  CHECK_FOR_MEASURE, compareToTarget, EXACERBATION_PROGRAMS, HOME_BP_PROGRAMS, inrAgainstRange, INR_PROGRAMS, parseCheckResult,
+  recentExacerbations, seriesMean, TARGET_RULES, USUAL_TARGETS,
   type HomeBpReading, type HomeBpSummary, type MeasuredValue, type TargetBounds, type TargetState,
 } from "../follow-up";
 import { generalMedicineManifest } from "../manifest";
 import { checkState, DUE_SOON_DAYS, type CheckState } from "../monitoring";
-import type { HomeBpSeriesInput, InrEntryInput, TargetInput } from "../schemas/follow-up";
+import type { ExacerbationInput, HomeBpSeriesInput, InrEntryInput, TargetInput } from "../schemas/follow-up";
 import { currentPlan, lockPlan, monitoringPlans, type MonitoringPlanView } from "./monitoring";
 
 export class FollowUpError extends Error {
   constructor(
     public readonly code:
       "patientUnavailable" | "providerUnavailable" | "carePlanUnavailable" | "carePlanClosed" | "targetUnavailable" | "sameTarget"
-      | "entryUnavailable" | "futureDate" | "dateOutOfRange",
+      | "entryUnavailable" | "futureDate" | "dateOutOfRange" | "notExacerbationPlan" | "appointmentUnavailable" | "ageBandRequired"
+      | "scoreNotApplicable",
     /** The form field the error belongs to, when it is one ("readings.2.measuredOn"). */
     public readonly field?: string,
   ) {
@@ -40,6 +41,7 @@ const PAST_RANGE_MONTHS = 24;
 const NEXT_INR_RANGE_MONTHS = 6;
 const SERIES_SHOWN = 5;
 const INR_SHOWN = 8;
+const EXACERBATIONS_SHOWN = 8;
 const WORKLIST_LIMIT = 500;
 
 const { key, permissions } = generalMedicineManifest;
@@ -235,6 +237,55 @@ export async function markInrEntryInError(ctx: ClinicContext, entryId: string, r
   });
 }
 
+/**
+ * Records an asthma or COPD exacerbation on an open plan of that programme, as the clinician describes it. Typing what
+ * happened is recording: assistants too.
+ */
+export async function addExacerbation(ctx: ClinicContext, patientId: string, input: ExacerbationInput, today: string) {
+  recordAccess(ctx);
+  checkPastDate(input.startedOn, today, "startedOn");
+  return tenantTx(ctx, async (tx) => {
+    const plan = await openPlan(tx, ctx, patientId, input.carePlanId);
+    if (!EXACERBATION_PROGRAMS.includes(plan.program)) throw new FollowUpError("notExacerbationPlan");
+    await activeProvider(tx, input.providerId);
+    const [entry] = await tx.insert(exacerbations).values({
+      organizationId: ctx.organizationId,
+      patientId,
+      carePlanId: input.carePlanId,
+      startedOn: input.startedOn,
+      severity: input.severity,
+      triggers: input.triggers,
+      treatment: input.treatment,
+      oralCorticosteroids: input.oralCorticosteroids,
+      emergencyVisit: input.emergencyVisit,
+      hospitalised: input.hospitalised,
+      providerId: input.providerId,
+      createdByUserId: ctx.userId,
+    }).returning({ id: exacerbations.id });
+    await audit(tx, {
+      ...staff(ctx), action: "general_medicine.exacerbation_recorded", entityType: "exacerbation", entityId: entry!.id, patientId,
+      metadata: { carePlanId: input.carePlanId },
+    });
+    return entry!.id;
+  });
+}
+
+export async function markExacerbationInError(ctx: ClinicContext, entryId: string, reason: string) {
+  recordAccess(ctx);
+  if (!UUID.test(entryId)) throw new FollowUpError("entryUnavailable");
+  return tenantTx(ctx, async (tx) => {
+    const [entry] = await tx.select({ patientId: exacerbations.patientId, carePlanId: exacerbations.carePlanId, enteredInError: exacerbations.enteredInError })
+      .from(exacerbations).where(eq(exacerbations.id, entryId)).limit(1).for("update");
+    if (!entry || entry.enteredInError) throw new FollowUpError("entryUnavailable");
+    await tx.update(exacerbations).set({ enteredInError: true, errorReason: reason }).where(eq(exacerbations.id, entryId));
+    await audit(tx, {
+      ...staff(ctx), action: "general_medicine.exacerbation_entered_in_error", entityType: "exacerbation", entityId: entryId,
+      patientId: entry.patientId, metadata: { carePlanId: entry.carePlanId },
+    });
+    return entry.patientId;
+  });
+}
+
 export type TargetView = {
   id: string;
   measure: TargetMeasure;
@@ -269,12 +320,38 @@ export type InrView = {
   nextState: CheckState | null;
 };
 
+export type ExacerbationView = {
+  id: string;
+  startedOn: string;
+  severity: ExacerbationSeverity;
+  triggers: string | null;
+  treatment: string | null;
+  oralCorticosteroids: boolean;
+  emergencyVisit: boolean;
+  hospitalised: boolean;
+  providerName: string;
+  providerTitle: string | null;
+  enteredInError: boolean;
+  errorReason: string | null;
+};
+
+export type ExacerbationLogView = {
+  entries: ExacerbationView[];
+  entryCount: number;
+  /** The latest valid exacerbation. */
+  last: ExacerbationView | null;
+  /** Valid exacerbations of the last twelve months. */
+  recent: ReturnType<typeof recentExacerbations>;
+};
+
 export type FollowUpPlanView = MonitoringPlanView & {
   targets: TargetView[];
   /** Usual targets of the programme not set yet, offered first. */
   targetSuggestions: TargetMeasure[];
   /** The INR log, on anticoagulation plans and on any plan with an INR target or entry. */
   inr: InrView | null;
+  /** The exacerbation log, on asthma and COPD plans and on any plan with an exacerbation recorded. */
+  exacerbations: ExacerbationLogView | null;
 };
 
 export type HomeBpSeriesView = {
@@ -348,7 +425,7 @@ export async function getPatientFollowUp(ctx: ClinicContext, patientId: string, 
   return tenantTx(ctx, async (tx) => {
     const plans = await monitoringPlans(tx, patientId, today);
     const planIds = plans.map((plan) => plan.carePlanId);
-    const [targets, inrRows, seriesRows, measured] = await Promise.all([
+    const [targets, inrRows, seriesRows, measured, exacerbationRows] = await Promise.all([
       planIds.length ? tx
         .select({ target: followUpTargets, providerName: memberships.displayName, providerTitle: memberships.title })
         .from(followUpTargets)
@@ -368,6 +445,12 @@ export async function getPatientFollowUp(ctx: ClinicContext, patientId: string, 
         .where(eq(homeBpSeries.patientId, patientId))
         .orderBy(desc(homeBpSeries.createdAt)),
       lastMeasured(tx, patientId, timeZone),
+      tx
+        .select({ entry: exacerbations, providerName: memberships.displayName, providerTitle: memberships.title })
+        .from(exacerbations)
+        .innerJoin(memberships, eq(memberships.id, exacerbations.providerId))
+        .where(eq(exacerbations.patientId, patientId))
+        .orderBy(desc(exacerbations.startedOn), desc(exacerbations.createdAt)),
     ]);
     const readings = seriesRows.length ? await tx.select().from(homeBpReadings)
       .where(inArray(homeBpReadings.seriesId, seriesRows.map(({ series }) => series.id)))
@@ -449,6 +532,13 @@ export async function getPatientFollowUp(ctx: ClinicContext, patientId: string, 
       const planEntries = inrViews.filter((entry) => entry.carePlanId === plan.carePlanId).map((entry) => entry.view);
       const showInr = INR_PROGRAMS.includes(plan.program) || set.has("inr") || planEntries.length > 0;
       const lastEntry = planEntries.find((entry) => !entry.enteredInError) ?? null;
+      const planExacerbations: ExacerbationView[] = exacerbationRows.filter(({ entry }) => entry.carePlanId === plan.carePlanId)
+        .map(({ entry, providerName, providerTitle }) => ({
+          id: entry.id, startedOn: entry.startedOn, severity: entry.severity as ExacerbationSeverity, triggers: entry.triggers,
+          treatment: entry.treatment, oralCorticosteroids: entry.oralCorticosteroids, emergencyVisit: entry.emergencyVisit,
+          hospitalised: entry.hospitalised, providerName, providerTitle, enteredInError: entry.enteredInError, errorReason: entry.errorReason,
+        }));
+      const showExacerbations = EXACERBATION_PROGRAMS.includes(plan.program) || planExacerbations.length > 0;
       return {
         ...plan,
         targets: own,
@@ -458,6 +548,12 @@ export async function getPatientFollowUp(ctx: ClinicContext, patientId: string, 
           entryCount: planEntries.length,
           last: lastEntry,
           nextState: lastEntry?.nextInrOn ? checkState(lastEntry.nextInrOn, today) : null,
+        } : null,
+        exacerbations: showExacerbations ? {
+          entries: planExacerbations.slice(0, EXACERBATIONS_SHOWN),
+          entryCount: planExacerbations.length,
+          last: planExacerbations.find((entry) => !entry.enteredInError) ?? null,
+          recent: recentExacerbations(planExacerbations, today),
         } : null,
       };
     });

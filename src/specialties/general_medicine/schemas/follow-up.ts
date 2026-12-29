@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { parseNumber } from "@/features/diagnostics/model";
 import { parseDateOnly } from "@/lib/dates";
-import { HOME_BP_PERIODS, MAX_HOME_BP_READINGS, TARGET_MEASURES, type TargetMeasure } from "../codes";
+import { EXACERBATION_SEVERITIES, HOME_BP_PERIODS, MAX_HOME_BP_READINGS, TARGET_MEASURES, type TargetMeasure } from "../codes";
 import { BP_TARGET_LIMITS, HOME_BP_LIMITS, INR_LIMITS, TARGET_RULES } from "../follow-up";
 
 /** Input contracts of targets, home blood-pressure series and INR entries. Form values arrive as strings. */
@@ -143,6 +143,23 @@ export const inrEntrySchema = z.object({
   }
 }).transform((value) => ({ ...value, inr: value.inr as number }));
 
+/** A ticked checkbox sends "on"; an unticked one sends nothing. */
+const flag = z.string().optional().transform((value) => value === "on");
+const optionalText = (max: number) => z.string().trim().max(max, "tooLong").optional().transform((value) => value || null);
+
+export const exacerbationSchema = z.object({
+  carePlanId: z.uuid("required"),
+  startedOn: dateOnly,
+  severity: z.enum(EXACERBATION_SEVERITIES, "required"),
+  triggers: optionalText(300),
+  treatment: optionalText(500),
+  oralCorticosteroids: flag,
+  emergencyVisit: flag,
+  hospitalised: flag,
+  providerId: z.uuid("required"),
+});
+
 export type TargetInput = z.infer<typeof targetSchema>;
 export type HomeBpSeriesInput = z.infer<typeof homeBpSeriesSchema>;
 export type InrEntryInput = z.infer<typeof inrEntrySchema>;
+export type ExacerbationInput = z.infer<typeof exacerbationSchema>;

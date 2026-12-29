@@ -784,7 +784,11 @@
         "whatsapp_reply_confirm": "تأكيد الموعد عبر واتساب", "whatsapp_reply_cancel": "إلغاء الموعد عبر واتساب", "whatsapp_reply_change": "طلب تغيير الموعد عبر واتساب", "whatsapp_reply_stop": "رفض الرسائل المعاملاتية عبر واتساب", "whatsapp_reply_text": "استلام رسالة واتساب", "whatsapp_reply_handled": "معالجة رد واتساب", "whatsapp_staff_reply_queued": "وضع رد واتساب في قائمة الإرسال", "whatsapp_staff_reply_sent": "إرسال رد واتساب", "whatsapp_staff_reply_failed": "فشل إرسال رد واتساب",
         "marketplace_listing_submitted": "اقتراح مهني للدليل",
         "note_template_created": "إنشاء نموذج ملاحظة",
-        "note_template_updated": "تعديل نموذج ملاحظة"
+        "note_template_updated": "تعديل نموذج ملاحظة",
+        "general_medicine_sore_throat_scored": "تسجيل مقياس ماك آيزك",
+        "general_medicine_sore_throat_score_entered_in_error": "وسم مقياس ماك آيزك كخطأ",
+        "general_medicine_exacerbation_recorded": "تسجيل نوبة حادة",
+        "general_medicine_exacerbation_entered_in_error": "وسم نوبة حادة كخطأ"
     },
     "tables": {
       "dentistry_endo_treatments": "علاجات القنوات",
@@ -855,7 +859,9 @@
       "time_off": "العطل",
       "treatment_plans": "خطط العلاج",
       "working_hours": "ساعات العمل",
-      "note_templates": "نماذج الملاحظات"
+      "note_templates": "نماذج الملاحظات",
+      "general_medicine_sore_throat_scores": "نتائج مقياس ماك آيزك",
+      "general_medicine_exacerbations": "النوبات الحادة"
     }
   },
   "journey": {

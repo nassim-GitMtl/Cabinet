@@ -652,6 +652,13 @@
       "when": 1798534550314,
       "tag": "0092_note_templates_by_specialty",
       "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "7",
+      "when": 1798536910993,
+      "tag": "0093_general_medicine_scores_exacerbations",
+      "breakpoints": true
     }
   ]
 }

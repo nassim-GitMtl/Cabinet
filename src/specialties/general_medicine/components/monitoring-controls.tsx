@@ -20,6 +20,7 @@ import { CHECK_CODES, CHECK_INTERVALS, type CheckCode } from "../codes";
 import type { FollowUpPlanView } from "../server/follow-up";
 import type { MonitoringCheckView, MonitoringPlanView } from "../server/monitoring";
 import { InrSection, TargetsSection } from "./follow-up-controls";
+import { ExacerbationSection } from "./score-controls";
 import { DueLabel, echoKey, PlanSection, providerOptions, textDir, type Provider } from "./shared";
 
 export { DueLabel } from "./shared";
@@ -61,6 +62,10 @@ export function MonitoringPlanCard({ patientId, plan, programLabel, statusLabel,
       {plan.inr ? (
         <InrSection patientId={patientId} plan={plan} inr={plan.inr} programLabel={programLabel} providers={providers}
           defaultProviderId={defaultProviderId} canDecide={canDecide} today={today} />
+      ) : null}
+      {plan.exacerbations ? (
+        <ExacerbationSection patientId={patientId} plan={plan} log={plan.exacerbations} programLabel={programLabel} providers={providers}
+          defaultProviderId={defaultProviderId} canRecord={canWrite} today={today} />
       ) : null}
       <PlanSection
         id={`checks-${plan.carePlanId}`}

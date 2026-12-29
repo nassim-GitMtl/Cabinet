@@ -2,10 +2,12 @@ import { sql } from "drizzle-orm";
 import { boolean, check, date, index, numeric, pgEnum, pgTable, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 // Relative imports: drizzle-kit loads the schema without the "@/" alias.
 import { createdAt, id, organizationId, updatedAt, version } from "../../server/db/schema/_shared";
+import { encounters } from "../../server/db/schema/clinical";
 import { patients } from "../../server/db/schema/patients";
 import { memberships, organizations, users } from "../../server/db/schema/platform";
 import {
-  BP_TARGET_MEASURES, CHECK_CODES, HOME_BP_PERIODS, MAX_HOME_BP_READINGS, MAX_INTERVAL_MONTHS, MIN_INTERVAL_MONTHS, TARGET_MEASURES,
+  BP_TARGET_MEASURES, CHECK_CODES, EXACERBATION_SEVERITIES, HOME_BP_PERIODS, MAX_HOME_BP_READINGS, MAX_INTERVAL_MONTHS, MIN_INTERVAL_MONTHS,
+  SORE_THROAT_AGE_BANDS, TARGET_MEASURES,
 } from "./codes";
 
 const codes = (values: readonly string[]) => sql.raw(values.map((value) => `'${value}'`).join(", "));
@@ -165,4 +167,68 @@ export const inrEntries = pgTable("general_medicine_inr_entries", {
   check("general_medicine_inr_entries_next_ck", sql`${t.nextInrOn} is null or ${t.nextInrOn} >= ${t.measuredOn}`),
   check("general_medicine_inr_entries_range_ck", sql`${t.targetLow} is null or ${t.targetHigh} is null or ${t.targetLow} < ${t.targetHigh}`),
   check("general_medicine_inr_entries_error_ck", sql`${t.enteredInError} = (coalesce(length(trim(${t.errorReason})), 0) > 0)`),
+]);
+
+/**
+ * A McIsaac score for a sore throat: the four signs and the age band the clinician entered, and the total they give,
+ * kept with the visit when it was taken during one. The database recomputes the total. Never edited: marked entered in
+ * error.
+ */
+export const soreThroatScores = pgTable("general_medicine_sore_throat_scores", {
+  id: id(),
+  organizationId: organizationId().references(() => organizations.id),
+  patientId: uuid("patient_id").notNull().references(() => patients.id),
+  encounterId: uuid("encounter_id").references(() => encounters.id),
+  scoredOn: date("scored_on", { mode: "string" }).notNull(),
+  fever: boolean("fever").notNull(),
+  noCough: boolean("no_cough").notNull(),
+  tenderNodes: boolean("tender_nodes").notNull(),
+  tonsils: boolean("tonsils").notNull(),
+  ageBand: text("age_band").notNull(),
+  /** True when the band comes from an exact birth date, false when the clinician chose it. */
+  ageFromBirthDate: boolean("age_from_birth_date").notNull(),
+  total: smallint("total").notNull(),
+  providerId: uuid("provider_id").notNull().references(() => memberships.id),
+  enteredInError: boolean("entered_in_error").notNull().default(false),
+  errorReason: text("error_reason"),
+  createdByUserId: uuid("created_by_user_id").notNull().references(() => users.id),
+  createdAt: createdAt(),
+}, (t) => [
+  index("general_medicine_sore_throat_scores_patient_idx").on(t.organizationId, t.patientId, t.scoredOn),
+  index("general_medicine_sore_throat_scores_encounter_idx").on(t.encounterId),
+  check("general_medicine_sore_throat_scores_age_ck", sql`${t.ageBand} in (${codes(SORE_THROAT_AGE_BANDS)})`),
+  check("general_medicine_sore_throat_scores_total_ck", sql`${t.total} = ${t.fever}::int + ${t.noCough}::int + ${t.tenderNodes}::int
+    + ${t.tonsils}::int + case ${t.ageBand} when '3_14' then 1 when '15_44' then 0 else -1 end`),
+  check("general_medicine_sore_throat_scores_error_ck", sql`${t.enteredInError} = (coalesce(length(trim(${t.errorReason})), 0) > 0)`),
+]);
+
+/**
+ * An asthma or COPD exacerbation on a follow-up plan, as the clinician records it: when it started, its severity, what
+ * set it off, the treatment, and whether it needed oral corticosteroids, an emergency visit or a hospital stay. Never
+ * edited: marked entered in error.
+ */
+export const exacerbations = pgTable("general_medicine_exacerbations", {
+  id: id(),
+  organizationId: organizationId().references(() => organizations.id),
+  patientId: uuid("patient_id").notNull().references(() => patients.id),
+  carePlanId: uuid("care_plan_id").notNull(),
+  startedOn: date("started_on", { mode: "string" }).notNull(),
+  severity: text("severity").notNull(),
+  triggers: text("triggers"),
+  treatment: text("treatment"),
+  oralCorticosteroids: boolean("oral_corticosteroids").notNull(),
+  emergencyVisit: boolean("emergency_visit").notNull(),
+  hospitalised: boolean("hospitalised").notNull(),
+  providerId: uuid("provider_id").notNull().references(() => memberships.id),
+  enteredInError: boolean("entered_in_error").notNull().default(false),
+  errorReason: text("error_reason"),
+  createdByUserId: uuid("created_by_user_id").notNull().references(() => users.id),
+  createdAt: createdAt(),
+}, (t) => [
+  index("general_medicine_exacerbations_plan_idx").on(t.organizationId, t.carePlanId, t.startedOn),
+  index("general_medicine_exacerbations_patient_idx").on(t.organizationId, t.patientId, t.startedOn),
+  check("general_medicine_exacerbations_severity_ck", sql`${t.severity} in (${codes(EXACERBATION_SEVERITIES)})`),
+  check("general_medicine_exacerbations_text_ck", sql`(${t.triggers} is null or length(${t.triggers}) <= 300)
+    and (${t.treatment} is null or length(${t.treatment}) <= 500)`),
+  check("general_medicine_exacerbations_error_ck", sql`${t.enteredInError} = (coalesce(length(trim(${t.errorReason})), 0) > 0)`),
 ]);

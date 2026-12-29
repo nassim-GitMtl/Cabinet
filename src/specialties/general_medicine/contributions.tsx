@@ -1,19 +1,23 @@
 import type { ReactNode } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ListChecksIcon } from "lucide-react";
+import { CalculatorIcon, ListChecksIcon } from "lucide-react";
 import { ButtonLink } from "@/components/button-link";
 import { listProviders } from "@/features/patients/server";
 import { VisitSection } from "@/features/visit-cockpit/components/visit-section";
 import { formatResultNumber } from "@/features/diagnostics/model";
 import { formatDateOnly, todayInZone } from "@/lib/dates";
 import { can, type ClinicContext } from "@/server/auth/context";
+import type { VisitContext } from "@/specialties/types";
 import { PracticeDashboardSection } from "./components/dashboard";
 import { MonitoringPanel } from "./components/monitoring-panel";
+import { SoreThroatScoreButton, SoreThroatScoreList, SourceNote } from "./components/score-controls";
+import { ScoresPanel } from "./components/scores-panel";
 import { DueLabel, TargetMark } from "./components/shared";
 import { formatMeasured, formatTarget } from "./follow-up";
 import { generalMedicineManifest } from "./manifest";
 import { getPracticeDashboard } from "./server/dashboard";
 import { getPatientFollowUp } from "./server/follow-up";
+import { getSoreThroatScores } from "./server/scores";
 
 /** What the general medicine module adds to shared screens. Read only through src/specialties/server-registry.tsx. */
 export const generalMedicineContributions = {
@@ -36,7 +40,11 @@ export const generalMedicineContributions = {
     canWrite: boolean;
     today: string;
   }): Promise<Array<{ key: string; tab: "clinical"; node: ReactNode }>> {
-    const [followUp, providers] = await Promise.all([getPatientFollowUp(ctx, patientId, options.today), listProviders(ctx)]);
+    const [followUp, scores, providers] = await Promise.all([
+      getPatientFollowUp(ctx, patientId, options.today),
+      getSoreThroatScores(ctx, patientId, options.today),
+      listProviders(ctx),
+    ]);
     const writable = options.canWrite && providers.length > 0;
     const canRecord = writable && can(ctx, generalMedicineManifest.permissions.record) && can(ctx, "clinical.write");
     const canDecide = writable && can(ctx, generalMedicineManifest.permissions.sign) && can(ctx, "clinical.sign");
@@ -45,13 +53,22 @@ export const generalMedicineContributions = {
       tab: "clinical",
       node: <MonitoringPanel patientId={patientId} followUp={followUp} providers={providers} canWrite={canRecord} canDecide={canDecide}
         today={options.today} currentProviderId={ctx.membershipId} />,
+    }, {
+      key: "scores",
+      tab: "clinical",
+      node: <ScoresPanel patientId={patientId} data={scores} providers={providers} canRecord={canRecord} currentProviderId={ctx.membershipId} />,
     }];
   },
-  async visitContributions(ctx: ClinicContext, patientId: string) {
-    const [{ plans }, t, f, locale] = await Promise.all([
-      getPatientFollowUp(ctx, patientId, todayInZone(ctx.organization.timezone)),
+  async visitContributions(ctx: ClinicContext, visit: VisitContext) {
+    const { patientId } = visit;
+    const today = todayInZone(ctx.organization.timezone);
+    const [{ plans }, scores, providers, t, f, s, locale] = await Promise.all([
+      getPatientFollowUp(ctx, patientId, today),
+      getSoreThroatScores(ctx, patientId, today),
+      listProviders(ctx),
       getTranslations(`${generalMedicineManifest.translationNamespace}.monitoring`),
       getTranslations(`${generalMedicineManifest.translationNamespace}.followUp`),
+      getTranslations(`${generalMedicineManifest.translationNamespace}.scores`),
       getLocale(),
     ]);
     // On active plans: checks and INR late or due within the month, and targets the last value does not reach. The
@@ -76,6 +93,12 @@ export const generalMedicineContributions = {
           {" · "}{formatDateOnly(plan.inr.last.measuredOn)}</>,
         end: <DueLabel state={plan.inr.nextState} dueOn={plan.inr.last.nextInrOn} />,
       }] : []),
+      ...(plan.exacerbations?.recent.count && plan.exacerbations.last ? [{
+        key: `exacerbations-${plan.carePlanId}`,
+        label: f("exacerbations.title"),
+        detail: <>{f("exacerbations.last", { date: formatDateOnly(plan.exacerbations.last.startedOn) })}</>,
+        end: <span className="text-sm">{f("exacerbations.recent", { count: plan.exacerbations.recent.count })}</span>,
+      }] : []),
       ...plan.checks.filter((check) => check.state !== "ok").map((check) => ({
         key: `check-${check.id}`,
         label: check.code === "other" && check.customLabel ? check.customLabel : t(`codes.${check.code}`),
@@ -83,8 +106,32 @@ export const generalMedicineContributions = {
         end: <DueLabel state={check.state} dueOn={check.dueOn} />,
       })),
     ]);
-    if (!rows.length) return [];
-    return [{
+    // Scores taken during this visit, or today when there is no appointment; the form joins the score to the visit.
+    const canRecord = providers.length > 0 && can(ctx, generalMedicineManifest.permissions.record) && can(ctx, "clinical.write")
+      && !visit.encounterClosed;
+    const visitScores = scores.scores.filter((score) =>
+      visit.encounterId ? score.encounterId === visit.encounterId : !score.encounterId && score.scoredOn === today);
+    const defaultProviderId = providers.some((p) => p.id === ctx.membershipId) ? ctx.membershipId : undefined;
+    const scoreSection = canRecord || visitScores.length ? [{
+      key: "scores",
+      node: <VisitSection
+        id="visit-scores"
+        icon={<CalculatorIcon className="size-4" aria-hidden />}
+        title={s("title")}
+        description={s("visitDescription")}
+        action={canRecord ? <SoreThroatScoreButton patientId={patientId} appointmentId={visit.appointmentId} age={scores.age} providers={providers}
+          defaultProviderId={defaultProviderId} /> : null}
+      >
+        {visitScores.length ? (
+          <div className="space-y-2">
+            <SoreThroatScoreList scores={visitScores} count={visitScores.length} canRecord={canRecord} />
+            <SourceNote />
+          </div>
+        ) : <p className="text-sm text-muted-foreground">{s("visitNone")}</p>}
+      </VisitSection>,
+    }] : [];
+    if (!rows.length) return scoreSection;
+    return [...scoreSection, {
       key: "monitoring",
       node: <VisitSection
         id="visit-monitoring"

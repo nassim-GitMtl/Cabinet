@@ -193,7 +193,8 @@ external connection (until it exists the product prints documents and imports fi
   check, travel consultation, Ramadan fasting assessment. ⬜ A faster renewal path than a note (prescription copy).
 - 🟡 **Clinical templates editable by the clinic** (not automatic): ✅ fever, sore throat, cough, gastroenteritis,
   urinary infection, low back pain, headache, skin rash as note templates the clinic edits in Settings → Note
-  templates (session 112); ⬜ the McIsaac score calculator with its source.
+  templates (session 112); ✅ the McIsaac score calculator with its formula and source, kept with the visit (session
+  113).
 - **Chronic programmes in detail** (🟡 session 109: every programme can schedule its checks, the usual ones offered first —
   the frequency stays the clinician's; session 110: clinician targets on every plan, the usual ones offered first;
   ⬜ the other logs and plans below):
@@ -202,8 +203,9 @@ external connection (until it exists the product prints documents and imports fi
     glucose, ECG);
   - type 2 diabetes: HbA1c every 3 months, yearly foot exam (monofilament), eye exam, eGFR and UACR, lipids,
     education, Ramadan fasting plan;
-  - asthma/COPD: control questionnaire whose licence allows it, peak flow, inhaler technique check, exacerbation
-    log, flu and pneumococcal vaccination;
+  - asthma/COPD: control questionnaire whose licence allows it 📄, peak flow, inhaler technique check, ✅ exacerbation
+    log (session 113: severity, trigger, treatment, oral corticosteroids, emergency visit, hospital stay; 12-month
+    count), flu and pneumococcal vaccination;
   - dyslipidaemia, thyroid (TSH and dose changes), obesity (weight, waist, goals);
   - chronic kidney disease: eGFR trend and stage by formula, kidney warning on prescriptions;
   - ✅ vitamin K antagonist anticoagulation (session 110): INR log with dose, target range kept with each entry,

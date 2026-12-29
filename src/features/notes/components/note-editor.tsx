@@ -25,6 +25,7 @@ export function NoteEditor({
   initialVersion,
   status,
   canSign,
+  showTeeth,
 }: {
   noteId: string;
   patientId: string;
@@ -32,6 +33,8 @@ export function NoteEditor({
   initialVersion: number;
   status: "draft" | "in_review";
   canSign: boolean;
+  /** Teeth are asked in dentistry; a note of another specialty shows them only when it already has some. */
+  showTeeth: boolean;
 }) {
   const t = useTranslations("notes");
   const errorText = useErrorText();
@@ -115,7 +118,7 @@ export function NoteEditor({
           />
         </div>
       ))}
-      <div className="grid gap-1.5">
+      {showTeeth ? <div className="grid gap-1.5">
         <Label htmlFor="note-teeth">{t("teeth")}</Label>
         <input
           id="note-teeth"
@@ -131,7 +134,7 @@ export function NoteEditor({
           }}
         />
         <p className="text-xs text-muted-foreground">{t("teethHint")}</p>
-      </div>
+      </div> : null}
 
       {save === "conflict" ? (
         <Button variant="outline" onClick={() => router.refresh()}>{t("reload")}</Button>
@@ -166,7 +169,9 @@ export function NoteEditor({
   );
 }
 
-export function AmendForm({ noteId, patientId, current }: { noteId: string; patientId: string; current: NoteBody }) {
+export function AmendForm({ noteId, patientId, current, showTeeth }: {
+  noteId: string; patientId: string; current: NoteBody; showTeeth: boolean;
+}) {
   const t = useTranslations("notes");
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -196,7 +201,7 @@ export function AmendForm({ noteId, patientId, current }: { noteId: string; pati
       {SECTIONS.map((k) => (
         <TextAreaField key={k} label={t(`sections.${k}`)} name={k} rows={2} dir="auto" defaultValue={v[k] ?? current[k]} />
       ))}
-      <TextField label={t("teeth")} name="teeth" dir="ltr" defaultValue={v.teeth ?? current.teeth.join(" ")} />
+      {showTeeth ? <TextField label={t("teeth")} name="teeth" dir="ltr" defaultValue={v.teeth ?? current.teeth.join(" ")} /> : null}
       <div className="flex gap-2">
         <SubmitButton>{t("signAmendment")}</SubmitButton>
         <Button type="button" variant="ghost" onClick={() => setOpen(false)}>{t("cancel")}</Button>

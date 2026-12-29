@@ -247,7 +247,42 @@
       "diastolicAboveSystolic": "La diastolique doit être inférieure à la systolique.",
       "noReadings": "Saisissez au moins une mesure.",
       "tooManyReadings": "Un relevé compte 60 mesures au plus.",
-      "nextBeforeMeasured": "Le prochain INR ne peut pas précéder le prélèvement."
+      "nextBeforeMeasured": "Le prochain INR ne peut pas précéder le prélèvement.",
+      "notExacerbationPlan": "Les exacerbations se notent sur un suivi asthme ou BPCO.",
+      "appointmentUnavailable": "Ce rendez-vous n’est plus disponible.",
+      "ageBandRequired": "Choisissez la tranche d’âge.",
+      "scoreNotApplicable": "Le score ne s’applique pas avant 3 ans."
+    },
+    "exacerbations": {
+      "title": "Exacerbations",
+      "add": "Noter une exacerbation",
+      "addTitle": "Noter une exacerbation",
+      "recent": "{count, plural, =0 {Aucune exacerbation sur 12 mois} one {# exacerbation sur 12 mois} other {# exacerbations sur 12 mois}}",
+      "recentSteroids": "{count, plural, one {# sous corticoïdes oraux} other {# sous corticoïdes oraux}}",
+      "recentUrgent": "{count, plural, one {# avec urgences ou hospitalisation} other {# avec urgences ou hospitalisation}}",
+      "last": "Dernière le {date}",
+      "none": "Aucune exacerbation notée.",
+      "startedOn": "Début",
+      "severity": "Sévérité",
+      "severityHint": "Selon l’appréciation du praticien.",
+      "severities": {
+        "mild": "Légère",
+        "moderate": "Modérée",
+        "severe": "Sévère"
+      },
+      "triggers": "Déclencheur",
+      "triggersHint": "Par exemple « infection virale », « pollen », « arrêt du traitement ».",
+      "treatment": "Traitement",
+      "care": "Prise en charge",
+      "oralCorticosteroids": "Corticoïdes oraux",
+      "emergencyVisit": "Passage aux urgences",
+      "hospitalised": "Hospitalisation",
+      "provider": "Praticien",
+      "save": "Enregistrer",
+      "saved": "Exacerbation enregistrée",
+      "log": "{count, plural, one {Journal des exacerbations (#)} other {Journal des exacerbations (#)}}",
+      "older": "{count, plural, one {# exacerbation plus ancienne non affichée} other {# exacerbations plus anciennes non affichées}}",
+      "markedError": "Exacerbation marquée comme erreur"
     }
   },
   "dashboard": {
@@ -297,6 +332,47 @@
       "period": "{days} derniers jours",
       "empty": "Aucun diagnostic de consultation enregistré sur cette période.",
       "count": "{count, plural, one {# fois} other {# fois}}"
+    }
+  },
+  "scores": {
+    "title": "Scores cliniques",
+    "subtitle": "Calculés à partir des signes notés par le praticien ; ils ne remplacent pas son jugement.",
+    "visitDescription": "Score de McIsaac pour un mal de gorge",
+    "visitNone": "Aucun score pendant cette consultation.",
+    "mcisaac": {
+      "name": "Score de McIsaac",
+      "context": "Mal de gorge",
+      "add": "Score de McIsaac",
+      "addTitle": "Score de McIsaac, mal de gorge",
+      "addDescription": "Cochez les signes présents : un point par signe, plus les points de l’âge.",
+      "signs": {
+        "fever": "Température > 38 °C, mesurée ou rapportée",
+        "noCough": "Absence de toux",
+        "tenderNodes": "Adénopathies cervicales antérieures sensibles ou augmentées de volume",
+        "tonsils": "Amygdales augmentées de volume ou exsudat"
+      },
+      "signsLegend": "Signes",
+      "age": "Âge",
+      "ageBands": {
+        "3_14": "3 à 14 ans",
+        "15_44": "15 à 44 ans",
+        "45_plus": "45 ans et plus"
+      },
+      "ageFromBirthDate": "D’après la date de naissance",
+      "ageChosen": "Tranche choisie par le praticien",
+      "ageChoose": "Pas de date de naissance exacte au dossier : choisissez la tranche d’âge.",
+      "underThree": "Le score ne s’applique pas avant 3 ans.",
+      "total": "Score",
+      "formula": "Un point par signe ; âge 3 à 14 ans +1, 15 à 44 ans 0, 45 ans et plus −1. Total de −1 à 5.",
+      "source": "Source",
+      "save": "Enregistrer le score",
+      "saved": "Score enregistré",
+      "noSigns": "Aucun signe",
+      "provider": "Praticien",
+      "thisVisit": "Cette consultation",
+      "none": "Aucun score enregistré.",
+      "older": "{count, plural, one {# score plus ancien non affiché} other {# scores plus anciens non affichés}}",
+      "markedError": "Score marqué comme erreur"
     }
   }
 }

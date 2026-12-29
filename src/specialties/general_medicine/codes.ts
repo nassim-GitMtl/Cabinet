@@ -29,3 +29,14 @@ export const HOME_BP_PERIODS = ["morning", "evening", "other"] as const;
 export type HomeBpPeriod = (typeof HOME_BP_PERIODS)[number];
 /** Readings one home series can hold (a three-day protocol has 18). */
 export const MAX_HOME_BP_READINGS = 60;
+
+/**
+ * Age bands of the McIsaac score (McIsaac et al., CMAJ 1998): 3 to 14 years add a point, 45 and over remove one. The
+ * score does not apply before 3 years.
+ */
+export const SORE_THROAT_AGE_BANDS = ["3_14", "15_44", "45_plus"] as const;
+export type SoreThroatAgeBand = (typeof SORE_THROAT_AGE_BANDS)[number];
+
+/** Severity of an asthma or COPD exacerbation, as the clinician records it. */
+export const EXACERBATION_SEVERITIES = ["mild", "moderate", "severe"] as const;
+export type ExacerbationSeverity = (typeof EXACERBATION_SEVERITIES)[number];

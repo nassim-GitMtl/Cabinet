@@ -4,8 +4,42 @@
 checks green, then update this file (move items, add notes) before ending your turn. Claude and Codex
 alternate on this repo; this file is the shared memory between them.
 
-Last updated: 2026-12-29 by Claude (session 112 — general medicine 10D1: note templates the clinic edits, general
-medicine visit and complaint templates).
+Last updated: 2026-12-29 by Claude (session 113 — general medicine 10D2: McIsaac score, asthma/COPD exacerbation log,
+teeth field only in dentistry).
+
+Session 113 (Claude): General medicine 10D2, **McIsaac score and exacerbation log** (catalogue §2). **Data** — migration
+0093: `general_medicine_sore_throat_scores` (the four signs, the age band, whether the band came from an exact birth
+date, the total, the visit encounter when taken during one; a check recomputes the total) and
+`general_medicine_exacerbations` (start date, severity as the clinician records it, trigger, treatment, oral
+corticosteroids / emergency visit / hospital stay, on a follow-up plan). Both module-scoped (`general_medicine_scope`,
+custom-policy list), in `no_delete_tables()` (full list redefined), SELECT/INSERT/UPDATE only; the shared
+`guard_follow_up_entry()` now reads the care plan of any table that has one and checks a visit encounter belongs to the
+patient; after insertion a row can only be marked entered in error, once. **Score** — `general_medicine/scores.ts`:
+one point a sign, age 3–14 +1, 15–44 0, ≥ 45 −1 (−1 to 5), not applicable under 3; the band comes from an exact birth
+date (the form's band is ignored then), otherwise the clinician chooses it. The formula and the source (McIsaac et al.,
+CMAJ 1998;158(1):75–83) are shown with every score; no treatment advice. **Services** — `server/scores.ts`
+(`addSoreThroatScore`, `markSoreThroatScoreInError`, `getSoreThroatScores`; record = module record + `clinical.write`,
+the visit's appointment opens or reuses its encounter like vitals); `server/follow-up.ts` `addExacerbation` (open
+asthma/COPD plan only, date within 24 months and not future), `markExacerbationInError`, and each plan view gains
+`exacerbations` (shown on asthma/COPD plans or when one exists: entries, last, valid ones of the last 12 months with
+how many needed oral corticosteroids or an emergency visit/hospital stay). Audit `general_medicine.sore_throat_scored`,
+`…sore_throat_score_entered_in_error`, `…exacerbation_recorded`, `…exacerbation_entered_in_error` (no clinical content).
+**Registry** — `visitContributions(ctx, visit)` now receives `VisitContext` (patient, appointment, encounter, closed) so
+modules can attach visit records; the visit page computes it after loading the visit. **UI** — clinical tab: an
+exacerbation block on asthma/COPD plan cards (12-month count, last, log, dialog) and a "Scores cliniques" section
+(list, dialog with the four signs, the age band, live total, formula and source); visit screen: a "Scores cliniques"
+section (scores of this visit, the same dialog joined to the appointment, hidden once the visit is closed) and an
+exacerbation row in the chronic follow-up section. Note editor and amendment form show the teeth field only in
+dentistry or when the note already has teeth. FR/EN/AR strings (signed numbers isolated left-to-right in Arabic),
+activity and table labels. The asthma control questionnaire is not built (licence 📄). **Verification** —
+`src/specialties/general_medicine/tests/scores.test.ts` (bands, totals, 12-month window, schemas, labels);
+`tests/integration/general-medicine-scores.test.ts` (bands from birth dates and chosen, under 3, visit encounter and
+another patient's appointment, database total and encounter checks, entered in error once, no update/delete, audit
+without content; exacerbations on asthma plans only, dates, counts, plan of another patient; assistant records,
+receptionist and dental-only refused, another clinic); `grants` test lists the two tables. Browser pass FR/EN/AR at 1280
+and 390 (exacerbation recorded with a missing-severity error first, score +2 from the patient file, visit sections,
+Arabic dialogs and log, GM draft note without teeth field), no console errors, no horizontal overflow. Gate: 498/498
+tests, tsc 0, eslint 0, build 0.
 
 Session 112 (Claude): General medicine 10D1, **note templates by specialty, edited by the clinic** (catalogue §2 visit
 and clinical templates). 10D is split in three (see Next steps). **Data** — migration 0092: `note_templates` gains
@@ -1945,9 +1979,9 @@ D7. [ ] **Dental documents through the core** (§3.1): dental prescription favou
      diagnoses (session 111, no migration). A "whole clinic" switch for practitioners is not built (the worklists have it).
    - 10D1. [x] **Visit and clinical templates** (§2): note templates by specialty edited in Settings, general medicine
      visit types and common complaints as headings (session 112, migration 0092).
-   - 10D2. [ ] **Scores and logs**: McIsaac score for sore throat (formula and published source shown, inputs kept with
-     the visit), asthma exacerbation log (control questionnaire only with a licence that allows it 📄). Also hide the
-     note editor's "teeth" field outside dentistry (it shows in medical notes today).
+   - 10D2. [x] **Scores and logs**: McIsaac score (formula and source shown, kept with the visit), asthma/COPD
+     exacerbation log, teeth field only in dentistry (session 113, migration 0093). The asthma control questionnaire
+     waits for a licence that allows it 📄.
    - 10D3. [ ] **Diabetes education and Ramadan fasting plan**: education sessions given (topics, date), a fasting plan
      per Ramadan (risk category chosen by the clinician with its source 📄, treatment changes, monitoring, when to break
      the fast).

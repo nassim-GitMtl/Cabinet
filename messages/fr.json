@@ -784,7 +784,11 @@
         "whatsapp_reply_confirm": "Rendez-vous confirmé par WhatsApp", "whatsapp_reply_cancel": "Rendez-vous annulé par WhatsApp", "whatsapp_reply_change": "Changement de rendez-vous demandé par WhatsApp", "whatsapp_reply_stop": "Messages transactionnels refusés par WhatsApp", "whatsapp_reply_text": "Message WhatsApp reçu", "whatsapp_reply_handled": "Réponse WhatsApp traitée", "whatsapp_staff_reply_queued": "Réponse WhatsApp mise en envoi", "whatsapp_staff_reply_sent": "Réponse WhatsApp envoyée", "whatsapp_staff_reply_failed": "Échec de la réponse WhatsApp",
         "marketplace_listing_submitted": "Professionnel proposé à l’annuaire",
         "note_template_created": "Modèle de note créé",
-        "note_template_updated": "Modèle de note modifié"
+        "note_template_updated": "Modèle de note modifié",
+        "general_medicine_sore_throat_scored": "Score de McIsaac noté",
+        "general_medicine_sore_throat_score_entered_in_error": "Score de McIsaac marqué erroné",
+        "general_medicine_exacerbation_recorded": "Exacerbation notée",
+        "general_medicine_exacerbation_entered_in_error": "Exacerbation marquée erronée"
     },
     "tables": {
       "dentistry_endo_treatments": "Traitements canalaires",
@@ -855,7 +859,9 @@
       "time_off": "Absences",
       "treatment_plans": "Plans de traitement",
       "working_hours": "Horaires",
-      "note_templates": "Modèles de notes"
+      "note_templates": "Modèles de notes",
+      "general_medicine_sore_throat_scores": "Scores de McIsaac",
+      "general_medicine_exacerbations": "Exacerbations"
     }
   },
   "journey": {
